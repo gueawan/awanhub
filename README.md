@@ -219,6 +219,7 @@ awan-hub/
 |-- vercel.json               # Vercel COOP/COEP headers & /assets/vendor/* caching rules
 |-- package.json              # Project metadata (v1.5.5), scripts, overrides, and dependencies
 |-- .env.example              # Environment variable template (Supabase, APP_URL, GEMINI_API_KEY)
+|-- AGENTS.md                 # Official guide for AI coding agents
 |-- LICENSE                   # CC BY 4.0 International legal text
 `-- README.md                 # Bilingual project documentation (English & Bahasa Indonesia)
 ```
@@ -457,6 +458,7 @@ awan-hub/
 |-- vercel.json               # Header COOP/COEP Vercel & aturan caching /assets/vendor/*
 |-- package.json              # Metadata proyek (v1.5.5), skrip, overrides, dan daftar dependensi
 |-- .env.example              # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
+|-- AGENTS.md                 # Panduan resmi AI coding agent
 |-- LICENSE                   # Teks resmi lisensi CC BY 4.0 International
 `-- README.md                 # Dokumentasi dwibahasa proyek (English & Bahasa Indonesia)
 ```
