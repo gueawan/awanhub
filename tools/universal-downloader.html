@@ -413,6 +413,49 @@
       color: var(--danger);
       border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
     }
+    .error-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      background: color-mix(in srgb, var(--danger) 18%, transparent);
+      color: var(--danger);
+      font-variant-numeric: tabular-nums;
+    }
+    .error-diag {
+      margin-top: 4px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: color-mix(in srgb, var(--surface) 78%, transparent);
+      border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .error-diag summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--danger);
+      user-select: none;
+    }
+    .error-diag ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+    }
+    .error-diag-raw {
+      margin: 6px 0 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text-2);
+    }
     .status-box.is-success {
       background: var(--surface-elevated);
       border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
@@ -1047,12 +1090,50 @@
           "</div>";
       }
 
-      function renderError(message, showEndpointHint) {
+      function renderError(message, showEndpointHint, meta) {
         resultPanel.hidden = false;
+        var info = meta && typeof meta === "object" ? meta : {};
+        var httpStatus = Number(info.httpStatus) || 0;
+        var errCode = info.code ? String(info.code) : "";
+        var detailText = info.detail ? String(info.detail) : "";
+        var attempted = Array.isArray(info.attempted) ? info.attempted : [];
+
+        var statusLabel = "";
+        if (httpStatus === 404) statusLabel = "HTTP 404 Not Found";
+        else if (httpStatus === 403) statusLabel = "HTTP 403 Blocked";
+        else if (httpStatus === 429) statusLabel = "HTTP 429 Rate Limit";
+        else if (httpStatus === 401) statusLabel = "HTTP 401 Unauthorized";
+        else if (httpStatus === 504) statusLabel = "HTTP 504 Timeout";
+        else if (httpStatus >= 400) statusLabel = "HTTP " + httpStatus;
+        else if (errCode) statusLabel = errCode;
+
+        var diagHtml = "";
+        if (attempted.length || detailText || errCode) {
+          diagHtml += '<details class="error-diag" open><summary>Detail Error Server &amp; Provider</summary>';
+          if (attempted.length) {
+            diagHtml += "<ul>";
+            attempted.forEach(function (item) {
+              var prov = (item && item.provider) || "provider";
+              var reason = (item && (item.reason || item.code)) || "unknown_error";
+              diagHtml += "<li><strong>" + esc(prov) + ":</strong> " + esc(reason) + "</li>";
+            });
+            diagHtml += "</ul>";
+          } else if (detailText) {
+            diagHtml += '<p class="error-diag-raw">' + esc(detailText) + "</p>";
+          }
+          if (errCode && !attempted.length) {
+            diagHtml += '<p class="error-diag-raw">Kode: ' + esc(errCode) + "</p>";
+          }
+          diagHtml += "</details>";
+        }
+
         resultBox.innerHTML =
           '<div class="status-box is-error">' +
-            '<div class="status-head"><span>Gagal Memproses Unduhan</span></div>' +
+            '<div class="status-head"><span>Gagal Memproses Unduhan</span>' +
+              (statusLabel ? '<span class="error-badge">' + esc(statusLabel) + "</span>" : "") +
+            "</div>" +
             '<p style="margin:0;font-size:13.5px;">' + esc(message) + "</p>" +
+            diagHtml +
             (showEndpointHint ? '<div class="result-actions"><button type="button" class="btn btn-secondary btn-small" id="open-api-from-err">Ganti URL Endpoint API</button></div>' : "") +
           "</div>";
         var errBtn = document.getElementById("open-api-from-err");
@@ -1190,8 +1271,20 @@
           body: JSON.stringify(bodyData)
         })
           .then(function (res) {
-            return res.json().catch(function () { return {}; }).then(function (data) {
-              return { ok: res.ok, status: res.status, data: data };
+            return res.text().then(function (rawText) {
+              var parsed = null;
+              try {
+                parsed = rawText ? JSON.parse(rawText) : null;
+              } catch (e) {
+                parsed = null;
+              }
+              return {
+                ok: res.ok,
+                status: res.status,
+                statusText: res.statusText || "",
+                data: parsed && typeof parsed === "object" ? parsed : {},
+                rawText: rawText || ""
+              };
             });
           })
           .then(function (result) {
@@ -1216,21 +1309,41 @@
               }
               return;
             }
-            var errMsg = (d.error && d.error.message) || "";
-            var errCode = (d.error && d.error.code) || "";
+            var errObj = d.error && typeof d.error === "object" ? d.error : {};
+            var errMsg = errObj.message || (typeof d.error === "string" ? d.error : "");
+            var errCode = errObj.code || "";
+            var errStatus = Number(errObj.httpStatus || d.httpStatus || result.status) || 0;
+            var rawSnippet = result.rawText
+              ? result.rawText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220)
+              : "";
+            var errDetail = errObj.detail || (!errMsg && rawSnippet ? ("Respons server (" + result.status + "): " + rawSnippet) : "");
+            var meta = {
+              httpStatus: errStatus,
+              code: errCode,
+              detail: errDetail,
+              attempted: Array.isArray(d.attempted) ? d.attempted : []
+            };
             if (errMsg) {
-              renderError(errMsg, true);
+              renderError(errMsg, true, meta);
+            } else if (result.status === 404) {
+              renderError("Endpoint API tidak ditemukan di server (HTTP 404 Not Found pada " + apiEndpoint + "). Pastikan fungsi serverless api/universal-resolve.js ter-deploy di Vercel.", true, meta);
             } else if (result.status === 429 || errCode.indexOf("rate") !== -1) {
-              renderError("Server resolver sedang sibuk atau membatasi permintaan sementara (429). Coba lagi beberapa saat atau atur endpoint cadangan di Pengaturan API.", true);
+              renderError("Server resolver membatasi permintaan sementara (HTTP 429 Rate Limit). Coba lagi beberapa saat atau atur endpoint cadangan di Pengaturan API.", true, meta);
             } else if (errCode.indexOf("auth") !== -1 || errCode.indexOf("jwt") !== -1 || result.status === 401 || result.status === 403) {
-              renderError("Instance API ini memerlukan autentikasi. Pastikan endpoint menggunakan bawaan /api/universal-resolve atau instance Cobalt aktif lainnya.", true);
+              renderError("Permintaan ditolak atau memerlukan autentikasi (HTTP " + (result.status || 403) + " Blocked). Cek detail provider di bawah atau atur endpoint di Pengaturan API.", true, meta);
+            } else if (result.status >= 500) {
+              renderError("Server resolver mengembalikan gangguan (HTTP " + result.status + (result.statusText ? " " + result.statusText : "") + "). Cek detail di bawah untuk melacak penyebabnya.", true, meta);
             } else {
-              renderError("Server tidak dapat memproses tautan ini saat ini" + (errCode ? " (" + errCode + ")" : "") + ". Pastikan tautan bersifat publik atau coba lagi sesaat.", true);
+              renderError("Server tidak dapat memproses tautan ini saat ini (HTTP " + (result.status || 0) + (errCode ? " / " + errCode : "") + ").", true, meta);
             }
           })
-          .catch(function () {
+          .catch(function (err) {
             processBtn.disabled = false;
-            renderError("Tidak dapat terhubung ke endpoint resolver (" + apiEndpoint + "). Pastikan koneksi aktif atau tekan Reset Bawaan di Pengaturan API.", true);
+            var netMsg = err && err.message ? err.message : "Network error";
+            renderError("Tidak dapat terhubung ke endpoint resolver (" + apiEndpoint + "). Pastikan koneksi aktif atau tekan Reset Bawaan di Pengaturan API.", true, {
+              code: "network_error",
+              detail: netMsg
+            });
           });
       });
 

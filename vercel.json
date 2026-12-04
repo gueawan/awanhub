@@ -1,5 +1,10 @@
 {
   "installCommand": "npm install --legacy-peer-deps",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 25
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
