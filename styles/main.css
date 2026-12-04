@@ -511,11 +511,11 @@ input, select, textarea { font: inherit; color: var(--text); }
 /* ---------- Header (dipakai admin.html) ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 40;
-  background: rgba(244, 240, 249, .92);
+  background: rgba(255, 255, 255, .96);
   border-bottom: 1px solid var(--border);
 }
 [data-theme="material"][data-scheme="dark"] .site-header {
-  background: rgba(15, 15, 18, .78);
+  background: rgba(28, 25, 32, .96);
 }
 [data-theme="brutalist"] .site-header { background: var(--bg); border-bottom-width: 2px; }
 .header-inner {
@@ -1966,13 +1966,15 @@ body.is-locked .shelf {
   position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
   z-index: 50; display: flex; align-items: center; gap: 6px;
   padding: 8px 10px; max-width: calc(100vw - 16px);
-  background: rgba(0, 0, 0, .28);
-  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  background: rgba(255, 255, 255, .96);
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
   border-radius: var(--r-pill);
-  box-shadow: var(--shadow-float);
+  box-shadow: 0 10px 28px rgba(15, 14, 24, .16);
 }
 [data-theme="material"][data-scheme="dark"] .shelf {
-  background: rgba(0, 0, 0, .38);
+  background: rgba(28, 25, 32, .96);
+  border-color: rgba(255, 255, 255, .12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .48);
 }
 [data-theme="brutalist"] .shelf {
   background: var(--surface);
@@ -2024,22 +2026,23 @@ body.is-locked .shelf {
 .launcher { position: fixed; inset: 0; z-index: 70; }
 .launcher-backdrop {
   position: absolute; inset: 0;
-  background: rgba(0, 0, 0, .30);
+  background: rgba(0, 0, 0, .65);
 }
-[data-scheme="dark"] .launcher-backdrop { background: rgba(0, 0, 0, .40); }
+[data-scheme="dark"] .launcher-backdrop { background: rgba(0, 0, 0, .68); }
 .launcher-panel {
   position: relative; z-index: 1;
   width: min(860px, calc(100vw - 24px)); max-height: 82vh;
   margin: 6vh auto 0; overflow: hidden;
-  background: color-mix(in srgb, var(--surface-elevated) 92%, rgba(0, 0, 0, .06));
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: rgba(255, 255, 255, .98);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--r-lg); box-shadow: var(--shadow-2);
   padding: 22px;
   animation: pop-in .28s var(--ease-spring);
   display: flex; flex-direction: column;
 }
 [data-theme="material"][data-scheme="dark"] .launcher-panel {
-  background: rgba(15, 15, 18, .78);
+  background: rgba(28, 25, 32, .98);
+  border-color: rgba(255, 255, 255, .12);
 }
 [data-theme="brutalist"] .launcher-panel {
   background: var(--surface);
@@ -2183,12 +2186,12 @@ body.is-locked .shelf {
 /* ---------- Lembar (popup folder mengambang terpusat tanpa menggeser latar) ---------- */
 .backdrop {
   position: fixed; inset: 0; z-index: 940;
-  background: rgba(0, 0, 0, .32);
+  background: rgba(0, 0, 0, .65);
   opacity: 0; pointer-events: none;
   transition: opacity .2s ease;
 }
 .backdrop.open { opacity: 1; pointer-events: auto; }
-[data-scheme="dark"] .backdrop { background: rgba(0, 0, 0, .40); }
+[data-scheme="dark"] .backdrop { background: rgba(0, 0, 0, .68); }
 
 .folder-overlay {
   position: fixed;
@@ -2197,7 +2200,7 @@ body.is-locked .shelf {
   display: grid;
   place-items: center;
   padding: clamp(12px, 3vw, 24px);
-  background: rgba(0, 0, 0, .30);
+  background: rgba(0, 0, 0, .65);
   opacity: 0;
   pointer-events: none;
   transition: opacity .2s ease;
@@ -2207,7 +2210,7 @@ body.is-locked .shelf {
   pointer-events: auto;
 }
 [data-scheme="dark"] .folder-overlay {
-  background: rgba(0, 0, 0, .38);
+  background: rgba(0, 0, 0, .68);
 }
 
 .sheet {
@@ -2217,8 +2220,8 @@ body.is-locked .shelf {
   max-height: min(84dvh, 680px);
   transform: scale(.93);
   transform-origin: 50% 50%;
-  background: color-mix(in srgb, var(--surface-elevated) 94%, rgba(0, 0, 0, .05));
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: rgba(255, 255, 255, .98);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-2);
   display: flex;
@@ -2230,7 +2233,8 @@ body.is-locked .shelf {
     background-color .2s ease, border-color .2s ease;
 }
 [data-theme="material"][data-scheme="dark"] .sheet {
-  background: rgba(15, 15, 18, .78);
+  background: rgba(28, 25, 32, .98);
+  border-color: rgba(255, 255, 255, .12);
 }
 [data-theme="brutalist"] .sheet {
   background: var(--bg);
@@ -2350,9 +2354,9 @@ body.is-locked .shelf {
 
 /* ---------- Dialog detail proyek, Pengaturan, dan Bantuan ---------- */
 .dialog {
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--surface-elevated) 94%, rgba(0, 0, 0, .05));
+  background: rgba(255, 255, 255, .98);
   color: var(--text);
   padding: 0; width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
@@ -2361,7 +2365,8 @@ body.is-locked .shelf {
   transform-origin: 50% 50%;
 }
 [data-theme="material"][data-scheme="dark"] .dialog {
-  background: rgba(15, 15, 18, .78);
+  background: rgba(28, 25, 32, .98);
+  border-color: rgba(255, 255, 255, .12);
 }
 [data-theme="brutalist"] .dialog {
   background: var(--surface);
@@ -2374,7 +2379,7 @@ body.is-locked .shelf {
   to { opacity: 0; transform: scale(.93); }
 }
 .dialog::backdrop {
-  background: rgba(14, 12, 22, .48);
+  background: rgba(0, 0, 0, .65);
 }
 .dialog-body { padding: 20px 22px 22px; overflow-y: auto; scrollbar-gutter: stable; min-height: 0; overflow-wrap: anywhere; }
 .dialog-body h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
@@ -2470,8 +2475,8 @@ body.is-locked .shelf {
   height: min(88dvh, 820px);
   transform: none;
   transform-origin: 50% 50%;
-  background: color-mix(in srgb, var(--surface-elevated) 94%, rgba(0, 0, 0, .05));
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: rgba(255, 255, 255, .98);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: 24px;
   box-shadow: var(--shadow-2);
   display: flex;
@@ -2481,7 +2486,8 @@ body.is-locked .shelf {
   transition: transform .2s ease, opacity .2s ease;
 }
 [data-theme="material"][data-scheme="dark"] .method-window {
-  background: rgba(15, 15, 18, .78);
+  background: rgba(28, 25, 32, .98);
+  border-color: rgba(255, 255, 255, .12);
 }
 .method-window.closing {
   transform: scale(.93);
@@ -2598,9 +2604,8 @@ body.is-locked .shelf {
 .sheet.dragging, .method-window.dragging, .dialog.dragging { transition: none !important; }
 
 @media (pointer: fine) and (min-width: 1025px) {
-  .launcher-backdrop { display: none !important; }
-  .dialog::backdrop { background: transparent; }
-  .dialog-pin::backdrop { background: rgba(0, 0, 0, .38); }
+  .dialog::backdrop { background: rgba(0, 0, 0, .65); }
+  .dialog-pin::backdrop { background: rgba(0, 0, 0, .65); }
   .dialog { position: fixed; top: 0; bottom: 92px; left: 0; right: 0; margin: auto; max-height: calc(100dvh - 124px); z-index: 920; }
   .method-window {
     left: 0; right: 0; top: 0; bottom: 0;
@@ -2687,7 +2692,7 @@ body.is-locked .shelf {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(0, 0, 0, .34);
+  background: rgba(0, 0, 0, .65);
   animation: redirect-fade .2s ease;
 }
 @keyframes redirect-fade {
@@ -2698,8 +2703,8 @@ body.is-locked .shelf {
   width: min(390px, 100%);
   padding: 24px 22px;
   border-radius: 26px;
-  background: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
-  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: rgba(255, 255, 255, .98);
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
   box-shadow: var(--shadow-2);
   text-align: center;
   display: flex;
@@ -2707,6 +2712,10 @@ body.is-locked .shelf {
   align-items: center;
   gap: 10px;
   animation: pop-center .26s var(--ease-spring);
+}
+[data-theme="material"][data-scheme="dark"] .redirect-card {
+  background: rgba(28, 25, 32, .98);
+  border-color: rgba(255, 255, 255, .12);
 }
 [data-theme="brutalist"] .redirect-card {
   background: var(--surface);
@@ -2812,18 +2821,19 @@ body.admin-body .toast {
   display: grid;
   place-items: center;
   padding: 24px 16px;
-  background: rgba(0, 0, 0, .36);
+  background: rgba(0, 0, 0, .65);
 }
 .admin-gate-card {
   width: min(440px, 100%);
-  background: color-mix(in srgb, var(--surface-elevated) 94%, rgba(0, 0, 0, .05));
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: rgba(255, 255, 255, .98);
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
   border-radius: var(--r-lg);
   padding: 28px 24px;
   box-shadow: var(--shadow-2);
 }
 [data-theme="material"][data-scheme="dark"] .admin-gate-card {
-  background: rgba(15, 15, 18, .78);
+  background: rgba(28, 25, 32, .98);
+  border-color: rgba(255, 255, 255, .12);
 }
 [data-theme="brutalist"] .admin-gate-card {
   background: var(--surface);
@@ -2867,7 +2877,7 @@ body.admin-body .toast {
   border-radius: var(--r-lg); padding: 22px; margin: 18px 0; box-shadow: none;
 }
 [data-theme="material"][data-scheme="dark"] .admin-panel {
-  background: rgba(15, 15, 18, .76);
+  background: rgba(28, 25, 32, .96);
 }
 [data-theme="brutalist"] .admin-panel {
   background: var(--surface);
@@ -2924,7 +2934,7 @@ body.admin-body .toast {
   border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
 [data-theme="material"][data-scheme="dark"] .admin-sidebar {
-  background: rgba(15, 15, 18, .76);
+  background: rgba(28, 25, 32, .96);
 }
 [data-theme="brutalist"] .admin-sidebar {
   background: var(--surface);
@@ -4257,7 +4267,7 @@ body.admin-body .dialog.crop-dialog {
   background: var(--surface-elevated);
 }
 body.admin-body .dialog.crop-dialog::backdrop {
-  background: rgba(0, 0, 0, .38);
+  background: rgba(0, 0, 0, .65);
 }
 body.admin-body .crop-dialog .dialog-head {
   cursor: default;
