@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./favicon.svg" width="96" alt="AWAN Hub Logo" />
+
 # AWAN Hub
 
 All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing.
