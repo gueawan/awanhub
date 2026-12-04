@@ -7,7 +7,7 @@
 All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing.
 
 [![Version](https://img.shields.io/badge/version-1.0.5-22c55e)](./package.json)
-[![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awan-hub.vercel.app)
+[![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awanhub.vercel.app/)
 [![Category](https://img.shields.io/badge/category-Web%20App-2563eb)](#english)
 [![License](https://img.shields.io/badge/License-CC%20BY%204.0-64748b)](./LICENSE)
 
