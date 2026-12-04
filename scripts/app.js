@@ -251,17 +251,24 @@
     lockSchemeToggle.setAttribute("title", lbl);
   }
 
-  function setScheme(next) {
+  function setScheme(next, ev, originEl) {
     if (!next || next === scheme) return;
-    scheme = next;
-    S.saveScheme(scheme);
-    S.applyTheme(theme, scheme);
-    S.applyPalette(palette, scheme);
-    syncLockSchemeButton();
-    document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-scheme-btn") === scheme ? "true" : "false");
+    S.runViewTransition(function () {
+      scheme = next;
+      S.saveScheme(scheme);
+      S.applyTheme(theme, scheme);
+      S.applyPalette(palette, scheme);
+      syncLockSchemeButton();
+      document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-scheme-btn") === scheme ? "true" : "false");
+      });
+      syncIframeTheme();
+    }, {
+      type: "circle",
+      event: ev,
+      originEl: originEl,
+      duration: 550
     });
-    syncIframeTheme();
   }
 
   function setTheme(next) {
@@ -282,17 +289,19 @@
   });
   document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
     btn.setAttribute("aria-pressed", btn.getAttribute("data-scheme-btn") === scheme ? "true" : "false");
-    btn.addEventListener("click", function () { setScheme(btn.getAttribute("data-scheme-btn")); });
+    btn.addEventListener("click", function (ev) {
+      setScheme(btn.getAttribute("data-scheme-btn"), ev, btn);
+    });
   });
   var schemeToggle = document.getElementById("scheme-toggle");
   if (schemeToggle) {
-    schemeToggle.addEventListener("click", function () {
-      setScheme(scheme === "dark" ? "light" : "dark");
+    schemeToggle.addEventListener("click", function (ev) {
+      setScheme(scheme === "dark" ? "light" : "dark", ev, schemeToggle);
     });
   }
   if (lockSchemeToggle) {
-    lockSchemeToggle.addEventListener("click", function () {
-      setScheme(scheme === "dark" ? "light" : "dark");
+    lockSchemeToggle.addEventListener("click", function (ev) {
+      setScheme(scheme === "dark" ? "light" : "dark", ev, lockSchemeToggle);
     });
   }
   syncLockSchemeButton();

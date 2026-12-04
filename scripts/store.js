@@ -1250,17 +1250,45 @@
   }
   function saveScheme(scheme) { try { localStorage.setItem(SCHEME_KEY, scheme); } catch (e) {} }
   var viewTransitionSeq = 0;
-  function runViewTransition(mutateFn) {
+  function resolveRevealOrigin(options) {
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var x = vw / 2;
+    var y = vh / 2;
+    var ev = options && options.event;
+    var el = options && options.originEl;
+    if (ev && typeof ev.clientX === "number" && typeof ev.clientY === "number" && (ev.clientX !== 0 || ev.clientY !== 0)) {
+      x = ev.clientX;
+      y = ev.clientY;
+    } else if (el && typeof el.getBoundingClientRect === "function") {
+      var rect = el.getBoundingClientRect();
+      if (rect.width > 0 || rect.height > 0) {
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      }
+    }
+    var maxRadius = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+    return { x: x, y: y, maxRadius: maxRadius };
+  }
+  function runViewTransition(mutateFn, options) {
     if (typeof mutateFn !== "function") return;
     var reduce = false;
     try {
       reduce = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     } catch (e) {}
-    if (reduce || typeof document.startViewTransition !== "function") {
+    var root = document.documentElement;
+    if (
+      reduce ||
+      typeof document.startViewTransition !== "function" ||
+      typeof root.animate !== "function"
+    ) {
       mutateFn();
       return;
     }
-    var root = document.documentElement;
+    var mode = (options && options.type) || "fade";
+    var duration = (options && options.duration) || (mode === "circle" ? 550 : 420);
+    var easing = (options && options.easing) || "cubic-bezier(0.22, 1, 0.36, 1)";
+    var origin = mode === "circle" ? resolveRevealOrigin(options) : null;
     var mySeq = ++viewTransitionSeq;
     root.classList.add("is-theme-transitioning");
     var cleanup = function () {
@@ -1272,10 +1300,40 @@
       var transition = document.startViewTransition(function () {
         mutateFn();
       });
+      if (transition && transition.ready && typeof transition.ready.then === "function") {
+        transition.ready.then(function () {
+          if (mode === "circle" && origin) {
+            root.animate(
+              {
+                clipPath: [
+                  "circle(0px at " + origin.x + "px " + origin.y + "px)",
+                  "circle(" + origin.maxRadius + "px at " + origin.x + "px " + origin.y + "px)"
+                ]
+              },
+              {
+                duration: duration,
+                easing: easing,
+                fill: "both",
+                pseudoElement: "::view-transition-new(root)"
+              }
+            );
+          } else {
+            root.animate(
+              { opacity: [0, 1] },
+              {
+                duration: duration,
+                easing: easing,
+                fill: "both",
+                pseudoElement: "::view-transition-new(root)"
+              }
+            );
+          }
+        }, function () {});
+      }
       if (transition && transition.finished && typeof transition.finished.then === "function") {
         transition.finished.then(cleanup, cleanup);
       } else {
-        window.setTimeout(cleanup, 500);
+        window.setTimeout(cleanup, duration + 100);
       }
     } catch (e) {
       cleanup();
