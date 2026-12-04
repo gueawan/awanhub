@@ -247,7 +247,7 @@ awan-hub/
 **AWAN Hub** is licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**, Copyright (c) 2026 **Awan / AWAN Hub**. This codebase is **100% free** to use, share, remix, and modify by anyone. See [LICENSE](./LICENSE) for the full legal text.
 
 #### You Are Free To
-- **Use & Share**: Use all features, code, and tools in AWAN Hub for free and redistribute the project in any medium or format, for personal, educational, creative, or commercial purposes.
+- **Use & Share**: Use all features, code, and tools in AWAN Hub for free and redistribute the project in any medium or format, for personal, educational, creative, but not for commercial use.
 - **Remix & Modify**: Adapt, customize, remix, transform, and build upon the source code and interface for your own projects.
 
 #### Required Condition
@@ -485,7 +485,7 @@ awan-hub/
 Proyek **AWAN Hub** dilisensikan di bawah **Creative Commons Attribution 4.0 International (CC BY 4.0)**, Hak Cipta (c) 2026 **Awan / AWAN Hub**. Kode proyek ini **100% gratis**, bebas dipakai, dibagikan, di-remix, dan dimodifikasi oleh siapa saja. Detail lengkap lisensi tersedia di berkas [LICENSE](./LICENSE).
 
 #### Kebebasan Penggunaan
-- **Bebas Dipakai & Dibagikan**: Gunakan seluruh fitur, kode, dan alat di AWAN Hub secara gratis serta bagikan ulang dalam media atau format apa pun, baik untuk kebutuhan pribadi, edukasi, kreatif, maupun komersial.
+- **Bebas Dipakai & Dibagikan**: Gunakan seluruh fitur, kode, dan alat di AWAN Hub secara gratis serta bagikan ulang dalam media atau format apa pun, baik untuk kebutuhan pribadi, edukasi, kreatif, tapi tidak untuk komersial.
 - **Bebas Di-remix & Dimodifikasi**: Ubah, sesuaikan, kembangkan, dan bangun versi turunan dari kode sumber maupun tampilannya untuk proyekmu sendiri.
 
 #### Syarat Wajib
