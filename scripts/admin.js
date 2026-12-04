@@ -32,10 +32,15 @@
   var gateEl = document.getElementById("admin-gate");
   var gateIcon = document.getElementById("admin-gate-icon");
   var gateForm = document.getElementById("admin-gate-form");
-  var gatePin = document.getElementById("admin-gate-pin");
+  var gateEmail = document.getElementById("admin-gate-email");
+  var gatePassword = document.getElementById("admin-gate-password");
+  var gateSubmitBtn = document.getElementById("admin-gate-submit");
   var gateError = document.getElementById("admin-gate-error");
   var appEl = document.getElementById("admin-app");
   var lockBtn = document.getElementById("admin-lock-btn");
+  var securityLogoutBtn = document.getElementById("admin-security-logout-btn");
+  var authStatusBadge = document.getElementById("admin-auth-status-badge");
+  var authEmailInput = document.getElementById("admin-auth-email");
   var toastEl = document.getElementById("admin-toast");
 
   var savePreviewBtn = document.getElementById("save-preview-btn");
@@ -282,9 +287,7 @@
   document.querySelectorAll("[data-quick-save]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var sectionLabel = btn.getAttribute("data-quick-save") || "Pengaturan";
-      if (saveLocalChanges(true)) {
-        showToast(sectionLabel + " tersimpan ke browser.");
-      }
+      saveAllChanges(false, sectionLabel);
     });
   });
 
@@ -824,49 +827,93 @@
     });
   }
 
-  function handleCropApply() {
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl || "").split(",");
+    if (parts.length < 2) return null;
+    var mimeMatch = parts[0].match(/data:([^;]+);base64/i);
+    var mime = mimeMatch ? mimeMatch[1] : "image/webp";
+    var bin = atob(parts[1]);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  async function handleCropApply() {
     var item = cropSession.current;
     if (!item || !cropSession.img) return;
     var dataUrl = exportCroppedDataUrl();
-    var safe = S.safeMediaUrl(dataUrl);
-    if (!safe) {
+    var blob = dataUrlToBlob(dataUrl);
+    if (!blob) {
       showToast(tr("cropLoadError", "Gagal memuat gambar untuk dipotong. Coba berkas lain."), true);
       return;
     }
 
-    if (item.mode === "avatar") {
-      siteConfig.avatar = safe;
-      markDirty();
-      saveLocalChanges(true);
-      renderProfileSection();
-      setDropStatus(avatarStatusEl, item.fileName ? ("Dipilih: " + item.fileName) : tr("profilePhoto", "Foto profil"), true);
-      showToast(tr("cropSavedAvatar", "Foto profil berhasil dipotong dan disimpan."));
-    } else if (item.mode === "gallery") {
-      siteConfig.gallery = siteConfig.gallery || [];
-      if (typeof item.editIndex === "number" && siteConfig.gallery[item.editIndex]) {
-        siteConfig.gallery[item.editIndex].src = safe;
-        markDirty();
-        saveLocalChanges(true);
-        renderProfileSection();
-        showToast(tr("cropUpdatedFrame", "Potongan foto bingkai berhasil diperbarui."));
-      } else {
-        siteConfig.gallery.push({
-          id: "gal-" + String(Date.now()).slice(-4) + "-" + Math.floor(Math.random() * 900 + 100),
-          src: safe,
-          alt: item.alt || "Foto galeri"
-        });
-        markDirty();
-        saveLocalChanges(true);
-        renderProfileSection();
-        setDropStatus(galleryStatusEl, item.fileName ? ("Ditambahkan: " + item.fileName) : tr("cropSavedFrame", "Foto bingkai ditambahkan"), true);
-        showToast(tr("cropSavedFrame", "Foto bingkai berhasil dipotong dan ditambahkan ke galeri."));
-      }
+    var sb = await (typeof S.waitForSupabase === "function" ? S.waitForSupabase() : Promise.resolve(window.AwanSupabase || null));
+    if (!sb || !sb.isConfigured()) {
+      showToast("Supabase belum siap. Pastikan konfigurasi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY aktif.", true);
+      return;
     }
 
-    if (cropSession.index + 1 < cropSession.queue.length) {
-      loadCropQueueItem(cropSession.index + 1);
-    } else {
-      closeCropDialog();
+    var prevBtnText = cropApplyBtn ? cropApplyBtn.textContent : "";
+    if (cropApplyBtn) {
+      cropApplyBtn.disabled = true;
+      cropApplyBtn.textContent = "Mengunggah ke Supabase...";
+    }
+
+    try {
+      var folder = item.mode === "avatar" ? "avatars" : "gallery";
+      var uploadRes = await sb.uploadMedia(blob, folder, item.fileName || (item.mode + ".webp"));
+      if (!uploadRes || !uploadRes.ok || !uploadRes.publicUrl) {
+        showToast("Gagal mengunggah foto ke Supabase Storage: " + ((uploadRes && uploadRes.error) || "Periksa izin bucket media."), true);
+        return;
+      }
+
+      var publicUrl = S.safeMediaUrl(uploadRes.publicUrl);
+      if (!publicUrl) {
+        showToast("URL publik dari Supabase Storage tidak valid.", true);
+        return;
+      }
+
+      if (item.mode === "avatar") {
+        siteConfig.avatar = publicUrl;
+        markDirty();
+        await saveAllChanges(true);
+        renderProfileSection();
+        setDropStatus(avatarStatusEl, item.fileName ? ("Terunggah: " + item.fileName) : tr("profilePhoto", "Foto profil"), true);
+        showToast("Foto profil berhasil diunggah ke Supabase Storage dan disimpan.");
+      } else if (item.mode === "gallery") {
+        siteConfig.gallery = siteConfig.gallery || [];
+        if (typeof item.editIndex === "number" && siteConfig.gallery[item.editIndex]) {
+          siteConfig.gallery[item.editIndex].src = publicUrl;
+          markDirty();
+          await saveAllChanges(true);
+          renderProfileSection();
+          showToast("Potongan foto bingkai berhasil diunggah ke Supabase Storage.");
+        } else {
+          siteConfig.gallery.push({
+            id: "gal-" + String(Date.now()).slice(-4) + "-" + Math.floor(Math.random() * 900 + 100),
+            src: publicUrl,
+            alt: item.alt || "Foto galeri"
+          });
+          markDirty();
+          await saveAllChanges(true);
+          renderProfileSection();
+          setDropStatus(galleryStatusEl, item.fileName ? ("Terunggah: " + item.fileName) : tr("cropSavedFrame", "Foto bingkai ditambahkan"), true);
+          showToast("Foto bingkai berhasil diunggah ke Supabase Storage dan ditambahkan ke galeri.");
+        }
+      }
+
+      if (cropSession.index + 1 < cropSession.queue.length) {
+        loadCropQueueItem(cropSession.index + 1);
+      } else {
+        closeCropDialog();
+      }
+    } finally {
+      if (cropApplyBtn) {
+        cropApplyBtn.disabled = false;
+        cropApplyBtn.textContent = prevBtnText || tr("cropApply", "Terapkan & Simpan Potongan");
+      }
     }
   }
 
@@ -1371,7 +1418,7 @@
       );
 
       siteConfig.translations = result.translations;
-      saveLocalChanges(true);
+      await saveAllChanges(true);
       renderTranslationsSection();
 
       var st = result.stats || { translatedCount: 0, fallbackCount: 0, skippedManualCount: 0 };
@@ -1401,14 +1448,12 @@
   }
 
   if (savePrimaryOnlyBtn) {
-    savePrimaryOnlyBtn.addEventListener("click", function () {
+    savePrimaryOnlyBtn.addEventListener("click", async function () {
       syncPrimaryAboutHelpFromInputs();
-      if (saveLocalChanges(true)) {
-        renderTranslationsSection();
-        if (translateProgressStatus) {
-          translateProgressStatus.textContent = "Teks utama Bahasa Indonesia tersimpan tanpa mengubah terjemahan bahasa lain.";
-        }
-        showToast("Teks utama Tentang & Bantuan tersimpan.");
+      await saveAllChanges(false, "Teks utama Tentang & Bantuan");
+      renderTranslationsSection();
+      if (translateProgressStatus) {
+        translateProgressStatus.textContent = "Teks utama Bahasa Indonesia tersimpan tanpa mengubah terjemahan bahasa lain.";
       }
     });
   }
@@ -1421,7 +1466,7 @@
   }
 
   if (saveOverrideBtn) {
-    saveOverrideBtn.addEventListener("click", function () {
+    saveOverrideBtn.addEventListener("click", async function () {
       var code = selectedOverrideLang || "en";
       siteConfig.translations = siteConfig.translations || {};
       var prev = siteConfig.translations[code] || {};
@@ -1435,10 +1480,8 @@
         manualHelp: true,
         updatedAt: new Date().toISOString()
       };
-      if (saveLocalChanges(true)) {
-        renderTranslationsSection();
-        showToast("Override manual untuk " + langLabelByCode(code) + " berhasil disimpan.");
-      }
+      await saveAllChanges(false, "Override manual " + langLabelByCode(code));
+      renderTranslationsSection();
     });
   }
 
@@ -2974,6 +3017,17 @@
     downloadTextFile(filename, JSON.stringify(data, null, 2) + "\n", "application/json;charset=utf-8");
   }
 
+  function buildCloudConfigPayload() {
+    siteConfig = S.normalizeSite(siteConfig);
+    return {
+      site: siteConfig,
+      folders: folders,
+      projects: projects,
+      localHtml: localHtmlMap,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
   function saveLocalChanges(silent) {
     siteConfig = S.normalizeSite(siteConfig);
     var okSite = S.saveSite(siteConfig);
@@ -2982,11 +3036,31 @@
     var okHtml = S.saveLocalHtmlMap(localHtmlMap);
     if (okSite && okProjects && okFolders && okHtml) {
       markSaved();
-      if (!silent) showToast("Semua perubahan tersimpan lokal di browser ini.");
+      if (!silent) showToast("Perubahan tersimpan ke cache lokal.");
       return true;
     }
-    showToast("Gagal menyimpan sebagian data (ukuran foto atau file HTML mungkin terlalu besar).");
+    showToast("Gagal menyimpan cache lokal browser.", true);
     return false;
+  }
+
+  async function saveAllChanges(silent, sectionLabel) {
+    var localOk = saveLocalChanges(true);
+    var label = sectionLabel || "Semua perubahan";
+    if (typeof S.saveCloudConfig === "function") {
+      var cloudRes = await S.saveCloudConfig(buildCloudConfigPayload());
+      if (cloudRes && cloudRes.ok) {
+        markSaved();
+        if (!silent) showToast(label + " berhasil disimpan ke Supabase & cache lokal.");
+        return true;
+      }
+      if (!silent) {
+        var errMsg = (cloudRes && cloudRes.error) ? (" (" + cloudRes.error + ")") : "";
+        showToast("Tersimpan lokal, namun gagal sinkron ke Supabase" + errMsg, true);
+      }
+      return false;
+    }
+    if (!silent && localOk) showToast(label + " tersimpan ke cache lokal.");
+    return localOk;
   }
 
   function renderExportTray() {
@@ -3045,13 +3119,26 @@
   }
 
   if (savePreviewBtn) {
-    savePreviewBtn.addEventListener("click", function () {
-      if (saveLocalChanges(true)) {
+    savePreviewBtn.addEventListener("click", async function () {
+      savePreviewBtn.disabled = true;
+      try {
+        await saveAllChanges(true);
         window.location.href = "index.html?autostart=1";
+      } finally {
+        savePreviewBtn.disabled = false;
       }
     });
   }
-  if (saveLocalBtn) saveLocalBtn.addEventListener("click", function () { saveLocalChanges(false); });
+  if (saveLocalBtn) {
+    saveLocalBtn.addEventListener("click", async function () {
+      saveLocalBtn.disabled = true;
+      try {
+        await saveAllChanges(false);
+      } finally {
+        saveLocalBtn.disabled = false;
+      }
+    });
+  }
   if (exportJsonBtn) exportJsonBtn.addEventListener("click", exportJsonBundle);
   if (exportBackupBundleBtn) {
     exportBackupBundleBtn.addEventListener("click", function () {
@@ -3177,66 +3264,18 @@
     });
   }
 
-  /* ---------- Bagian 6: Keamanan & PIN Admin ---------- */
+  /* ---------- Bagian 6: Autentikasi Supabase Auth ---------- */
 
-  function syncAdminPinStatusBadge() {
-    if (!pinStatusBadge || typeof S.isUsingDefaultAdminPin !== "function") return;
-    pinStatusBadge.textContent = S.isUsingDefaultAdminPin() ? "PIN Bawaan" : "PIN Kustom Aktif";
-  }
+  var adminBooted = false;
 
-  function setPinStatusMessage(msg, isError) {
-    if (!pinChangeStatus) return;
-    pinChangeStatus.textContent = msg || "";
-    pinChangeStatus.style.color = isError ? "var(--danger)" : "var(--text-2)";
-  }
-
-  if (changePinForm) {
-    changePinForm.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var cur = pinCurrentInput ? pinCurrentInput.value.trim() : "";
-      var next = pinNewInput ? pinNewInput.value.trim() : "";
-      var conf = pinConfirmInput ? pinConfirmInput.value.trim() : "";
-      if (!cur) {
-        setPinStatusMessage("Masukkan PIN saat ini terlebih dahulu.", true);
-        if (pinCurrentInput) pinCurrentInput.focus();
-        return;
-      }
-      if (!S.isValidAdminPinFormat(next)) {
-        setPinStatusMessage("PIN baru wajib terdiri dari 4 sampai 6 digit angka.", true);
-        if (pinNewInput) pinNewInput.focus();
-        return;
-      }
-      if (next !== conf) {
-        setPinStatusMessage("Konfirmasi PIN baru tidak cocok.", true);
-        if (pinConfirmInput) pinConfirmInput.focus();
-        return;
-      }
-      S.changeAdminPin(cur, next).then(function (res) {
-        if (!res || !res.ok) {
-          setPinStatusMessage((res && res.error) || "Gagal memperbarui PIN Admin.", true);
-          return;
-        }
-        changePinForm.reset();
-        syncAdminPinStatusBadge();
-        setPinStatusMessage("PIN Admin berhasil diperbarui dan disimpan sebagai hash SHA-256.", false);
-        showToast("PIN Admin berhasil diperbarui.");
-      });
-    });
-  }
-
-  if (pinResetDefaultBtn) {
-    pinResetDefaultBtn.addEventListener("click", function () {
-      S.resetAdminPinToDefault();
-      if (changePinForm) changePinForm.reset();
-      syncAdminPinStatusBadge();
-      setPinStatusMessage("PIN Admin dikembalikan ke bawaan (123456).", false);
-      showToast("PIN Admin direset ke bawaan.");
-    });
+  function syncAuthSessionUI(session) {
+    var email = session && session.user && session.user.email ? session.user.email : "-";
+    if (authEmailInput) authEmailInput.value = email;
+    if (authStatusBadge) authStatusBadge.textContent = session ? "Sesi Supabase Aktif" : "Belum Login";
   }
 
   function loadInitialData() {
     localHtmlMap = S.loadLocalHtmlMap();
-    syncAdminPinStatusBadge();
     return Promise.all([S.loadProjects(), S.loadFolders(), S.loadSite()]).then(function (res) {
       projects = res[0];
       folders = res[1];
@@ -3245,7 +3284,8 @@
     });
   }
 
-  function showAdminApp() {
+  function showAdminApp(session) {
+    syncAuthSessionUI(session);
     if (gateEl) gateEl.hidden = true;
     if (appEl) appEl.hidden = false;
     var savedTab = "general";
@@ -3255,58 +3295,103 @@
       savedTab = adminTabPanels[hashTab] ? hashTab : (adminTabPanels[sessTab] ? sessTab : "general");
     } catch (e) {}
     switchAdminTab(savedTab, false);
-    loadInitialData();
+    if (!adminBooted) {
+      adminBooted = true;
+      loadInitialData();
+    }
   }
 
-  function showAdminGate() {
+  function showAdminGate(errorMsg) {
+    syncAuthSessionUI(null);
     if (appEl) appEl.hidden = true;
     if (gateEl) gateEl.hidden = false;
-    if (gateError) gateError.hidden = true;
-    if (gatePin) {
-      gatePin.value = "";
-      gatePin.focus();
+    if (gateError) {
+      if (errorMsg) {
+        gateError.textContent = errorMsg;
+        gateError.hidden = false;
+      } else {
+        gateError.hidden = true;
+      }
     }
+    if (gatePassword) gatePassword.value = "";
+    if (gateEmail) gateEmail.focus();
   }
 
-  if (lockBtn) {
-    lockBtn.addEventListener("click", function () {
-      S.setAdminUnlocked(false);
-      showAdminGate();
-    });
+  async function handleAdminLogout() {
+    var sb = await (typeof S.waitForSupabase === "function" ? S.waitForSupabase() : Promise.resolve(window.AwanSupabase || null));
+    if (sb) {
+      await sb.signOut();
+    }
+    S.setAdminUnlocked(false);
+    adminBooted = false;
+    showAdminGate("");
+    showToast("Berhasil logout dari sesi admin.");
   }
+
+  if (lockBtn) lockBtn.addEventListener("click", handleAdminLogout);
+  if (securityLogoutBtn) securityLogoutBtn.addEventListener("click", handleAdminLogout);
 
   if (gateForm) {
-    gateForm.addEventListener("submit", function (ev) {
+    gateForm.addEventListener("submit", async function (ev) {
       ev.preventDefault();
-      var pinVal = gatePin ? gatePin.value.trim() : "";
-      S.verifyAdminPin(pinVal).then(function (ok) {
-        if (ok) {
+      var email = gateEmail ? gateEmail.value.trim() : "";
+      var password = gatePassword ? gatePassword.value : "";
+      if (!email || !password) {
+        showAdminGate("Masukkan email dan kata sandi admin terlebih dahulu.");
+        return;
+      }
+      var sb = await (typeof S.waitForSupabase === "function" ? S.waitForSupabase() : Promise.resolve(window.AwanSupabase || null));
+      if (!sb || !sb.isConfigured()) {
+        showAdminGate("Konfigurasi Supabase belum aktif. Periksa VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY.");
+        return;
+      }
+      if (gateSubmitBtn) {
+        gateSubmitBtn.disabled = true;
+        gateSubmitBtn.textContent = "Memverifikasi...";
+      }
+      if (gateError) gateError.hidden = true;
+      try {
+        var res = await sb.signInWithPassword(email, password);
+        if (res && res.ok && res.session) {
           S.setAdminUnlocked(true);
           if (gateError) gateError.hidden = true;
-          showAdminApp();
+          showAdminApp(res.session);
+          showToast("Login admin berhasil.");
         } else {
-          if (gateError) gateError.hidden = false;
-          if (gatePin) {
-            gatePin.value = "";
-            gatePin.focus();
-          }
+          showAdminGate((res && res.error) ? ("Login gagal: " + res.error) : "Email atau kata sandi tidak cocok.");
         }
-      });
+      } finally {
+        if (gateSubmitBtn) {
+          gateSubmitBtn.disabled = false;
+          gateSubmitBtn.textContent = "Masuk Admin";
+        }
+      }
     });
   }
 
-  window.addEventListener("pagehide", function () {
-    S.setAdminUnlocked(false);
-    showAdminGate();
-  });
-
-  window.addEventListener("pageshow", function (ev) {
-    if (ev && ev.persisted) {
-      S.setAdminUnlocked(false);
-      showAdminGate();
+  (async function bootstrapAdminAuth() {
+    var sb = await (typeof S.waitForSupabase === "function" ? S.waitForSupabase() : Promise.resolve(window.AwanSupabase || null));
+    if (!sb || !sb.isConfigured()) {
+      showAdminGate("Konfigurasi Supabase belum tersedia di lingkungan ini.");
+      return;
     }
-  });
-
-  S.setAdminUnlocked(false);
-  showAdminGate();
+    sb.onAuthStateChange(function (_event, session) {
+      if (session) {
+        S.setAdminUnlocked(true);
+        showAdminApp(session);
+      } else {
+        S.setAdminUnlocked(false);
+        adminBooted = false;
+        showAdminGate("");
+      }
+    });
+    var sessionRes = await sb.getSession();
+    if (sessionRes && sessionRes.ok && sessionRes.session) {
+      S.setAdminUnlocked(true);
+      showAdminApp(sessionRes.session);
+    } else {
+      S.setAdminUnlocked(false);
+      showAdminGate("");
+    }
+  })();
 })();

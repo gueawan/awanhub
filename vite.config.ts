@@ -239,7 +239,7 @@ export default defineConfig(() => {
               fs.cpSync(srcPath, destPath, {recursive: true, force: true});
             }
           }
-          const filesToCopy = ['admin.html', 'favicon.svg'];
+          const filesToCopy = ['favicon.svg'];
           for (const file of filesToCopy) {
             const srcFile = path.resolve(__dirname, file);
             const destFile = path.resolve(distDir, file);
@@ -250,6 +250,14 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          admin: path.resolve(__dirname, 'admin.html'),
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

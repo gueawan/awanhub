@@ -100,20 +100,24 @@
     </svg>
   </div>
 
-  <!-- Gerbang PIN Admin (selalu tampil di lapisan paling atas saat halaman dimuat) -->
+  <!-- Gerbang Login Admin Supabase Auth (Email & Kata Sandi) -->
   <section class="admin-gate" id="admin-gate" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title">
     <div class="admin-gate-card">
       <div class="admin-gate-icon" id="admin-gate-icon" aria-hidden="true"></div>
-      <h1 id="admin-gate-title">Akses Admin</h1>
-      <p class="admin-gate-desc">Masukkan PIN 4 sampai 6 digit untuk membuka Kelola AWAN Hub. Sesi akan terkunci otomatis setiap kali halaman dimuat ulang atau ditutup.</p>
+      <h1 id="admin-gate-title">Login Admin</h1>
+      <p class="admin-gate-desc">Masuk menggunakan akun Email dan Kata Sandi Supabase Auth untuk mengelola konten, galeri, serta konfigurasi global AWAN Hub.</p>
       <form id="admin-gate-form" novalidate>
         <div class="field">
-          <label for="admin-gate-pin">PIN Admin (4 sampai 6 digit angka)</label>
-          <input id="admin-gate-pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="Masukkan 4 sampai 6 digit PIN...">
+          <label for="admin-gate-email">Email Admin</label>
+          <input id="admin-gate-email" type="email" autocomplete="email" required placeholder="admin@domain.com">
         </div>
-        <p class="tool-error" id="admin-gate-error" role="alert" hidden>PIN tidak cocok. Coba lagi.</p>
+        <div class="field">
+          <label for="admin-gate-password">Kata Sandi</label>
+          <input id="admin-gate-password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi...">
+        </div>
+        <p class="tool-error" id="admin-gate-error" role="alert" hidden>Email atau kata sandi salah. Coba lagi.</p>
         <div class="btn-row">
-          <button type="submit" class="btn">Buka Panel Admin</button>
+          <button type="submit" class="btn" id="admin-gate-submit">Masuk Admin</button>
           <a class="btn btn-secondary" href="index.html">Kembali ke Hub</a>
         </div>
       </form>
@@ -132,9 +136,9 @@
           </span>
         </a>
         <div class="header-actions admin-topbar-actions">
-          <button type="button" class="btn btn-secondary btn-small" id="save-local-btn">Simpan Lokal</button>
-          <button type="button" class="btn btn-small" id="save-preview-btn">Terapkan &amp; Lihat Pratinjau</button>
-          <button type="button" class="btn btn-secondary btn-small" id="admin-lock-btn">Kunci Admin</button>
+          <button type="button" class="btn btn-secondary btn-small" id="save-local-btn">Simpan ke Supabase</button>
+          <button type="button" class="btn btn-small" id="save-preview-btn">Simpan &amp; Pratinjau</button>
+          <button type="button" class="btn btn-secondary btn-small" id="admin-lock-btn">Logout</button>
           <a class="admin-link" href="index.html?autostart=1">Kembali ke Hub</a>
         </div>
       </div>
@@ -153,7 +157,7 @@
             <span class="admin-nav-icon" data-nav-icon="user" aria-hidden="true"></span>
             <span class="admin-nav-copy">
               <strong>Umum &amp; Profil</strong>
-              <small>Avatar, galeri, teks, API, PIN</small>
+              <small>Avatar, galeri, teks, API, Auth</small>
             </span>
           </button>
 
@@ -410,37 +414,25 @@
             </div>
           </section>
 
-          <!-- Kartu Keamanan & PIN Admin -->
+          <!-- Kartu Sesi & Keamanan Supabase Auth -->
           <section class="admin-panel" aria-labelledby="section-security-title">
             <div class="admin-panel-head">
               <div>
-                <h3 id="section-security-title">Keamanan &amp; PIN Admin</h3>
-                <p class="admin-panel-sub">PIN Admin diverifikasi menggunakan hash SHA-256 yang tersimpan di penyimpanan browser ini.</p>
+                <h3 id="section-security-title">Sesi &amp; Keamanan Supabase Auth</h3>
+                <p class="admin-panel-sub">Akses admin diamankan menggunakan Supabase Auth (Email &amp; Kata Sandi) dan perubahan tersinkronisasi global ke tabel <code>site_config</code> serta bucket Storage <code>media</code>.</p>
               </div>
-              <span class="admin-count-pill" id="admin-pin-status-badge">PIN Bawaan</span>
+              <span class="admin-count-pill" id="admin-auth-status-badge">Terautentikasi</span>
             </div>
 
-            <form class="form-grid" id="admin-change-pin-form" novalidate>
-              <div class="field">
-                <label for="pin-current-input">PIN Saat Ini</label>
-                <input id="pin-current-input" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="Masukkan PIN aktif...">
-              </div>
-              <div class="field">
-                <label for="pin-new-input">PIN Baru (4 sampai 6 digit angka)</label>
-                <input id="pin-new-input" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="Contoh: 482910">
-              </div>
-              <div class="field">
-                <label for="pin-confirm-input">Konfirmasi PIN Baru</label>
-                <input id="pin-confirm-input" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="Ulangi PIN baru...">
-              </div>
+            <div class="form-grid">
               <div class="field full">
-                <p class="admin-panel-sub" id="pin-change-status" role="status" aria-live="polite"></p>
+                <label for="admin-auth-email">Akun Admin Aktif</label>
+                <input id="admin-auth-email" type="text" readonly value="-">
               </div>
               <div class="full btn-row">
-                <button type="submit" class="btn btn-small" id="pin-save-btn">Simpan PIN Baru</button>
-                <button type="button" class="btn btn-secondary btn-small" id="pin-reset-default-btn">Reset ke PIN Bawaan (123456)</button>
+                <button type="button" class="btn btn-secondary btn-small" id="admin-security-logout-btn">Logout dari Sesi Admin</button>
               </div>
-            </form>
+            </div>
           </section>
         </div>
 
@@ -921,8 +913,9 @@
 
   <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
 
-  <script src="scripts/store.js"></script>
-  <script src="scripts/photo-cropper-core.js"></script>
-  <script src="scripts/admin.js"></script>
+  <script type="module" src="/src/supabase-bridge.ts"></script>
+  <script src="scripts/store.js" defer></script>
+  <script src="scripts/photo-cropper-core.js" defer></script>
+  <script src="scripts/admin.js" defer></script>
 </body>
 </html>

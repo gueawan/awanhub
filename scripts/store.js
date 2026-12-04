@@ -35,7 +35,7 @@
       lockHint: "Tekan Enter atau klik Masuk",
       frequentTitle: "Sering dibuka",
       aboutTitle: "Tentang Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "Halo, aku Awan! Salam kenal. Aku suka ngedit video sama ngoding, makanya aku bikin web ini buat nyimpen berbagai hasil proyekku. Sekalian, di sini juga aku isi banyak tools praktis biar urusan editing dan kerjaan kreatif sehari-hari jadi jauh lebih gampang. Semua tools di sini kubikin gratis buat dipakai siapa aja, dan kalau mau lihat kode sumber proyek web ini, langsung mampir ke GitHub-ku aja. Kalau ada kendala atau saran, hubungi sosial mediaku ya!",
       helpTitle: "Bantuan",
       helpIntro: "Cara memakai hub ini:",
       helpItems: "Klik folder untuk melihat isinya, lalu klik aplikasi untuk membukanya.\nTombol launcher di shelf bawah membuka semua aplikasi dan kolom cari.\nAplikasi yang sering kamu buka muncul di strip Sering dibuka.\nAwan Method membuka Studio patch 1080p langsung di jendela ini.\nMode Admin tersembunyi untuk menambah folder, proyek, dan tool baru."
@@ -233,8 +233,8 @@
     return fb;
   }
 
-  var DEFAULT_ABOUT_BODY = "bagian ini diisi tentang dirimu sendiri";
-  var LEGACY_ABOUT_BIO_RX = /mahasiswa\s+semester\s+1\s+informatika|first-semester\s+computer\s+science|pelajar\s+semester\s+1\s+informatik|estudiante\s+de\s+primer\s+semestre\s+de\s+inform|컴퓨터공학\s*1학기|情報工学1学期|นักศึกษาวิทยาการคอมพิวเตอร์ปี\s*1|طالب\s+في\s+الفصل\s+الأول\s+لعلوم\s+الحاسوب|计算机专业大一学生/i;
+  var DEFAULT_ABOUT_BODY = "Halo, aku Awan! Salam kenal. Aku suka ngedit video sama ngoding, makanya aku bikin web ini buat nyimpen berbagai hasil proyekku. Sekalian, di sini juga aku isi banyak tools praktis biar urusan editing dan kerjaan kreatif sehari-hari jadi jauh lebih gampang. Semua tools di sini kubikin gratis buat dipakai siapa aja, dan kalau mau lihat kode sumber proyek web ini, langsung mampir ke GitHub-ku aja. Kalau ada kendala atau saran, hubungi sosial mediaku ya!";
+  var LEGACY_ABOUT_BIO_RX = /bagian\s+ini\s+diisi\s+tentang\s+dirimu\s+sendiri|mahasiswa\s+semester\s+1\s+informatika|first-semester\s+computer\s+science|pelajar\s+semester\s+1\s+informatik|estudiante\s+de\s+primer\s+semestre\s+de\s+inform|컴퓨터공학\s*1학기|情報工学1学期|นักศึกษาวิทยาการคอมพิวเตอร์ปี\s*1|طالب\s+في\s+الفصل\s+الأول\s+لعلوم\s+الحاسوب|计算机专业大一学生/i;
 
   function sanitizeAboutBody(raw, fallback) {
     var text = typeof raw === "string" ? raw.trim() : "";
@@ -985,8 +985,97 @@
     return null;
   }
 
+  /* ---------- Sinkronisasi Cloud Supabase (tabel site_config id='main') ---------- */
+
+  var remoteBundlePromise = null;
+
+  function waitForSupabase(timeoutMs) {
+    if (typeof window === "undefined") return Promise.resolve(null);
+    if (window.AwanSupabase) return Promise.resolve(window.AwanSupabase);
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = window.setTimeout(function () {
+        if (done) return;
+        done = true;
+        resolve(window.AwanSupabase || null);
+      }, Number(timeoutMs) > 0 ? Number(timeoutMs) : 1600);
+      function onReady() {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        resolve(window.AwanSupabase || null);
+      }
+      window.addEventListener("awan-supabase-ready", onReady, { once: true });
+    });
+  }
+
+  function parseRemoteBundleData(rawData) {
+    if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) return null;
+    var hasNested = Boolean(rawData.site || Array.isArray(rawData.folders) || Array.isArray(rawData.projects));
+    var siteObj = hasNested
+      ? (rawData.site ? normalizeSite(rawData.site) : null)
+      : ((rawData.texts || rawData.socials || rawData.avatar !== undefined || rawData.gallery) ? normalizeSite(rawData) : null);
+    var foldersArr = Array.isArray(rawData.folders) ? normalizeFolders(rawData.folders) : null;
+    var projectsArr = Array.isArray(rawData.projects) ? normalizeProjects(rawData.projects) : null;
+    var localHtmlObj = (rawData.localHtml && typeof rawData.localHtml === "object" && !Array.isArray(rawData.localHtml))
+      ? rawData.localHtml
+      : null;
+    return {
+      site: siteObj,
+      folders: foldersArr,
+      projects: projectsArr,
+      localHtml: localHtmlObj
+    };
+  }
+
+  function loadRemoteConfigBundle(forceRefresh) {
+    if (remoteBundlePromise && !forceRefresh) return remoteBundlePromise;
+    remoteBundlePromise = (async function () {
+      var sb = await waitForSupabase(1600);
+      if (!sb || !sb.isConfigured()) return null;
+      var res = await sb.fetchSiteConfig();
+      if (!res || !res.ok || !res.exists || !res.data) return null;
+      var parsed = parseRemoteBundleData(res.data);
+      if (!parsed) return null;
+      if (parsed.site) saveSite(parsed.site);
+      if (parsed.folders) saveFolders(parsed.folders);
+      if (parsed.projects) saveProjects(parsed.projects);
+      if (parsed.localHtml) saveLocalHtmlMap(parsed.localHtml);
+      return parsed;
+    })().catch(function () {
+      return null;
+    });
+    return remoteBundlePromise;
+  }
+
+  async function saveCloudConfig(bundle) {
+    var sb = await waitForSupabase(2000);
+    if (!sb || !sb.isConfigured()) {
+      return { ok: false, error: "Supabase belum dikonfigurasi." };
+    }
+    var payload = {
+      site: normalizeSite((bundle && bundle.site) || FALLBACK_SITE),
+      folders: Array.isArray(bundle && bundle.folders) ? normalizeFolders(bundle.folders) : [],
+      projects: Array.isArray(bundle && bundle.projects) ? normalizeProjects(bundle.projects) : [],
+      localHtml: (bundle && bundle.localHtml && typeof bundle.localHtml === "object") ? bundle.localHtml : {},
+      updatedAt: new Date().toISOString()
+    };
+    var res = await sb.upsertSiteConfig(payload);
+    if (res && res.ok) {
+      remoteBundlePromise = Promise.resolve({
+        site: payload.site,
+        folders: payload.folders,
+        projects: payload.projects,
+        localHtml: payload.localHtml
+      });
+    }
+    return res || { ok: false, error: "Gagal menyimpan ke Supabase." };
+  }
+
   async function loadProjects() {
     fallbackStatus.projects = false;
+    var remote = await loadRemoteConfigBundle(false);
+    if (remote && remote.projects && remote.projects.length) return remote.projects;
     var saved = readSaved(DATA_KEY, normalizeProjects);
     if (saved) return saved;
     try {
@@ -1002,6 +1091,8 @@
 
   async function loadFolders() {
     fallbackStatus.folders = false;
+    var remote = await loadRemoteConfigBundle(false);
+    if (remote && remote.folders && remote.folders.length) return remote.folders;
     var saved = readSaved(TOOLS_KEY, normalizeFolders);
     if (saved) return saved;
     var sources = ["data/folders.json", "data/tools.json"];
@@ -1035,6 +1126,8 @@
   async function loadSite() {
     fallbackStatus.site = false;
     migrateLegacyAboutStorage();
+    var remote = await loadRemoteConfigBundle(false);
+    if (remote && remote.site) return remote.site;
     var saved = readSaved(SITE_KEY, normalizeSite);
     if (saved) return saved;
     var sources = ["data/profile.json", "data/site.json"];
@@ -1230,7 +1323,7 @@
       folderVideoTools: "Video/Foto Tools", folderVideoToolsDesc: "Olah video dan foto langsung di browser",
       folderToolsLain: "Tools Lain", folderToolsLainDesc: "Alight Motion, utilitas dokumen, dan tools kuliah",
       aboutTitle: "Tentang Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "Halo, aku Awan! Salam kenal. Aku suka ngedit video sama ngoding, makanya aku bikin web ini buat nyimpen berbagai hasil proyekku. Sekalian, di sini juga aku isi banyak tools praktis biar urusan editing dan kerjaan kreatif sehari-hari jadi jauh lebih gampang. Semua tools di sini kubikin gratis buat dipakai siapa aja, dan kalau mau lihat kode sumber proyek web ini, langsung mampir ke GitHub-ku aja. Kalau ada kendala atau saran, hubungi sosial mediaku ya!",
       help: "Bantuan", helpIntro: "Cara memakai hub ini:",
       helpFolders: "Klik folder untuk melihat isinya, lalu klik aplikasi untuk membukanya.",
       helpLauncher: "Tombol launcher di shelf bawah membuka semua aplikasi dan kolom cari.",
@@ -1284,7 +1377,7 @@
       folderVideoTools: "Video/Photo Tools", folderVideoToolsDesc: "Edit videos and photos right in the browser",
       folderToolsLain: "Other Tools", folderToolsLainDesc: "Alight Motion, document utilities, and study tools",
       aboutTitle: "About Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "Hi, I am Awan! Nice to meet you. I love video editing and coding, which is why I built this website to collect my various projects. Along the way, I also packed it with practical tools to make daily editing and creative work much easier. Every tool here is completely free for anyone to use, and if you want to check out the source code of this web project, feel free to visit my GitHub. If you run into any issues or have suggestions, reach out on my social media!",
       help: "Help", helpIntro: "How to use this hub:",
       helpFolders: "Tap a folder to see what is inside, then tap an app to open it.",
       helpLauncher: "The launcher button on the bottom shelf opens all apps and search.",
@@ -1338,7 +1431,7 @@
       folderVideoTools: "Piranti Video/Foto", folderVideoToolsDesc: "Olah video lan foto langsung ing browser",
       folderToolsLain: "Piranti Liyane", folderToolsLainDesc: "Alight Motion, piranti dokumen, lan piranti kuliah",
       aboutTitle: "Babagan Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "Halo, aku Awan! Salam kenal. Aku seneng ngedit video karo ngoding, mulane aku gawe web iki kanggo nyimpen maneka warna asil proyekku. Sisan, ing kene uga dakisi akeh tools praktis supaya urusan editing lan gawean kreatif saben dina dadi luwih gampang. Kabeh tools ing kene dakgawe gratis kanggo sapa wae, lan yen pengin ndeleng kode sumber proyek web iki, langsung mampir menyang GitHub-ku wae. Yen ana kendala utawa saran, hubungi sosial mediaku ya!",
       help: "Pitulung", helpIntro: "Cara nganggo hub iki:",
       helpFolders: "Klik folder kanggo ndeleng isine, banjur klik aplikasi kanggo mbukak.",
       helpLauncher: "Tombol peluncur ing ngisor mbukak kabeh aplikasi lan kothak goleki.",
@@ -1392,7 +1485,7 @@
       folderVideoTools: "Parabot Video/Poto", folderVideoToolsDesc: "Olah video sareng poto langsung dina browser",
       folderToolsLain: "Parabot Sejenna", folderToolsLainDesc: "Alight Motion, parabot dokumen, sareng parabot kuliah",
       aboutTitle: "Ngeunaan Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "Halo, abdi Awan! Salam kenal. Abdi resep ngedit video sareng ngoding, ku kituna abdi ngadamel web ieu kanggo nyimpen rupa-rupa hasil proyek abdi. Sakalian, di dieu oge dieusi seueur tools praktis supados urusan editing sareng padamelan kreatif sapopoe janten langkung gampang. Sadaya tools di dieu didamel gratis kanggo dianggo ku saha wae, sareng upami hoyong ningali kode sumber proyek web ieu, mangga langsung mampir ka GitHub abdi. Upami aya kendala atanapi saran, hubungi sosial media abdi nya!",
       help: "Bantuan", helpIntro: "Cara nganggo hub ieu:",
       helpFolders: "Klik folder kanggo ningali eusina, teras klik aplikasi kanggo muka.",
       helpLauncher: "Tombol peluncur di handap muka sadaya aplikasi sareng kotak pilarian.",
@@ -1446,7 +1539,7 @@
       folderVideoTools: "동영상/사진 도구", folderVideoToolsDesc: "브라우저에서 바로 동영상과 사진을 편집",
       folderToolsLain: "기타 도구", folderToolsLainDesc: "Alight Motion, 문서 유틸리티 및 학습 도구",
       aboutTitle: "Awan 소개",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "안녕하세요, 저는 Awan입니다! 반가워요. 영상 편집과 코딩을 좋아해서 제가 만든 여러 프로젝트를 모아두려고 이 웹사이트를 만들었습니다. 더불어 일상적인 편집과 크리에이티브 작업을 훨씬 편하게 해줄 실용적인 도구들도 함께 채워 넣었어요. 이곳의 모든 도구는 누구나 무료로 사용할 수 있으며, 이 웹 프로젝트의 소스 코드가 궁금하다면 제 GitHub에 들러 주세요. 문제가 있거나 제안할 내용이 있다면 제 소셜 미디어로 연락해 주세요!",
       help: "도움말", helpIntro: "이 허브 사용 방법:",
       helpFolders: "폴더를 클릭해 내부 앱을 확인하고, 앱을 클릭해 바로 여세요.",
       helpLauncher: "하단 독의 런처 버튼으로 모든 앱과 검색창을 열 수 있습니다.",
@@ -1500,7 +1593,7 @@
       folderVideoTools: "動画・写真ツール", folderVideoToolsDesc: "ブラウザ上で直接動画と写真を編集",
       folderToolsLain: "その他のツール", folderToolsLainDesc: "Alight Motion、ドキュメント処理、学習ツール",
       aboutTitle: "Awanについて",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "こんにちは、Awanです！はじめまして。動画編集とプログラミングが好きで、自分のさまざまなプロジェクトをまとめて保存するためにこのウェブサイトを作りました。あわせて、日々の編集やクリエイティブ作業をもっと手軽にする実用的なツールもたくさん詰め込んでいます。ここにあるツールはすべて誰でも無料で使えますし、このウェブプロジェクトのソースコードを見たい方はぜひ僕のGitHubをのぞいてみてください。不具合や提案があれば、SNSから気軽に連絡してくださいね！",
       help: "ヘルプ", helpIntro: "このハブの使い方:",
       helpFolders: "フォルダをクリックして中身を表示し、アプリをクリックして開きます。",
       helpLauncher: "下部シェルフのランチャーボタンから全アプリ一覧と検索を開けます。",
@@ -1554,7 +1647,7 @@
       folderVideoTools: "เครื่องมือวิดีโอ/รูปภาพ", folderVideoToolsDesc: "จัดการวิดีโอและรูปภาพบนเบราว์เซอร์โดยตรง",
       folderToolsLain: "เครื่องมืออื่นๆ", folderToolsLainDesc: "Alight Motion ยูทิลิตี้เอกสาร และเครื่องมือการเรียน",
       aboutTitle: "เกี่ยวกับ Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "สวัสดี เราชื่อ Awan! ยินดีที่ได้รู้จัก เราชอบตัดต่อวิดีโอกับเขียนโค้ด เลยสร้างเว็บนี้ขึ้นมาเพื่อเก็บรวมผลงานโปรเจกต์ต่าง ๆ ของเรา พร้อมทั้งใส่เครื่องมือที่ใช้งานได้จริงไว้มากมาย เพื่อให้งานตัดต่อและงานสร้างสรรค์ในแต่ละวันง่ายขึ้นมาก เครื่องมือทั้งหมดที่นี่ทำไว้ให้ทุกคนใช้ฟรี และถ้าอยากดูซอร์สโค้ดของโปรเจกต์เว็บนี้ แวะไปดูที่ GitHub ของเราได้เลย หากพบปัญหาหรือมีข้อเสนอแนะ ติดต่อมาทางโซเชียลมีเดียของเราได้นะ!",
       help: "ช่วยเหลือ", helpIntro: "วิธีใช้งานฮับนี้:",
       helpFolders: "คลิกที่โฟลเดอร์เพื่อดูแอปภายใน แล้วคลิกแอปเพื่อเปิดใช้งาน",
       helpLauncher: "ปุ่มตัวเปิดด้านล่างใช้ดูแอปทั้งหมดและค้นหาได้อย่างรวดเร็ว",
@@ -1608,7 +1701,7 @@
       folderVideoTools: "أدوات الفيديو والصور", folderVideoToolsDesc: "تعديل الفيديو والصور مباشرة في المتصفح",
       folderToolsLain: "أدوات أخرى", folderToolsLainDesc: "Alight Motion وأدوات المستندات والدراسة",
       aboutTitle: "حول Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "مرحبا، أنا Awan! تشرفت بمعرفتك. أحب مونتاج الفيديو والبرمجة، ولذلك أنشأت هذا الموقع لحفظ مختلف مشاريعي. وإلى جانب ذلك، أضفت هنا العديد من الأدوات العملية لجعل أعمال المونتاج والإبداع اليومية أسهل بكثير. جميع الأدوات هنا مجانية تماما لاستخدام أي شخص، وإذا أردت الاطلاع على الكود المصدري لهذا المشروع، تفضل بزيارة حسابي على GitHub. وإذا واجهت أي مشكلة أو كان لديك اقتراح، تواصل معي عبر حساباتي على وسائل التواصل الاجتماعي!",
       help: "مساعدة", helpIntro: "كيفية استخدام هذا المركز:",
       helpFolders: "انقر على أي مجلد لعرض محتوياته، ثم انقر على التطبيق لفتحه.",
       helpLauncher: "زر المشغّل في الشريط السفلي يفتح جميع التطبيقات وشريط البحث.",
@@ -1662,7 +1755,7 @@
       folderVideoTools: "视频/照片工具", folderVideoToolsDesc: "直接在浏览器中处理视频和图片",
       folderToolsLain: "其他工具", folderToolsLainDesc: "Alight Motion、文档实用程序和学习工具",
       aboutTitle: "关于 Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "你好，我是 Awan！很高兴认识你。我喜欢剪辑视频和写代码，所以做了这个网站来存放我的各种项目作品。同时，我也在这里放了很多实用工具，让日常剪辑和创意工作变得轻松许多。这里的所有工具都免费向所有人开放使用，如果你想查看这个网页项目的源代码，欢迎直接访问我的 GitHub。如果遇到问题或有建议，欢迎通过我的社交媒体联系我！",
       help: "帮助", helpIntro: "如何使用此中心:",
       helpFolders: "点击文件夹查看其中的应用，再点击应用即可打开。",
       helpLauncher: "底部栏的启动器按钮可查看所有应用并进行快速搜索。",
@@ -1716,7 +1809,7 @@
       folderVideoTools: "Herramientas de Video/Foto", folderVideoToolsDesc: "Edita videos y fotos directo en el navegador",
       folderToolsLain: "Otras Herramientas", folderToolsLainDesc: "Alight Motion, utilidades de documentos y herramientas de estudio",
       aboutTitle: "Acerca de Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "Hola, soy Awan! Mucho gusto. Me encanta editar videos y programar, por eso cree esta web para guardar mis distintos proyectos. De paso, tambien la llene de herramientas practicas para que la edicion y el trabajo creativo diario sean mucho mas faciles. Todas las herramientas aqui son gratis para cualquiera, y si quieres ver el codigo fuente de este proyecto web, pasate por mi GitHub. Si tienes algun problema o sugerencia, escribeme por mis redes sociales!",
       help: "Ayuda", helpIntro: "Cómo usar este hub:",
       helpFolders: "Haz clic en una carpeta para ver su contenido y luego abre la app.",
       helpLauncher: "El botón del lanzador en la barra inferior abre todas las apps y el buscador.",
@@ -1770,7 +1863,7 @@
       folderVideoTools: "Alatan Video/Foto", folderVideoToolsDesc: "Sunting video dan foto terus dalam pelayar",
       folderToolsLain: "Alatan Lain", folderToolsLainDesc: "Alight Motion, utiliti dokumen dan alatan pengajian",
       aboutTitle: "Tentang Awan",
-      aboutBody: "bagian ini diisi tentang dirimu sendiri",
+      aboutBody: "Halo, saya Awan! Salam perkenalan. Saya suka menyunting video dan menulis kod, sebab itu saya bina laman web ini untuk menyimpan pelbagai hasil projek saya. Sekali gus, di sini juga saya isi banyak alatan praktikal supaya urusan suntingan dan kerja kreatif harian jadi jauh lebih mudah. Semua alatan di sini dibina percuma untuk digunakan sesiapa sahaja, dan jika mahu lihat kod sumber projek web ini, terus singgah ke GitHub saya. Jika ada masalah atau cadangan, hubungi media sosial saya ya!",
       help: "Bantuan", helpIntro: "Cara menggunakan hab ini:",
       helpFolders: "Klik folder untuk melihat kandungannya, kemudian klik aplikasi untuk membukanya.",
       helpLauncher: "Butang pelancar di bar bawah membuka semua aplikasi dan kotak carian.",
@@ -2638,6 +2731,7 @@
     CATEGORIES: CATEGORIES, STATUSES: STATUSES,
     FALLBACK_PROJECTS: FALLBACK_PROJECTS, FALLBACK_FOLDERS: FALLBACK_FOLDERS, FALLBACK_SITE: FALLBACK_SITE,
     loadProjects: loadProjects, loadFolders: loadFolders, loadSite: loadSite, usedFallback: usedFallback,
+    waitForSupabase: waitForSupabase, loadRemoteConfigBundle: loadRemoteConfigBundle, saveCloudConfig: saveCloudConfig,
     saveProjects: saveProjects, saveFolders: saveFolders, saveSite: saveSite,
     normalizeProjects: normalizeProjects, normalizeFolders: normalizeFolders, normalizeSite: normalizeSite,
     clearSavedProjects: clearSavedProjects, clearSavedFolders: clearSavedFolders, clearSavedSite: clearSavedSite,
