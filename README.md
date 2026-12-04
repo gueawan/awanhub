@@ -4,9 +4,9 @@
 
 # AWAN Hub
 
-All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing.
+All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing and Supabase cloud sync.
 
-[![Version](https://img.shields.io/badge/version-1.0.5-22c55e)](./package.json)
+[![Version](https://img.shields.io/badge/version-1.5.5-22c55e)](./package.json)
 [![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awanhub.vercel.app/)
 [![Category](https://img.shields.io/badge/category-Web%20App-2563eb)](#english)
 [![License](https://img.shields.io/badge/License-CC%20BY%204.0-64748b)](./LICENSE)
@@ -21,7 +21,26 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 ### Overview
 
-**AWAN Hub** delivers a browser-based desktop interface inspired by **Google Book OS / ChromeOS**, complete with a floating dock, interactive widgets, clean app folders, and floating application windows (supporting **Material 3 Expressive** and **Neo-Brutalism** themes, a minimalist lock screen, a batik clock widget, and a hidden Admin panel) alongside 17 ready-to-use creative browser utilities. The core application and every built-in tool are crafted with pure **Vanilla HTML, CSS, and JavaScript** without heavy UI frameworks, supported by **Vite**, **Tailwind CSS v4**, and **Vercel Serverless Functions**, while heavy media processing runs locally on the client without loading external font or script CDNs.
+**AWAN Hub** delivers a browser-based desktop interface inspired by **Google Book OS / ChromeOS**, complete with a floating dock, interactive widgets, clean app folders, and floating application windows (supporting **Material 3 Expressive** and **Neo-Brutalism** themes, a minimalist lock screen, a batik clock widget, and an authenticated Admin CMS panel) alongside 17 ready-to-use creative browser utilities. The core application and every built-in tool are crafted with pure **Vanilla HTML, CSS, and JavaScript**, bundled with **Vite 8**, synced globally through **Supabase (PostgreSQL, Auth, Storage)**, and deployed on **Vercel** with Serverless Functions, while heavy media processing runs locally on the client without loading external font or script CDNs.
+
+### Changelog & Performance Optimizations (v1.5.5)
+
+- **60fps Rendering & Zero Heavy Repaints**: Removed GPU-intensive `backdrop-filter: blur` and global `* { transition: all ... }` / mass `box-shadow`, `border-radius`, and color transitions that caused frame drops during theme switching. Interactive hover/press feedback is limited strictly to lightweight GPU-composited properties (`transform`, `opacity`).
+- **Crisp, High-Readability Floating Surfaces**: Updated the floating dock (`.shelf`), sticky header, and modal/folder popup containers (`.sheet`, `.launcher-panel`, `.dialog`, `.method-window`) to near-solid surfaces (`rgba(255, 255, 255, 0.96–0.98)` in Light Mode, `rgba(28, 25, 32, 0.96–0.98)` in Dark Mode) with a rich `rgba(0, 0, 0, 0.65)` modal backdrop so text never clashes with background cards.
+- **View Transitions API (Telegram-Style Circular Reveal & Theme Morphing)**:
+  - **Dark/Light Mode Circular Reveal**: Uses `document.startViewTransition` with click-origin coordinates (`event.clientX`, `event.clientY`) and `Math.hypot` corner distance to animate `::view-transition-new(root)` via `clip-path: circle(...)` (`550ms cubic-bezier(0.22, 1, 0.36, 1)`), with default View Transition animations disabled (`animation: none; mix-blend-mode: normal`) for flicker-free expansion and safe fallback when unsupported or under `prefers-reduced-motion`.
+  - **Live Celestial Sunrise & Sunset**: Keeps explicit `transform` (`750ms`) and `opacity` (`600ms`) transitions on the sun, moon, clouds, and stars so the day/night sky animation continues moving smoothly without mass card repaints.
+  - **Material 3 <-> Neo-Brutalism Morphing**: Smooth `420ms` View Transition when switching design systems or color palettes.
+- **Cinematic Lock Screen Choreography**: Refined the lock screen unlock exit to `800ms cubic-bezier(0.22, 1, 0.36, 1)` combining fade-out, `translateY(-24px)`, and `scale(1.03)`, paired with staggered reveals for desktop widgets, app folders, and the bottom dock.
+- **Supabase Cloud CMS Migration**: Moved Admin authentication to **Supabase Auth**, site/profile/folder/tool configuration sync to PostgreSQL (`site_config`), and avatar/gallery photo uploads to **Supabase Storage** (`media` bucket).
+
+### Tech Stack
+
+- **Frontend Core**: Pure **Vanilla HTML, CSS, and JavaScript** (Material 3 Expressive & Neo-Brutalism themes, View Transitions API, HTML5 Canvas 2D, WebCodecs)
+- **Bundler & Dev Tooling**: **Vite 8**, **Tailwind CSS v4**, TypeScript (`src/supabase-bridge.ts`, plus local `/api/*` middleware in `vite.config.ts`)
+- **Cloud Database, Auth & Storage**: **Supabase** (`@supabase/supabase-js` for PostgreSQL `site_config`, Email/Password Auth, and `media` public bucket)
+- **Hosting & Serverless API**: **Vercel** (COOP/COEP headers, immutable `/assets/vendor/*` cache, and Serverless Functions in `api/`)
+- **Local AI & Media Engines**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), Local FFmpeg WASM (`assets/vendor/ffmpeg/`)
 
 ### Features (`tools/` & `data/`)
 
@@ -57,12 +76,116 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 - **11 Languages + Auto Mode**: Supports Indonesian (`id`), English (`en`), Javanese (`jv`), Sundanese (`su`), Korean (`ko`), Japanese (`ja`), Thai (`th`), Arabic (`ar`), Chinese (`zh`), Spanish (`es`), and Malay (`ms`), with real-time synchronization between the main hub (`scripts/store.js`) and all tool pages (`scripts/tools-i18n.js`).
 - **Zero External CDNs**: All vendor libraries are self-hosted inside `assets/vendor/` with immutable browser caching in `vercel.json`. Optional AI model weights are fetched on demand from `https://raw.githubusercontent.com/gueawan/ai-models/main/`.
 
-### Tech Stack
+### Supabase Setup & Usage Guide
 
-- **Core Architecture & Frontend**: Pure **Vanilla HTML, CSS, and JavaScript** with no heavy UI frameworks (Material 3 Expressive & Neo-Brutalism themes, HTML5 Canvas 2D, WebCodecs)
-- **Build, Styling & Dev Server**: **Vite 8**, **Tailwind CSS v4**, TypeScript (with built-in local `/api/*` middleware in `vite.config.ts` so every API endpoint works directly during `npm run dev`)
-- **Local AI & Media Engines**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), Local FFmpeg WASM (`assets/vendor/ffmpeg/`)
-- **Serverless Backend**: **Vercel Serverless Functions** (`api/universal-resolve.js`, `api/tiktok-resolve.js`, `api/tiktok-fps.js`, `api/photobooth-pair.js`)
+#### 1. Create a Supabase Project
+1. Sign in at [supabase.com](https://supabase.com) and create a new project.
+2. Open **Project Settings -> Data API / API Keys** and note your **Project URL** (`VITE_SUPABASE_URL`) and **Publishable / Anon Key** (`VITE_SUPABASE_ANON_KEY`).
+
+#### 2. Create the `site_config` Table, RLS Policies, and `GRANT` Rules
+Open **SQL Editor** in your Supabase dashboard and run:
+
+```sql
+-- 1. Create site_config table
+create table if not exists public.site_config (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 2. Enable Row Level Security (RLS)
+alter table public.site_config enable row level security;
+
+-- 3. Explicit schema and table GRANT permissions for anon & authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select on table public.site_config to anon, authenticated;
+grant insert, update, delete on table public.site_config to authenticated;
+
+-- 4. RLS Policies: public read, authenticated admin write
+drop policy if exists "Public can read site_config" on public.site_config;
+create policy "Public can read site_config"
+  on public.site_config
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Authenticated can insert site_config" on public.site_config;
+create policy "Authenticated can insert site_config"
+  on public.site_config
+  for insert
+  to authenticated
+  with check (id = 'main');
+
+drop policy if exists "Authenticated can update site_config" on public.site_config;
+create policy "Authenticated can update site_config"
+  on public.site_config
+  for update
+  to authenticated
+  using (id = 'main')
+  with check (id = 'main');
+
+drop policy if exists "Authenticated can delete site_config" on public.site_config;
+create policy "Authenticated can delete site_config"
+  on public.site_config
+  for delete
+  to authenticated
+  using (id = 'main');
+```
+
+#### 3. Create the `media` Storage Bucket & Policies
+1. In Supabase Dashboard, go to **Storage -> New bucket**.
+2. Name the bucket **`media`** and enable **Public bucket** so uploaded avatars and gallery photos can be served via public URLs.
+3. Run the following SQL in **SQL Editor** to allow public image viewing and authenticated admin uploads:
+
+```sql
+drop policy if exists "Public can view media bucket" on storage.objects;
+create policy "Public can view media bucket"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (bucket_id = 'media');
+
+drop policy if exists "Authenticated can upload to media bucket" on storage.objects;
+create policy "Authenticated can upload to media bucket"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (bucket_id = 'media');
+
+drop policy if exists "Authenticated can update media bucket" on storage.objects;
+create policy "Authenticated can update media bucket"
+  on storage.objects
+  for update
+  to authenticated
+  using (bucket_id = 'media')
+  with check (bucket_id = 'media');
+
+drop policy if exists "Authenticated can delete media bucket" on storage.objects;
+create policy "Authenticated can delete media bucket"
+  on storage.objects
+  for delete
+  to authenticated
+  using (bucket_id = 'media');
+```
+
+#### 4. Create an Admin Account in Supabase Auth
+1. Go to **Authentication -> Users -> Add user -> Create new user**.
+2. Enter the admin **Email** and strong **Password**, check **Auto Confirm User**, and save.
+3. Optional: disable public signups under **Authentication -> Sign In / Providers** so only manually created admin accounts exist.
+
+#### 5. Configure Environment Variables (Local & Vercel)
+- **Local Development**: Copy `.env.example` to `.env.local` (ignored by Git) and fill in:
+  ```env
+  VITE_SUPABASE_URL="https://YOUR_PROJECT.supabase.co"
+  VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  ```
+- **Vercel Deployment**: Open **Project Settings -> Environment Variables** and add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` with type **Config** (non-sensitive public build-time variable, required by Vite `import.meta.env.VITE_*` bundling). Redeploy after adding or changing variables.
+
+#### 6. Managing Content & Uploading Images in the Admin Panel
+1. Open `/admin.html` and sign in using your Supabase Auth email and password.
+2. Upload your lock screen avatar (with built-in crop/zoom editor) or add gallery photos; files upload directly to the Supabase Storage `media` bucket and store their `publicUrl`.
+3. Edit folders, tools, projects, social links, and site texts (`About Awan` + 10-language translations).
+4. Click **Save** to upsert the entire configuration into `site_config` (`id = 'main'`) and update the local browser cache so all visitors receive the latest content automatically.
 
 ### Project Structure
 
@@ -79,52 +202,45 @@ awan-hub/
 |       |-- ffmpeg/           # Local FFmpeg WASM core & client wrapper
 |       |-- upscale/          # TensorFlow.js & GPU upscaler enhancer modules
 |       `-- tiktok-method/    # Offline 1080p60 TikTok patcher engine modules
-|-- data/                     # Default JSON configuration & app datasets
-|   |-- profile.json          # Profile bio, socials, and default UI text
-|   |-- site.json             # Site metadata, text settings, and API endpoints
+|-- data/                     # Fallback JSON configuration & default app datasets
+|   |-- profile.json          # Default bio, socials, and UI profile text
+|   |-- site.json             # Default site metadata, multilingual text, and API endpoints
 |   |-- tools.json            # Folder & utility catalog definitions
 |   |-- folders.json          # Desktop folder definitions
 |   `-- projects.json         # Highlighted project catalog
-|-- scripts/                  # Core Vanilla JS modules (state, desktop UI, i18n, tool engines)
-|-- styles/                   # Main stylesheet (main.css) inspired by Google Book OS / ChromeOS
+|-- src/                      # TypeScript bridge modules bundled by Vite
+|   `-- supabase-bridge.ts    # Supabase Auth, site_config sync, and media Storage uploader
+|-- scripts/                  # Core Vanilla JS modules (state, desktop UI, admin CMS, i18n, tool engines)
+|-- styles/                   # Main stylesheet (main.css) with Material 3, Neo-Brutalism & View Transitions
 |-- tools/                    # Standalone HTML pages for each creative & editing utility
 |-- index.html                # Main AWAN Hub desktop & lock screen entry page
-|-- admin.html                # Hidden admin panel for managing content, folders & settings
-|-- vite.config.ts            # Vite bundler config & local /api/* dev server middleware
+|-- admin.html                # Supabase-authenticated Admin CMS panel
+|-- vite.config.ts            # Vite 8 bundler config & local /api/* dev server middleware
 |-- vercel.json               # Vercel COOP/COEP headers & /assets/vendor/* caching rules
-|-- package.json              # Project metadata (v1.0.5), scripts, and dependencies
+|-- package.json              # Project metadata (v1.5.5), scripts, overrides, and dependencies
+|-- .env.example              # Environment variable template (Supabase, APP_URL, GEMINI_API_KEY)
 |-- LICENSE                   # CC BY 4.0 International legal text
 `-- README.md                 # Bilingual project documentation (English & Bahasa Indonesia)
 ```
 
-### Running Locally
+### Running Locally & Deploying to Vercel
 
 1. **Install dependencies** (Node.js 20+ required):
    ```bash
-   npm install --legacy-peer-deps
+   npm install
    ```
-2. **Optional environment setup**: Copy `.env.example` to `.env.local` and fill in any needed keys (such as `APP_URL` or `GEMINI_API_KEY`).
+2. **Environment setup**: Copy `.env.example` to `.env.local` and enter your `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 3. **Start the development server**:
    ```bash
    npm run dev
    ```
-   Vite starts on `http://localhost:3000` (or `3001` if `3000` is in use), with all `/api/*` routes executed directly by the Vite middleware.
-4. **Build for production**:
+   Vite runs on `http://localhost:3000` with all `/api/*` endpoints served directly via the local middleware in `vite.config.ts`.
+4. **Lint & build for production**:
    ```bash
+   npm run lint
    npm run build
    ```
-
-### Deploying to Vercel
-
-`vercel.json` is preconfigured with `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: credentialless` (for multithreaded FFmpeg WASM and ONNX Runtime), and `Cache-Control` for `/assets/vendor/*`.
-
-1. Push the repository to GitHub and import it in **Vercel**.
-2. Use the following project settings:
-   - **Install Command**: `npm install --legacy-peer-deps`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-3. Configure Environment Variables in Vercel based on `.env.example` (`GEMINI_API_KEY`, `APP_URL`, and optional comma-separated `COBALT_INSTANCES`).
-4. Click **Deploy** (or run `npx vercel --prod`).
+5. **Deploy to Vercel**: Import your GitHub repository in Vercel (Build Command: `npm run build`, Output Directory: `dist`), configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as **Config** environment variables, and click **Deploy**.
 
 ### Usage Rules & License (CC BY 4.0)
 
@@ -143,7 +259,26 @@ awan-hub/
 
 ### Ringkasan
 
-**AWAN Hub** menghadirkan antarmuka desktop berbasis browser yang terinspirasi dari desain **Google Book OS / ChromeOS** dengan tampilan dock mengambang, widget interaktif, folder aplikasi yang rapi, dan jendela aplikasi (mendukung tema **Material 3 Expressive** dan **Neo-Brutalism**, layar kunci minimalis, widget jam bermotif batik, serta panel Admin tersembunyi) bersama 17 utilitas kreatif siap pakai langsung di browser. Arsitektur inti aplikasi dan seluruh alat di dalamnya dibangun menggunakan **Vanilla HTML, CSS, dan JavaScript** murni tanpa framework UI berat, dengan dukungan **Vite**, **Tailwind CSS v4**, serta **Vercel Serverless Functions**, sementara pemrosesan media berat berjalan secara lokal di sisi klien tanpa memuat skrip atau font dari CDN eksternal.
+**AWAN Hub** menghadirkan antarmuka desktop berbasis browser yang terinspirasi dari **Google Book OS / ChromeOS**, lengkap dengan floating dock, widget interaktif, folder aplikasi yang rapi, dan jendela aplikasi mengambang (mendukung gaya desain **Material 3 Expressive** dan **Neo-Brutalism**, layar kunci minimalis, widget jam bermotif batik, serta panel Admin CMS terautentikasi) bersama 17 utilitas kreatif siap pakai langsung di browser. Inti aplikasi dan seluruh utilitas dibangun dengan **Vanilla HTML, CSS, dan JavaScript**, di-bundle memakai **Vite 8**, disinkronkan secara cloud melalui **Supabase (PostgreSQL, Auth, Storage)**, dan di-deploy di **Vercel** dengan Serverless Functions, sementara pemrosesan media berat tetap berjalan lokal di sisi klien tanpa CDN eksternal.
+
+### Changelog & Optimasi Performa (v1.5.5)
+
+- **Performa 60fps & Bebas Repaint Berat**: Menghapus properti `backdrop-filter: blur` dan transisi global `* { transition: all ... }` maupun transisi massal `box-shadow`, `border-radius`, dan warna yang membebani CPU saat ganti tema. Transisi interaksi hover/klik dibatasi khusus pada properti ringan GPU (`transform`, `opacity`).
+- **Surface Floating Solid & Mudah Dibaca**: Mengubah background floating dock (`.shelf`), header, dan modal/popup folder (`.sheet`, `.launcher-panel`, `.dialog`, `.method-window`) menjadi hampir solid (`rgba(255, 255, 255, 0.96–0.98)` di Light Mode, `rgba(28, 25, 32, 0.96–0.98)` di Dark Mode) lengkap dengan backdrop modal `rgba(0, 0, 0, 0.65)` agar tulisan tidak pernah bertabrakan dengan kartu di belakangnya.
+- **View Transitions API (Circular Reveal ala Telegram & Morphing Gaya Desain)**:
+  - **Circular Reveal Dark/Light Mode**: Menggunakan `document.startViewTransition` dengan koordinat klik tombol (`event.clientX`, `event.clientY`) serta radius maksimum `Math.hypot` untuk menganimasikan `::view-transition-new(root)` lewat `clip-path: circle(...)` (`550ms cubic-bezier(0.22, 1, 0.36, 1)`). Animasi bawaan View Transition dimatikan (`animation: none; mix-blend-mode: normal`) agar efek lingkaran menyebar bersih tanpa kedip, lengkap dengan fallback aman untuk browser yang belum mendukung dan dukungan `prefers-reduced-motion`.
+  - **Animasi Terbit/Terbenam Matahari & Bulan Tetap Mulus**: Mempertahankan transisi eksplisit `transform` (`750ms`) dan `opacity` (`600ms`) pada matahari, bulan, awan, dan bintang agar pergerakan langit tetap hidup tanpa membebani kartu di bawahnya.
+  - **Morphing Material 3 <-> Neo-Brutalism**: Transisi View Transition halus `420ms` saat berpindah antara gaya desain Material 3 Expressive, Neo-Brutalism, maupun palet warna.
+- **Animasi Lock Screen Sinematik**: Memperlambat dan menghaluskan animasi keluar layar kunci saat klik **Masuk** menjadi `800ms cubic-bezier(0.22, 1, 0.36, 1)` dengan kombinasi fade-out, `translateY(-24px)`, dan `scale(1.03)`, diikuti kemunculan konten utama (widget, folder aplikasi, dan floating dock) secara berurutan (stagger).
+- **Migrasi Cloud CMS ke Supabase**: Memindahkan login admin dari password hardcoded ke **Supabase Auth**, sinkronisasi konfigurasi situs dan teks ke tabel PostgreSQL (`site_config`), serta unggah foto avatar/galeri ke **Supabase Storage** (bucket `media`).
+
+### Tech Stack
+
+- **Frontend Inti**: **Vanilla HTML, CSS, dan JavaScript** murni (tema Material 3 Expressive & Neo-Brutalism, View Transitions API, HTML5 Canvas 2D, WebCodecs)
+- **Bundler & Dev Server**: **Vite 8**, **Tailwind CSS v4**, TypeScript (`src/supabase-bridge.ts`, lengkap dengan middleware `/api/*` lokal di `vite.config.ts`)
+- **Database, Auth & Storage Cloud**: **Supabase** (`@supabase/supabase-js` untuk PostgreSQL `site_config`, Auth Email & Password, serta bucket publik `media`)
+- **Hosting & Backend Serverless**: **Vercel** (header COOP/COEP, caching `/assets/vendor/*`, dan Vercel Serverless Functions di folder `api/`)
+- **AI & Media Engine Lokal**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), FFmpeg WASM lokal (`assets/vendor/ffmpeg/`)
 
 ### Daftar Fitur (`tools/` & `data/`)
 
@@ -179,12 +314,116 @@ awan-hub/
 - **11 Bahasa + Mode Auto**: Mendukung Bahasa Indonesia (`id`), Inggris (`en`), Jawa (`jv`), Sunda (`su`), Korea (`ko`), Jepang (`ja`), Thailand (`th`), Arab (`ar`), Mandarin (`zh`), Spanyol (`es`), dan Melayu (`ms`), dengan sinkronisasi real-time antara beranda (`scripts/store.js`) dan seluruh halaman alat (`scripts/tools-i18n.js`).
 - **Tanpa CDN Eksternal**: Seluruh pustaka vendor disimpan secara lokal di `assets/vendor/` dengan kebijakan caching agresif di `vercel.json`. Berkas bobot model AI opsional hanya diunduh sesuai kebutuhan dari `https://raw.githubusercontent.com/gueawan/ai-models/main/`.
 
-### Tech Stack
+### Panduan Setup & Penggunaan Supabase
 
-- **Arsitektur Inti & Frontend**: **Vanilla HTML, CSS, dan JavaScript** murni tanpa framework UI berat (tema Material 3 Expressive & Neo-Brutalism, HTML5 Canvas 2D, WebCodecs)
-- **Build, Styling & Dev Server**: **Vite 8**, **Tailwind CSS v4**, TypeScript (dilengkapi middleware dev lokal di `vite.config.ts` untuk mengeksekusi `api/*.js` langsung saat `npm run dev`)
-- **AI & Media Engine Lokal**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), FFmpeg WASM lokal (`assets/vendor/ffmpeg/`)
-- **Backend Serverless**: **Vercel Serverless Functions** (`api/universal-resolve.js`, `api/tiktok-resolve.js`, `api/tiktok-fps.js`, `api/photobooth-pair.js`)
+#### 1. Membuat Project Supabase
+1. Masuk ke [supabase.com](https://supabase.com) lalu klik **New Project**.
+2. Buka **Project Settings -> Data API / API Keys** dan salin **Project URL** (`VITE_SUPABASE_URL`) serta **Publishable / Anon Key** (`VITE_SUPABASE_ANON_KEY`).
+
+#### 2. Membuat Tabel `site_config`, Aturan RLS, dan `GRANT`
+Buka menu **SQL Editor** di dashboard Supabase lalu jalankan query berikut:
+
+```sql
+-- 1. Buat tabel site_config
+create table if not exists public.site_config (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 2. Aktifkan Row Level Security (RLS)
+alter table public.site_config enable row level security;
+
+-- 3. Aturan GRANT eksplisit untuk role anon & authenticated
+grant usage on schema public to anon, authenticated;
+grant select on table public.site_config to anon, authenticated;
+grant insert, update, delete on table public.site_config to authenticated;
+
+-- 4. Policy RLS: pengunjung publik bisa membaca, admin terautentikasi bisa menulis
+drop policy if exists "Public can read site_config" on public.site_config;
+create policy "Public can read site_config"
+  on public.site_config
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Authenticated can insert site_config" on public.site_config;
+create policy "Authenticated can insert site_config"
+  on public.site_config
+  for insert
+  to authenticated
+  with check (id = 'main');
+
+drop policy if exists "Authenticated can update site_config" on public.site_config;
+create policy "Authenticated can update site_config"
+  on public.site_config
+  for update
+  to authenticated
+  using (id = 'main')
+  with check (id = 'main');
+
+drop policy if exists "Authenticated can delete site_config" on public.site_config;
+create policy "Authenticated can delete site_config"
+  on public.site_config
+  for delete
+  to authenticated
+  using (id = 'main');
+```
+
+#### 3. Membuat Bucket Storage `media` & Policy Akses
+1. Buka menu **Storage -> New bucket** di dashboard Supabase.
+2. Isi nama bucket dengan **`media`** dan aktifkan opsi **Public bucket** agar URL foto profil dan galeri bisa ditampilkan ke semua pengunjung.
+3. Jalankan SQL berikut di **SQL Editor** agar gambar bisa dibaca publik dan diunggah oleh admin yang login:
+
+```sql
+drop policy if exists "Public can view media bucket" on storage.objects;
+create policy "Public can view media bucket"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (bucket_id = 'media');
+
+drop policy if exists "Authenticated can upload to media bucket" on storage.objects;
+create policy "Authenticated can upload to media bucket"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (bucket_id = 'media');
+
+drop policy if exists "Authenticated can update media bucket" on storage.objects;
+create policy "Authenticated can update media bucket"
+  on storage.objects
+  for update
+  to authenticated
+  using (bucket_id = 'media')
+  with check (bucket_id = 'media');
+
+drop policy if exists "Authenticated can delete media bucket" on storage.objects;
+create policy "Authenticated can delete media bucket"
+  on storage.objects
+  for delete
+  to authenticated
+  using (bucket_id = 'media');
+```
+
+#### 4. Setup Akun Admin di Supabase Auth
+1. Buka **Authentication -> Users -> Add user -> Create new user**.
+2. Masukkan **Email** dan **Password** admin, centang **Auto Confirm User**, lalu simpan.
+3. Opsional: matikan pendaftaran publik di **Authentication -> Sign In / Providers** agar tidak ada pihak luar yang bisa membuat akun baru.
+
+#### 5. Konfigurasi Environment Variables (Lokal & Vercel)
+- **Pengembangan Lokal**: Salin `.env.example` menjadi `.env.local` (otomatis diabaikan oleh Git melalui `.gitignore`) lalu isi:
+  ```env
+  VITE_SUPABASE_URL="https://YOUR_PROJECT.supabase.co"
+  VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  ```
+- **Deploy di Vercel**: Buka **Project Settings -> Environment Variables**, lalu tambahkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` dengan tipe **Config** (variabel publik saat build, bukan Secret) agar Vite dapat menyuntikkan nilai `import.meta.env.VITE_*` ke bundle produksi. Lakukan **Redeploy** setelah menyimpan variabel.
+
+#### 6. Mengelola Konten & Upload Gambar lewat Panel Admin
+1. Buka halaman `/admin.html` lalu login dengan Email dan Password akun Supabase Auth.
+2. Unggah foto profil layar kunci (dilengkapi editor crop & zoom) maupun foto galeri; berkas otomatis diunggah ke Supabase Storage bucket `media` dan menyimpan `publicUrl`-nya.
+3. Ubah teks profil (`Tentang Awan` beserta terjemahan 10 bahasa), tautan sosial media, folder, proyek, dan katalog aplikasi.
+4. Klik **Simpan** untuk melakukan `upsert` seluruh konfigurasi ke tabel `site_config` (`id = 'main'`) sekaligus memperbarui cache lokal sehingga perubahan langsung tersinkron di semua perangkat dan pengunjung.
 
 ### Struktur Proyek
 
@@ -201,52 +440,45 @@ awan-hub/
 |       |-- ffmpeg/           # Inti FFmpeg WASM lokal & wrapper klien
 |       |-- upscale/          # Modul TensorFlow.js & enhancer GPU upscaler
 |       `-- tiktok-method/    # Modul engine patcher TikTok 1080p60 offline
-|-- data/                     # Konfigurasi & data bawaan aplikasi dalam format JSON
-|   |-- profile.json          # Bio profil, tautan sosial, dan teks antarmuka bawaan
-|   |-- site.json             # Metadata situs, pengaturan teks, dan endpoint API
+|-- data/                     # Konfigurasi & data bawaan fallback dalam format JSON
+|   |-- profile.json          # Bio profil bawaan, tautan sosial, dan teks antarmuka
+|   |-- site.json             # Metadata situs bawaan, teks multibahasa, dan endpoint API
 |   |-- tools.json            # Definisi katalog folder & utilitas
 |   |-- folders.json          # Definisi folder desktop
 |   `-- projects.json         # Katalog proyek unggulan
-|-- scripts/                  # Modul inti Vanilla JavaScript (state, UI desktop, i18n, logika alat)
-|-- styles/                   # Stylesheet utama (main.css) bergaya Google Book OS / ChromeOS
+|-- src/                      # Modul TypeScript yang di-bundle Vite
+|   `-- supabase-bridge.ts    # Integrasi Supabase Auth, sinkronisasi site_config, & upload Storage media
+|-- scripts/                  # Modul inti Vanilla JavaScript (state, UI desktop, admin CMS, i18n, logika alat)
+|-- styles/                   # Stylesheet utama (main.css) dengan Material 3, Neo-Brutalism & View Transitions
 |-- tools/                    # Halaman mandiri untuk masing-masing utilitas kreatif & editing
 |-- index.html                # Halaman utama antarmuka desktop & layar kunci AWAN Hub
-|-- admin.html                # Panel pengaturan admin tersembunyi untuk konten, folder & situs
-|-- vite.config.ts            # Konfigurasi bundler Vite & middleware API lokal dev server
+|-- admin.html                # Panel CMS Admin dengan login Supabase Auth
+|-- vite.config.ts            # Konfigurasi bundler Vite 8 & middleware API lokal dev server
 |-- vercel.json               # Header COOP/COEP Vercel & aturan caching /assets/vendor/*
-|-- package.json              # Metadata proyek (v1.0.5), skrip, dan daftar dependensi
+|-- package.json              # Metadata proyek (v1.5.5), skrip, overrides, dan daftar dependensi
+|-- .env.example              # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
 |-- LICENSE                   # Teks resmi lisensi CC BY 4.0 International
 `-- README.md                 # Dokumentasi dwibahasa proyek (English & Bahasa Indonesia)
 ```
 
-### Menjalankan Secara Lokal
+### Menjalankan Secara Lokal & Deploy ke Vercel
 
 1. **Instal dependensi** (memerlukan Node.js 20+):
    ```bash
-   npm install --legacy-peer-deps
+   npm install
    ```
-2. **Konfigurasi variabel lingkungan (opsional)**: Salin `.env.example` menjadi `.env.local`, lalu isi variabel yang dibutuhkan (misalnya `APP_URL` atau `GEMINI_API_KEY`).
+2. **Konfigurasi environment**: Salin `.env.example` menjadi `.env.local` lalu isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
 3. **Jalankan server pengembangan**:
    ```bash
    npm run dev
    ```
-   Vite berjalan di `http://localhost:3000` (atau `3001` jika port `3000` terpakai) dengan seluruh endpoint `/api/*` aktif otomatis melalui middleware lokal di `vite.config.ts`.
-4. **Build untuk produksi**:
+   Vite berjalan di `http://localhost:3000` dengan seluruh endpoint `/api/*` aktif otomatis melalui middleware lokal di `vite.config.ts`.
+4. **Lint & build produksi**:
    ```bash
+   npm run lint
    npm run build
    ```
-
-### Panduan Deploy ke Vercel
-
-Berkas `vercel.json` sudah dilengkapi header `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: credentialless` (untuk FFmpeg WASM dan ONNX Runtime multithread), serta header `Cache-Control` untuk `/assets/vendor/*`.
-
-1. Push repositori proyek ke GitHub lalu impor di dashboard **Vercel**.
-2. Gunakan konfigurasi build berikut:
-   - **Install Command**: `npm install --legacy-peer-deps`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-3. Tambahkan Environment Variables di Vercel mengacu pada `.env.example` (`GEMINI_API_KEY`, `APP_URL`, serta opsional `COBALT_INSTANCES` yang dipisahkan koma).
-4. Klik **Deploy** (atau jalankan `npx vercel --prod`).
+5. **Deploy ke Vercel**: Impor repositori GitHub di dashboard Vercel (Build Command: `npm run build`, Output Directory: `dist`), tambahkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` bertipe **Config**, lalu klik **Deploy**.
 
 ### Aturan Penggunaan & Lisensi (CC BY 4.0)
 
