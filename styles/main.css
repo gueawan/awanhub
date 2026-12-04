@@ -518,8 +518,8 @@ input, select, textarea { font: inherit; color: var(--text); }
 .site-header {
   position: sticky; top: 0; z-index: 40;
   background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--border);
 }
 [data-theme="brutalist"] .site-header { border-bottom-width: 2px; }
@@ -869,8 +869,8 @@ body.is-locked .shelf {
   overflow: hidden;
   padding: clamp(14px, 2.4dvh, 28px) 24px clamp(68px, 9dvh, 84px);
   background: var(--lock-scrim);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   transform: translateY(0);
   opacity: 1;
   transition: transform .48s cubic-bezier(.22, 1, .36, 1), opacity .38s var(--ease), background-color .35s var(--ease);
@@ -1975,15 +1975,15 @@ body.is-locked .shelf {
   z-index: 50; display: flex; align-items: center; gap: 6px;
   padding: 8px 10px; max-width: calc(100vw - 16px);
   background: color-mix(in srgb, var(--surface-elevated) 88%, transparent);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
   border-radius: var(--r-pill);
   box-shadow: var(--shadow-float);
 }
 [data-theme="brutalist"] .shelf {
   background: var(--surface);
-  backdrop-filter: none; -webkit-backdrop-filter: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
   border: 2px solid var(--border);
   box-shadow: var(--shadow-2);
 }
@@ -2033,8 +2033,8 @@ body.is-locked .shelf {
 .launcher-backdrop {
   position: absolute; inset: 0;
   background: rgba(14, 12, 22, .52);
-  backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
 }
 [data-scheme="dark"] .launcher-backdrop { background: rgba(10, 8, 16, .68); }
 .launcher-panel {
@@ -2042,8 +2042,8 @@ body.is-locked .shelf {
   width: min(860px, calc(100vw - 24px)); max-height: 82vh;
   margin: 6vh auto 0; overflow: hidden;
   background: color-mix(in srgb, var(--surface-elevated) 94%, transparent);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: var(--r-lg); box-shadow: var(--shadow-2);
   padding: 22px;
@@ -2051,7 +2051,7 @@ body.is-locked .shelf {
   display: flex; flex-direction: column;
 }
 [data-theme="brutalist"] .launcher-panel {
-  background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
   border: 3px solid var(--border);
 }
 .launcher-panel.closing { animation: launcher-out .2s ease forwards; }
@@ -2193,8 +2193,8 @@ body.is-locked .shelf {
 .backdrop {
   position: fixed; inset: 0; z-index: 940;
   background: rgba(15, 23, 20, .44);
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   opacity: 0; pointer-events: none;
   transition: opacity .24s var(--ease);
 }
@@ -2209,8 +2209,8 @@ body.is-locked .shelf {
   place-items: center;
   padding: clamp(12px, 3vw, 24px);
   background: rgba(15, 23, 20, 0.42);
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   opacity: 0;
   pointer-events: none;
   transition: opacity .22s var(--ease);
@@ -2231,8 +2231,8 @@ body.is-locked .shelf {
   transform: scale(.93);
   transform-origin: 50% 50%;
   background: color-mix(in srgb, var(--surface-elevated) 96%, transparent);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-2);
@@ -2245,7 +2245,7 @@ body.is-locked .shelf {
     background-color .3s var(--ease), border-color .3s var(--ease);
 }
 [data-theme="brutalist"] .sheet {
-  background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
   border: 3px solid var(--border);
 }
 .sheet.open { transform: scale(1); opacity: 1; pointer-events: auto; }
@@ -2365,8 +2365,8 @@ body.is-locked .shelf {
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: var(--r-lg);
   background: color-mix(in srgb, var(--surface-elevated) 95%, transparent);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: var(--text);
   padding: 0; width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
@@ -2375,7 +2375,7 @@ body.is-locked .shelf {
   transform-origin: 50% 50%;
 }
 [data-theme="brutalist"] .dialog {
-  background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
   border: 3px solid var(--border);
 }
 .dialog[open] { animation: pop-center .28s var(--ease-spring); display: flex; flex-direction: column; }
@@ -2482,8 +2482,8 @@ body.is-locked .shelf {
   transform: none;
   transform-origin: 50% 50%;
   background: color-mix(in srgb, var(--surface-elevated) 95%, transparent);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: 24px;
   box-shadow: var(--shadow-2);
@@ -2506,7 +2506,7 @@ body.is-locked .shelf {
   to { opacity: 1; transform: scale(1); }
 }
 [data-theme="brutalist"] .method-window {
-  background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
   border: 3px solid var(--border);
 }
 .method-titlebar {
@@ -2609,8 +2609,8 @@ body.is-locked .shelf {
 
 @media (pointer: fine) and (min-width: 1025px) {
   .launcher-backdrop { display: none !important; }
-  .dialog::backdrop { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .dialog-pin::backdrop { background: rgba(14, 12, 22, .56); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .dialog::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dialog-pin::backdrop { background: rgba(14, 12, 22, .56); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
   .dialog { position: fixed; top: 0; bottom: 92px; left: 0; right: 0; margin: auto; max-height: calc(100dvh - 124px); z-index: 920; }
   .method-window {
     left: 0; right: 0; top: 0; bottom: 0;
@@ -2698,8 +2698,8 @@ body.is-locked .shelf {
   place-items: center;
   padding: 20px;
   background: rgba(14, 12, 22, .42);
-  backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   animation: redirect-fade .22s var(--ease);
 }
 @keyframes redirect-fade {
@@ -2825,14 +2825,14 @@ body.admin-body .toast {
   place-items: center;
   padding: 24px 16px;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 .admin-gate-card {
   width: min(440px, 100%);
   background: color-mix(in srgb, var(--surface-elevated) 95%, transparent);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: var(--r-lg);
   padding: 28px 24px;
@@ -2840,8 +2840,8 @@ body.admin-body .toast {
 }
 [data-theme="brutalist"] .admin-gate-card {
   background: var(--surface);
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 3px solid var(--border);
 }
 .admin-gate-icon {
@@ -2878,13 +2878,13 @@ body.admin-body .toast {
 .note-box code { background: color-mix(in srgb, var(--on-primary-container) 12%, transparent); padding: 2px 6px; border-radius: 6px; }
 .admin-panel {
   background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
   border-radius: var(--r-lg); padding: 22px; margin: 18px 0; box-shadow: none;
 }
 [data-theme="brutalist"] .admin-panel {
-  background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
   border: 2px solid var(--border); box-shadow: var(--shadow-1);
 }
 .admin-panel-head {
@@ -2935,14 +2935,14 @@ body.admin-body .toast {
   padding: 18px;
   border-radius: var(--r-lg);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
 [data-theme="brutalist"] .admin-sidebar {
   background: var(--surface);
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 2px solid var(--border);
   box-shadow: var(--shadow-1);
 }
@@ -4270,8 +4270,8 @@ body.admin-body .dialog.crop-dialog {
   margin: auto;
   z-index: 1100;
   background: var(--surface-elevated);
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 body.admin-body .dialog.crop-dialog::backdrop {
   background: rgba(14, 12, 22, 0.62);
