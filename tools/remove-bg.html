@@ -1,0 +1,3388 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remove BG - AWAN Hub</title>
+  <style>
+    :root {
+      --bg: #141218;
+      --surface: #1D1B20;
+      --surface-2: #2B2930;
+      --surface-3: #36343B;
+      --text: #E6E0E9;
+      --text-2: #CAC4D0;
+      --border: #49454F;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --danger: #FFB4AB;
+      --danger-bg: rgba(255, 180, 171, 0.14);
+      --r-lg: 24px;
+      --r-md: 18px;
+      --r-sm: 12px;
+      --r-pill: 999px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-scheme="light"] {
+      --bg: #FBF8FC;
+      --surface: #FFFFFF;
+      --surface-2: #F3EDF7;
+      --surface-3: #E8E0EE;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #CAC4D0;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --danger: #B3261E;
+      --danger-bg: rgba(179, 38, 30, 0.10);
+      --shadow: 0 6px 20px rgba(29, 27, 32, 0.08);
+    }
+
+    html[data-theme="brutalist"] {
+      --r-lg: 10px;
+      --r-md: 8px;
+      --r-sm: 6px;
+      --r-pill: 8px;
+      --shadow: 4px 4px 0 var(--border);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] { display: none !important; }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 24px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    html[data-theme="brutalist"] .hero-icon {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .hero-icon svg { width: 22px; height: 22px; }
+    .hero-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+    .hero-sub { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      border-radius: var(--r-lg);
+      padding: clamp(14px, 3vw, 20px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    html[data-theme="brutalist"] .panel { border: 2px solid var(--border); }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed color-mix(in srgb, var(--primary) 55%, var(--border));
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color .2s ease, background-color .2s ease;
+    }
+
+    .dropzone:hover, .dropzone.is-dragover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 28%, var(--surface));
+    }
+
+    .dropzone-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+    }
+
+    .dropzone-icon svg { width: 28px; height: 28px; }
+    .dropzone-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .dropzone-hint { margin: 0; font-size: 13px; color: var(--text-2); }
+
+    /* File Info Card */
+    .file-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      flex-wrap: wrap;
+    }
+
+    html[data-theme="brutalist"] .file-card { border: 2px solid var(--border); }
+
+    .file-info-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .file-badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .file-badge-icon svg { width: 20px; height: 20px; }
+    .file-meta-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .file-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-specs { font-size: 12px; color: var(--text-2); font-family: var(--font-mono); }
+
+    /* Zoom Toolbar & Comparison Stage */
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-hint { font-size: 12px; color: var(--text-2); }
+
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 44px;
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      border-radius: var(--r-pill);
+      padding: 4px 6px;
+      max-width: 100%;
+    }
+
+    html[data-theme="brutalist"] .zoom-controls { border: 2px solid var(--border); }
+
+    .zoom-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: var(--r-pill);
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      cursor: pointer;
+    }
+    .zoom-btn:hover:not(:disabled) { background: var(--surface-3); }
+    .zoom-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .zoom-btn-reset { font-size: 12px; font-weight: 700; }
+
+    .zoom-readout {
+      min-width: 44px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--primary);
+      user-select: none;
+    }
+
+    /* Flexible natural-size container (never stretches small media) */
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      background-color: #202026;
+      background-image:
+        linear-gradient(45deg, #2d2d36 25%, transparent 25%),
+        linear-gradient(-45deg, #2d2d36 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2d2d36 75%),
+        linear-gradient(-45deg, transparent 75%, #2d2d36 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html[data-scheme="light"] .compare-stage {
+      background-color: #EFEFEF;
+      background-image:
+        linear-gradient(45deg, #DCDCDC 25%, transparent 25%),
+        linear-gradient(-45deg, #DCDCDC 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #DCDCDC 75%),
+        linear-gradient(-45deg, transparent 75%, #DCDCDC 75%);
+    }
+
+    html[data-theme="brutalist"] .compare-stage { border: 2px solid var(--border); }
+
+    .compare-clip-orig {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .compare-clip-result {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .compare-layer {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+
+    .compare-clip-result .compare-layer {
+      height: 100%;
+    }
+
+    .compare-layer img,
+    .compare-layer video,
+    .compare-layer canvas {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(240px, 46vh, 420px);
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .compare-placeholder {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(16, 14, 22, 0.72);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      text-align: center;
+      padding: 16px 14px 16px calc(50% + 26px);
+      pointer-events: none;
+    }
+    .compare-placeholder strong { font-size: 13.5px; }
+    .compare-placeholder span { font-size: 11.5px; opacity: 0.9; max-width: 220px; line-height: 1.4; }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 44px;
+      transform: translateX(-50%);
+      z-index: 6;
+      cursor: ew-resize;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compare-divider::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2.5px;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
+
+    .compare-handle {
+      position: relative;
+      z-index: 2;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .compare-handle svg { width: 18px; height: 18px; }
+
+    .stage-badge {
+      position: absolute;
+      top: 10px;
+      z-index: 5;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(18, 16, 24, 0.78);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .stage-badge.is-left { left: 10px; }
+    .stage-badge.is-right { right: 10px; }
+
+    .stage-zoom-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 5;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(18, 16, 24, 0.82);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      pointer-events: none;
+    }
+
+    /* Scrubber Video */
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+    }
+    .scrubber-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+    .scrubber-time { font-size: 12px; font-family: var(--font-mono); color: var(--text-2); min-width: 54px; text-align: right; }
+
+    /* Controls */
+    .field-block { display: flex; flex-direction: column; gap: 8px; }
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .field-label-meta { font-size: 12px; font-weight: 600; color: var(--primary); }
+
+    .segmented-capsule {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+      gap: 6px;
+      padding: 5px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      min-width: 0;
+    }
+    .segmented-capsule--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }
+
+    html[data-theme="brutalist"] .segmented-capsule {
+      border: 2px solid var(--border);
+      border-radius: var(--r-md);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: transparent;
+      color: var(--text-2);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.25;
+      min-width: 0;
+      transition: background-color .18s ease, color .18s ease;
+    }
+    html[data-theme="brutalist"] .seg-btn { border-radius: var(--r-sm); }
+    .seg-btn.is-active { background: var(--primary); color: var(--on-primary); }
+    .seg-btn:hover:not(.is-active):not(:disabled) { background: var(--surface-3); color: var(--text); }
+    .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .model-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-2);
+      padding: 9px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+    }
+
+    /* Background Options */
+    .bg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .bg-opt-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: var(--r-md);
+      border: 1.5px solid color-mix(in srgb, var(--border) 75%, transparent);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .bg-opt-btn.is-active {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid color-mix(in srgb, var(--text) 30%, transparent);
+      flex: none;
+    }
+    .swatch-dot.is-checker {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(45deg, #B5B5B5 25%, transparent 25%),
+        linear-gradient(-45deg, #B5B5B5 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #B5B5B5 75%),
+        linear-gradient(-45deg, transparent 75%, #B5B5B5 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    }
+
+    .custom-color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .color-picker-input {
+      width: 48px;
+      height: 42px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid var(--border);
+      background: transparent;
+      padding: 2px;
+      cursor: pointer;
+    }
+    .hex-input {
+      width: 130px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Progress, Error & Stats */
+    .progress-box { display: flex; flex-direction: column; gap: 6px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+    .progress-track { width: 100%; height: 8px; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: var(--r-pill); background: var(--primary); transition: width .2s ease; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+    .stat-box { padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .stat-label { font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+    .stat-val { font-size: 14px; font-weight: 800; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .error-banner {
+      padding: 11px 14px;
+      border-radius: var(--r-sm);
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+      font-size: 13px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    /* Action Buttons */
+    .actions-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+    .btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      border: 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      max-width: 100%;
+    }
+    html[data-theme="brutalist"] .btn { border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--border); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+
+    .btn-primary { background: var(--primary); color: var(--on-primary); flex: 1 1 160px; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid color-mix(in srgb, var(--border) 75%, transparent); flex: 0 1 auto; }
+    .btn-tonal { background: var(--primary-container); color: var(--on-primary-container); flex: 1 1 160px; }
+    .btn-small { min-height: 44px; padding: 8px 14px; font-size: 12.5px; }
+
+    /* Logs */
+    .logs-card {
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .logs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; }
+    .logs-badge { padding: 2px 9px; border-radius: var(--r-pill); background: var(--primary-container); color: var(--on-primary-container); font-size: 11px; font-weight: 800; }
+    .logs-body {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-2);
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .lock-card {
+      max-width: 420px;
+      width: 100%;
+      padding: 28px 24px;
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    [role="button"]:focus-visible,
+    [role="slider"]:focus-visible {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Manual Brush Editor Overlay */
+    .manual-editor-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .manual-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      flex-shrink: 0;
+    }
+    html[data-theme="brutalist"] .manual-topbar {
+      border-bottom: 2px solid var(--border);
+    }
+
+    .manual-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .manual-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .manual-dims {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-2);
+      padding: 3px 8px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+    }
+
+    .manual-topbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .manual-icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color .15s ease, border-color .15s ease;
+    }
+    html[data-theme="brutalist"] .manual-icon-btn {
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .manual-icon-btn:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: var(--primary);
+    }
+    .manual-icon-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .manual-icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+
+    .manual-stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 180px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+      background-color: #1c1c22;
+      background-image:
+        linear-gradient(45deg, #2b2b35 25%, transparent 25%),
+        linear-gradient(-45deg, #2b2b35 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2b2b35 75%),
+        linear-gradient(-45deg, transparent 75%, #2b2b35 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .manual-stage-wrap[data-backdrop="checker-light"] {
+      background-color: #f0f0f4;
+      background-image:
+        linear-gradient(45deg, #d5d5de 25%, transparent 25%),
+        linear-gradient(-45deg, #d5d5de 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d5d5de 75%),
+        linear-gradient(-45deg, transparent 75%, #d5d5de 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .manual-stage-wrap[data-backdrop="solid-dark"] {
+      background-color: #0e0e13;
+      background-image: none;
+    }
+    .manual-stage-wrap[data-backdrop="solid-light"] {
+      background-color: #ffffff;
+      background-image: none;
+    }
+    .manual-stage-wrap[data-backdrop="solid-green"] {
+      background-color: #00d94a;
+      background-image: none;
+    }
+    .manual-stage-wrap.is-pan-mode {
+      cursor: grab;
+    }
+    .manual-stage-wrap.is-panning {
+      cursor: grabbing;
+    }
+    .manual-stage-wrap.has-brush-cursor {
+      cursor: none;
+    }
+
+    .manual-canvas-holder {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      transform-origin: 50% 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    #manual-edit-canvas {
+      display: block;
+      max-width: min(88vw, 920px);
+      max-height: min(60dvh, 560px);
+      width: auto;
+      height: auto;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 14px 36px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .brush-cursor-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 20;
+      transform: translate(-50%, -50%);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1.5px rgba(15, 15, 22, 0.85), inset 0 0 0 1px rgba(15, 15, 22, 0.55);
+      display: none;
+      place-items: center;
+    }
+    .brush-cursor-ring.is-visible {
+      display: grid;
+    }
+    .brush-cursor-ring.is-erase {
+      border-color: #FFB4AB;
+    }
+    .brush-cursor-ring.is-restore {
+      border-color: #86EFAC;
+    }
+    .brush-cursor-inner {
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+    }
+
+    .manual-stage-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      z-index: 10;
+      padding: 5px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(16, 15, 22, 0.78);
+      color: #F4F0F7;
+      font-size: 11.5px;
+      font-weight: 600;
+      pointer-events: none;
+      max-width: calc(100% - 24px);
+    }
+
+    .manual-dock {
+      background: var(--surface);
+      border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+      max-height: 44dvh;
+      overflow-y: auto;
+    }
+    html[data-theme="brutalist"] .manual-dock {
+      border-top: 2px solid var(--border);
+    }
+
+    .manual-controls-grid {
+      display: grid;
+      grid-template-columns: auto minmax(150px, 1fr) minmax(150px, 1fr) auto;
+      gap: 12px 16px;
+      align-items: center;
+    }
+
+    .manual-mode-group {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--r-pill);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+    }
+    html[data-theme="brutalist"] .manual-mode-group {
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .manual-mode-btn {
+      min-height: 44px;
+      padding: 6px 14px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    html[data-theme="brutalist"] .manual-mode-btn {
+      border-radius: var(--r-sm);
+    }
+    .manual-mode-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .manual-mode-btn:hover:not(.is-active) {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+    .manual-mode-btn svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+
+    .manual-slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .manual-slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .manual-slider-val {
+      font-family: var(--font-mono);
+      color: var(--primary);
+    }
+    .manual-slider-block input[type="range"] {
+      width: 100%;
+      min-height: 28px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .manual-backdrop-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .manual-backdrop-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-2);
+      margin-right: 2px;
+    }
+    .backdrop-swatch {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 50%;
+      border: 2px solid color-mix(in srgb, var(--border) 85%, transparent);
+      cursor: pointer;
+      padding: 0;
+      transition: transform .14s ease, border-color .14s ease;
+    }
+    .backdrop-swatch.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+      transform: scale(1.06);
+    }
+    .backdrop-swatch--checker-dark {
+      background-color: #1c1c22;
+      background-image:
+        linear-gradient(45deg, #3a3a48 25%, transparent 25%),
+        linear-gradient(-45deg, #3a3a48 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #3a3a48 75%),
+        linear-gradient(-45deg, transparent 75%, #3a3a48 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    }
+    .backdrop-swatch--checker-light {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #bdbdc8 25%, transparent 25%),
+        linear-gradient(-45deg, #bdbdc8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #bdbdc8 75%),
+        linear-gradient(-45deg, transparent 75%, #bdbdc8 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    }
+    .backdrop-swatch--solid-dark { background: #101016; }
+    .backdrop-swatch--solid-light { background: #FFFFFF; }
+    .backdrop-swatch--solid-green { background: #00D94A; }
+
+    .manual-dock-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 920px) {
+      .manual-controls-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .manual-mode-group {
+        grid-column: 1 / -1;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .manual-backdrop-group {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .manual-topbar {
+        padding: 8px 10px;
+      }
+      .manual-controls-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .manual-dock {
+        padding: 10px 12px;
+      }
+      .manual-dock-actions .btn {
+        flex: 1 1 140px;
+      }
+      .manual-stage-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="hub-lock-screen" hidden>
+    <div class="lock-card">
+      <h2 style="margin:0;">Terkunci di AWAN Hub</h2>
+      <p style="margin:0;color:var(--text-2);font-size:14px;">Alat ini dikonfigurasi agar hanya dibuka melalui jendela utama AWAN Hub.</p>
+      <a class="btn btn-primary" href="../index.html?autostart=1">Kembali ke AWAN Hub</a>
+    </div>
+  </div>
+
+  <main class="app-wrap" id="app-root">
+    <header class="hero-bar">
+      <div class="hero-title-group">
+        <span class="hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="hero-title">Remove BG</h1>
+          <p class="hero-sub">Hapus latar belakang gambar &amp; video dengan AI ONNX Runtime (MediaPipe, RVM, MODNet) di browser.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="dropzone file-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau seret gambar atau video">
+      <span class="dropzone-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </span>
+      <p class="dropzone-title">Pilih atau seret gambar / video ke sini</p>
+      <p class="dropzone-hint">Mendukung PNG, JPG, WebP, MP4, MOV, WebM. Pemrosesan AI ONNX langsung di perangkatmu.</p>
+      <input type="file" id="file-input" accept="image/*,video/*" hidden>
+    </div>
+
+    <section class="panel" id="workspace" hidden>
+      <div class="file-card" id="file-info-card">
+        <div class="file-info-left">
+          <span class="file-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </span>
+          <div class="file-meta-text">
+            <div class="file-name" id="file-name">-</div>
+            <div class="file-specs" id="file-specs">-</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-small" id="btn-change-file">Ganti File</button>
+      </div>
+
+      <div class="stage-toolbar">
+        <span class="stage-hint">Seret garis tengah untuk bandingkan. Cubit / scroll untuk Zoom (1x sampai 5x), seret untuk menggeser.</span>
+        <div class="zoom-controls" role="group" aria-label="Kontrol Zoom Pratinjau">
+          <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Perkecil zoom" title="Perkecil">-</button>
+          <span class="zoom-readout" id="zoom-readout">1.0x</span>
+          <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Perbesar zoom" title="Perbesar">+</button>
+          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-zoom-reset">Reset Zoom</button>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="compare-stage" aria-label="Perbandingan Asli dan No BG">
+        <div class="compare-clip-orig" id="orig-clip">
+          <div class="compare-layer" id="layer-orig">
+            <img id="preview-image" alt="Gambar asli" hidden>
+            <video id="preview-video" playsinline muted loop preload="auto" hidden></video>
+          </div>
+        </div>
+        <div class="compare-clip-result" id="result-clip">
+          <div class="compare-layer" id="layer-result">
+            <canvas id="result-canvas"></canvas>
+          </div>
+          <div class="compare-placeholder" id="unprocessed-overlay">
+            <strong>Belum diproses</strong>
+            <span>Tekan Preview untuk menjalankan segmentasi AI ONNX</span>
+          </div>
+        </div>
+        <div class="compare-divider" id="compare-divider" role="slider" tabindex="0" aria-label="Geser pembanding Asli dan No BG" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <div class="compare-handle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" transform="translate(-4, 0)"/>
+              <polyline points="9 18 15 12 9 6" transform="translate(4, 0)"/>
+            </svg>
+          </div>
+        </div>
+        <span class="stage-badge is-left">Asli</span>
+        <span class="stage-badge is-right" id="label-right">Belum diproses</span>
+        <span class="stage-zoom-pill" id="stage-zoom-pill" hidden>1.0x</span>
+      </div>
+
+      <div class="scrubber-row" id="scrubber-row" hidden>
+        <span style="font-size:12px;font-weight:700;">Frame Video</span>
+        <input type="range" id="duration-slider" min="0" max="0" step="0.05" value="0" aria-label="Posisi frame video">
+        <span class="scrubber-time" id="duration-label">00:00.0</span>
+      </div>
+
+      <!-- Pilihan 3 Model AI ONNX -->
+      <div class="field-block">
+        <div class="field-label">
+          <span>Model AI (ONNX)</span>
+          <span class="field-label-meta" id="model-tag">Cepat &amp; Ringan</span>
+        </div>
+        <div class="segmented-capsule" id="model-group" role="radiogroup" aria-label="Pilih Model AI">
+          <button type="button" class="seg-btn is-active" data-model="selfie_segmenter" role="radio" aria-checked="true">MediaPipe</button>
+          <button type="button" class="seg-btn" data-model="rvm_mobilenetv3" role="radio" aria-checked="false">RVM</button>
+          <button type="button" class="seg-btn" data-model="modnet" role="radio" aria-checked="false">MODNet</button>
+        </div>
+        <p class="model-desc" id="model-desc">Segmentasi cepat untuk potret, foto profil, dan objek harian dengan konsumsi memori ringan.</p>
+      </div>
+
+      <!-- Pilihan Perangkat Inferensi (WebGPU vs WASM) -->
+      <div class="field-block">
+        <span class="field-label">Perangkat Inferensi</span>
+        <div class="segmented-capsule segmented-capsule--2" id="device-group" role="radiogroup" aria-label="Pilih perangkat komputasi">
+          <button type="button" class="seg-btn is-active" id="btn-device-gpu" data-device="gpu" role="radio" aria-checked="true">GPU (WebGPU)</button>
+          <button type="button" class="seg-btn" id="btn-device-cpu" data-device="cpu" role="radio" aria-checked="false">CPU (WASM)</button>
+        </div>
+      </div>
+
+      <!-- Pilihan Latar Belakang Pengganti -->
+      <div class="field-block">
+        <span class="field-label">Latar Belakang Pengganti</span>
+        <div class="bg-grid" id="bg-group" role="radiogroup" aria-label="Pilih latar belakang pengganti">
+          <button type="button" class="bg-opt-btn is-active" data-bg="transparent" role="radio" aria-checked="true">
+            <span class="swatch-dot is-checker" aria-hidden="true"></span>
+            Transparan
+          </button>
+          <button type="button" class="bg-opt-btn" data-bg="green" role="radio" aria-checked="false">
+            <span class="swatch-dot" style="background:#00FF00;" aria-hidden="true"></span>
+            Green Screen
+          </button>
+          <button type="button" class="bg-opt-btn" data-bg="color" role="radio" aria-checked="false">
+            <span class="swatch-dot" id="custom-swatch-dot" style="background:#0842A0;" aria-hidden="true"></span>
+            Warna Solid
+          </button>
+          <button type="button" class="bg-opt-btn" data-bg="blur" role="radio" aria-checked="false">
+            <span class="swatch-dot" style="background:linear-gradient(135deg,#8E8E93,#3A3A3C);" aria-hidden="true"></span>
+            Blur
+          </button>
+        </div>
+        <div class="custom-color-row" id="color-row" hidden>
+          <input type="color" id="color-picker" class="color-picker-input" value="#0842a0" aria-label="Pilih warna latar solid">
+          <input type="text" id="color-hex" class="hex-input" value="#0842a0" maxlength="7" aria-label="Kode warna hex">
+        </div>
+      </div>
+
+      <!-- Format Output (Gambar Alpha / Format & Codec Video) -->
+      <div class="field-block" id="format-field">
+        <div class="field-label">
+          <span id="format-field-label">Format Output Alpha</span>
+          <span class="field-label-meta" id="format-field-meta"></span>
+        </div>
+        <div class="segmented-capsule segmented-capsule--2" id="format-group" role="radiogroup" aria-label="Pilih format output"></div>
+        <p class="model-desc" id="codec-note" hidden></p>
+      </div>
+
+      <div class="progress-box" id="progress-box" hidden>
+        <div class="progress-head">
+          <span id="progress-status">Memproses...</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="error-banner" id="error-banner" role="alert" hidden></div>
+
+      <div class="stats-grid" id="stats-grid" hidden>
+        <div class="stat-box">
+          <span class="stat-label">Ukuran Awal</span>
+          <span class="stat-val" id="stat-orig">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Ukuran Hasil</span>
+          <span class="stat-val" id="stat-out">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Waktu Proses</span>
+          <span class="stat-val" id="stat-time">-</span>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-secondary" id="btn-preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          Preview
+        </button>
+        <button type="button" class="btn btn-tonal" id="btn-reprocess">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          <span id="btn-reprocess-label">Hapus Background</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-manual-brush">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/>
+            <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
+            <path d="M14.5 17.5 4.5 15"/>
+          </svg>
+          Hapus Manual / Edit Kuas
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-download" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Unduh Hasil
+        </button>
+      </div>
+
+      <div class="logs-card" aria-live="polite">
+        <div class="logs-head">
+          <span>Logs Pemrosesan AI</span>
+          <span class="logs-badge" id="logs-badge">Siap</span>
+        </div>
+        <pre class="logs-body" id="logs-output">Pilih gambar atau video lalu tekan Preview untuk menjalankan segmentasi AI ONNX.</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mode Editor Kuas Manual (HTML5 Canvas Murni) -->
+  <section class="manual-editor-overlay" id="manual-editor-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="manual-editor-title">
+    <header class="manual-topbar">
+      <div class="manual-topbar-left">
+        <h2 class="manual-title" id="manual-editor-title">Edit Kuas Manual</h2>
+        <span class="manual-dims" id="manual-dims">0 x 0</span>
+      </div>
+      <div class="manual-topbar-tools">
+        <button type="button" class="manual-icon-btn" id="btn-brush-undo" disabled aria-label="Urungkan goresan" title="Undo (Ctrl+Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <span>Undo</span>
+        </button>
+        <button type="button" class="manual-icon-btn" id="btn-brush-redo" disabled aria-label="Ulangi goresan" title="Redo (Ctrl+Y)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+          <span>Redo</span>
+        </button>
+        <button type="button" class="manual-icon-btn" id="btn-brush-reset" aria-label="Reset kanvas" title="Reset ke kondisi awal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Reset</span>
+        </button>
+        <div class="zoom-controls" role="group" aria-label="Kontrol zoom editor kuas">
+          <button type="button" class="zoom-btn" id="btn-brush-zoom-out" aria-label="Perkecil zoom">-</button>
+          <span class="zoom-readout" id="brush-zoom-readout">100%</span>
+          <button type="button" class="zoom-btn" id="btn-brush-zoom-in" aria-label="Perbesar zoom">+</button>
+          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-brush-zoom-reset">Reset Zoom</button>
+        </div>
+        <button type="button" class="manual-icon-btn" id="btn-brush-close" aria-label="Tutup editor kuas manual">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <span>Tutup</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="manual-stage-wrap" id="manual-stage-wrap" data-backdrop="checker-dark" aria-label="Kanvas edit kuas manual">
+      <div class="manual-canvas-holder" id="manual-canvas-holder">
+        <canvas id="manual-edit-canvas"></canvas>
+      </div>
+      <div class="brush-cursor-ring is-erase" id="brush-cursor-ring" aria-hidden="true">
+        <div class="brush-cursor-inner" id="brush-cursor-inner"></div>
+      </div>
+      <div class="manual-stage-hint" id="manual-stage-hint">Seret untuk menyapu kuas. Scroll atau cubit untuk Zoom. Tahan Spasi untuk geser kanvas.</div>
+    </div>
+
+    <footer class="manual-dock">
+      <div class="manual-controls-grid">
+        <div class="manual-mode-group" id="manual-mode-group" role="radiogroup" aria-label="Pilih mode kuas">
+          <button type="button" class="manual-mode-btn is-active" data-brush-mode="erase" role="radio" aria-checked="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+            <span>Kuas Hapus</span>
+          </button>
+          <button type="button" class="manual-mode-btn" data-brush-mode="restore" role="radio" aria-checked="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            <span>Kuas Pulihkan</span>
+          </button>
+          <button type="button" class="manual-mode-btn" data-brush-mode="pan" role="radio" aria-checked="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            <span>Geser</span>
+          </button>
+        </div>
+
+        <div class="manual-slider-block">
+          <div class="manual-slider-head">
+            <label for="brush-size-slider">Ukuran Kuas</label>
+            <span class="manual-slider-val" id="brush-size-val">36 px</span>
+          </div>
+          <input type="range" id="brush-size-slider" min="4" max="200" step="1" value="36">
+        </div>
+
+        <div class="manual-slider-block">
+          <div class="manual-slider-head">
+            <label for="brush-softness-slider">Kelembutan Pinggiran</label>
+            <span class="manual-slider-val" id="brush-softness-val">30%</span>
+          </div>
+          <input type="range" id="brush-softness-slider" min="0" max="100" step="1" value="30">
+        </div>
+
+        <div class="manual-backdrop-group" id="manual-backdrop-group" role="radiogroup" aria-label="Latar pratinjau transparan">
+          <span class="manual-backdrop-label">Latar Pratinjau</span>
+          <button type="button" class="backdrop-swatch backdrop-swatch--checker-dark is-active" data-backdrop-opt="checker-dark" role="radio" aria-checked="true" aria-label="Papan catur gelap" title="Papan Catur Gelap"></button>
+          <button type="button" class="backdrop-swatch backdrop-swatch--checker-light" data-backdrop-opt="checker-light" role="radio" aria-checked="false" aria-label="Papan catur terang" title="Papan Catur Terang"></button>
+          <button type="button" class="backdrop-swatch backdrop-swatch--solid-dark" data-backdrop-opt="solid-dark" role="radio" aria-checked="false" aria-label="Latar hitam" title="Hitam Solid"></button>
+          <button type="button" class="backdrop-swatch backdrop-swatch--solid-light" data-backdrop-opt="solid-light" role="radio" aria-checked="false" aria-label="Latar putih" title="Putih Solid"></button>
+          <button type="button" class="backdrop-swatch backdrop-swatch--solid-green" data-backdrop-opt="solid-green" role="radio" aria-checked="false" aria-label="Latar hijau" title="Hijau Solid"></button>
+        </div>
+      </div>
+
+      <div class="manual-dock-actions">
+        <button type="button" class="btn btn-secondary" id="btn-brush-apply">Terapkan ke Pratinjau</button>
+        <button type="button" class="btn btn-primary" id="btn-brush-save-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Simpan &amp; Unduh PNG
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <script src="../assets/vendor/ort/ort.min.js"></script>
+  <script src="../scripts/media-tools-core.js"></script>
+  <script src="../scripts/video-export-core.js"></script>
+  <script src="../assets/vendor/ffmpeg/awan-ffmpeg-client.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* === Sinkronisasi Tema AWAN Hub & Hub Lock Guard === */
+      var PALETTES = {
+        coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
+        purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
+        rose: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        pink: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        blue: { light: { primary: "#3149A8", onPrimary: "#FFFFFF", container: "#DCE2FF", onContainer: "#141D45" }, dark: { primary: "#C8D0FF", onPrimary: "#161B38", container: "#2C3975", onContainer: "#E2E6FF" } },
+        cyan: { light: { primary: "#006973", onPrimary: "#FFFFFF", container: "#C2EEF2", onContainer: "#002326" }, dark: { primary: "#8FE0E8", onPrimary: "#00262A", container: "#0F4D54", onContainer: "#CBF4F8" } },
+        green: { light: { primary: "#265E32", onPrimary: "#FFFFFF", container: "#CDEED3", onContainer: "#0D2B14" }, dark: { primary: "#A8DFB2", onPrimary: "#0E2914", container: "#214D2B", onContainer: "#D4F2D9" } },
+        amber: { light: { primary: "#7D4700", onPrimary: "#FFFFFF", container: "#FFE0B5", onContainer: "#2E1700" }, dark: { primary: "#F7C986", onPrimary: "#2B1500", container: "#5E3900", onContainer: "#FFE4BE" } },
+        violet: { light: { primary: "#6E3A57", onPrimary: "#FFFFFF", container: "#F4D5E5", onContainer: "#2E1021" }, dark: { primary: "#E5B4CE", onPrimary: "#2D1020", container: "#592D45", onContainer: "#FADCEB" } }
+      };
+
+      function syncTheme(theme, scheme, palette) {
+        var root = document.documentElement;
+        var th = theme === "brutalist" ? "brutalist" : "material";
+        var sc = scheme === "light" ? "light" : "dark";
+        var pal = PALETTES[palette] ? palette : "coral";
+        var set = PALETTES[pal][sc];
+        root.setAttribute("data-theme", th);
+        root.setAttribute("data-scheme", sc);
+        root.style.setProperty("--primary", set.primary);
+        root.style.setProperty("--on-primary", set.onPrimary);
+        root.style.setProperty("--primary-container", set.container);
+        root.style.setProperty("--on-primary-container", set.onContainer);
+      }
+
+      try { syncTheme(localStorage.getItem("awan-theme"), localStorage.getItem("awan-scheme"), localStorage.getItem("awan-palette")); } catch (_) {}
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "awan-theme-sync") syncTheme(e.data.theme, e.data.scheme, e.data.palette);
+      });
+
+      function checkHubLock() {
+        var appRoot = document.getElementById("app-root");
+        var lockScreen = document.getElementById("hub-lock-screen");
+        var standalone = false;
+        try { standalone = window.self === window.top; } catch (_) {}
+        if (!standalone) {
+          lockScreen.hidden = true;
+          appRoot.hidden = false;
+          document.documentElement.style.overflow = "";
+          document.body.style.overflow = "";
+          return false;
+        }
+        var locked = false;
+        try {
+          var raw = localStorage.getItem("awan-tools-v4") || localStorage.getItem("awan-folders-v4");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var folders = Array.isArray(parsed) ? parsed : (parsed && parsed.folders);
+            (folders || []).forEach(function (f) {
+              (f.tools || []).forEach(function (t) {
+                if ((t.id === "remove-bg" || String(t.url || "").indexOf("remove-bg.html") !== -1) && t.allowNewTab === false) {
+                  locked = true;
+                }
+              });
+            });
+          }
+        } catch (_) {}
+        if (locked) {
+          appRoot.hidden = true;
+          lockScreen.hidden = false;
+          document.documentElement.style.overflow = "hidden";
+          document.body.style.overflow = "hidden";
+          return true;
+        }
+        lockScreen.hidden = true;
+        appRoot.hidden = false;
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+        return false;
+      }
+      if (checkHubLock()) return;
+
+      /* === Logika Remove BG (ONNX Runtime Asli) === */
+      var Core = window.AwanMediaCore;
+      var VideoExport = window.AwanVideoExport;
+      var FF = window.AwanFFmpeg;
+
+      var MODEL_META = (Core && Core.MODEL_META) ? Core.MODEL_META : {
+        selfie_segmenter: {
+          id: "selfie_segmenter",
+          label: "MediaPipe",
+          tag: "Cepat & Ringan",
+          file: "selfie_segmenter.onnx",
+          onnxType: "selfie",
+          w: 256,
+          h: 256,
+          desc: "Model AI MediaPipe Selfie Segmenter (ONNX 256x256) yang cepat untuk potret, foto profil, dan objek harian."
+        },
+        rvm_mobilenetv3: {
+          id: "rvm_mobilenetv3",
+          label: "RVM",
+          tag: "Video & Rambut Halus",
+          file: "rvm_mobilenetv3_fp32.onnx",
+          onnxType: "rvm",
+          w: 512,
+          h: 512,
+          desc: "Model AI Robust Video Matting MobileNetV3 (ONNX 512x512) dengan temporal state untuk detail rambut dan video."
+        },
+        modnet: {
+          id: "modnet",
+          label: "MODNet",
+          tag: "Presisi Tinggi",
+          file: "modnet.onnx",
+          onnxType: "modnet",
+          w: 512,
+          h: 512,
+          desc: "Model AI MODNet (ONNX 512x512) untuk pemisahan subjek dan latar belakang potret berpresisi tinggi."
+        }
+      };
+
+      var IMAGE_FORMATS = [
+        { id: "png", label: "PNG (Alpha)", ext: "png", mime: "image/png" },
+        { id: "webp", label: "WebP (Alpha)", ext: "webp", mime: "image/webp" }
+      ];
+      var VIDEO_FORMATS = [
+        { id: "mp4-h264", label: "MP4 (H.264)", ext: "mp4", mime: "video/mp4" },
+        { id: "mp4-h265", label: "MP4 (H.265 / HEVC)", ext: "mp4", mime: "video/mp4" },
+        { id: "webm-vp9", label: "WebM (VP9)", ext: "webm", mime: "video/webm" }
+      ];
+      var VIDEO_ALPHA_EXTRA = { id: "mov", label: "MOV (RGBA)", ext: "mov", mime: "video/quicktime" };
+
+      var dropzone = document.getElementById("dropzone");
+      var fileInput = document.getElementById("file-input");
+      var workspace = document.getElementById("workspace");
+      var fileNameEl = document.getElementById("file-name");
+      var fileSpecsEl = document.getElementById("file-specs");
+      var btnChangeFile = document.getElementById("btn-change-file");
+
+      var compareStage = document.getElementById("compare-stage");
+      var origClip = document.getElementById("orig-clip");
+      var resultClip = document.getElementById("result-clip");
+      var compareDivider = document.getElementById("compare-divider");
+      var layerOrig = document.getElementById("layer-orig");
+      var layerResult = document.getElementById("layer-result");
+      var previewImage = document.getElementById("preview-image");
+      var previewVideo = document.getElementById("preview-video");
+      var resultCanvas = document.getElementById("result-canvas");
+      var unprocessedOverlay = document.getElementById("unprocessed-overlay");
+      var labelRight = document.getElementById("label-right");
+      var stageZoomPill = document.getElementById("stage-zoom-pill");
+
+      var btnZoomOut = document.getElementById("btn-zoom-out");
+      var btnZoomIn = document.getElementById("btn-zoom-in");
+      var btnZoomReset = document.getElementById("btn-zoom-reset");
+      var zoomReadout = document.getElementById("zoom-readout");
+
+      var scrubberRow = document.getElementById("scrubber-row");
+      var durationSlider = document.getElementById("duration-slider");
+      var durationLabel = document.getElementById("duration-label");
+
+      var modelGroup = document.getElementById("model-group");
+      var modelTag = document.getElementById("model-tag");
+      var modelDesc = document.getElementById("model-desc");
+      var deviceGroup = document.getElementById("device-group");
+      var btnDeviceGpu = document.getElementById("btn-device-gpu");
+      var btnDeviceCpu = document.getElementById("btn-device-cpu");
+      var bgGroup = document.getElementById("bg-group");
+      var colorRow = document.getElementById("color-row");
+      var customSwatchDot = document.getElementById("custom-swatch-dot");
+      var colorPicker = document.getElementById("color-picker");
+      var colorHex = document.getElementById("color-hex");
+      var formatField = document.getElementById("format-field");
+      var formatFieldLabel = document.getElementById("format-field-label");
+      var formatFieldMeta = document.getElementById("format-field-meta");
+      var formatGroup = document.getElementById("format-group");
+      var codecNote = document.getElementById("codec-note");
+
+      var progressBox = document.getElementById("progress-box");
+      var progressStatus = document.getElementById("progress-status");
+      var progressPercent = document.getElementById("progress-percent");
+      var progressFill = document.getElementById("progress-fill");
+      var errorBanner = document.getElementById("error-banner");
+      var statsGrid = document.getElementById("stats-grid");
+      var statOrig = document.getElementById("stat-orig");
+      var statOut = document.getElementById("stat-out");
+      var statTime = document.getElementById("stat-time");
+
+      var btnPreview = document.getElementById("btn-preview");
+      var btnReprocess = document.getElementById("btn-reprocess");
+      var btnReprocessLabel = document.getElementById("btn-reprocess-label");
+      var btnManualBrush = document.getElementById("btn-manual-brush");
+      var btnDownload = document.getElementById("btn-download");
+      var logsBadge = document.getElementById("logs-badge");
+      var logsOutput = document.getElementById("logs-output");
+
+      var currentFile = null;
+      var currentObjectUrl = "";
+      var isImageMode = true;
+      var selectedModel = "selfie_segmenter";
+      var selectedDevice = "gpu";
+      var isWebGpuAvailable = true;
+      var selectedBg = "transparent";
+      var selectedFormat = "png";
+      var customColor = "#0842a0";
+      var isBusy = false;
+      var previewActive = false;
+
+      var sliderPos = 50;
+      var zoom = 1;
+      var panX = 0;
+      var panY = 0;
+
+      var sessionCache = {};
+      var recurrentStates = null;
+      var cachedMaskCanvas = null;
+      var cachedFrameSource = null;
+      var lastResultBlob = null;
+      var lastResultName = "";
+      var ffmpeg = null;
+      var logLines = [];
+
+      function appendLog(msg) {
+        var now = new Date();
+        var stamp = String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+        logLines.push("[" + stamp + "] " + msg);
+        if (logLines.length > 60) logLines.shift();
+        logsOutput.textContent = logLines.join("\n");
+        logsOutput.scrollTop = logsOutput.scrollHeight;
+      }
+
+      function setLogBadge(label) { logsBadge.textContent = label; }
+      function showError(msg) { errorBanner.textContent = msg; errorBanner.hidden = false; }
+      function hideError() { errorBanner.hidden = true; }
+
+      function setProgress(pct, label) {
+        progressBox.hidden = false;
+        var clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        progressFill.style.width = clamped + "%";
+        progressPercent.textContent = clamped + "%";
+        if (label) progressStatus.textContent = label;
+      }
+
+      function formatScrub(sec) {
+        if (!isFinite(sec) || sec < 0) return "00:00.0";
+        var m = Math.floor(sec / 60);
+        var s = (sec - m * 60).toFixed(1);
+        return String(m).padStart(2, "0") + ":" + (parseFloat(s) < 10 ? "0" : "") + s;
+      }
+
+      function isImageFile(file) {
+        if (!file) return true;
+        if (file.type && file.type.indexOf("image/") === 0) return true;
+        if (file.type && file.type.indexOf("video/") === 0) return false;
+        return /\.(png|jpe?g|webp|bmp|gif|avif|jfif)$/i.test(file.name || "");
+      }
+
+      /* Deteksi WebGPU saat awal */
+      (async function checkWebGpu() {
+        var hasGpu = false;
+        if (navigator.gpu) {
+          try {
+            var adapter = await navigator.gpu.requestAdapter();
+            if (adapter) hasGpu = true;
+          } catch (_) {}
+        }
+        if (!hasGpu) {
+          isWebGpuAvailable = false;
+          selectedDevice = "cpu";
+          btnDeviceGpu.disabled = true;
+          btnDeviceGpu.classList.remove("is-active");
+          btnDeviceGpu.setAttribute("aria-checked", "false");
+          btnDeviceCpu.classList.add("is-active");
+          btnDeviceCpu.setAttribute("aria-checked", "true");
+        }
+      })();
+
+      var videoCodecSupport = { "mp4-h264": true, "mp4-h265": false, "webm-vp9": true };
+      if (VideoExport && typeof VideoExport.probeVideoExportSupport === "function") {
+        VideoExport.probeVideoExportSupport(1280, 720, 24).then(function (sup) {
+          if (sup) {
+            videoCodecSupport = sup;
+            updateVideoCodecNote();
+          }
+        }).catch(function () {});
+      }
+
+      function updateVideoCodecNote(customMessage) {
+        if (!codecNote) return;
+        if (isImageMode) {
+          codecNote.hidden = true;
+          if (formatFieldLabel) formatFieldLabel.textContent = "Format Output Alpha";
+          if (formatFieldMeta) formatFieldMeta.textContent = "";
+          return;
+        }
+        if (formatFieldLabel) formatFieldLabel.textContent = "Format & Codec Video";
+        var activeOpt = VIDEO_FORMATS.concat([VIDEO_ALPHA_EXTRA]).find(function (f) { return f.id === selectedFormat; }) || VIDEO_FORMATS[0];
+        if (formatFieldMeta) formatFieldMeta.textContent = activeOpt.label;
+        codecNote.hidden = false;
+        if (customMessage) {
+          codecNote.textContent = customMessage;
+          return;
+        }
+        if (selectedFormat === "mp4-h265") {
+          codecNote.textContent = videoCodecSupport["mp4-h265"]
+            ? "MP4 (H.265 / HEVC) didukung langsung oleh browser ini untuk ukuran berkas lebih hemat."
+            : "Perangkat/browser belum mendukung encoder H.265 langsung. Saat ekspor akan otomatis dialihkan ke MP4 (H.264).";
+        } else if (selectedFormat === "webm-vp9") {
+          codecNote.textContent = selectedBg === "transparent"
+            ? "WebM (VP9) mendukung video ringan untuk web dan saluran alpha saat tersedia di FFmpeg lokal."
+            : "WebM (VP9) menghasilkan video web modern yang ringan dan tajam.";
+        } else if (selectedFormat === "mov") {
+          codecNote.textContent = "MOV (RGBA) menyimpan transparansi penuh dengan FFmpeg lokal; tanpa FFmpeg lokal akan dialihkan ke WebM (VP9).";
+        } else {
+          codecNote.textContent = "MP4 (H.264) adalah pilihan default dengan kompatibilitas tertinggi di HP, tablet, dan komputer.";
+        }
+      }
+
+      function renderFormatOptions(preserveSelection) {
+        var list = isImageMode
+          ? IMAGE_FORMATS
+          : (selectedBg === "transparent" ? VIDEO_FORMATS.concat([VIDEO_ALPHA_EXTRA]) : VIDEO_FORMATS);
+        if (!preserveSelection || !list.some(function (f) { return f.id === selectedFormat; })) {
+          selectedFormat = list[0].id;
+        }
+        formatGroup.innerHTML = "";
+        formatGroup.classList.toggle("segmented-capsule--2", list.length === 2);
+
+        list.forEach(function (opt) {
+          var isSelected = opt.id === selectedFormat;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seg-btn" + (isSelected ? " is-active" : "");
+          btn.dataset.format = opt.id;
+          if (!isImageMode && opt.id !== "mov") {
+            btn.dataset.exportFormat = opt.id;
+          }
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+          btn.textContent = opt.label;
+          btn.addEventListener("click", function () {
+            if (isBusy) return;
+            selectedFormat = opt.id;
+            formatGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+              var on = b === btn;
+              b.classList.toggle("is-active", on);
+              b.setAttribute("aria-checked", on ? "true" : "false");
+            });
+            updateVideoCodecNote();
+          });
+          formatGroup.appendChild(btn);
+        });
+        updateVideoCodecNote();
+      }
+
+      /* === Split Compare, Zoom (1x..5x) & Pan (Independen dari Divider) === */
+      function updateSplitVisual() {
+        origClip.style.clipPath = "polygon(0 0, " + sliderPos + "% 0, " + sliderPos + "% 100%, 0 100%)";
+        resultClip.style.clipPath = "polygon(" + sliderPos + "% 0, 100% 0, 100% 100%, " + sliderPos + "% 100%)";
+        compareDivider.style.left = sliderPos + "%";
+        compareDivider.setAttribute("aria-valuenow", String(Math.round(sliderPos)));
+      }
+
+      function applyZoomPan() {
+        var clamped = Core.clampZoomPan(zoom, panX, panY, compareStage.clientWidth, compareStage.clientHeight, 1, 5);
+        zoom = clamped.zoom;
+        panX = clamped.panX;
+        panY = clamped.panY;
+        var transform = "translate(" + panX.toFixed(1) + "px, " + panY.toFixed(1) + "px) scale(" + zoom.toFixed(2) + ")";
+        layerOrig.style.transform = transform;
+        layerResult.style.transform = transform;
+        zoomReadout.textContent = zoom.toFixed(1) + "x";
+        btnZoomOut.disabled = zoom <= 1.01;
+        btnZoomIn.disabled = zoom >= 4.99;
+        btnZoomReset.disabled = zoom <= 1.01 && Math.abs(panX) < 1 && Math.abs(panY) < 1;
+        if (zoom > 1.01) {
+          stageZoomPill.textContent = zoom.toFixed(1) + "x";
+          stageZoomPill.hidden = false;
+        } else {
+          stageZoomPill.hidden = true;
+        }
+        compareStage.style.cursor = zoom > 1.01 ? "grab" : "default";
+      }
+
+      function setZoomTarget(nextZoom) {
+        zoom = nextZoom;
+        applyZoomPan();
+      }
+
+      function resetViewTransform() {
+        sliderPos = 50;
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+        updateSplitVisual();
+        applyZoomPan();
+      }
+
+      btnZoomIn.addEventListener("click", function () { setZoomTarget(zoom + 0.5); });
+      btnZoomOut.addEventListener("click", function () { setZoomTarget(zoom - 0.5); });
+      btnZoomReset.addEventListener("click", function () {
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+        applyZoomPan();
+      });
+
+      /* Divider drag independen */
+      (function bindDivider() {
+        var dragging = false;
+        function moveFromClientX(clientX) {
+          var rect = compareStage.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          sliderPos = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+          updateSplitVisual();
+        }
+        compareDivider.addEventListener("pointerdown", function (e) {
+          e.stopPropagation();
+          dragging = true;
+          try { compareDivider.setPointerCapture(e.pointerId); } catch (_) {}
+          moveFromClientX(e.clientX);
+        });
+        compareDivider.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          e.stopPropagation();
+          moveFromClientX(e.clientX);
+        });
+        function stop(e) {
+          if (!dragging) return;
+          dragging = false;
+          try { compareDivider.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        compareDivider.addEventListener("pointerup", stop);
+        compareDivider.addEventListener("pointercancel", stop);
+        compareDivider.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft") { e.preventDefault(); sliderPos = Math.max(0, sliderPos - 5); updateSplitVisual(); }
+          else if (e.key === "ArrowRight") { e.preventDefault(); sliderPos = Math.min(100, sliderPos + 5); updateSplitVisual(); }
+        });
+      })();
+
+      /* Pinch-to-Zoom, Wheel Zoom & Pan pada stage */
+      (function bindStageZoomPan() {
+        var activePointers = new Map();
+        var isPanning = false;
+        var isPinching = false;
+        var panStart = { x: 0, y: 0 };
+        var panOrigin = { x: 0, y: 0 };
+        var pinchStartDist = 0;
+        var pinchStartZoom = 1;
+
+        compareStage.addEventListener("pointerdown", function (e) {
+          if (e.target && e.target.closest("#compare-divider")) return;
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          try { compareStage.setPointerCapture(e.pointerId); } catch (_) {}
+
+          if (activePointers.size === 2) {
+            isPinching = true;
+            isPanning = false;
+            var pts = Array.from(activePointers.values());
+            pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            pinchStartZoom = zoom;
+            return;
+          }
+
+          if (zoom > 1.01) {
+            isPanning = true;
+            panStart = { x: e.clientX, y: e.clientY };
+            panOrigin = { x: panX, y: panY };
+            compareStage.style.cursor = "grabbing";
+          }
+        });
+
+        compareStage.addEventListener("pointermove", function (e) {
+          if (!activePointers.has(e.pointerId)) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (isPinching && activePointers.size >= 2) {
+            var pts = Array.from(activePointers.values());
+            var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (pinchStartDist > 0) {
+              zoom = Math.max(1, Math.min(5, pinchStartZoom * (dist / pinchStartDist)));
+              applyZoomPan();
+            }
+            return;
+          }
+
+          if (isPanning) {
+            panX = panOrigin.x + (e.clientX - panStart.x);
+            panY = panOrigin.y + (e.clientY - panStart.y);
+            applyZoomPan();
+          }
+        });
+
+        function onEnd(e) {
+          activePointers.delete(e.pointerId);
+          try { compareStage.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (activePointers.size < 2) isPinching = false;
+          if (activePointers.size === 0) {
+            isPanning = false;
+            compareStage.style.cursor = zoom > 1.01 ? "grab" : "default";
+          }
+        }
+        compareStage.addEventListener("pointerup", onEnd);
+        compareStage.addEventListener("pointercancel", onEnd);
+
+        compareStage.addEventListener("wheel", function (e) {
+          e.preventDefault();
+          var factor = e.deltaY > 0 ? 0.88 : 1.14;
+          setZoomTarget(zoom * factor);
+        }, { passive: false });
+      })();
+
+      function drawOriginalToRightCanvas() {
+        var src = isImageMode ? previewImage : previewVideo;
+        var w = src.naturalWidth || src.videoWidth || 0;
+        var h = src.naturalHeight || src.videoHeight || 0;
+        if (!w || !h) return;
+        resultCanvas.width = w;
+        resultCanvas.height = h;
+        var ctx = resultCanvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(src, 0, 0, w, h);
+      }
+
+      function clearPreviewResult(invalidateMask) {
+        previewActive = false;
+        lastResultBlob = null;
+        btnDownload.disabled = true;
+        if (invalidateMask) {
+          cachedMaskCanvas = null;
+          cachedFrameSource = null;
+        }
+        unprocessedOverlay.hidden = false;
+        labelRight.textContent = "Belum diproses";
+        drawOriginalToRightCanvas();
+      }
+
+      function setBusy(busy) {
+        isBusy = busy;
+        btnPreview.disabled = busy;
+        btnReprocess.disabled = busy;
+        btnChangeFile.disabled = busy;
+        if (btnManualBrush) btnManualBrush.disabled = busy || !isImageMode || !currentFile;
+        btnDownload.disabled = busy || !lastResultBlob;
+        durationSlider.disabled = busy || isImageMode || !(isFinite(previewVideo.duration) && previewVideo.duration > 0);
+        colorPicker.disabled = busy;
+        colorHex.disabled = busy;
+        modelGroup.querySelectorAll(".seg-btn").forEach(function (b) { b.disabled = busy; });
+        deviceGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+          b.disabled = (b === btnDeviceGpu && !isWebGpuAvailable) ? true : busy;
+        });
+        bgGroup.querySelectorAll(".bg-opt-btn").forEach(function (b) { b.disabled = busy; });
+        formatGroup.querySelectorAll(".seg-btn").forEach(function (b) { b.disabled = busy; });
+      }
+
+      /* === Pipeline ONNX Runtime (Cache Storage + 4 Jalur Model AI Asli) === */
+      function isValidOnnxBuffer(buf) {
+        if (!buf || buf.byteLength < 100000) return false;
+        var head = new Uint8Array(buf, 0, Math.min(32, buf.byteLength));
+        var ascii = "";
+        for (var c = 0; c < head.length; c++) ascii += String.fromCharCode(head[c]);
+        if (/^\s*<!doctype|^\s*<html/i.test(ascii)) return false;
+        return true;
+      }
+
+      async function fetchModelBuffer(fileName) {
+        var cacheName = "awan-ai-models-v1";
+        var cache = null;
+        if ("caches" in window) {
+          try { cache = await caches.open(cacheName); } catch (_) {}
+        }
+        var cacheKey = "https://models.awan.local/" + fileName;
+        if (cache) {
+          try {
+            var hit = await cache.match(cacheKey);
+            if (hit) {
+              var cachedBuf = await hit.arrayBuffer();
+              if (isValidOnnxBuffer(cachedBuf)) {
+                appendLog("[Cache HIT] Model " + fileName + " dimuat dari Cache Storage (" + Core.formatBytes(cachedBuf.byteLength) + ").");
+                return cachedBuf;
+              }
+            } else {
+              appendLog("[Cache MISS] Model " + fileName + " belum ada di Cache Storage, mulai mengunduh...");
+            }
+          } catch (_) {}
+        }
+
+        var urls = Core.getRembgModelUrls(fileName);
+        var sourceNames = ["GitHub (gueawan/ai-models)", "Lokal (assets/models)"];
+        for (var i = 0; i < urls.length; i++) {
+          var label = sourceNames[i] || ("Jalur " + (i + 1));
+          var controller = typeof AbortController === "function" ? new AbortController() : null;
+          var timer = setTimeout(function () { if (controller) controller.abort(); }, 30000);
+          try {
+            appendLog("[" + (i + 1) + "/" + urls.length + "] Mencoba " + label + ": " + urls[i]);
+            var res = await fetch(urls[i], { signal: controller ? controller.signal : undefined });
+            clearTimeout(timer);
+            if (!res.ok) {
+              appendLog("[" + (i + 1) + "/" + urls.length + "] Gagal (" + label + "): HTTP " + res.status);
+              continue;
+            }
+            var buf = await res.arrayBuffer();
+            if (!isValidOnnxBuffer(buf)) {
+              appendLog("[" + (i + 1) + "/" + urls.length + "] Lewati (" + label + "): respons bukan berkas ONNX valid (" + Core.formatBytes(buf ? buf.byteLength : 0) + ").");
+              continue;
+            }
+            appendLog("[" + (i + 1) + "/" + urls.length + "] Berhasil (" + label + "): " + Core.formatBytes(buf.byteLength) + ".");
+            if (cache) {
+              try {
+                await cache.put(cacheKey, new Response(buf.slice(0), { headers: { "Content-Type": "application/octet-stream" } }));
+                appendLog("[Cache SAVE] Model " + fileName + " disimpan ke Cache Storage (awan-ai-models-v1).");
+              } catch (_) {}
+            }
+            return buf;
+          } catch (err) {
+            clearTimeout(timer);
+            var reason = err && err.name === "AbortError" ? "timeout 30 detik" : ((err && err.message) || "jaringan terputus");
+            appendLog("[" + (i + 1) + "/" + urls.length + "] Gagal (" + label + "): " + reason);
+          }
+        }
+        throw new Error("Model AI " + fileName + " gagal diunduh dari repositori GitHub maupun cadangan lokal. Pastikan koneksi internet aktif atau salin model ke assets/models/.");
+      }
+
+      var ortWasmConfigured = false;
+      function configureOrtWasm(ort) {
+        if (!ort || !ort.env || !ort.env.wasm || ortWasmConfigured) return;
+        var baseUrl = "../assets/vendor/ort/";
+        try {
+          baseUrl = new URL("../assets/vendor/ort/", window.location.href).href;
+        } catch (_) {}
+        ort.env.wasm.wasmPaths = {
+          "ort-wasm-simd-threaded.wasm": baseUrl + "ort-wasm-simd-threaded.wasm",
+          "ort-wasm-simd-threaded.mjs": baseUrl + "ort-wasm-simd-threaded.mjs",
+          "ort-wasm-simd-threaded.jsep.wasm": baseUrl + "ort-wasm-simd-threaded.jsep.wasm",
+          "ort-wasm-simd-threaded.jsep.mjs": baseUrl + "ort-wasm-simd-threaded.jsep.mjs",
+          wasm: baseUrl + "ort-wasm-simd-threaded.jsep.wasm",
+          mjs: baseUrl + "ort-wasm-simd-threaded.jsep.mjs"
+        };
+        ort.env.wasm.proxy = false;
+        ort.env.wasm.numThreads = self.crossOriginIsolated ? 4 : 1;
+        ort.env.wasm.simd = true;
+        ortWasmConfigured = true;
+      }
+
+      if (window.ort) {
+        configureOrtWasm(window.ort);
+      }
+
+      async function getSession(modelId) {
+        var key = modelId + "__" + selectedDevice;
+        if (sessionCache[key]) return sessionCache[key];
+
+        var ort = window.ort;
+        if (!ort || !ort.InferenceSession) {
+          throw new Error("ONNX Runtime lokal (assets/vendor/ort/ort.min.js) gagal dimuat.");
+        }
+        configureOrtWasm(ort);
+
+        var meta = MODEL_META[modelId] || MODEL_META.selfie_segmenter;
+        appendLog("Menyiapkan model " + meta.file + " [" + selectedDevice.toUpperCase() + ", threads=" + ort.env.wasm.numThreads + "]...");
+        var buf = await fetchModelBuffer(meta.file);
+
+        var canTryWebGpu = selectedDevice !== "cpu" && meta.onnxType !== "rvm" && Boolean(navigator.gpu);
+        var epList = canTryWebGpu
+          ? [{ name: "webgpu", powerPreference: "high-performance" }, "wasm"]
+          : ["wasm"];
+
+        var session = null;
+        var usedEp = "wasm";
+        for (var i = 0; i < epList.length; i++) {
+          try {
+            session = await ort.InferenceSession.create(buf.slice(0), {
+              executionProviders: [epList[i]],
+              graphOptimizationLevel: "all"
+            });
+            usedEp = typeof epList[i] === "string" ? epList[i] : epList[i].name;
+            break;
+          } catch (_) {}
+        }
+        if (!session) {
+          session = await ort.InferenceSession.create(buf.slice(0), { executionProviders: ["wasm"] });
+        }
+
+        recurrentStates = null;
+        sessionCache[key] = session;
+        appendLog("Model AI siap (" + usedEp.toUpperCase() + ").");
+        return session;
+      }
+
+      async function segmentSource(srcLike) {
+        var ort = window.ort;
+        var session = await getSession(selectedModel);
+        var cfg = MODEL_META[selectedModel] || MODEL_META.selfie_segmenter;
+
+        var srcW = srcLike.videoWidth || srcLike.naturalWidth || srcLike.width;
+        var srcH = srcLike.videoHeight || srcLike.naturalHeight || srcLike.height;
+        var inferW = cfg.w || 256;
+        var inferH = cfg.h || 256;
+        if (cfg.onnxType === "rvm") {
+          inferW = Math.max(256, Math.min(768, Math.round(srcW / 64) * 64));
+          inferH = Math.max(256, Math.min(768, Math.round(srcH / 64) * 64));
+        }
+
+        var inCanvas = document.createElement("canvas");
+        inCanvas.width = inferW;
+        inCanvas.height = inferH;
+        var ictx = inCanvas.getContext("2d", { willReadFrequently: true });
+        ictx.imageSmoothingEnabled = true;
+        ictx.imageSmoothingQuality = "high";
+        ictx.drawImage(srcLike, 0, 0, inferW, inferH);
+        var px = ictx.getImageData(0, 0, inferW, inferH).data;
+
+        var total = inferW * inferH;
+        var floatData = new Float32Array(3 * total);
+        if (cfg.onnxType === "modnet") {
+          var inv127 = 1 / 127.5;
+          for (var i = 0, p = 0; i < total; i++, p += 4) {
+            floatData[i] = px[p] * inv127 - 1;
+            floatData[total + i] = px[p + 1] * inv127 - 1;
+            floatData[2 * total + i] = px[p + 2] * inv127 - 1;
+          }
+        } else {
+          var inv255 = 1 / 255;
+          for (var j = 0, q = 0; j < total; j++, q += 4) {
+            floatData[j] = px[q] * inv255;
+            floatData[total + j] = px[q + 1] * inv255;
+            floatData[2 * total + j] = px[q + 2] * inv255;
+          }
+        }
+
+        var inputTensor = new ort.Tensor("float32", floatData, [1, 3, inferH, inferW]);
+        var feeds = {};
+        if (cfg.onnxType === "rvm") {
+          feeds.src = inputTensor;
+          if (!recurrentStates) {
+            recurrentStates = {
+              r1: new ort.Tensor("float32", new Float32Array([0]), [1, 1, 1, 1]),
+              r2: new ort.Tensor("float32", new Float32Array([0]), [1, 1, 1, 1]),
+              r3: new ort.Tensor("float32", new Float32Array([0]), [1, 1, 1, 1]),
+              r4: new ort.Tensor("float32", new Float32Array([0]), [1, 1, 1, 1])
+            };
+          }
+          feeds.r1i = recurrentStates.r1;
+          feeds.r2i = recurrentStates.r2;
+          feeds.r3i = recurrentStates.r3;
+          feeds.r4i = recurrentStates.r4;
+          feeds.downsample_ratio = new ort.Tensor("float32", new Float32Array([0.25]), [1]);
+        } else {
+          feeds[session.inputNames[0]] = inputTensor;
+        }
+
+        var res = await session.run(feeds);
+        var alphaData = null;
+        var maskW = inferW;
+        var maskH = inferH;
+
+        if (cfg.onnxType === "rvm") {
+          var phaKey = Object.keys(res).find(function (k) { return k.toLowerCase().indexOf("pha") !== -1; }) || "pha";
+          var pha = res[phaKey];
+          maskW = pha.dims[3] || inferW;
+          maskH = pha.dims[2] || inferH;
+          alphaData = pha.data.subarray(0, maskW * maskH);
+          if (res.r1o) {
+            recurrentStates = { r1: res.r1o, r2: res.r2o, r3: res.r3o, r4: res.r4o };
+          }
+        } else if (cfg.onnxType === "modnet") {
+          var rawMod = res[session.outputNames[0]].data;
+          alphaData = new Float32Array(total);
+          for (var m = 0; m < total; m++) alphaData[m] = Core.smoothstepAlpha(rawMod[m]);
+        } else {
+          var outT = res[session.outputNames[0]];
+          var raw = outT.data;
+          maskW = outT.dims[outT.dims.length - 1] || inferW;
+          maskH = outT.dims[outT.dims.length - 2] || inferH;
+          var area = maskW * maskH;
+          alphaData = new Float32Array(area);
+          if (outT.dims[1] === 2) {
+            for (var k = 0; k < area; k++) {
+              alphaData[k] = Core.smoothstepAlpha(1 / (1 + Math.exp(raw[k] - raw[area + k])));
+            }
+          } else {
+            for (var l = 0; l < area; l++) alphaData[l] = Core.smoothstepAlpha(raw[l]);
+          }
+        }
+
+        var maskCanvas = document.createElement("canvas");
+        maskCanvas.width = maskW;
+        maskCanvas.height = maskH;
+        var mctx = maskCanvas.getContext("2d");
+        var imgData = mctx.createImageData(maskW, maskH);
+        for (var n = 0; n < maskW * maskH; n++) {
+          imgData.data[n * 4] = 255;
+          imgData.data[n * 4 + 1] = 255;
+          imgData.data[n * 4 + 2] = 255;
+          imgData.data[n * 4 + 3] = Math.max(0, Math.min(255, Math.round(alphaData[n] * 255)));
+        }
+        mctx.putImageData(imgData, 0, 0);
+        return maskCanvas;
+      }
+
+      function compositeWithMask(srcLike, maskCanvas, w, h) {
+        var maskFull = document.createElement("canvas");
+        maskFull.width = w;
+        maskFull.height = h;
+        var mx = maskFull.getContext("2d");
+        mx.imageSmoothingEnabled = true;
+        mx.imageSmoothingQuality = "high";
+        mx.drawImage(maskCanvas, 0, 0, w, h);
+
+        var fg = document.createElement("canvas");
+        fg.width = w;
+        fg.height = h;
+        var fx = fg.getContext("2d");
+        fx.drawImage(srcLike, 0, 0, w, h);
+        fx.globalCompositeOperation = "destination-in";
+        fx.drawImage(maskFull, 0, 0);
+
+        var out = document.createElement("canvas");
+        out.width = w;
+        out.height = h;
+        var ox = out.getContext("2d");
+        if (selectedBg === "green") {
+          ox.fillStyle = "#00FF00";
+          ox.fillRect(0, 0, w, h);
+        } else if (selectedBg === "color") {
+          ox.fillStyle = customColor || "#0842a0";
+          ox.fillRect(0, 0, w, h);
+        } else if (selectedBg === "blur") {
+          ox.filter = "blur(16px)";
+          ox.drawImage(srcLike, 0, 0, w, h);
+          ox.filter = "none";
+        }
+        ox.drawImage(fg, 0, 0);
+        return out;
+      }
+
+      async function recomposePreviewIfCached() {
+        if (!previewActive || !cachedMaskCanvas || !cachedFrameSource) return;
+        var w = cachedFrameSource.naturalWidth || cachedFrameSource.width;
+        var h = cachedFrameSource.naturalHeight || cachedFrameSource.height;
+        var out = compositeWithMask(cachedFrameSource, cachedMaskCanvas, w, h);
+        resultCanvas.width = out.width;
+        resultCanvas.height = out.height;
+        var rctx = resultCanvas.getContext("2d");
+        rctx.clearRect(0, 0, out.width, out.height);
+        rctx.drawImage(out, 0, 0);
+        if (isImageMode) {
+          var fmt = selectedBg === "transparent"
+            ? (IMAGE_FORMATS.find(function (f) { return f.id === selectedFormat; }) || IMAGE_FORMATS[0])
+            : IMAGE_FORMATS[0];
+          lastResultBlob = await new Promise(function (r) { out.toBlob(r, fmt.mime, 0.95); });
+          var suffix = selectedBg === "transparent" ? "_nobg." + fmt.ext : "_" + selectedBg + "." + fmt.ext;
+          lastResultName = currentFile.name.replace(/\.[^/.]+$/, "") + suffix;
+          btnDownload.disabled = !lastResultBlob;
+        }
+      }
+
+      async function runSingleFramePreview() {
+        if (!currentFile || isBusy) return;
+        hideError();
+        setBusy(true);
+        var startedAt = performance.now();
+        setLogBadge("Preview");
+        setProgress(15, "Menyiapkan frame...");
+
+        try {
+          var frameSource;
+          var w = 0;
+          var h = 0;
+          if (isImageMode) {
+            if (!previewImage.complete) {
+              await new Promise(function (r) { previewImage.onload = r; });
+            }
+            frameSource = previewImage;
+            w = previewImage.naturalWidth;
+            h = previewImage.naturalHeight;
+          } else {
+            previewVideo.pause();
+            if (previewVideo.readyState < 2) {
+              await new Promise(function (r) {
+                previewVideo.addEventListener("loadeddata", r, { once: true });
+                setTimeout(r, 2000);
+              });
+            }
+            var wantT = parseFloat(durationSlider.value) || 0;
+            if (Math.abs((previewVideo.currentTime || 0) - wantT) > 0.03) {
+              await new Promise(function (r) {
+                previewVideo.addEventListener("seeked", r, { once: true });
+                try { previewVideo.currentTime = wantT; } catch (_) { r(); }
+                setTimeout(r, 1800);
+              });
+            }
+            frameSource = document.createElement("canvas");
+            frameSource.width = previewVideo.videoWidth;
+            frameSource.height = previewVideo.videoHeight;
+            frameSource.getContext("2d").drawImage(previewVideo, 0, 0);
+            w = frameSource.width;
+            h = frameSource.height;
+            appendLog("Frame diambil @ " + formatScrub(previewVideo.currentTime) + " (" + w + "x" + h + ").");
+          }
+
+          setProgress(45, "Menjalankan segmentasi AI ONNX...");
+          var mask = await segmentSource(frameSource);
+          cachedMaskCanvas = mask;
+          cachedFrameSource = frameSource;
+
+          setProgress(85, "Menggabungkan hasil...");
+          var outCanvas = compositeWithMask(frameSource, mask, w, h);
+          resultCanvas.width = outCanvas.width;
+          resultCanvas.height = outCanvas.height;
+          var rctx = resultCanvas.getContext("2d");
+          rctx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+          rctx.drawImage(outCanvas, 0, 0);
+          unprocessedOverlay.hidden = true;
+          labelRight.textContent = "No BG";
+          previewActive = true;
+
+          if (isImageMode) {
+            var fmt = selectedBg === "transparent"
+              ? (IMAGE_FORMATS.find(function (f) { return f.id === selectedFormat; }) || IMAGE_FORMATS[0])
+              : IMAGE_FORMATS[0];
+            lastResultBlob = await new Promise(function (r) { outCanvas.toBlob(r, fmt.mime, 0.95); });
+            var suffix = selectedBg === "transparent" ? "_nobg." + fmt.ext : "_" + selectedBg + "." + fmt.ext;
+            lastResultName = currentFile.name.replace(/\.[^/.]+$/, "") + suffix;
+            statOrig.textContent = Core.formatBytes(currentFile.size);
+            statOut.textContent = lastResultBlob ? Core.formatBytes(lastResultBlob.size) : "-";
+            statTime.textContent = ((performance.now() - startedAt) / 1000).toFixed(1) + "s";
+            statsGrid.hidden = false;
+          }
+
+          progressBox.hidden = true;
+          if (btnReprocessLabel) btnReprocessLabel.textContent = "Proses Ulang";
+          setLogBadge("Preview OK");
+          appendLog("Segmentasi selesai dalam " + ((performance.now() - startedAt) / 1000).toFixed(1) + "s (" + w + "x" + h + ").");
+        } catch (err) {
+          progressBox.hidden = true;
+          clearPreviewResult(true);
+          var msg = (err && err.message) ? err.message : String(err);
+          showError(msg);
+          setLogBadge("Error");
+          appendLog("Preview gagal: " + msg);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function runFullExport() {
+        if (!currentFile || isBusy) return;
+        if (isImageMode) {
+          await runSingleFramePreview();
+          if (lastResultBlob) triggerDownload(lastResultBlob, lastResultName);
+          return;
+        }
+        hideError();
+        setBusy(true);
+        var startedAt = performance.now();
+        statsGrid.hidden = true;
+        setLogBadge("Memproses");
+        setProgress(6, "Memeriksa mesin ekspor video...");
+
+        try {
+          var hasWasm = FF && typeof FF.checkLocalWasm === "function" ? await FF.checkLocalWasm() : false;
+          var w = Math.max(2, (previewVideo.videoWidth || 640) & ~1);
+          var h = Math.max(2, (previewVideo.videoHeight || 360) & ~1);
+          var isTransparent = selectedBg === "transparent";
+          var baseName = currentFile.name.replace(/\.[^/.]+$/, "");
+          var suffix = isTransparent ? "_nobg" : ("_" + selectedBg);
+
+          if (!hasWasm) {
+            /* Jalur browser WebCodecs CFR (tanpa memerlukan ffmpeg-core.wasm) */
+            if (!VideoExport || typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
+              throw new Error("Browser ini belum mendukung WebCodecs VideoEncoder dan FFmpeg WASM lokal tidak tersedia.");
+            }
+            var targetFmt = selectedFormat;
+            if (targetFmt === "mov") {
+              targetFmt = "webm-vp9";
+              appendLog("Info Codec: MOV (RGBA) memerlukan FFmpeg WASM lokal, dialihkan otomatis ke WebM (VP9).");
+              updateVideoCodecNote("MOV (RGBA) memerlukan FFmpeg lokal, dialihkan ke WebM (VP9).");
+            }
+            var targetFps = 20;
+            var duration = Math.max(0.4, isFinite(previewVideo.duration) && previewVideo.duration > 0 ? previewVideo.duration : 2);
+            var cappedDuration = Math.min(duration, 15);
+            var schedule = VideoExport.buildCfrFrameSchedule({
+              durationSec: cappedDuration,
+              sourceFps: targetFps,
+              targetFps: targetFps,
+              maxFrames: 300
+            });
+            var encoder = await VideoExport.createCfrEncoder({
+              format: targetFmt,
+              width: w,
+              height: h,
+              fps: targetFps,
+              bitrate: 5500000
+            });
+            if (encoder.fallbackUsed && encoder.fallbackReason) {
+              appendLog("Info Codec: " + encoder.fallbackReason);
+              updateVideoCodecNote(encoder.fallbackReason);
+            }
+
+            recurrentStates = null;
+            var frameCanvasBrowser = document.createElement("canvas");
+            frameCanvasBrowser.width = w;
+            frameCanvasBrowser.height = h;
+            var fctxBrowser = frameCanvasBrowser.getContext("2d", { willReadFrequently: true });
+            var totalBrowserFrames = schedule.frames.length;
+            var codecLabel = encoder.formatMeta ? encoder.formatMeta.label : "MP4 (H.264)";
+            appendLog("Menjalankan segmentasi video AI frame-per-frame (" + totalBrowserFrames + " frame, " + w + "x" + h + " @ " + targetFps + " FPS, " + codecLabel + ")...");
+
+            for (var bf = 0; bf < totalBrowserFrames; bf++) {
+              var fr = schedule.frames[bf];
+              await VideoExport.seekVideoDeterministic(previewVideo, fr.sourceTimeSec);
+              fctxBrowser.clearRect(0, 0, w, h);
+              fctxBrowser.drawImage(previewVideo, 0, 0, w, h);
+              var maskB = await segmentSource(frameCanvasBrowser);
+              var outCanvasB = compositeWithMask(frameCanvasBrowser, maskB, w, h);
+              await encoder.encodeCanvasFrame(outCanvasB, fr.index);
+              var pctB = 10 + Math.round(((bf + 1) / totalBrowserFrames) * 84);
+              setProgress(Math.min(94, pctB), "Segmentasi & encode frame " + (bf + 1) + "/" + totalBrowserFrames + " (" + codecLabel + ")...");
+            }
+
+            setProgress(96, "Membungkus berkas " + codecLabel + "...");
+            var encoded = await encoder.finalize();
+            if (!encoded || !encoded.blob || encoded.blob.size < 256) {
+              throw new Error("Gagal merender video hasil.");
+            }
+            lastResultBlob = encoded.blob;
+            lastResultName = baseName + suffix + "." + encoded.ext;
+            btnDownload.disabled = false;
+            statOrig.textContent = Core.formatBytes(currentFile.size);
+            statOut.textContent = Core.formatBytes(lastResultBlob.size);
+            statTime.textContent = ((performance.now() - startedAt) / 1000).toFixed(1) + "s";
+            statsGrid.hidden = false;
+            progressBox.hidden = true;
+            if (btnReprocessLabel) btnReprocessLabel.textContent = "Proses Ulang";
+            setLogBadge("Selesai");
+            appendLog("Video selesai (" + (encoded.codecLabel || codecLabel) + ", " + Core.formatBytes(lastResultBlob.size) + "): " + lastResultName);
+            triggerDownload(lastResultBlob, lastResultName);
+            return;
+          }
+
+          /* Jalur FFmpeg WASM lokal */
+          setProgress(8, "Memuat FFmpeg WASM lokal...");
+          if (!ffmpeg) {
+            ffmpeg = await FF.createInstance({ log: appendLog });
+          }
+          var ext = (currentFile.name.split(".").pop() || "mp4").toLowerCase();
+          var inName = "input." + ext;
+          await ffmpeg.writeFile(inName, await FF.fetchFile(currentFile));
+
+          var fps = 30;
+          setProgress(15, "Mengekstrak frame video...");
+          await ffmpeg.exec(["-i", inName, "-vf", "scale=" + w + ":" + h, "-vsync", "0", "-qscale:v", "2", "in_%05d.jpg"]);
+
+          var totalFrames = 0;
+          while (true) {
+            try {
+              var check = await ffmpeg.readFile("in_" + String(totalFrames + 1).padStart(5, "0") + ".jpg");
+              if (!check || !check.byteLength) break;
+              totalFrames++;
+            } catch (_) { break; }
+          }
+          if (totalFrames === 0) throw new Error("Tidak ada frame yang berhasil diekstrak.");
+          if (isFinite(previewVideo.duration) && previewVideo.duration > 0) {
+            fps = Math.max(10, Math.min(60, Math.round(totalFrames / previewVideo.duration)));
+          }
+
+          recurrentStates = null;
+          var frameExt = isTransparent ? "png" : "jpg";
+          var frameCanvas = document.createElement("canvas");
+          frameCanvas.width = w;
+          frameCanvas.height = h;
+          var fctx = frameCanvas.getContext("2d", { willReadFrequently: true });
+
+          try {
+            for (var i = 0; i < totalFrames; i++) {
+              var inFrame = "in_" + String(i + 1).padStart(5, "0") + ".jpg";
+              var fData = await ffmpeg.readFile(inFrame);
+              var bmp = await createImageBitmap(new Blob([fData], { type: "image/jpeg" }));
+              fctx.clearRect(0, 0, w, h);
+              fctx.drawImage(bmp, 0, 0, w, h);
+              bmp.close();
+              try { await ffmpeg.deleteFile(inFrame); } catch (_) {}
+
+              var mask = await segmentSource(frameCanvas);
+              var outCanvas = compositeWithMask(frameCanvas, mask, w, h);
+              var fBlob = await new Promise(function (r) {
+                outCanvas.toBlob(r, isTransparent ? "image/png" : "image/jpeg", 0.94);
+              });
+              await ffmpeg.writeFile("out_" + String(i).padStart(5, "0") + "." + frameExt, new Uint8Array(await fBlob.arrayBuffer()));
+              var pct = 18 + Math.round(((i + 1) / totalFrames) * 68);
+              setProgress(Math.min(86, pct), "Segmentasi frame " + (i + 1) + "/" + totalFrames + "...");
+            }
+
+            var threads = String(Math.min(4, navigator.hardwareConcurrency || 4));
+            var outFile = "matting.mp4";
+            var outMime = "video/mp4";
+            var outName = baseName + suffix + ".mp4";
+
+            setProgress(88, "Merender video hasil...");
+            if (selectedFormat === "mov" && isTransparent) {
+              outFile = "matting.mov";
+              outMime = "video/quicktime";
+              outName = baseName + suffix + ".mov";
+              await ffmpeg.exec(["-y", "-framerate", String(fps), "-threads", threads, "-i", "out_%05d.png", "-i", inName, "-map", "0:v", "-map", "1:a?", "-c:v", "png", "-pix_fmt", "rgba", "-vsync", "cfr", "-r", String(fps), "-c:a", "copy", "-shortest", outFile]);
+            } else {
+              var chosenFormat = selectedFormat === "mov" ? "webm-vp9" : selectedFormat;
+              var buildSpec = function (fmtId) {
+                return VideoExport
+                  ? VideoExport.buildFfmpegCodecArgs(fmtId, { fps: fps, alpha: isTransparent && fmtId !== "mp4-h264", copyAudio: fmtId !== "webm-vp9" })
+                  : { formatMeta: { ext: "mp4", mime: "video/mp4", label: "MP4 (H.264)" }, ext: "mp4", mime: "video/mp4", videoArgs: ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-vsync", "cfr", "-r", String(fps)], audioArgs: ["-c:a", "copy"], tailArgs: ["-movflags", "+faststart"] };
+              };
+              var spec = buildSpec(chosenFormat);
+              outFile = "matting." + spec.ext;
+              outMime = spec.mime;
+              outName = baseName + suffix + "." + spec.ext;
+              var ffCmd = ["-y", "-framerate", String(fps), "-threads", threads, "-i", "out_%05d." + frameExt, "-i", inName, "-map", "0:v", "-map", "1:a?"]
+                .concat(spec.videoArgs, spec.audioArgs, spec.tailArgs, ["-shortest", outFile]);
+              var rc = await ffmpeg.exec(ffCmd);
+              if (rc !== 0 && chosenFormat === "mp4-h265") {
+                appendLog("Encoder H.265 tidak tersedia di FFmpeg lokal, otomatis beralih ke MP4 (H.264).");
+                updateVideoCodecNote("Encoder H.265 tidak tersedia, otomatis dialihkan ke MP4 (H.264).");
+                spec = buildSpec("mp4-h264");
+                outFile = "matting." + spec.ext;
+                outMime = spec.mime;
+                outName = baseName + suffix + "." + spec.ext;
+                await ffmpeg.exec(["-y", "-framerate", String(fps), "-threads", threads, "-i", "out_%05d." + frameExt, "-i", inName, "-map", "0:v", "-map", "1:a?"].concat(spec.videoArgs, spec.audioArgs, spec.tailArgs, ["-shortest", outFile]));
+              }
+            }
+
+            var data = await ffmpeg.readFile(outFile);
+            if (!data || data.byteLength < 512) throw new Error("Gagal merender video hasil.");
+            try { await ffmpeg.deleteFile(outFile); } catch (_) {}
+
+            lastResultBlob = new Blob([data], { type: outMime });
+            lastResultName = outName;
+            btnDownload.disabled = false;
+            statOrig.textContent = Core.formatBytes(currentFile.size);
+            statOut.textContent = Core.formatBytes(lastResultBlob.size);
+            statTime.textContent = ((performance.now() - startedAt) / 1000).toFixed(1) + "s";
+            statsGrid.hidden = false;
+            progressBox.hidden = true;
+            if (btnReprocessLabel) btnReprocessLabel.textContent = "Proses Ulang";
+            setLogBadge("Selesai");
+            appendLog("Video selesai (" + Core.formatBytes(lastResultBlob.size) + "): " + outName);
+            triggerDownload(lastResultBlob, lastResultName);
+          } finally {
+            try { await ffmpeg.deleteFile(inName); } catch (_) {}
+            for (var c = 0; c < totalFrames; c++) {
+              try { await ffmpeg.deleteFile("in_" + String(c + 1).padStart(5, "0") + ".jpg"); } catch (_) {}
+              try { await ffmpeg.deleteFile("out_" + String(c).padStart(5, "0") + "." + frameExt); } catch (_) {}
+            }
+          }
+        } catch (err) {
+          progressBox.hidden = true;
+          var msg = (err && err.message) ? err.message : String(err);
+          showError(msg);
+          setLogBadge("Error");
+          appendLog("Proses video gagal: " + msg);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function triggerDownload(blob, name) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        try {
+          a.click();
+        } finally {
+          a.remove();
+          setTimeout(function () {
+            try { URL.revokeObjectURL(url); } catch (_) {}
+          }, 1000);
+        }
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        hideError();
+        currentFile = file;
+        isImageMode = isImageFile(file);
+        cachedMaskCanvas = null;
+        cachedFrameSource = null;
+        lastResultBlob = null;
+
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(file);
+
+        fileNameEl.textContent = file.name;
+        fileSpecsEl.textContent = Core.formatBytes(file.size) + (isImageMode ? " | Gambar" : " | Video");
+        dropzone.hidden = true;
+        workspace.hidden = false;
+        statsGrid.hidden = true;
+        progressBox.hidden = true;
+        scrubberRow.hidden = isImageMode;
+        durationSlider.disabled = true;
+        durationSlider.max = 0;
+        durationSlider.value = 0;
+        durationLabel.textContent = "00:00.0";
+
+        previewActive = false;
+        unprocessedOverlay.hidden = false;
+        labelRight.textContent = "Belum diproses";
+        if (btnReprocessLabel) btnReprocessLabel.textContent = "Hapus Background";
+        btnDownload.disabled = true;
+        resetViewTransform();
+
+        if (isImageMode) {
+          previewVideo.hidden = true;
+          previewVideo.removeAttribute("src");
+          previewImage.src = currentObjectUrl;
+          previewImage.hidden = false;
+        } else {
+          previewImage.hidden = true;
+          previewImage.removeAttribute("src");
+          previewVideo.src = currentObjectUrl;
+          previewVideo.hidden = false;
+          previewVideo.load();
+        }
+
+        renderFormatOptions(false);
+        formatField.hidden = isImageMode && selectedBg !== "transparent";
+        if (btnManualBrush) btnManualBrush.hidden = !isImageMode;
+        setBusy(false);
+        setLogBadge("Siap");
+        appendLog((isImageMode ? "Gambar" : "Video") + " dimuat: " + file.name + " (" + Core.formatBytes(file.size) + ").");
+      }
+
+      previewImage.addEventListener("load", function () {
+        if (previewImage.naturalWidth) {
+          fileSpecsEl.textContent = Core.formatBytes(currentFile.size) + " | " + previewImage.naturalWidth + "x" + previewImage.naturalHeight;
+        }
+        if (!previewActive) drawOriginalToRightCanvas();
+        resetViewTransform();
+      });
+
+      previewVideo.addEventListener("loadedmetadata", function () {
+        if (isFinite(previewVideo.duration) && previewVideo.duration > 0) {
+          durationSlider.max = previewVideo.duration;
+          durationSlider.value = 0;
+          durationSlider.disabled = false;
+          durationLabel.textContent = formatScrub(0);
+          fileSpecsEl.textContent = Core.formatBytes(currentFile.size) + " | " + previewVideo.videoWidth + "x" + previewVideo.videoHeight + " | " + Core.formatDuration(previewVideo.duration);
+        }
+      });
+
+      previewVideo.addEventListener("loadeddata", function () {
+        if (!previewActive) drawOriginalToRightCanvas();
+      });
+
+      previewVideo.addEventListener("seeked", function () {
+        if (!previewActive && !isBusy) drawOriginalToRightCanvas();
+      });
+
+      durationSlider.addEventListener("input", function () {
+        var t = parseFloat(durationSlider.value) || 0;
+        try { previewVideo.currentTime = t; } catch (_) {}
+        durationLabel.textContent = formatScrub(t);
+        if (previewActive || cachedMaskCanvas) clearPreviewResult(true);
+      });
+
+      /* Event bindings */
+      dropzone.addEventListener("click", function () { fileInput.click(); });
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+      });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add("is-dragover"); });
+      });
+      ["dragleave", "dragend"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function () { dropzone.classList.remove("is-dragover"); });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropzone.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+      });
+      btnChangeFile.addEventListener("click", function () {
+        if (isBusy) return;
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      modelGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest(".seg-btn");
+        if (!btn || isBusy) return;
+        var modelId = btn.getAttribute("data-model");
+        if (!modelId || !MODEL_META[modelId]) return;
+        selectedModel = modelId;
+        modelGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        var meta = MODEL_META[modelId];
+        modelTag.textContent = meta.tag || meta.tagline || "";
+        modelDesc.textContent = meta.desc;
+        if (currentFile) clearPreviewResult(true);
+      });
+
+      deviceGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest(".seg-btn");
+        if (!btn || btn.disabled || isBusy) return;
+        selectedDevice = btn.getAttribute("data-device") || "cpu";
+        deviceGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        if (currentFile) clearPreviewResult(true);
+      });
+
+      bgGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest(".bg-opt-btn");
+        if (!btn || isBusy) return;
+        selectedBg = btn.getAttribute("data-bg") || "transparent";
+        bgGroup.querySelectorAll(".bg-opt-btn").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        colorRow.hidden = selectedBg !== "color";
+        formatField.hidden = isImageMode && selectedBg !== "transparent";
+        if (!isImageMode) renderFormatOptions(true);
+        recomposePreviewIfCached();
+      });
+
+      colorPicker.addEventListener("input", function () {
+        customColor = colorPicker.value;
+        colorHex.value = customColor;
+        customSwatchDot.style.background = customColor;
+        if (selectedBg === "color") recomposePreviewIfCached();
+      });
+
+      colorHex.addEventListener("input", function () {
+        var val = colorHex.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+          customColor = val;
+          colorPicker.value = val;
+          customSwatchDot.style.background = val;
+          if (selectedBg === "color") recomposePreviewIfCached();
+        }
+      });
+
+      btnPreview.addEventListener("click", runSingleFramePreview);
+      btnReprocess.addEventListener("click", runFullExport);
+      btnDownload.addEventListener("click", function () {
+        if (!lastResultBlob) return;
+        triggerDownload(lastResultBlob, lastResultName || "remove-bg.png");
+      });
+
+      /* === Editor Kuas Manual (HTML5 Canvas Murni) === */
+      var manualOverlay = document.getElementById("manual-editor-overlay");
+      var manualDimsEl = document.getElementById("manual-dims");
+      var manualStageWrap = document.getElementById("manual-stage-wrap");
+      var manualCanvasHolder = document.getElementById("manual-canvas-holder");
+      var manualEditCanvas = document.getElementById("manual-edit-canvas");
+      var manualEditCtx = manualEditCanvas.getContext("2d", { willReadFrequently: true });
+      var brushCursorRing = document.getElementById("brush-cursor-ring");
+      var brushCursorInner = document.getElementById("brush-cursor-inner");
+
+      var btnBrushUndo = document.getElementById("btn-brush-undo");
+      var btnBrushRedo = document.getElementById("btn-brush-redo");
+      var btnBrushReset = document.getElementById("btn-brush-reset");
+      var btnBrushZoomOut = document.getElementById("btn-brush-zoom-out");
+      var btnBrushZoomIn = document.getElementById("btn-brush-zoom-in");
+      var btnBrushZoomReset = document.getElementById("btn-brush-zoom-reset");
+      var brushZoomReadout = document.getElementById("brush-zoom-readout");
+      var btnBrushClose = document.getElementById("btn-brush-close");
+
+      var manualModeGroup = document.getElementById("manual-mode-group");
+      var brushSizeSlider = document.getElementById("brush-size-slider");
+      var brushSizeVal = document.getElementById("brush-size-val");
+      var brushSoftnessSlider = document.getElementById("brush-softness-slider");
+      var brushSoftnessVal = document.getElementById("brush-softness-val");
+      var manualBackdropGroup = document.getElementById("manual-backdrop-group");
+      var btnBrushApply = document.getElementById("btn-brush-apply");
+      var btnBrushSaveDownload = document.getElementById("btn-brush-save-download");
+
+      var manualOrigCanvas = document.createElement("canvas");
+      var manualOrigCtx = manualOrigCanvas.getContext("2d", { willReadFrequently: true });
+      var brushStampCanvas = document.createElement("canvas");
+      var brushStampCtx = brushStampCanvas.getContext("2d");
+      var brushPatchCanvas = document.createElement("canvas");
+      var brushPatchCtx = brushPatchCanvas.getContext("2d");
+
+      var MANUAL_HISTORY_LIMIT = 12;
+      var brushHistory = Core.createBrushHistoryStack(MANUAL_HISTORY_LIMIT);
+      var manualEntrySnapshot = null;
+      var manualMode = "erase";
+      var brushSize = 36;
+      var brushSoftness = 30;
+      var manualZoom = 1;
+      var manualPanX = 0;
+      var manualPanY = 0;
+      var spaceHeld = false;
+      var lastCursorClient = null;
+      var stampCacheKey = "";
+
+      function ensureBrushStamp() {
+        var key = brushSize + "_" + brushSoftness;
+        if (stampCacheKey === key) return;
+        stampCacheKey = key;
+        var spec = Core.computeBrushFeatherRadii(brushSize, brushSoftness);
+        var d = Math.max(2, Math.ceil(spec.size));
+        var r = d / 2;
+        var inner = Math.min(r - 0.01, spec.innerRadius);
+        brushStampCanvas.width = d;
+        brushStampCanvas.height = d;
+        brushPatchCanvas.width = d;
+        brushPatchCanvas.height = d;
+        brushStampCtx.clearRect(0, 0, d, d);
+        if (spec.softness <= 0.005) {
+          brushStampCtx.fillStyle = "rgba(255,255,255,1)";
+          brushStampCtx.beginPath();
+          brushStampCtx.arc(r, r, r, 0, Math.PI * 2);
+          brushStampCtx.fill();
+        } else {
+          var grad = brushStampCtx.createRadialGradient(r, r, inner, r, r, r);
+          grad.addColorStop(0, "rgba(255,255,255,1)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          brushStampCtx.fillStyle = grad;
+          brushStampCtx.fillRect(0, 0, d, d);
+        }
+      }
+
+      function stampBrushAt(ix, iy, mode) {
+        ensureBrushStamp();
+        var d = brushStampCanvas.width;
+        var r = d / 2;
+        var dx = ix - r;
+        var dy = iy - r;
+        if (mode === "erase") {
+          manualEditCtx.save();
+          manualEditCtx.globalCompositeOperation = "destination-out";
+          manualEditCtx.drawImage(brushStampCanvas, dx, dy);
+          manualEditCtx.restore();
+        } else if (mode === "restore") {
+          brushPatchCtx.clearRect(0, 0, d, d);
+          brushPatchCtx.globalCompositeOperation = "source-over";
+          brushPatchCtx.drawImage(manualOrigCanvas, -dx, -dy);
+          brushPatchCtx.globalCompositeOperation = "destination-in";
+          brushPatchCtx.drawImage(brushStampCanvas, 0, 0);
+          brushPatchCtx.globalCompositeOperation = "source-over";
+          manualEditCtx.save();
+          manualEditCtx.globalCompositeOperation = "source-over";
+          manualEditCtx.drawImage(brushPatchCanvas, dx, dy);
+          manualEditCtx.restore();
+        }
+      }
+
+      function syncBrushHistoryButtons() {
+        btnBrushUndo.disabled = !brushHistory.canUndo();
+        btnBrushRedo.disabled = !brushHistory.canRedo();
+      }
+
+      function applyManualZoomPan() {
+        var clamped = Core.clampZoomPan(
+          manualZoom,
+          manualPanX,
+          manualPanY,
+          manualStageWrap.clientWidth || 640,
+          manualStageWrap.clientHeight || 420,
+          0.5,
+          6
+        );
+        manualZoom = clamped.zoom;
+        manualPanX = clamped.panX;
+        manualPanY = clamped.panY;
+        manualCanvasHolder.style.transform =
+          "translate(" + manualPanX.toFixed(1) + "px, " + manualPanY.toFixed(1) + "px) scale(" + manualZoom.toFixed(3) + ")";
+        brushZoomReadout.textContent = Math.round(manualZoom * 100) + "%";
+        btnBrushZoomOut.disabled = manualZoom <= 0.51;
+        btnBrushZoomIn.disabled = manualZoom >= 5.99;
+        btnBrushZoomReset.disabled = Math.abs(manualZoom - 1) < 0.01 && Math.abs(manualPanX) < 1 && Math.abs(manualPanY) < 1;
+        if (lastCursorClient) {
+          updateBrushCursorVisual(lastCursorClient.x, lastCursorClient.y);
+        }
+      }
+
+      function setManualMode(nextMode) {
+        manualMode = nextMode === "restore" || nextMode === "pan" ? nextMode : "erase";
+        manualModeGroup.querySelectorAll("[data-brush-mode]").forEach(function (btn) {
+          var on = btn.getAttribute("data-brush-mode") === manualMode;
+          btn.classList.toggle("is-active", on);
+          btn.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        var isPan = manualMode === "pan" || spaceHeld;
+        manualStageWrap.classList.toggle("is-pan-mode", isPan);
+        brushCursorRing.classList.toggle("is-erase", manualMode === "erase");
+        brushCursorRing.classList.toggle("is-restore", manualMode === "restore");
+        if (isPan) {
+          brushCursorRing.classList.remove("is-visible");
+          manualStageWrap.classList.remove("has-brush-cursor");
+        } else if (lastCursorClient) {
+          updateBrushCursorVisual(lastCursorClient.x, lastCursorClient.y);
+        }
+      }
+
+      function setManualBackdrop(backdropId) {
+        manualStageWrap.setAttribute("data-backdrop", backdropId);
+        manualBackdropGroup.querySelectorAll("[data-backdrop-opt]").forEach(function (btn) {
+          var on = btn.getAttribute("data-backdrop-opt") === backdropId;
+          btn.classList.toggle("is-active", on);
+          btn.setAttribute("aria-checked", on ? "true" : "false");
+        });
+      }
+
+      function updateBrushCursorVisual(clientX, clientY) {
+        if (manualOverlay.hidden || manualMode === "pan" || spaceHeld) {
+          brushCursorRing.classList.remove("is-visible");
+          manualStageWrap.classList.remove("has-brush-cursor");
+          return;
+        }
+        var stageRect = manualStageWrap.getBoundingClientRect();
+        var canvasRect = manualEditCanvas.getBoundingClientRect();
+        if (canvasRect.width <= 0 || manualEditCanvas.width <= 0) return;
+
+        var relX = clientX - stageRect.left;
+        var relY = clientY - stageRect.top;
+        if (relX < 0 || relY < 0 || relX > stageRect.width || relY > stageRect.height) {
+          brushCursorRing.classList.remove("is-visible");
+          manualStageWrap.classList.remove("has-brush-cursor");
+          return;
+        }
+
+        var displayScale = canvasRect.width / manualEditCanvas.width;
+        var visualDiameter = Math.max(6, brushSize * displayScale);
+        var innerDiameter = Math.max(0, visualDiameter * (1 - brushSoftness / 100));
+
+        brushCursorRing.style.left = relX.toFixed(1) + "px";
+        brushCursorRing.style.top = relY.toFixed(1) + "px";
+        brushCursorRing.style.width = visualDiameter.toFixed(1) + "px";
+        brushCursorRing.style.height = visualDiameter.toFixed(1) + "px";
+        brushCursorRing.classList.add("is-visible");
+        manualStageWrap.classList.add("has-brush-cursor");
+
+        if (brushSoftness > 5 && innerDiameter >= 4) {
+          brushCursorInner.style.display = "block";
+          brushCursorInner.style.width = innerDiameter.toFixed(1) + "px";
+          brushCursorInner.style.height = innerDiameter.toFixed(1) + "px";
+        } else {
+          brushCursorInner.style.display = "none";
+        }
+      }
+
+      function clientToCanvasCoords(clientX, clientY) {
+        var rect = manualEditCanvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
+        return {
+          x: ((clientX - rect.left) / rect.width) * manualEditCanvas.width,
+          y: ((clientY - rect.top) / rect.height) * manualEditCanvas.height
+        };
+      }
+
+      function captureManualSnapshot() {
+        return manualEditCtx.getImageData(0, 0, manualEditCanvas.width, manualEditCanvas.height);
+      }
+
+      function restoreManualSnapshot(imgData) {
+        if (!imgData) return;
+        manualEditCtx.putImageData(imgData, 0, 0);
+      }
+
+      async function openManualBrushEditor() {
+        if (!currentFile || !isImageMode || isBusy) return;
+        if (!previewImage.complete || !previewImage.naturalWidth) {
+          await new Promise(function (resolve) {
+            previewImage.addEventListener("load", resolve, { once: true });
+            setTimeout(resolve, 1500);
+          });
+        }
+        var w = previewImage.naturalWidth;
+        var h = previewImage.naturalHeight;
+        if (!w || !h) return;
+
+        manualOrigCanvas.width = w;
+        manualOrigCanvas.height = h;
+        manualOrigCtx.clearRect(0, 0, w, h);
+        manualOrigCtx.drawImage(previewImage, 0, 0, w, h);
+
+        manualEditCanvas.width = w;
+        manualEditCanvas.height = h;
+        manualEditCtx.clearRect(0, 0, w, h);
+
+        if (previewActive && cachedMaskCanvas) {
+          /* Mulai dari hasil potongan AI (atau edit manual sebelumnya) dengan transparansi penuh */
+          var fgCanvas = document.createElement("canvas");
+          fgCanvas.width = w;
+          fgCanvas.height = h;
+          var fgCtx = fgCanvas.getContext("2d");
+          fgCtx.drawImage(manualOrigCanvas, 0, 0, w, h);
+          fgCtx.globalCompositeOperation = "destination-in";
+          fgCtx.imageSmoothingEnabled = true;
+          fgCtx.imageSmoothingQuality = "high";
+          fgCtx.drawImage(cachedMaskCanvas, 0, 0, w, h);
+          manualEditCtx.drawImage(fgCanvas, 0, 0);
+        } else {
+          /* Langsung edit manual dari gambar asli tanpa menjalankan AI dulu */
+          manualEditCtx.drawImage(manualOrigCanvas, 0, 0);
+        }
+
+        manualEntrySnapshot = captureManualSnapshot();
+        brushHistory.reset(manualEntrySnapshot);
+        syncBrushHistoryButtons();
+
+        var maxSlider = Math.max(200, Math.min(300, Math.round(Math.min(w, h) * 0.25)));
+        brushSizeSlider.max = String(maxSlider);
+        brushSize = Math.max(12, Math.min(90, Math.round(Math.min(w, h) * 0.05)));
+        brushSizeSlider.value = String(brushSize);
+        brushSizeVal.textContent = brushSize + " px";
+        brushSoftnessSlider.value = String(brushSoftness);
+        brushSoftnessVal.textContent = brushSoftness + "%";
+        stampCacheKey = "";
+
+        manualDimsEl.textContent = w + " x " + h + " px";
+        var isLight = document.documentElement.getAttribute("data-scheme") === "light";
+        setManualBackdrop(isLight ? "checker-light" : "checker-dark");
+        setManualMode("erase");
+        manualZoom = 1;
+        manualPanX = 0;
+        manualPanY = 0;
+        lastCursorClient = null;
+        manualOverlay.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyManualZoomPan();
+        appendLog("Editor Kuas Manual dibuka (" + w + "x" + h + ").");
+      }
+
+      function closeManualBrushEditor() {
+        manualOverlay.hidden = true;
+        document.body.style.overflow = "";
+        brushCursorRing.classList.remove("is-visible");
+        manualStageWrap.classList.remove("has-brush-cursor");
+        spaceHeld = false;
+        /* Bersihkan snapshot kanvas dari memori RAM saat editor kuas ditutup */
+        brushHistory.reset();
+        manualEntrySnapshot = null;
+      }
+
+      async function syncManualCanvasToWorkspace(alsoDownloadPng) {
+        var w = manualEditCanvas.width;
+        var h = manualEditCanvas.height;
+        if (!w || !h) return;
+
+        /* Ekstrak alpha mask dari kanvas edit manual ke cachedMaskCanvas */
+        var editedData = manualEditCtx.getImageData(0, 0, w, h).data;
+        var maskCanvas = document.createElement("canvas");
+        maskCanvas.width = w;
+        maskCanvas.height = h;
+        var mctx = maskCanvas.getContext("2d");
+        var maskImg = mctx.createImageData(w, h);
+        var mData = maskImg.data;
+        for (var i = 0; i < editedData.length; i += 4) {
+          mData[i] = 255;
+          mData[i + 1] = 255;
+          mData[i + 2] = 255;
+          mData[i + 3] = editedData[i + 3];
+        }
+        mctx.putImageData(maskImg, 0, 0);
+
+        cachedMaskCanvas = maskCanvas;
+        cachedFrameSource = previewImage;
+        previewActive = true;
+        unprocessedOverlay.hidden = true;
+        labelRight.textContent = "Edit Manual";
+        if (btnReprocessLabel) btnReprocessLabel.textContent = "Proses Ulang";
+
+        await recomposePreviewIfCached();
+
+        if (alsoDownloadPng) {
+          var pngBlob = await new Promise(function (resolve) {
+            manualEditCanvas.toBlob(resolve, "image/png");
+          });
+          if (pngBlob) {
+            var baseName = currentFile ? currentFile.name.replace(/\.[^/.]+$/, "") : "remove-bg";
+            var dlName = baseName + "_manual_nobg.png";
+            if (selectedBg === "transparent" && selectedFormat === "png") {
+              lastResultBlob = pngBlob;
+              lastResultName = dlName;
+            }
+            statOrig.textContent = currentFile ? Core.formatBytes(currentFile.size) : "-";
+            statOut.textContent = Core.formatBytes(pngBlob.size);
+            statTime.textContent = "Manual";
+            statsGrid.hidden = false;
+            btnDownload.disabled = !lastResultBlob;
+            triggerDownload(pngBlob, dlName);
+            setLogBadge("Manual OK");
+            appendLog("Hasil Edit Kuas Manual disimpan & diunduh: " + dlName + " (" + Core.formatBytes(pngBlob.size) + ").");
+          }
+        } else {
+          statOrig.textContent = currentFile ? Core.formatBytes(currentFile.size) : "-";
+          statOut.textContent = lastResultBlob ? Core.formatBytes(lastResultBlob.size) : "-";
+          statTime.textContent = "Manual";
+          statsGrid.hidden = false;
+          setLogBadge("Manual OK");
+          appendLog("Perubahan Edit Kuas Manual diterapkan ke pratinjau (" + w + "x" + h + ").");
+        }
+      }
+
+      /* Interaksi pointer (lukis kuas, geser/pan, cubit zoom, wheel zoom) pada kanvas manual */
+      (function bindManualStageEvents() {
+        var activePointers = new Map();
+        var isDrawing = false;
+        var isPanning = false;
+        var isPinching = false;
+        var strokeDirty = false;
+        var lastDrawPt = null;
+        var panStart = { x: 0, y: 0 };
+        var panOrigin = { x: 0, y: 0 };
+        var pinchStartDist = 0;
+        var pinchStartZoom = 1;
+
+        manualStageWrap.addEventListener("pointerdown", function (e) {
+          if (manualOverlay.hidden) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          try { manualStageWrap.setPointerCapture(e.pointerId); } catch (_) {}
+
+          if (activePointers.size === 2) {
+            isPinching = true;
+            isDrawing = false;
+            isPanning = false;
+            var pts = Array.from(activePointers.values());
+            pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            pinchStartZoom = manualZoom;
+            return;
+          }
+
+          var usePan = manualMode === "pan" || spaceHeld || e.button === 1;
+          if (usePan) {
+            isPanning = true;
+            panStart = { x: e.clientX, y: e.clientY };
+            panOrigin = { x: manualPanX, y: manualPanY };
+            manualStageWrap.classList.add("is-panning");
+            return;
+          }
+
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          isDrawing = true;
+          strokeDirty = true;
+          var pt = clientToCanvasCoords(e.clientX, e.clientY);
+          lastDrawPt = pt;
+          stampBrushAt(pt.x, pt.y, manualMode);
+          if (e.pointerType !== "touch") {
+            lastCursorClient = { x: e.clientX, y: e.clientY };
+            updateBrushCursorVisual(e.clientX, e.clientY);
+          }
+        });
+
+        manualStageWrap.addEventListener("pointermove", function (e) {
+          if (manualOverlay.hidden) return;
+          if (e.pointerType !== "touch") {
+            lastCursorClient = { x: e.clientX, y: e.clientY };
+            updateBrushCursorVisual(e.clientX, e.clientY);
+          }
+
+          if (!activePointers.has(e.pointerId)) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (isPinching && activePointers.size >= 2) {
+            var pts = Array.from(activePointers.values());
+            var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (pinchStartDist > 0) {
+              manualZoom = Math.max(0.5, Math.min(6, pinchStartZoom * (dist / pinchStartDist)));
+              applyManualZoomPan();
+            }
+            return;
+          }
+
+          if (isPanning) {
+            manualPanX = panOrigin.x + (e.clientX - panStart.x);
+            manualPanY = panOrigin.y + (e.clientY - panStart.y);
+            applyManualZoomPan();
+            return;
+          }
+
+          if (isDrawing && lastDrawPt) {
+            var pt = clientToCanvasCoords(e.clientX, e.clientY);
+            var steps = Core.interpolateBrushStroke(lastDrawPt.x, lastDrawPt.y, pt.x, pt.y, brushSize / 2);
+            for (var s = 0; s < steps.length; s++) {
+              stampBrushAt(steps[s].x, steps[s].y, manualMode);
+            }
+            lastDrawPt = pt;
+          }
+        });
+
+        function finishPointer(e) {
+          activePointers.delete(e.pointerId);
+          try { manualStageWrap.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (activePointers.size < 2) isPinching = false;
+          if (isPanning && activePointers.size === 0) {
+            isPanning = false;
+            manualStageWrap.classList.remove("is-panning");
+          }
+          if (isDrawing && activePointers.size === 0) {
+            isDrawing = false;
+            lastDrawPt = null;
+            if (strokeDirty) {
+              strokeDirty = false;
+              brushHistory.push(captureManualSnapshot());
+              syncBrushHistoryButtons();
+            }
+          }
+        }
+
+        manualStageWrap.addEventListener("pointerup", finishPointer);
+        manualStageWrap.addEventListener("pointercancel", finishPointer);
+        manualStageWrap.addEventListener("pointerleave", function () {
+          lastCursorClient = null;
+          brushCursorRing.classList.remove("is-visible");
+          manualStageWrap.classList.remove("has-brush-cursor");
+        });
+
+        manualStageWrap.addEventListener("wheel", function (e) {
+          if (manualOverlay.hidden) return;
+          e.preventDefault();
+          var factor = e.deltaY > 0 ? 0.88 : 1.14;
+          manualZoom = Math.max(0.5, Math.min(6, manualZoom * factor));
+          applyManualZoomPan();
+        }, { passive: false });
+      })();
+
+      if (btnManualBrush) {
+        btnManualBrush.addEventListener("click", openManualBrushEditor);
+      }
+      btnBrushClose.addEventListener("click", closeManualBrushEditor);
+      btnBrushApply.addEventListener("click", async function () {
+        await syncManualCanvasToWorkspace(false);
+        closeManualBrushEditor();
+      });
+      btnBrushSaveDownload.addEventListener("click", async function () {
+        await syncManualCanvasToWorkspace(true);
+      });
+
+      btnBrushUndo.addEventListener("click", function () {
+        var prev = brushHistory.undo();
+        if (prev) restoreManualSnapshot(prev);
+        syncBrushHistoryButtons();
+      });
+      btnBrushRedo.addEventListener("click", function () {
+        var next = brushHistory.redo();
+        if (next) restoreManualSnapshot(next);
+        syncBrushHistoryButtons();
+      });
+      btnBrushReset.addEventListener("click", function () {
+        if (!manualEntrySnapshot) return;
+        restoreManualSnapshot(manualEntrySnapshot);
+        brushHistory.push(captureManualSnapshot());
+        syncBrushHistoryButtons();
+      });
+
+      btnBrushZoomIn.addEventListener("click", function () {
+        manualZoom = Math.min(6, manualZoom + 0.35);
+        applyManualZoomPan();
+      });
+      btnBrushZoomOut.addEventListener("click", function () {
+        manualZoom = Math.max(0.5, manualZoom - 0.35);
+        applyManualZoomPan();
+      });
+      btnBrushZoomReset.addEventListener("click", function () {
+        manualZoom = 1;
+        manualPanX = 0;
+        manualPanY = 0;
+        applyManualZoomPan();
+      });
+
+      manualModeGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-brush-mode]");
+        if (!btn) return;
+        setManualMode(btn.getAttribute("data-brush-mode"));
+      });
+
+      brushSizeSlider.addEventListener("input", function () {
+        brushSize = Number(brushSizeSlider.value) || 36;
+        brushSizeVal.textContent = brushSize + " px";
+        if (lastCursorClient) updateBrushCursorVisual(lastCursorClient.x, lastCursorClient.y);
+      });
+
+      brushSoftnessSlider.addEventListener("input", function () {
+        brushSoftness = Number(brushSoftnessSlider.value) || 0;
+        brushSoftnessVal.textContent = brushSoftness + "%";
+        if (lastCursorClient) updateBrushCursorVisual(lastCursorClient.x, lastCursorClient.y);
+      });
+
+      manualBackdropGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-backdrop-opt]");
+        if (!btn) return;
+        setManualBackdrop(btn.getAttribute("data-backdrop-opt"));
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (manualOverlay.hidden) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeManualBrushEditor();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          e.preventDefault();
+          if (e.shiftKey) {
+            var r1 = brushHistory.redo();
+            if (r1) restoreManualSnapshot(r1);
+          } else {
+            var u1 = brushHistory.undo();
+            if (u1) restoreManualSnapshot(u1);
+          }
+          syncBrushHistoryButtons();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+          e.preventDefault();
+          var r2 = brushHistory.redo();
+          if (r2) restoreManualSnapshot(r2);
+          syncBrushHistoryButtons();
+          return;
+        }
+        if (e.code === "Space" && !spaceHeld && document.activeElement && document.activeElement.tagName !== "INPUT") {
+          e.preventDefault();
+          spaceHeld = true;
+          manualStageWrap.classList.add("is-pan-mode");
+          brushCursorRing.classList.remove("is-visible");
+          manualStageWrap.classList.remove("has-brush-cursor");
+          return;
+        }
+        if (e.key === "[") {
+          brushSize = Math.max(4, brushSize - 4);
+          brushSizeSlider.value = String(brushSize);
+          brushSizeVal.textContent = brushSize + " px";
+          if (lastCursorClient) updateBrushCursorVisual(lastCursorClient.x, lastCursorClient.y);
+        } else if (e.key === "]") {
+          brushSize = Math.min(Number(brushSizeSlider.max) || 200, brushSize + 4);
+          brushSizeSlider.value = String(brushSize);
+          brushSizeVal.textContent = brushSize + " px";
+          if (lastCursorClient) updateBrushCursorVisual(lastCursorClient.x, lastCursorClient.y);
+        } else if (e.key.toLowerCase() === "e" && !e.ctrlKey && !e.metaKey) {
+          setManualMode("erase");
+        } else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) {
+          setManualMode("restore");
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.code === "Space" && spaceHeld) {
+          spaceHeld = false;
+          setManualMode(manualMode);
+        }
+      });
+
+      function cleanupRemoveBgMemory() {
+        if (currentObjectUrl) {
+          try { URL.revokeObjectURL(currentObjectUrl); } catch (_) {}
+          currentObjectUrl = "";
+        }
+        brushHistory.reset();
+        manualEntrySnapshot = null;
+      }
+      window.addEventListener("pagehide", cleanupRemoveBgMemory);
+      window.addEventListener("beforeunload", cleanupRemoveBgMemory);
+    })();
+  </script>
+  <script src="../scripts/tools-i18n.js"></script>
+</body>
+</html>

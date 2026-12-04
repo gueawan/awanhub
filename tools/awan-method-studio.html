@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Awan Method Studio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+:root{
+  --bg:#B9A8F0; --panel:#FFFFFF; --panel-soft:#F6F1FF;
+  --ink:#3A3A44; --muted:#6E6E78; --faint:#9A9AA5;
+  --accent:#B8E62E; --accent-deep:#4C7A00; --accent-soft:#E9F9BE;
+  --yellow:#FFD84D; --yellow-soft:#FFF3BF;
+  --peach:#FFB88C; --peach-soft:#FFE3CC;
+  --pink:#FFB3D1; --pink-soft:#FFDCEC;
+  --sky:#A8D8FF; --sky-soft:#DCEFFF;
+  --red:#FF6B5E; --red-soft:#FFE0DC;
+  --term-bg:#3A3A44; --term-ink:#B8E62E; --term-dim:#9A9AA5;
+  --r-lg:20px; --r-md:14px; --r-sm:10px; --r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:
+    linear-gradient(135deg,#FFF8FA 0%,#F8F5FF 35%,#F2FAFF 68%,#FFFBF0 100%);
+  background-attachment:fixed;color:var(--ink);font-family:'Archivo',system-ui,sans-serif;min-height:100vh;padding:20px;overflow-x:hidden}
+
+.liquid{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  filter:blur(56px);
+  animation:cairHue 50s ease-in-out infinite alternate}
+@keyframes cairHue{from{filter:blur(56px) hue-rotate(0deg)}to{filter:blur(56px) hue-rotate(90deg)}}
+.blob{position:absolute;border-radius:50%;will-change:transform,border-radius;opacity:.75}
+.b1{width:46vmax;height:46vmax;left:-8%;top:-12%;background:#FFB3D1;animation:cair1 26s ease-in-out infinite alternate}
+.b2{width:38vmax;height:38vmax;right:-6%;top:8%;background:#C9B8FF;animation:cair2 30s ease-in-out infinite alternate}
+.b3{width:34vmax;height:34vmax;left:22%;top:38%;background:#FFD9A8;animation:cair3 28s ease-in-out infinite alternate}
+.b4{width:30vmax;height:30vmax;right:12%;bottom:-10%;background:#AEDCFF;animation:cair4 34s ease-in-out infinite alternate}
+.b5{width:26vmax;height:26vmax;left:8%;bottom:6%;background:#FFF3A3;animation:cair5 24s ease-in-out infinite alternate}
+@keyframes cair1{from{transform:translate(0,0) scale(1);border-radius:58% 42% 55% 45%/52% 58% 42% 48%}to{transform:translate(18vw,12vh) scale(1.15);border-radius:45% 55% 42% 58%/58% 45% 55% 42%}}
+@keyframes cair2{from{transform:translate(0,0) scale(1.1);border-radius:48% 52% 60% 40%/55% 42% 58% 45%}to{transform:translate(-16vw,14vh) scale(.95);border-radius:60% 40% 45% 55%/42% 58% 45% 55%}}
+@keyframes cair3{from{transform:translate(0,0) scale(1);border-radius:55% 45% 48% 52%/48% 55% 45% 52%}to{transform:translate(14vw,-12vh) scale(1.2);border-radius:42% 58% 55% 45%/55% 48% 52% 45%}}
+@keyframes cair4{from{transform:translate(0,0) scale(1.05);border-radius:52% 48% 58% 42%/45% 55% 48% 52%}to{transform:translate(-18vw,-14vh) scale(1.1);border-radius:45% 55% 50% 50%/55% 45% 52% 48%}}
+@keyframes cair5{from{transform:translate(0,0) scale(1);border-radius:60% 40% 52% 48%/50% 60% 40% 50%}to{transform:translate(16vw,-14vh) scale(1.18);border-radius:48% 52% 40% 60%/58% 42% 55% 45%}}
+@media (prefers-reduced-motion:reduce){.liquid,.blob,.proc-fill,.btn-go .spin,.proc-spinner,.modal-overlay.show .modal-panel{animation:none}.modal-overlay{transition:none}}
+
+.check-panel{margin-top:14px;background:#fff;border:2px solid var(--ink);border-radius:var(--r-md);box-shadow:3px 3px 0 rgba(58,58,68,.25);padding:12px 14px;text-align:left}
+.check-title{font-weight:900;font-size:13px;letter-spacing:.5px;margin-bottom:6px}
+.check-sub{font-weight:600;font-size:11px;color:#999}
+.check-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #DDD;font-size:13px;flex-wrap:wrap}
+.check-label{font-weight:800;color:#666;min-width:96px}
+.check-val{font-weight:700}
+.check-badge{margin-left:auto;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;border:2px solid var(--ink)}
+.b-ok{background:#B8E62E}
+.b-warn{background:#FFC93C}
+.b-bad{background:#FF6B6B;color:#fff}
+.b-info{background:#AEDCFF}
+.check-note{width:100%;font-size:11px;color:#888}
+.check-verdict{margin-top:10px;font-weight:900;font-size:13px;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);text-align:center}
+.v-ok{background:#B8E62E}
+.v-warn{background:#FFC93C}
+.v-bad{background:#FF6B6B;color:#fff}
+.greet-bar{margin:0 0 18px;background:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:4px 4px 0 rgba(58,58,68,.35);height:54px;padding:0 16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.greet-hello{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:900;font-size:20px;line-height:1.2;letter-spacing:.5px;display:inline-block}
+.greet-hello .ch{display:inline-block;animation:chIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes chIn{from{opacity:0;transform:translateY(14px) rotate(4deg)}to{opacity:1;transform:translateY(0) rotate(0)}}
+.greet-hello.out .ch{animation:chOut .3s ease-in both}
+@keyframes chOut{to{opacity:0;transform:translateY(-12px)}}
+.proc-bar{display:none;margin-top:12px;height:14px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.proc-bar.show{display:block}
+.proc-fill{height:100%;width:40%;background:repeating-linear-gradient(-45deg,#B8E62E 0 12px,#8FC31F 12px 24px);animation:procSlide 1s linear infinite}
+@keyframes procSlide{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+.btn-go .spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(58,58,68,.3);border-top-color:#3A3A44;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+.method-pick{display:flex;gap:8px;margin:0 0 12px}
+.method-ver{flex:1;border:2px solid var(--ink);border-radius:var(--r-md);background:#fff;color:var(--ink);font-family:'Archivo',sans-serif;font-size:13px;font-weight:900;letter-spacing:.5px;padding:10px 8px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
+.method-ver:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.method-help{flex:none;width:44px;border:2px solid var(--ink);border-radius:var(--r-md);background:var(--yellow);color:var(--ink);font-family:'Archivo',sans-serif;font-size:18px;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
+.method-help:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-lang{width:36px;height:36px;flex:none;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font-family:'Archivo',sans-serif;font-size:12px;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
+.btn-lang:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.proc-overlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:20px}
+.proc-overlay.show{display:flex}
+.proc-card{background:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:6px 6px 0 var(--ink);padding:28px 32px;text-align:center;min-width:280px}
+.proc-spinner{width:44px;height:44px;margin:0 auto 16px;border:5px solid rgba(58,58,68,.2);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
+.proc-title{font-family:'Archivo',sans-serif;font-weight:900;font-size:18px;letter-spacing:1px}
+.proc-sub{font-size:13px;color:var(--muted);margin-top:6px;font-weight:700}
+.proc-card .proc-bar{display:block;margin-top:18px}
+.studio-wrap{max-width:760px;margin:0 auto;position:relative;z-index:1}
+.topbar{background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);padding:16px 20px;display:flex;align-items:center;gap:14px;box-shadow:4px 4px 0 rgba(58,58,68,.35);margin-bottom:18px}
+.brand-logo{width:44px;height:44px;background:var(--accent);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:var(--ink);flex:none;overflow:hidden}
+.brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand-meta h1{font-size:20px;font-weight:900;letter-spacing:.5px;line-height:1.1}
+.brand-meta p{font-size:12px;color:#C9C9D1;margin-top:2px}
+.dev-tag{background:var(--accent);color:var(--ink);font-family:'Space Mono',monospace;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:2px solid var(--ink);border-radius:var(--r-pill);box-shadow:2px 2px 0 var(--ink);white-space:nowrap;text-decoration:none}
+.dev-tag svg{display:block;flex:none}
+.footer a{color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.footer a svg{display:block;flex:none}
+.btn-penting{background:var(--yellow);color:var(--ink);font-family:'Archivo',sans-serif;font-size:12px;font-weight:900;letter-spacing:1px;display:inline-flex;align-items:center;height:30px;padding:0 12px;border:2px solid var(--ink);border-radius:var(--r-pill);cursor:pointer;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
+.btn-penting:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.topbar-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+.modal-overlay{display:flex;position:fixed;inset:0;z-index:55;background:rgba(58,58,68,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+.modal-overlay.show{opacity:1;visibility:visible;pointer-events:auto}
+.modal-panel{background:var(--panel);border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:8px 8px 0 var(--ink);max-width:520px;width:100%;padding:22px}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-overlay.show .modal-panel{animation:popIn .28s ease}
+.modal-panel--sm{max-width:440px;padding:18px}
+.modal-panel--sm .modal-body{font-size:13.5px;line-height:1.7}
+.modal-panel--sm .modal-head h3{font-size:16px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;cursor:grab;user-select:none;touch-action:none}
+.modal-head:active{cursor:grabbing}
+.modal-head h3{font-size:18px;font-weight:900;letter-spacing:1px}
+.modal-close{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:var(--r-sm);width:34px;height:34px;font-size:16px;font-weight:900;cursor:pointer;line-height:1}
+.modal-list{margin:0 0 18px 20px;font-size:14px;line-height:1.8}
+.modal-body{font-size:14px;line-height:1.8;margin-bottom:18px}
+.modal-list li{margin-bottom:8px}
+.step-panel{background:var(--panel);border:2px solid var(--ink);border-radius:var(--r-lg);padding:20px;margin-bottom:16px;box-shadow:4px 4px 0 var(--ink)}
+.step-panel:nth-of-type(1){background:var(--panel)}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step-num{width:32px;height:32px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;border:2px solid var(--ink);flex:none}
+.studio-wrap .step-panel:nth-of-type(1) .step-num{background:var(--accent)}
+.studio-wrap .step-panel:nth-of-type(2) .step-num{background:var(--peach)}
+.studio-wrap .step-panel:nth-of-type(3) .step-num{background:var(--pink)}
+.step-head h2{font-size:16px;font-weight:800}
+.step-head p{font-size:12px;color:var(--muted);margin-top:1px}
+.dropzone{border:2px dashed var(--ink);border-radius:var(--r-md);background:var(--panel-soft);padding:28px 16px;text-align:center;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.dropzone:hover,.dropzone.drag{background:var(--accent-soft)}
+.drop-icon{display:flex;justify-content:center;line-height:1}
+.drop-icon svg{display:block;filter:drop-shadow(3px 3px 0 var(--ink))}
+.dropzone p{font-weight:700;font-size:14px;margin-top:8px}
+.dropzone small{color:var(--muted);font-size:12px}
+.warn{display:none;margin-top:12px;background:var(--red-soft);border:2px solid var(--red);border-radius:var(--r-md);padding:12px 14px;font-size:13px;font-weight:700;line-height:1.5}
+.warn.show{display:block}
+.file-chip{display:none;margin-top:12px;background:var(--sky-soft);border:2px solid var(--ink);border-radius:var(--r-pill);padding:8px 14px;font-family:'Space Mono',monospace;font-size:12px;font-weight:700}
+.file-chip.show{display:inline-block}
+.btn{display:block;width:100%;border:2px solid var(--ink);border-radius:var(--r-md);padding:15px;font-family:'Archivo',sans-serif;font-size:16px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn-go{background:var(--accent);color:var(--ink)}
+.btn-go:disabled{background:var(--faint);color:#fff;cursor:not-allowed}
+.btn-dl{background:var(--yellow);color:var(--ink);text-decoration:none;text-align:center}
+.status-line{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-top:10px;min-height:16px}
+.result{display:none;margin-top:14px}
+.result.show{display:block}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--ink);border-radius:var(--r-md);overflow:hidden;margin-bottom:12px;box-shadow:4px 4px 0 var(--ink)}
+.stat-cell{padding:14px 12px;border-right:2px solid var(--ink)}
+.stat-cell:last-child{border-right:none}
+.stat-cell:nth-child(1){background:var(--accent-soft)}
+.stat-cell:nth-child(2){background:var(--yellow-soft)}
+.stat-cell:nth-child(3){background:var(--sky-soft)}
+.stat-cell:nth-child(4){background:var(--pink-soft)}
+.stat-label{font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--muted)}
+.stat-val{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;margin-top:6px}
+.action-row{display:flex;gap:10px;flex-wrap:wrap}
+.action-row .btn{flex:1;min-width:160px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-ico{width:20px;height:20px;flex:none}
+.btn-studio{background:var(--ink);color:#fff;text-decoration:none;text-align:center}
+.btn-reset{background:#fff;color:var(--ink)}
+.result-info{background:var(--panel-soft);border:2px solid var(--ink);border-radius:var(--r-md);padding:12px 14px;font-family:'Space Mono',monospace;font-size:12px;line-height:1.8;margin-bottom:12px}
+.result-info b{color:var(--accent-deep)}
+.howto{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}
+.howto b{color:var(--ink)}
+.terminal{background:var(--term-bg);border:2px solid var(--ink);border-radius:var(--r-md);padding:14px 16px;font-family:'Space Mono',monospace;font-size:12px;line-height:1.9;color:var(--term-ink);box-shadow:4px 4px 0 var(--ink);min-height:90px;white-space:pre-wrap;word-break:break-word}
+.terminal .tag{display:inline-block;background:var(--sky);color:var(--ink);border-radius:4px;padding:0 6px;font-weight:700;margin-right:6px}
+.terminal .dim{color:var(--term-dim)}
+.footer{text-align:center;font-size:11px;color:var(--muted);margin:18px 0 8px}
+.footer a{color:var(--ink);font-weight:700}
+/* Responsif HP: semua menyesuaikan lebar layar */
+@media (max-width:640px){
+  body{padding:12px}
+  .topbar{flex-wrap:wrap;padding:12px 14px;gap:10px}
+  .brand-logo{width:38px;height:38px}
+  .brand-meta h1{font-size:17px}
+  .brand-meta p{font-size:11px}
+  .topbar-actions{flex-basis:100%;margin-left:0}
+  .step-panel{padding:16px}
+  .step-head h2{font-size:15px}
+  .step-num{width:28px;height:28px;font-size:13px}
+  .dropzone{padding:20px 12px}
+  .drop-icon svg{width:48px;height:48px}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .stat-cell{border-right:0;border-top:2px solid var(--ink);padding:12px 10px}
+  .stat-cell:nth-child(-n+2){border-top:0}
+  .stat-cell:nth-child(odd){border-right:2px solid var(--ink)}
+  .stat-val{font-size:14px}
+  .btn{font-size:14px;padding:13px}
+  .action-row .btn{flex:1 1 140px;font-size:13px;padding:13px 10px}
+  .file-chip{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .terminal{font-size:11px;padding:12px}
+  .modal-overlay{padding:12px}
+  .modal-panel{padding:16px}
+  .modal-list{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="liquid" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="blob b5"></div></div>
+<div class="studio-wrap">
+  <div class="topbar">
+    <div class="brand-logo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCACAAIADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5gdMIfLXPIyc1p2MiXcSWUnUnKk8BTismIzZ8sDBJ71e06Am63qyM6kHaxxmnpYzZ1b3j2RkimWNhtGc8MDjg++eDVzTtWUQODmQblJ4+8cHhvbmm32nnUBEg+zjy48M6MS3XgH6c8/nWBFN9kmkhjdXYcb9vUf4VlTUZ+pm0dfpL2wl26lNKLeUEMbZiuWB4x6jsfT9K0bbW1guLKa1ulL2ZZYVYkL98nB71xkd7DKgDoWbG3k9B7Yq+YYElhntLmWRCqmRfLWMBycFV5II468Z9BW1r7mLjY+/PhxNd3XgrTLu+uJri5uIfNkeRVU5bnAC8BR29q6GvLP2dvF1hrHhG30P7c0uo2EZDRsv3YgcKAcYIAwPWvU64pLUkK8Q/aB1bT7SSfT49OuhfX6xwPIGVILpOTjcerqSOMggexr2+vn39rK50q4i06CKMS6lAzAyCUL5YP8JH3ieMjtThvqCVz5l1jzlvUcoirKPl3x8egwMdfyrlr6UidmZwedpOOK6PXprh7ERzl9/3QT6DsfX65rMm0G5NsLm5228RXcDI43OAMkqvUjtXRDU6lojISTyEaVkilR+CrrngY/L8DVfULhZrpJdsgTIIQN/q/mzhT6c05F3XBSJt0e5trMAu70+h9qEy2oWkZtw5jlVSoXcZP3mcEdD1x6U+pp0Lvi+FIb2yMFotsZIA5UTiXcSPvb8d/TnH44rOPmJM29CSY8N7HpXcfGjw1feFfE9tdy6de28U0rNBFeqrphSMIPUKCoI7ZxXCNIzywylVy2eAMDr0pSCm7ojVzjqc9jUy/u18wbiAeWB61WOMcjkdOaf5rNEIy52g5AqkFjsPC1/DOqQkbQcrIy8MARgNn2qzqemvBCYPl+0YykoOd6nOMHrg1ymg3UlrqCFGO08sPUelbmo6mPtUVusk8L2+AknBLA8568Vk4NVNCGO0u0nEjrOJI2XACthcnk8Z+narJVEViR59wpMgUN8oHGeAOv41Vm1OKaGJ2lZ5I8Aow5Pqd3elmupJJ1cTJbyEeWpRecd88VsuZu5mz3j9lTXzYeI5oFsYJTcjy1mZgoQDDOxbPGFBPvjHevrkEMAR0PIr8+vhxqv2Gf7SXEnkSgqmMZIPAOR0r7v8G6q+ueF9O1aRI0e6gWRljbcoJHr/AI1zVfiZlJWNavmP9reW2l12NGubYSQWgY+Q2ZkG7+P09vY19NsyqpZmCgDJJOAK+V/2oJNS1LWL61ntILiK3UywSWiBpPIwCTIVzwDjrjr71EQjufPd3NJqMoWOOW4KYGR8oJPqPT/GrfjOHW9O0nS2u/N8iWAx27At5YjBJKAEAZUtg4zyagsL6WwlWa2MpJTy2XcyB0OMqTnP5VR1vVdUuLKG2ubxriGAkWytI7eSnQIATgD8Aa6VZHTZ3RhlovPBZiMg8n6VFiSK6JzhkbPTaeCDSxfPfRYwfm9eOlLduGv7l/UHkDp0pGiOw+LXizXPFd3p7a1cI6Wn7q1UNu8uM4JDHAyc9T+HauTlhRprdF46lQvQnPSm3dxJdWKCUnKOABnoDVqzWGO7suTIBKeRng1DbKhFLRGWFAi3DB4/EVASVUNnPPSpASj7xjpxUUhJGW6k5NbRIZNbswcOM5BzV6O4kvLlppCFdz1A9BjFZ8avsOMDjPJqxZSFNsZBxu5wcH86oVi/EY45NrZkbtnitjSrJvLuLq9jaO3CBUdzw+ew9Tj06U2LTpJIFn+yRxZJUF2+8c+nr7mrllcwWuli1u2mw0hDRsQfLxznHbn0rOVS60JepY0zVLbSIRZ/aF/eAsTMoyozxwOTV9PiF4msrhJNH1zUEjtFHl7Ll0wc9cA4A9APxrmz4ffWdSnuYZ8+ZmVN2CQir82QDwQccVrP4PgOgxXNpdTm5eXDI6gALjrwT3oVSnF+9uaxoSkk0fQPwy/aIgvNAfTfHVi+ptu2zTQqhJjbHBTjfjnJHPTqa4/47eIdBvdduLzwqYk0qSGO3WSLKCcgZzt4JUcAZxgg8enzjM0sF20UoZJImxjP3SDXWaNdXV/o8898+cPiFyPv+v1wTTqQildGDp2dyCYIEaPBBB+9nqTWfeAgjYpG7PPHPT862LxXitTbylP9oFRxnp7jisO5ZBHGNv8AFgEGs9zVFKKVF1OOZ0yA4DIo27hjn86nuUP267zCsQI4Rf4RxUUexp0DqNvmJuOM/wAJ7VdZY1uLjyidgjOOPbpRJ6lRWpVuImNo0mwbGCc56GpHAW1gCHJFxjp64phhk/sySeQsQ8a7T7A4qS3CNpKE/KFuuSevQVLZaMiY4AAPFMbOFx0NOnCs+9AME8DPSpl2KEDAuSOg6ZrVOxnYFTrgj3FasNmqq1xKGVAMg4zu7cYrNfa4ysePl5rdtrlo0dY4lkKx5G8gBeOvPBqZSfQbXuipcn+zv3e8lJAE3KCMEZIx+VW7eO6uJhc3klrEm3YgbGWPpzWV9su7fa5McisMMgx8v/16pz3MkrgEYw2Rz0ppXM7HuvgTU9Fs9BsoY9FlvL65R4JJ4EDhMPlwVB7/ACgkdh3q1rk/hbSoZhY6ch1GQkEk8pj+EewrynwPd6T5DR6nciB4ZN0WCQSCBkAgjHI/Wr+u64k100dpGxX7qE5zj8efxNcFSm+ex61FxcEVZ9CgnbVvEGobPIQSMSWwFO35cepJ7VsPZw2Xh2zsYnTZBDGxbPJdhk9fdj+lULTwxcagtrPcW7zWrTDzwCRuHoP5UviVpYNXltL21az2KUjSRCAccZ/DoR9K2i3PS+xyYtWaSRnX7p5oeTDZ5yTkDn1rBuWDIjBNuGPPrVi8kWOTEbllJGffkVXuEYpGApA3fUd63WhzopoQ82M4G9M4+hrTtFxLcKExiFuv+7WbGuFnLHgeW2315rZ0yMCWYKwx9mIBH0bipmzSKM+3gJ0h3ZiSUGATwq56+1amow240eWK2jjAguAgdTkvwOSTWbp4ZtMvN7fIIRsGeh3VatInXw5eI7HiVXHI5GKiW5UUc0+VUFe9OikdGUhiR3HrUbMSOT0oUjeufWujoYF2OQSQ7HjUFmGHAxgZqxq/nxXUinG1iB8o4HtVWLLbFWI8kcnp1rZvHDalMPKEucMQemMdqzvZmn2TC8ySOQA5BUVZd9/7zaF57DqcdasXUBvEWSKEmReGCr29T3zUK7QhUBtwbnI9jWnNchIitkDlyRwDn8q6iBZHu41tCkoRVMs/8AOB09T7Vm+E4I3vzd3O37NaHzpFJ++c/Kv0J6+2a6EalC2VC+WxJbG0BTn0/wAKahzvUqM5Q2NOe/1iS3SE6pceUowscbbVA+gxVYfabi3mtb/fc2sp3pK3LRP0yD1z0z6gVl3E4kB/Qg1BZXs9pK08MrSIVJKEnDY68etbqMVsjKTk92b/AMPvhR408aPN/ZVlBHawzGKS6nmCRhsBuMZZuCDwO9dh4z+Cd14c0ndJ4rsJNXG97XT0hJkuHALFVBbPQE5xjiuM07x74i03QptO0XUZbS1kmEska5VXcrtAZ1wRx0XIBI9QBXI6he+J9Rv/ADJ/NE2eHSLYV/EDP41k6d3cV5Nhc29xLYyan9mMce9IZwBjy5VPII7Z6j8fStDSlYgSId7G3xhjjs4rV020eDwBqouEM8eokmGdnJLTQAyu6n+IADYTnGWOCcVmaTKJH8vaMCBcBRjaNrcfnWFZW2NqUrmVpiubK/QuQvknAH+93pdCkeTStShYHDIhB/OnaVE/lam2CF8sgH/gXSpNEjRvOAIJeDIGMYxis5Namkd0cwx46Yp8fEqEcjPNRscgEnNPQ/vl+tdD2MDWjLAr93bkfKD71cuJ1t7pyRhgAVPc98VlWkwEg4IyQP1q/rQjN6GMjoXjXPFYtamu8TZjMFxZrK4jQDkkEg7vesm9jwCWgSL5snYc5GM5qbR0nn0+6tYyhYqCCzAd+gJ4z7Urxk6ZH82cuwHtx0qF7rsKOrKNvOYbIRKv+sl3sfXAGB+fNXDJnK54Xis1QSka4HUEn8KlE38ZJCk9a7qfwkvcW6unwIwx5akS4Zbg8nDNyKqXYaOUAg4BHPqKRHUz4J/iqrisdv8AD25W01adXiSa3lh8qZHUMpGcgEHgivS7Dw34Om2zHQbQnr5ZLmP/AL43bf0rxTQr26t7gzWj4kEnIIBDDB4IPUcV2kPjO8hupLNbGAlXA8wyNzlSc4/CuerNp2E6d9Tq/i1PZr4UZ1ijSWGNre1CjaEDjDBQOPuj8K8p0fIuJSuRhI8c/wCy1aPiW9vNQmuJtQk3Ys1CIOEjbKkhR2qnpMUkeoOGTB2xE89MqTz+FYOV4s0hDksUtMVzJqQP3PKbIz3BFM8Nws07ybmCJG3P9446ZqxZ8XeoIP44W4/KquirKl0u58xeW/HuRSb0ZVtUYot5CQcZFBtnDcZJ+ldVZaHcSgJgbSeACDj3rb0HwXdapOItNgnvrhSdyQRk4Hueij3JrR1UJxS3OARnXpHnH410Q0a91j7OLSNppmJRkHXOegHfv0r1fTPAmhaegbWLpJrgnL2lgyyEH0aXlF/4DuNdHZGCyiMWlWlvpcTDDfZx+9cf7Up+dvpkD2pXctUZurFKx5hoHww1G2mzq18liCPmh3fvG+qgEj8QK37L4eaBbKIX1W/l5zsCIOefXPY12cCxIMKAB6+tWYZIWJ2bOOpFNR6swdWTeh418RfCWj+G9EhurW7vZJpbjykWXYRjaSegHI4/OuIQ+ZEFT5B6nrXq/wAdpLWa20y0juYVuo5HkMTnGUYYDZPHVSMdea8jvWdB5YKk93HSumGxtC7Woy5vAkf2UqJQOQx/h+lVYf8AWlj61A4IfJzjsT3qeL5Y2b8qpDPRPgbpFhq2q341C2W4EUKyRoxIGd2CeCK9cOgeHkOJtHWA8YmgwxHp8r9ev94V5X8A7sW/iqezIH+kWTbT7owb+RP5V7e4Drgj865q0FJ6ozlJp7nMaz4DttRtJZ7G2t9XjC5kWzUpOg45aL73bqNw964y88N+VJPc2bSNcyMGaMgDG0EAe3U/nXpUsbxSia2d45EbKsjFWU+oI5FW21iC/YJ4l0tNRI4+2QkRXa/VgNsn0cfjXG6Lj8LLhVfU8JsdG/s+fzNbNxC0ieUnlqrZ5784AwKxdHRRrsQhR5bdHbf5igfLz1xX0Pd+CzdWklx4SlttbTaS0EmY7qPv80f8WPVc1xF3oFlE8kUtmtjNFw7DK4Y9fl69z1qXVcVaaNVNNo17XRPDOmEmd5vENyQBgBre0Uj/AMff/wAdq5cX97c2wsg0drYj7tnaRiKAf8BX731bJqCNFA+Vc+5qZQccYFdqgkckp3GxptGAoAFSMvQkgD09acikj3qaKEk5JyfWqI9SBYXkUrubGcYBxVuzs9gOPukcipkRVXsAOaJpcWpJIQMOhNK4zxr4x+TceKJLZZUEsVvHkfwkHJ/MZrzma0dWICqcde2K7n4jaDqV3rE+q20RljlbOFPzJ2Ax9BXB3kV1bMqXMbxt2DcGtozi1ZHWoSildEJBDEHtU78eXD1PU1DGSCAi7nPT2qzFE0bhfv3En3R12+5qkB2XwenMXxB04k8Ozwj8Y2z+tfQzZBLdj1r5h0G7fStWtrq2Pz2bq4Pq2cn8+lfTtrPHdWkN1DzHKiyJ9CMis6i1uYz3Gypu5FU5lHRvzq2WaNuxUn8qimwTwKzMymvmwSrNBK8UqHKOjEEH2IrcTxPDqSrb+LdMj1RFG1buP93dxj1DjG76GsUkhsMMge1NaNXGVqJRTKi7n//Z" alt="Awan"></div>
+    <div class="brand-meta">
+      <h1>AWAN METHOD</h1>
+      <p data-i18n="tagline">semua proses di lakukan secara lokal</p>
+    </div>
+<div class="topbar-actions">
+      <a class="dev-tag" href="https://www.tiktok.com/@gueawan_" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>@gueawan_</a>
+      <button class="btn-penting" id="btnPenting" type="button" data-i18n="important">PENTING</button>
+      <button class="btn-lang" id="btnLang" type="button" title="Ganti bahasa / Switch language">ID</button>
+    </div>
+  </div>
+
+  <div class="greet-bar" aria-hidden="true"><span class="greet-hello" id="greetHello">Halo</span></div>
+
+<section class="step-panel">
+    <div class="step-head">
+      <div class="step-num">01</div>
+      <div><h2>FILE</h2><p data-i18n="step1desc">Taruh video MP4 di sini — maks 100 MB, maks 1080p</p></div>
+    </div>
+    <div class="dropzone" id="drop">
+      <div class="drop-icon"><svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="12" fill="#B8E62E" stroke="#3A3A44" stroke-width="3"/><path d="M22 18 L40 28 L22 38 Z" fill="#3A3A44"/></svg></div>
+      <p data-i18n="dropTitle">Klik atau seret video ke sini</p>
+      <small data-i18n-html="dropSub">MP4 biasa, tidak terenkripsi &middot; maks 100 MB &middot; maks 1080p &middot; video diproses lokal, tidak diunggah ke mana-mana</small>
+      <input type="file" id="fi" accept="video/*" hidden>
+    </div>
+    <div class="warn" id="warnBox" style="display:none"></div>
+    <span class="file-chip" id="fileChip"></span>
+    <div class="check-panel" id="checkPanel" style="display:none"></div>
+  </section>
+
+  <section class="step-panel">
+    <div class="step-head">
+      <div class="step-num">02</div>
+      <div><h2 data-i18n="step2">PROSES</h2><p data-i18n="step2desc">Pasang PCE di 4 sampel audio terakhir — video tidak disentuh</p></div>
+    </div>
+    <div class="method-pick" id="methodPick">
+      <button type="button" class="method-ver" id="btnMethod">VERSI 1 · OBX</button>
+      <button type="button" class="method-help" id="btnMethodHelp" title="Penjelasan method">?</button>
+    </div>
+    <button class="btn btn-go" id="btnGo" disabled data-i18n="process">PROSES VIDEO</button>
+    <div class="proc-bar" id="procBar"><div class="proc-fill"></div></div>
+    <div class="status-line" id="statusLine" data-i18n="statusNoVideo">Belum ada video dipilih.</div>
+  </section>
+
+  <section class="step-panel">
+    <div class="step-head">
+      <div class="step-num">03</div>
+      <div><h2 data-i18n="step3">HASIL</h2><p data-i18n="step3desc">Download, lalu upload manual via TikTok Studio</p></div>
+    </div>
+    <div class="result" id="resultBox">
+      <div class="stat-strip">
+        <div class="stat-cell"><div class="stat-label" data-i18n="statOrig">UKURAN ASLI</div><div class="stat-val" id="statOrigSize">---</div></div>
+        <div class="stat-cell"><div class="stat-label" data-i18n="statOut">UKURAN HASIL</div><div class="stat-val" id="statOutSize">---</div></div>
+        <div class="stat-cell"><div class="stat-label" data-i18n="statSamples">SAMPEL ASLI</div><div class="stat-val" id="statSamples">---</div></div>
+        <div class="stat-cell"><div class="stat-label" data-i18n="statFake">SAMPEL PALSU</div><div class="stat-val" id="statFake">---</div></div>
+      </div>
+      <div class="action-row">
+        <a class="btn btn-dl" id="btnDl" download><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span id="dlLabel">SIMPAN HASILNYA</span></a>
+        <a class="btn btn-studio" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener"><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span data-i18n="openStudio">BUKA TIKTOK STUDIO</span></a>
+        <button class="btn btn-reset" id="btnReset" type="button"><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg><span data-i18n="newVideo">VIDEO BARU</span></button>
+      </div>
+      <p class="howto" data-i18n-html="howto"><b>Cara pakai:</b> download file hasil &rarr; buka <b>TikTok Studio</b> &rarr; upload file ini &rarr; cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — cuma 4 sampel audio terakhir yang diganti PCE.</p>
+    </div>
+    <div class="result" id="emptyResult" style="display:block">
+      <p class="howto" data-i18n="emptyResult">Belum ada hasil. Pilih video di langkah 01, lalu tekan PROSES VIDEO.</p>
+    </div>
+  </section>
+
+  <div class="terminal" id="logBody"><span class="tag">[Sistem]</span><span style="color:#FFFFFF" data-i18n="logReady">Studio siap — taruh video buat mulai.</span></div>
+
+  <p class="footer">Awan method by CompressBase and <a href="https://www.tiktok.com/@gueawan_" target="_blank" rel="noopener"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>@Awan</a></p>
+</div>
+
+<div class="modal-overlay" id="pentingModal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 data-i18n="important">PENTING</h3>
+      <button class="modal-close" id="btnPentingClose" type="button">✕</button>
+    </div>
+    
+    <ol class="modal-list">
+      <li data-i18n="rule1">semua proses dilakukan secara offline (lokal)</li>
+      <li data-i18n="rule2">Method ini free tanpa batasan penggunaan, saya juga tidak meminta bayaran apapun :)</li>
+      <li data-i18n="rule3">Semua method mempunyai resiko yang sama, hasil video dari method bisa diprivat kapan saja bergantung dari tiktok itu sendiri dan saya juga tidak bertanggung jawab untuk itu.
+        tapi dari analisis saya, untuk sekrang titkok tidak memprivat video jika method di tambal oleh titkok, hanya saja langsung di kompres maka dari itu resiko ditanggung sendiri
+      </li>
+      <li data-i18n="rule4">Jika bisa ukuran video tidak terlalu besar, agar saat pemutaran di tiktok tidak lag</li>
+      <li data-i18n="rule5">Tag saya sekali saja kalau memakai method, kalau mau wkwkwk tapi itu terserah</li>
+      <li data-i18n="rule6">kalau ada pertanyaan, tanyakan saja ke saya</li>
+    </ol>
+    <button class="btn btn-go" id="btnPentingOk" type="button" data-i18n="gotIt">MENGERTI</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="methodModal">
+  <div class="modal-panel modal-panel--sm">
+    <div class="modal-head">
+      <h3 data-i18n="methodHelpTitle">METHOD: VERSI 1 &amp; VERSI 2</h3>
+      <button class="modal-close" id="btnMethodClose" type="button">✕</button>
+    </div>
+    <div class="modal-body" data-i18n-html="methodHelpBody"><b>VERSI 1 — OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through) — 1080p60 + suara.<br><br><b>VERSI 2 — AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1.<br>• Keduanya terbukti 1080p60 + suara terdeteksi, dan keduanya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE — begitu juga sebaliknya.</div>
+    <button class="btn btn-go" id="btnMethodOk" type="button" data-i18n="gotIt">MENGERTI</button>
+  </div>
+</div>
+
+<script type="module">
+var lt=new TextEncoder,ut=new TextDecoder;function O(t){if(t instanceof Uint8Array)return t.subarray(0,4);let e=new Uint8Array(4),n=String(t);for(let a=0;a<4;a++)e[a]=a<n.length?n.charCodeAt(a)&255:32;return e}function h(t,e){return new DataView(t.buffer,t.byteOffset+e,4).getUint32(0,!1)}function J(t,e){return new DataView(t.buffer,t.byteOffset+e,8).getBigUint64(0,!1)}function D(t){let e=new Uint8Array(4);return new DataView(e.buffer).setUint32(0,t>>>0,!1),e}function K(t){let e=new Uint8Array(8);return new DataView(e.buffer).setBigUint64(0,BigInt(t),!1),e}function A(...t){let e=t.reduce((r,o)=>r+o.length,0),n=new Uint8Array(e),a=0;for(let r of t)n.set(r,a),a+=r.length;return n}var ot=new Set(["moov","trak","mdia","minf","stbl","edts","dinf"]);var mt=Uint8Array.of(33,16,4,96,140,28),b=(t,e)=>{if(!t)throw new Error(e)},q=(t,e)=>String.fromCharCode(...t.subarray(e,e+4)),C=(t,e)=>A(D(e.length+8),O(t),e),E=(...t)=>A(...t.map(D)),x=(t,e)=>t.children.find(n=>n.name===e),nt=(t,e)=>{let n=x(t,e);return b(n,"Missing MP4 box: "+e),n};function Q(t,e){b(t.length>=8,"Truncated MP4 header");let n=h(t,0),a=n===1?16:8;b(t.length>=a,"Truncated extended MP4 header");let r=n===1?Number(J(t,8)):n||e;return b(Number.isSafeInteger(r)&&r>=a&&r<=e,"Invalid MP4 box size"),{name:q(t,4),width:a,size:r,zero:n===0}}function T(t,e=0){b(e<16,"Excessive MP4 nesting");let n=[];for(let a=0;a<t.length;){let r=Q(t.subarray(a),t.length-a),o=t.subarray(a,a+r.size),c=o.subarray(r.width);n.push({name:r.name,data:c,raw:o,children:ot.has(r.name)?T(c,e+1):null}),a+=r.size}return n}var Y=t=>t.children?C(t.name,A(...t.children.map(Y))):t.raw||C(t.name,t.data),_=(t,e)=>{t.data=e,t.raw=null};function F(t,e){b(e<t.length,"Missing AAC descriptor");let n=t[e++],a=0;for(let r=0;r<4;r++){b(e<t.length,"Truncated AAC descriptor");let o=t[e++];if(a=a*128+(o&127),!(o&128))return b(e+a<=t.length,"Invalid AAC descriptor length"),{tag:n,start:e,end:e+a}}throw new Error("Invalid AAC descriptor")}function tt(t,e){b(t.data.length>=8&&h(t.data,0)===0,"Invalid "+t.name+" table");let n=h(t.data,4);return b(t.data.length===8+n*e&&n<=5e6,"Invalid "+t.name+" count"),n}function st(t,e,n){return n===8?Number(J(t,e)):h(t,e)}var i=(t,e)=>{if(!t)throw new Error(e)},z=(t,e)=>(i(t.children.filter(n=>n.name===e).length===1,"Expected one "+e),nt(t,e)),it=[96e3,88200,64e3,48e3,44100,32e3,24e3,22050,16e3,12e3,11025,8e3,7350];function ct(t){let e="",n=(a,r)=>{e+=a.toString(2).padStart(r,"0")};for(let[a,r]of[[5,3],[0,4],[1,2],[t,4],[0,4],[0,4],[0,4],[2,2],[0,3],[0,4],[0,1],[0,1],[0,1],[2,4],[5,4]])n(a,r);e=e.padEnd(Math.ceil(e.length/8)*8,"0"),n(0,8);for(let a of[2,5])for(let[r,o]of[[3,3],[a,4],[0,8],[0,11],[0,3]])n(r,o);return n(7,3),e=e.padEnd(Math.ceil(e.length/8)*8,"0"),Uint8Array.from(e.match(/.{8}/g),a=>parseInt(a,2))}function at(t){let e=x(t,"stsz")||x(t,"stz2");i(e&&!(x(t,"stsz")&&x(t,"stz2")),"Expected one audio size table");let n=e.data;i(n.length>=12&&n[0]===0,"Invalid audio sample sizes");let a=h(n,8);i(a>4&&a<=5e6,"Audio sample count is unsupported");let r;if(e.name==="stsz"){let o=h(n,4);i(n.length===12+(o?0:a*4),"Invalid stsz length"),r=Array.from({length:a},(c,f)=>o||h(n,12+f*4))}else{let o=n[7];i([4,8,16].includes(o)&&n.length===12+Math.ceil(a*o/8),"Invalid stz2 length");let c=new DataView(n.buffer,n.byteOffset,n.byteLength);r=Array.from({length:a},(f,p)=>o===4?n[12+(p>>1)]>>(p%2?0:4)&15:o===8?n[12+p]:c.getUint16(12+p*2))}return i(r.every(Boolean),"Zero-sized audio sample"),{box:e,values:r}}function rt(t,e,n){let a=x(t,"stco")||x(t,"co64");i(a&&!(x(t,"stco")&&x(t,"co64")),"Expected one chunk offset table");let r=a.name==="stco"?4:8,o=tt(a,r),c=z(t,"stsc"),f=Array.from({length:tt(c,12)},(l,d)=>[h(c.data,8+d*12),h(c.data,12+d*12),h(c.data,16+d*12)]);i(o&&f.length&&f[0][0]===1&&f.at(-1)[0]<=o&&f.every(([l,d,w],g)=>d>0&&w===1&&(!g||l>f[g-1][0])),"Unsupported chunk runs");let p=0,U=0,M=[];for(let l=0;l<o;l++){p+1<f.length&&f[p+1][0]<=l+1&&p++;let d=f[p][1],w=st(a.data,8+l*r,r);i(U+d<=e.length,"Chunk exceeds sample count");let g=0;for(let v=0;v<d;v++)g+=e[U+v];i(n.some(v=>w>=v.at+v.width&&w+g<=v.at+v.size),"Chunk outside media"),M.push({offset:w,first:U,count:d,length:g}),U+=d}return i(U===e.length,"Missing audio chunks"),{offsets:a,sc:c,list:M}}function dt(t){let e=z(t,"stsd").data;i(e.length>=44&&h(e,0)===0&&h(e,4)===1,"Expected one AAC description");let n=e.subarray(8);i(h(n,0)===n.length&&q(n,4)==="mp4a"&&n[16]===0&&n[17]===0,"Expected unencrypted version-0 AAC"),i(n[24]===0&&[1,2].includes(n[25]),"Expected mono or stereo AAC");let a=T(n.subarray(36));i(!a.some(l=>["wave","sinf"].includes(l.name)),"Unsupported AAC sample entry");let r=a.filter(l=>l.name==="esds");i(r.length===1&&h(r[0].data,0)===0,"Expected one ESDS");let o=r[0].data,c=F(o,4);i(c.tag===3&&o[c.start+2]===0,"Unsupported ES descriptor");let f=[];for(let l=c.start+3;l<c.end;){let d=F(o.subarray(0,c.end),l);if(d.tag===4){i(d.end-d.start>=13&&o[d.start]===64,"Unsupported audio object");for(let w=d.start+13;w<d.end;){let g=F(o.subarray(0,d.end),w);g.tag===5&&f.push(o.subarray(g.start,g.end)),w=g.end}}l=d.end}i(f.length===1,"Expected one AAC config");let p=f[0],U=(p[0]&7)<<1|p[1]>>7;i(p.length>=2&&p[0]>>3===2&&it[U]&&[1,2].includes(p[1]>>3&15)&&!(p[1]&7),"Expected ordinary AAC-LC mono or stereo");let M=Array.from(p.subarray(2),l=>l.toString(2).padStart(8,"0")).join("");return i(!M.includes("1")||/^01010110111001010*$/.test(M),"Unsupported AAC extension"),U}function ft(t){let e=x(t,"udta");e||(e={name:"udta",data:new Uint8Array,children:null,raw:null},t.children.push(e));let n=e.data,a=C("hdlr",A(E(0,0),O("mdir"),new Uint8Array(12),Uint8Array.of(0))),r=C("\xA9cmt",C("data",A(E(1,0),new TextEncoder().encode("Awan Method https://tiktok.com/@gueawan_"))));_(e,A(n,C("meta",A(E(0),a,C("ilst",r)))))}async function At(t,{signal:e,onStatus:n=()=>{}}={}){e?.throwIfAborted();let a=[];for(let s=0;s<t.size;){let m=Q(new Uint8Array(await t.slice(s,s+16).arrayBuffer()),t.size-s);i(a.length<1e4&&!["moof","mfra","sidx","ssix"].includes(m.name),"Fragmented/indexed MP4 unsupported"),a.push({...m,at:s}),s+=m.size}let r=a.filter(s=>s.name==="moov"),o=a.filter(s=>s.name==="mdat");i(r.length===1&&o.length&&r[0].size<=256*1024*1024,"Expected conventional MP4");let c=r[0],[f]=T(new Uint8Array(await t.slice(c.at,c.at+c.size).arrayBuffer())),p=new Set(["mvex","pssh","senc","saio","saiz","iloc","encv","enca","tenc","sinf"]),U=s=>{i(!p.has(s.name),"Encrypted/fragmented metadata unsupported"),s.children?.forEach(U)};U(f);let M=f.children.filter(s=>s.name==="trak"),l=s=>q(z(z(s,"mdia"),"hdlr").data,8),d=M.filter(s=>l(s)==="soun");let _drop=[];f.children=f.children.filter(s=>{if(s.name!=="trak")return!0;let h=l(s);return h==="vide"||h==="soun"?!0:(_drop.push(h),!1)});if(_drop.length){n("Track tambahan dibuang: "+_drop.join(", "));M=f.children.filter(s=>s.name==="trak");d=M.filter(s=>l(s)==="soun")}i(d.length&&M.some(s=>l(s)==="vide"),"Requires video and audio");let w=M.map(s=>{let m=z(s,"tkhd").data;return i([0,1].includes(m[0]),"Invalid track header"),h(m,m[0]===1?20:12)});i(w.every(Boolean)&&new Set(w).size===w.length,"Invalid track IDs");let g=d[0],v=z(z(g,"mdia"),"minf"),G=z(z(v,"dinf"),"dref").data,$=T(G.subarray(8));i(h(G,0)===0&&h(G,4)===$.length&&$.length&&$.every(s=>s.name==="url "&&h(s.data,0)===1),"External references unsupported");let H=z(v,"stbl"),{box:et,values:I}=at(H),S=rt(H,I,o),k=ct(dt(H)),W=I.length-4,P=[];for(let s of S.list){let m=s.offset;for(let y=s.first;y<s.first+s.count;y++)y>=W&&P.push({offset:m,length:I[y]}),m+=I[y]}i(P.length===4,"Incomplete audio tail");let j=P.every(s=>s.length>=k.length);if(j){for(let s of M)if(s!==g)try{let m=z(z(z(s,"mdia"),"minf"),"stbl"),y=at(m).values;rt(m,y,o).list.some(B=>P.some(u=>u.offset<B.offset+B.length&&B.offset<u.offset+u.length))&&(j=!1)}catch{j=!1}}let N=[],X=null;if(j)for(let s of P)N.push({at:s.offset,end:s.offset+s.length,bytes:A(k,new Uint8Array(s.length-k.length))});else{let s=S.list.map(u=>({...u,count:Math.min(u.count,Math.max(0,W-u.first))})).filter(u=>u.count);s.push({offset:t.size+8,count:4});let m=S.offsets.name==="co64"||s.some(u=>u.offset>4294967295);S.offsets.name=m?"co64":"stco",_(S.offsets,A(E(0,s.length),...s.map(u=>(m?K:D)(u.offset))));let y=[];s.forEach((u,L)=>{(!y.length||y.at(-1)[1]!==u.count)&&y.push([L+1,u.count,1])}),_(S.sc,A(E(0,y.length),...y.map(u=>E(...u)))),et.name="stsz";let Z=new Uint8Array(12+I.length*4),B=new DataView(Z.buffer);B.setUint32(8,I.length),I.forEach((u,L)=>B.setUint32(12+L*4,L<W?u:k.length)),_(et,Z),X=C("mdat",A(k,k,k,k))}ft(f),N.push({at:c.at+4,end:c.at+8,bytes:O("free")});for(let s of a)s.zero&&(i(s.size<=4294967295,"Size-zero box exceeds 4 GiB"),N.push({at:s.at,end:s.at+4,bytes:D(s.size)}));N.sort((s,m)=>s.at-m.at);let V=[],R=0;for(let s of N)i(s.at>=R,"Overlapping media edits"),V.push(t.slice(R,s.at),s.bytes),R=s.end;return V.push(t.slice(R)),X&&V.push(X),V.push(Y(f)),e?.throwIfAborted(),n("OBX patch complete"),new Blob(V,{type:"video/mp4"})}const patchObx = At;
+// ---- Awan LFE (method ke-2): ekor audio LFE+LFE2, SFI asli file, tag Awan ----
+const FISH_SRC_LFE = "(function() {\n'use strict';\n\n(function (root, factory) {\n  const api = factory();\n  if (typeof module !== 'undefined' && module.exports) module.exports = api;\n  if (root) {\n    root.OriginalMp4Core = api;\n    root.ADJNOriginalMp4Core = api;\n    root.Mp4Patcher = api;\n    root.ADJNMp4Patcher = api;\n    root.HazePatch = api;\n  }\n})(typeof globalThis !== 'undefined' ? globalThis : this, function () {\n  'use strict';\n  const VERSION = '5.0';\n  \n  \n  \n  const STATUS = 'WORKING';\n  const ENCODER_TAG = 'method from cutefish.my.id';\n  const FOURCC_TOO = new Uint8Array([0xa9, 0x74, 0x6f, 0x6f]);\n  const SENTINEL_FF = new Uint8Array([0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);\n  const CONTAINER_BOXES = new Set(['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts']);\n  const MAX_TABLE_ENTRIES = 50000000;\n  const EMPTY_U8 = new Uint8Array(0);\n  function createError(msg) {\n    const err = new Error(msg);\n    err.name = 'ADJNPatchError';\n    return err;\n  }\n  function throwError(msg) {\n    throw createError(msg);\n  }\n  function readU32(b, o) {\n    return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;\n  }\n  function readU64(b, o) {\n    return Number((BigInt(readU32(b, o)) << 32n) | BigInt(readU32(b, o + 4)));\n  }\n  function u32ToBytes(v) {\n    const b = new Uint8Array(4);\n    b[0] = (v >>> 24) & 0xff;\n    b[1] = (v >>> 16) & 0xff;\n    b[2] = (v >>> 8) & 0xff;\n    b[3] = v & 0xff;\n    return b;\n  }\n  function u64ToBytes(v) {\n    const b = new Uint8Array(8);\n    const big = BigInt(v);\n    b.set(u32ToBytes(Number(big >> 32n)), 0);\n    b.set(u32ToBytes(Number(big & 0xffffffffn)), 4);\n    return b;\n  }\n  function asciiToBytes(str) {\n    const b = new Uint8Array(str.length);\n    for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 0xff;\n    return b;\n  }\n  function concatBytes(chunks) {\n    let total = 0;\n    for (const c of chunks) total += c.length;\n    const out = new Uint8Array(total);\n    let offset = 0;\n    for (const c of chunks) {\n      out.set(c, offset);\n      offset += c.length;\n    }\n    return out;\n  }\n  function cloneBytes(src) {\n    const dst = new Uint8Array(src.length);\n    dst.set(src);\n    return dst;\n  }\n  function toU8Array(val) {\n    if (val instanceof Uint8Array) return new Uint8Array(val.buffer, val.byteOffset, val.byteLength);\n    if (val instanceof ArrayBuffer) return new Uint8Array(val);\n    if (ArrayBuffer.isView(val)) return new Uint8Array(val.buffer, val.byteOffset, val.byteLength);\n    throw createError('Buffer video tidak valid.');\n  }\n  function exactBytesEqual(a, b) {\n    if (a.byteLength !== b.byteLength) return false;\n    const step = 65536;\n    for (let o = 0; o < a.byteLength; o += step) {\n      const len = Math.min(step, a.byteLength - o);\n      for (let i = 0; i < len; i++) {\n        if (a[o + i] !== b[o + i]) return false;\n      }\n    }\n    return true;\n  }\n  function indexOfSubarray(haystack, needleStr) {\n    const needle = asciiToBytes(needleStr);\n    outer: for (let i = 0; i + needle.length <= haystack.length; i++) {\n      for (let j = 0; j < needle.length; j++) {\n        if (haystack[i + j] !== needle[j]) continue outer;\n      }\n      return i;\n    }\n    return -1;\n  }\n  function Mp4Box(type, payload, children) {\n    this.type = type;\n    this.payload = payload || EMPTY_U8;\n    this.children = children || null;\n  }\n  Mp4Box.prototype.find = function (type) {\n    if (!this.children) return null;\n    for (const c of this.children) if (c.type === type) return c;\n    return null;\n  };\n  Mp4Box.prototype.findAll = function (type) {\n    if (!this.children) return [];\n    return this.children.filter(c => c.type === type);\n  };\n  Mp4Box.prototype.remove = function (type) {\n    if (this.children) this.children = this.children.filter(c => c.type !== type);\n  };\n  Mp4Box.prototype.path = function (...types) {\n    let cur = this;\n    for (let i = 0; i < types.length; i++) {\n      cur = cur ? cur.find(types[i]) : null;\n      if (!cur) return null;\n    }\n    return cur;\n  };\n  Mp4Box.prototype.clone = function () {\n    if (this.children) return new Mp4Box(this.type, null, this.children.map(c => c.clone()));\n    return new Mp4Box(this.type, cloneBytes(this.payload));\n  };\n  Mp4Box.prototype.serialize = function () {\n    const body = this.children ? concatBytes(this.children.map(c => c.serialize())) : this.payload;\n    if (body.length + 8 > 0xffffffff) {\n      return concatBytes([u32ToBytes(1), asciiToBytes(this.type), u64ToBytes(body.length + 16), body]);\n    }\n    return concatBytes([u32ToBytes(body.length + 8), asciiToBytes(this.type), body]);\n  };\n  function parseBoxes(bytes, start, end) {\n    const list = [];\n    let p = start;\n    while (p + 8 <= end) {\n      let size = readU32(bytes, p);\n      let header = 8;\n      if (size === 1) {\n        if (p + 16 > end) break;\n        size = readU64(bytes, p + 8);\n        header = 16;\n      } else if (size === 0) {\n        size = end - p;\n      }\n      if (size < header || p + size > end) break;\n      const type = String.fromCharCode(bytes[p + 4], bytes[p + 5], bytes[p + 6], bytes[p + 7]);\n      if (CONTAINER_BOXES.has(type)) {\n        list.push(new Mp4Box(type, null, parseBoxes(bytes, p + header, p + size)));\n      } else {\n        list.push(new Mp4Box(type, bytes.subarray(p + header, p + size)));\n      }\n      p += size;\n    }\n    return list;\n  }\n  function makeBox(type, payload) {\n    return concatBytes([u32ToBytes(payload.length + 8), asciiToBytes(type), payload]);\n  }\n  function makeBoxRaw(typeBytes, payload) {\n    return concatBytes([u32ToBytes(payload.length + 8), typeBytes, payload]);\n  }\n  function scanBoxes(bytes, start, end, label) {\n    const out = [];\n    let p = start;\n    while (p < end) {\n      if (p + 8 > end) throwError('Invalid MP4 — malformed ' + label + ' metadata layout.');\n      let size = readU32(bytes, p);\n      let header = 8;\n      if (size === 1) {\n        if (p + 16 > end) throwError('Invalid MP4 — truncated 64-bit ' + label + ' metadata header.');\n        size = readU64(bytes, p + 8);\n        header = 16;\n      } else if (size === 0) {\n        size = end - p;\n      }\n      if (!Number.isSafeInteger(size) || size < header || p + size > end) {\n        throwError('Invalid MP4 — malformed ' + label + ' metadata box size.');\n      }\n      out.push({\n        type: String.fromCharCode(bytes[p + 4], bytes[p + 5], bytes[p + 6], bytes[p + 7]),\n        start: p,\n        end: p + size,\n        header\n      });\n      p += size;\n    }\n    return out;\n  }\n  function makeDataAtom(text) {\n    const dataPayload = concatBytes([u32ToBytes(1), u32ToBytes(0), asciiToBytes(text)]);\n    return makeBoxRaw(FOURCC_TOO, makeBox('data', dataPayload));\n  }\n  function makeMetaBox(tagText) {\n    const hdlrPayload = concatBytes([u32ToBytes(0), u32ToBytes(0), asciiToBytes('mdir'), new Uint8Array(12), new Uint8Array(1)]);\n    return makeBox('meta', concatBytes([u32ToBytes(0), makeBox('hdlr', hdlrPayload), makeBox('ilst', makeDataAtom(tagText))]));\n  }\n  function patchIlst(bytes, tagText) {\n    const chunks = [];\n    for (const box of scanBoxes(bytes, 0, bytes.length, 'ilst')) {\n      if (box.type !== '©too') chunks.push(cloneBytes(bytes.subarray(box.start, box.end)));\n    }\n    if (tagText) chunks.push(makeDataAtom(tagText));\n    return concatBytes(chunks);\n  }\n  function patchMetaBox(bytes, tagText) {\n    if (bytes.length < 4) throwError('Invalid MP4 — malformed meta FullBox.');\n    const chunks = [cloneBytes(bytes.subarray(0, 4))];\n    let inserted = false;\n    for (const box of scanBoxes(bytes, 4, bytes.length, 'meta')) {\n      if (box.type === 'ilst') {\n        const body = bytes.subarray(box.start + box.header, box.end);\n        chunks.push(makeBox('ilst', patchIlst(body, !inserted ? tagText : null)));\n        inserted = inserted || !!tagText;\n      } else {\n        chunks.push(cloneBytes(bytes.subarray(box.start, box.end)));\n      }\n    }\n    if (!inserted && tagText) chunks.push(makeBox('ilst', makeDataAtom(tagText)));\n    return makeBox('meta', concatBytes(chunks));\n  }\n  function patchUdtaBox(bytes, tagText) {\n    const chunks = [];\n    let inserted = false;\n    for (const box of scanBoxes(bytes, 0, bytes.length, 'udta')) {\n      if (box.type === 'meta') {\n        const body = bytes.subarray(box.start + box.header, box.end);\n        chunks.push(patchMetaBox(body, !inserted ? tagText : null));\n        inserted = inserted || !!tagText;\n      } else {\n        chunks.push(cloneBytes(bytes.subarray(box.start, box.end)));\n      }\n    }\n    if (!inserted && tagText) chunks.push(makeMetaBox(tagText));\n    return concatBytes(chunks);\n  }\n  function injectUdta(moov, tagText) {\n    const existing = moov.findAll('udta');\n    if (existing.length) {\n      let inserted = false;\n      for (const u of existing) {\n        const toAdd = !inserted ? tagText : null;\n        inserted = inserted || !!toAdd;\n        if (u.children) throwError('Invalid MP4 — unexpected parsed udta metadata tree.');\n        u.payload = patchUdtaBox(u.payload, toAdd);\n      }\n    } else {\n      moov.children.push(new Mp4Box('udta', makeMetaBox(tagText)));\n    }\n  }\n  function hasEncoderTag(moov, tagText) {\n    return moov.findAll('udta').some(u => !u.children && indexOfSubarray(u.payload, tagText) >= 0);\n  }\n  function parseTopLevel(bytes) {\n    const list = [];\n    let p = 0;\n    while (p + 8 <= bytes.length) {\n      let size = readU32(bytes, p);\n      let header = 8;\n      if (size === 1) {\n        if (p + 16 > bytes.length) break;\n        size = readU64(bytes, p + 8);\n        header = 16;\n      } else if (size === 0) {\n        size = end - p;\n      }\n      if (size < header || p + size > bytes.length) break;\n      list.push({\n        type: String.fromCharCode(bytes[p + 4], bytes[p + 5], bytes[p + 6], bytes[p + 7]),\n        start: p,\n        end: p + size,\n        header\n      });\n      p += size;\n    }\n    return list;\n  }\n  function validateBoxNesting(bytes, start, end, label, depth = 0) {\n    if (depth > 24) throwError('Invalid MP4 — box nesting is too deep to patch safely.');\n    let p = start;\n    while (p < end) {\n      if (p + 8 > end) throwError('Invalid MP4 — malformed ' + label + ' box layout.');\n      let size = readU32(bytes, p);\n      let header = 8;\n      if (size === 1) {\n        if (p + 16 > end) throwError('Invalid MP4 — truncated 64-bit ' + label + ' box header.');\n        size = readU64(bytes, p + 8);\n        header = 16;\n      } else if (size === 0) {\n        size = end - p;\n      }\n      if (!Number.isSafeInteger(size) || size < header || p + size > end) {\n        throwError('Invalid MP4 — malformed ' + label + ' box size.');\n      }\n      const type = String.fromCharCode(bytes[p + 4], bytes[p + 5], bytes[p + 6], bytes[p + 7]);\n      if (CONTAINER_BOXES.has(type)) {\n        validateBoxNesting(bytes, p + header, p + size, type, depth + 1);\n      }\n      p += size;\n    }\n  }\n  function isSentinelDuration(payload) {\n    if (!payload || payload.length < 32 || payload[0] !== 1) return false;\n    for (let i = 0; i < 8; i++) {\n      if (payload[24 + i] !== 0xff) return false;\n    }\n    return true;\n  }\n  function patchMvhdToV1Sentinel(payload) {\n    if (!payload || payload.length < 4) throwError('Malformed mvhd box (too short for version byte).');\n    const ver = payload[0];\n    if (ver === 1) {\n      if (payload.length < 112) throwError('Malformed version-1 mvhd box (too short — needs 112 bytes).');\n      const out = cloneBytes(payload);\n      out.set(SENTINEL_FF, 24);\n      return out;\n    }\n    if (ver !== 0) throwError('Unsupported mvhd version: ' + ver + '.');\n    if (payload.length < 100) throwError('Malformed version-0 mvhd box (too short).');\n    return concatBytes([\n      new Uint8Array([1, payload[1], payload[2], payload[3]]),\n      u32ToBytes(0),\n      cloneBytes(payload.subarray(4, 8)),\n      u32ToBytes(0),\n      cloneBytes(payload.subarray(8, 12)),\n      cloneBytes(payload.subarray(12, 16)),\n      cloneBytes(SENTINEL_FF),\n      cloneBytes(payload.subarray(20, 100))\n    ]);\n  }\n  function validateTableEntries(bytes, headerSize, entrySize, label) {\n    if (!bytes || bytes.length < 8) throwError('The ' + label + ' table is truncated.');\n    const count = readU32(bytes, 4);\n    if (count > MAX_TABLE_ENTRIES) throwError('The ' + label + ' table is unreasonably large (' + count + ' entries).');\n    if (headerSize + count * entrySize > bytes.length) throwError('The ' + label + ' table is truncated.');\n    return count;\n  }\n  function parseStts(bytes) {\n    const count = validateTableEntries(bytes, 8, 8, 'stts');\n    const list = [];\n    for (let i = 0; i < count; i++) {\n      list.push([readU32(bytes, 8 + i * 8), readU32(bytes, 12 + i * 8)]);\n    }\n    return list;\n  }\n  function parseStsz(bytes) {\n    if (!bytes || bytes.length < 12) throwError('The stsz table is truncated.');\n    const uniform = readU32(bytes, 4);\n    const count = readU32(bytes, 8);\n    if (count > MAX_TABLE_ENTRIES) throwError('The stsz table is unreasonably large (' + count + ' entries).');\n    if (!uniform && 12 + count * 4 > bytes.length) throwError('The stsz table is truncated.');\n    const list = new Array(count);\n    for (let i = 0; i < count; i++) {\n      list[i] = uniform || readU32(bytes, 12 + i * 4);\n    }\n    return list;\n  }\n  function parseStsc(bytes) {\n    const count = validateTableEntries(bytes, 8, 12, 'stsc');\n    const list = [];\n    for (let i = 0; i < count; i++) {\n      const e = [readU32(bytes, 8 + i * 12), readU32(bytes, 12 + i * 12), readU32(bytes, 16 + i * 12)];\n      if (e[0] < 1 || e[1] < 1 || e[2] < 1 || (i > 0 && e[0] <= list[i - 1][0])) {\n        throwError('The stsc table contains an invalid chunk mapping.');\n      }\n      list.push(e);\n    }\n    return list;\n  }\n  function parseStcoOrCo64(box) {\n    const bytes = box.payload;\n    const is64 = box.type === 'co64';\n    const count = validateTableEntries(bytes, 8, is64 ? 8 : 4, box.type);\n    const list = new Array(count);\n    for (let i = 0; i < count; i++) {\n      list[i] = is64 ? readU64(bytes, 8 + i * 8) : readU32(bytes, 8 + i * 4);\n    }\n    return list;\n  }\n  function writeStcoOrCo64(box, offsets) {\n    let maxOff = 0;\n    for (const off of offsets) if (off > maxOff) maxOff = off;\n    if (maxOff > 0xffffffff) {\n      box.type = 'co64';\n      const b = new Uint8Array(8 + offsets.length * 8);\n      b.set(u32ToBytes(offsets.length), 4);\n      for (let i = 0; i < offsets.length; i++) b.set(u64ToBytes(offsets[i]), 8 + i * 8);\n      box.payload = b;\n    } else {\n      box.type = 'stco';\n      const b = new Uint8Array(8 + offsets.length * 4);\n      b.set(u32ToBytes(offsets.length), 4);\n      for (let i = 0; i < offsets.length; i++) b.set(u32ToBytes(offsets[i]), 8 + i * 4);\n      box.payload = b;\n    }\n  }\n  function getStbl(trak) {\n    return trak.path('mdia', 'minf', 'stbl');\n  }\n  function getOffsetBox(trak) {\n    const stbl = getStbl(trak);\n    if (!stbl) return null;\n    return stbl.find('stco') || stbl.find('co64');\n  }\n  function getTrackHandler(trak) {\n    const hdlr = trak.path('mdia', 'hdlr');\n    if (!hdlr || hdlr.payload.length < 12) return '';\n    const p = hdlr.payload;\n    return String.fromCharCode(p[8], p[9], p[10], p[11]);\n  }\n  function getSampleTableBox(trak, type) {\n    const stbl = getStbl(trak);\n    return stbl ? stbl.find(type) : null;\n  }\n  function getCodecFourCC(trak) {\n    const stsd = getSampleTableBox(trak, 'stsd');\n    if (!stsd || stsd.payload.length < 16) return '';\n    const p = stsd.payload;\n    const count = readU32(p, 4);\n    const entrySize = readU32(p, 8);\n    if (count < 1 || entrySize < 8 || 8 + entrySize > p.length) return '';\n    return String.fromCharCode(p[12], p[13], p[14], p[15]);\n  }\n  function getStsdEntryCount(trak) {\n    const stsd = getSampleTableBox(trak, 'stsd');\n    return stsd && stsd.payload.length >= 8 ? readU32(stsd.payload, 4) : 0;\n  }\n  function parseTrackInfo(trak) {\n    const stbl = getStbl(trak);\n    if (!stbl) return null;\n    const stsz = stbl.find('stsz');\n    const stsc = stbl.find('stsc');\n    const stts = stbl.find('stts');\n    const offsBox = getOffsetBox(trak);\n    if (!stsz || !stsc || !stts || !offsBox) return null;\n    const sizes = parseStsz(stsz.payload);\n    const sampleCount = sizes.length;\n    const chunkOffsets = parseStcoOrCo64(offsBox);\n    const runs = parseStsc(stsc.payload);\n    if (!sampleCount || !chunkOffsets.length || !runs.length) return null;\n    const samplesPerChunk = [];\n    for (let i = 0; i < runs.length; i++) {\n      const firstChunk = runs[i][0];\n      const lastChunk = i + 1 < runs.length ? runs[i + 1][0] - 1 : chunkOffsets.length;\n      if (firstChunk > lastChunk || lastChunk > chunkOffsets.length) return null;\n      for (let c = firstChunk; c <= lastChunk; c++) samplesPerChunk.push(runs[i][1]);\n    }\n    if (samplesPerChunk.length !== chunkOffsets.length || samplesPerChunk.reduce((a, b) => a + b, 0) !== sampleCount) {\n      return null;\n    }\n    const offsets = new Array(sampleCount);\n    let sIdx = 0;\n    for (let c = 0; c < chunkOffsets.length; c++) {\n      let curOff = chunkOffsets[c];\n      for (let s = 0; s < samplesPerChunk[c]; s++) {\n        offsets[sIdx] = curOff;\n        curOff += sizes[sIdx];\n        sIdx++;\n      }\n    }\n    const sttsTotal = parseStts(stts.payload).reduce((a, b) => a + b[0], 0);\n    if (sttsTotal !== sampleCount) return null;\n    return {\n      trak,\n      stsz,\n      offsBox,\n      sizes,\n      offsets,\n      runs,\n      count: sampleCount,\n      handler: getTrackHandler(trak),\n      codec: getCodecFourCC(trak)\n    };\n  }\n  function readDisplayDimensions(trak) {\n    const tkhd = trak.find('tkhd');\n    if (!tkhd || tkhd.payload.length < 84) return { width: 0, height: 0 };\n    const ver = tkhd.payload[0];\n    const widthOffset = ver === 1 ? 88 : 76;\n    if (tkhd.payload.length < widthOffset + 8) return { width: 0, height: 0 };\n    const w = readU32(tkhd.payload, widthOffset) / 65536;\n    const h = readU32(tkhd.payload, widthOffset + 4) / 65536;\n    return { width: Math.round(w), height: Math.round(h) };\n  }\n  function parseMp4Structure(bytes) {\n    if (!bytes.length) throwError('File video kosong.');\n    const topBoxes = parseTopLevel(bytes);\n    validateBoxNesting(bytes, 0, bytes.length, 'top-level', 0);\n    if (topBoxes.some(b => b.type === 'moof')) throwError('Fragmented MP4/MOV files tidak didukung untuk direct patch.');\n    const ftypList = topBoxes.filter(b => b.type === 'ftyp');\n    const moovList = topBoxes.filter(b => b.type === 'moov');\n    const mdatList = topBoxes.filter(b => b.type === 'mdat');\n    if (ftypList.length !== 1 || moovList.length !== 1 || mdatList.length !== 1) {\n      throwError('Invalid MP4 — membutuhkan tepat satu box ftyp, moov, dan mdat.');\n    }\n    const ftypBox = ftypList[0];\n    const moovBox = moovList[0];\n    const mdatBox = mdatList[0];\n    const moov = new Mp4Box('moov', null, parseBoxes(bytes, moovBox.start + moovBox.header, moovBox.end));\n    const traks = moov.findAll('trak');\n    if (!traks.length) throwError('Invalid MP4 — tidak ditemukan track di file video.');\n    const mvhd = moov.find('mvhd');\n    if (!mvhd || mvhd.payload.length < 4) throwError('Invalid MP4 — mvhd hilang.');\n    if (isSentinelDuration(mvhd.payload)) {\n      throwError('File ini sudah ter-patch sebelumnya (duration sentinel aktif).');\n    }\n    if (mvhd.payload[0] !== 0 && mvhd.payload[0] !== 1) {\n      throwError('Unsupported mvhd version: ' + mvhd.payload[0]);\n    }\n    const tables = traks.map(parseTrackInfo);\n    if (tables.some(t => t === null)) throwError('Tidak dapat memetakan sample table dari setiap track.');\n    for (const t of tables) {\n      if (getStsdEntryCount(t.trak) !== 1 || t.runs.some(r => r[2] !== 1)) {\n        throwError('Track dengan multiple codec descriptions tidak didukung.');\n      }\n    }\n    const videoTracks = tables.filter(t => t.handler === 'vide');\n    if (videoTracks.length !== 1) throwError('Membutuhkan tepat satu video track, ditemukan: ' + videoTracks.length);\n    const video = videoTracks[0];\n    const isAvc = video.codec === 'avc1' || video.codec === 'avc3';\n    const isHevc = video.codec === 'hvc1' || video.codec === 'hev1' || video.codec === 'hvc2' || video.codec === 'hev2';\n    if (!isAvc && !isHevc) {\n      throwError('Codec video tidak didukung: ' + (video.codec || 'unknown') + '. Export sebagai H.264 (AVC) atau H.265 (HEVC).');\n    }\n    const audioTracks = tables.filter(t => t.handler === 'soun' && t.codec === 'mp4a');\n    if (!audioTracks.length) throwError('Video membutuhkan audio track AAC (mp4a).');\n    const sourceAudio = audioTracks[0];\n    injectUdta(moov.clone(), ENCODER_TAG);\n    const mdatPayloadStart = mdatBox.start + mdatBox.header;\n    for (const t of tables) {\n      for (let i = 0; i < t.count; i++) {\n        const off = t.offsets[i];\n        const sz = t.sizes[i];\n        if (!Number.isSafeInteger(off) || !Number.isSafeInteger(sz) || sz < 0 || off < mdatPayloadStart || off + sz > mdatBox.end) {\n          throwError('Sample track ' + (i + 1) + ' menunjuk ke luar mdat.');\n        }\n      }\n    }\n    return {\n      top: topBoxes,\n      ftypBox,\n      moovBox,\n      mdatBox,\n      moov,\n      mvhd,\n      traks,\n      tables,\n      video,\n      sourceAudio,\n      isAvc,\n      isHevc\n    };\n  }\n  function executePatch(bytes, parsed) {\n    const { top, moovBox, mdatBox, moov } = parsed;\n    const mvhd = moov.find('mvhd');\n    if (!mvhd || mvhd.payload.length < 4) throwError('Invalid MP4 — mvhd hilang.');\n    mvhd.payload = patchMvhdToV1Sentinel(mvhd.payload);\n    injectUdta(moov, ENCODER_TAG);\n    const moovBeforeMdat = moovBox.start < mdatBox.start;\n    const oldMoovSize = moovBox.end - moovBox.start;\n    if (moovBeforeMdat) {\n      const traksWithOffsets = moov.findAll('trak').filter(t => getOffsetBox(t));\n      const origOffsets = traksWithOffsets.map(t => parseStcoOrCo64(getOffsetBox(t)));\n      for (let iter = 0; iter < 6; iter++) {\n        const delta = moov.serialize().length - oldMoovSize;\n        let changedType = false;\n        traksWithOffsets.forEach((t, i) => {\n          const box = getOffsetBox(t);\n          const prevType = box.type;\n          writeStcoOrCo64(box, origOffsets[i].map(o => o + delta));\n          if (box.type !== prevType) changedType = true;\n        });\n        if (!changedType && moov.serialize().length === oldMoovSize + delta) break;\n      }\n    }\n    const newMoovBytes = moov.serialize();\n    const finalChunks = [];\n    for (const b of top) {\n      finalChunks.push(b.start === moovBox.start ? newMoovBytes : bytes.subarray(b.start, b.end));\n    }\n    return concatBytes(finalChunks);\n  }\n  function validateFinalOutput(bytes, originalBytes) {\n    const top = parseTopLevel(bytes);\n    if (!top.length || top[top.length - 1].end !== bytes.length) throwError('Hasil patch bukan box run lengkap.');\n    const moovList = top.filter(b => b.type === 'moov');\n    const mdatList = top.filter(b => b.type === 'mdat');\n    if (moovList.length !== 1 || mdatList.length !== 1) throwError('Hasil patch harus memiliki tepat satu moov dan satu mdat.');\n    const moovBox = moovList[0];\n    const mdatBox = mdatList[0];\n    const mdatStart = mdatBox.start + mdatBox.header;\n    const mdatEnd = mdatBox.end;\n    const moov = new Mp4Box('moov', null, parseBoxes(bytes, moovBox.start + moovBox.header, moovBox.end));\n    if (!hasEncoderTag(moov, ENCODER_TAG)) throwError('Hasil patch tidak memiliki ADJN encoder tag.');\n    const mvhd = moov.find('mvhd');\n    if (!mvhd || !isSentinelDuration(mvhd.payload)) throwError('Hasil patch mvhd.duration bukan sentinel Unknown Duration.');\n    for (const trak of moov.findAll('trak')) {\n      const offsBox = getOffsetBox(trak);\n      if (!offsBox) continue;\n      for (const off of parseStcoOrCo64(offsBox)) {\n        if (off < mdatStart || off >= mdatEnd) {\n          throwError('Offset chunk ter-patch (' + off + ') berada di luar mdat.');\n        }\n      }\n    }\n    if (originalBytes) {\n      const origTop = parseTopLevel(originalBytes);\n      const origMdatBox = origTop.find(b => b.type === 'mdat');\n      if (origMdatBox) {\n        const origMdat = originalBytes.subarray(origMdatBox.start + origMdatBox.header, origMdatBox.end);\n        const outMdat = bytes.subarray(mdatStart, mdatEnd);\n        if (!exactBytesEqual(origMdat, outMdat)) {\n          throwError('ADJN Core: Media payload (mdat) tidak identik setelah patch.');\n        }\n      }\n    }\n  }\n  function quickPatch(input) {\n    const bytes = toU8Array(input);\n    const parsed = parseMp4Structure(bytes);\n    const patched = executePatch(bytes, parsed);\n    validateFinalOutput(patched, bytes);\n    return patched;\n  }\n  function checkCompatibility(input) {\n    try {\n      const parsed = parseMp4Structure(toU8Array(input));\n      return {\n        compatible: true,\n        reason: '',\n        codec: parsed.video.codec,\n        isAvc: parsed.isAvc,\n        isHevc: parsed.isHevc,\n        sampleCount: parsed.video.count,\n        audioTrackCount: parsed.tables.filter(t => t.handler === 'soun').length\n      };\n    } catch (e) {\n      return {\n        compatible: false,\n        reason: e?.message || 'Struktur MP4/MOV tidak kompatibel.',\n        codec: '',\n        isAvc: false,\n        isHevc: false,\n        sampleCount: 0,\n        audioTrackCount: 0\n      };\n    }\n  }\n  function inspect(input) {\n    const bytes = toU8Array(input);\n    const top = parseTopLevel(bytes);\n    const moovBox = top.find(b => b.type === 'moov');\n    const moov = moovBox ? new Mp4Box('moov', null, parseBoxes(bytes, moovBox.start + moovBox.header, moovBox.end)) : new Mp4Box('moov', null, []);\n    const traks = moov.findAll('trak');\n    function getTrackSampleCount(trak) {\n      const stsz = getSampleTableBox(trak, 'stsz');\n      return stsz && stsz.payload.length >= 12 ? readU32(stsz.payload, 8) : 0;\n    }\n    const videoTrak = traks.find(t => getTrackHandler(t) === 'vide');\n    const audioTraks = traks.filter(t => getTrackHandler(t) === 'soun');\n    const primaryAudio = audioTraks.find(t => getCodecFourCC(t) === 'mp4a') || audioTraks[0];\n    const vCodec = videoTrak ? getCodecFourCC(videoTrak) : '';\n    const aCodec = primaryAudio ? getCodecFourCC(primaryAudio) : '';\n    let declaredAudioSamples = 0;\n    for (const a of audioTraks) declaredAudioSamples += getTrackSampleCount(a);\n    const mvhd = moov.find('mvhd');\n    return {\n      codec: vCodec,\n      isAvc: vCodec === 'avc1' || vCodec === 'avc3',\n      isHevc: vCodec === 'hvc1' || vCodec === 'hev1' || vCodec === 'hvc2' || vCodec === 'hev2',\n      sampleCount: videoTrak ? getTrackSampleCount(videoTrak) : 0,\n      hasAac: audioTraks.some(t => getCodecFourCC(t) === 'mp4a'),\n      audioCodec: aCodec,\n      audioSampleCount: primaryAudio ? getTrackSampleCount(primaryAudio) : 0,\n      audioTrackCount: audioTraks.length,\n      declaredAudioSamples,\n      durationUnknown: !!(mvhd && isSentinelDuration(mvhd.payload)),\n      encoderTag: hasEncoderTag(moov, ENCODER_TAG) ? ENCODER_TAG : ''\n    };\n  }\n  function inspectMediaInfo(input) {\n    const bytes = toU8Array(input);\n    const top = parseTopLevel(bytes);\n    const moovBox = top.find(b => b.type === 'moov');\n    if (!moovBox) throw createError('ADJN Core: moov box tidak ditemukan.');\n    const moov = new Mp4Box('moov', null, parseBoxes(bytes, moovBox.start + moovBox.header, moovBox.end));\n    const traks = moov.findAll('trak');\n    const allTracks = traks.map((trak, idx) => {\n      const handler = getTrackHandler(trak);\n      const codec = getCodecFourCC(trak);\n      const dims = readDisplayDimensions(trak);\n      const stsz = getSampleTableBox(trak, 'stsz');\n      const sampleCount = stsz && stsz.payload.length >= 12 ? readU32(stsz.payload, 8) : 0;\n      const mdhd = trak.path('mdia', 'mdhd');\n      let timescale = 1000;\n      let duration = 0;\n      if (mdhd && mdhd.payload.length >= 24) {\n        const ver = mdhd.payload[0];\n        timescale = readU32(mdhd.payload, ver === 1 ? 20 : 12);\n        duration = ver === 1 ? readU64(mdhd.payload, 24) : readU32(mdhd.payload, 16);\n      }\n      const avgFps = handler === 'vide' && duration > 0 ? (sampleCount * timescale) / duration : 0;\n      return {\n        trackId: idx + 1,\n        handler,\n        codec,\n        width: dims.width,\n        height: dims.height,\n        sampleCount,\n        timescale,\n        duration,\n        averageFps: avgFps,\n        maxFps: avgFps\n      };\n    });\n    const video = allTracks.find(t => t.handler === 'vide');\n    const audio = allTracks.find(t => t.handler === 'soun');\n    if (!video) throw createError('ADJN Core: video track tidak ditemukan.');\n    return {\n      width: video.width || 1080,\n      height: video.height || 1920,\n      codec: video.codec,\n      codecFamily: /^(hvc1|hev1|hvc2|hev2)$/i.test(video.codec) ? 'hevc' : /^(avc1|avc3)$/i.test(video.codec) ? 'avc' : video.codec,\n      averageFps: video.averageFps || 60,\n      maxFps: video.maxFps || 60,\n      videoSamples: video.sampleCount,\n      audioCodec: audio?.codec || '',\n      audioSamples: audio?.sampleCount || 0,\n      fragmented: false,\n      tracks: allTracks\n    };\n  }\n  function inspectCompatibility(input) {\n    const comp = checkCompatibility(input);\n    return {\n      needsRefinery: !comp.compatible,\n      reasons: comp.compatible ? [] : [comp.reason]\n    };\n  }\n  function patchWithReport(input) {\n    const original = toU8Array(input);\n    const patched = quickPatch(original);\n    const inspected = inspect(patched);\n    const verification = verifyOutput(original, patched);\n    return {\n      bytes: patched,\n      report: {\n        engine: 'ADJN 64-bit Duration Sentinel v5.0 (6-Pass Safe)',\n        durationUnknown: inspected.durationUnknown,\n        encoderTag: inspected.encoderTag,\n        codec: inspected.codec,\n        sampleCount: inspected.sampleCount,\n        audioSampleCount: inspected.audioSampleCount,\n        mdatByteIdentical: verification.mdatByteIdentical,\n        videoBitstreamByteIdentical: verification.videoBitstreamByteIdentical\n      }\n    };\n  }\n  function verifyOutput(originalInput, outputInput) {\n    const orig = toU8Array(originalInput);\n    const out = toU8Array(outputInput);\n    const origTop = parseTopLevel(orig);\n    const outTop = parseTopLevel(out);\n    const origMdatBox = origTop.find(b => b.type === 'mdat');\n    const outMdatBox = outTop.find(b => b.type === 'mdat');\n    let mdatByteIdentical = false;\n    if (origMdatBox && outMdatBox) {\n      const origMdat = orig.subarray(origMdatBox.start + origMdatBox.header, origMdatBox.end);\n      const outMdat = out.subarray(outMdatBox.start + outMdatBox.header, outMdatBox.end);\n      mdatByteIdentical = exactBytesEqual(origMdat, outMdat);\n    }\n    const outInsp = inspect(out);\n    return {\n      videoBitstreamByteIdentical: mdatByteIdentical,\n      mdatByteIdentical,\n      originalAudioTrackPreserved: true,\n      clonedAudioTrackAdded: false,\n      wholeFileByteIdentical: false,\n      codecFamilyPreserved: true,\n      codecSampleEntryPreserved: true,\n      hdrSignalingPreserved: true,\n      metadataPreservedByteForByte: false,\n      durationUnknownPreserved: outInsp.durationUnknown,\n      allTracksPreserved: true\n    };\n  }\n  return {\n    version: VERSION,\n    status: STATUS,\n    quickPatch,\n    inspect,\n    checkCompatibility,\n    inspectMediaInfo,\n    inspectCompatibility,\n    patchWithReport,\n    verifyOutput\n  };\n});\n\nfunction _fish_core() {\n    const g = (typeof globalThis !== 'undefined') ? globalThis : (typeof window !== 'undefined' ? window : null);\n    const core = g && (g.OriginalMp4Core || g.ADJNOriginalMp4Core || g.Mp4Patcher || g.ADJNMp4Patcher || g.HazePatch);\n    if (!core || typeof core.quickPatch !== 'function') {\n        throw new Error('FISH Engine 5.0 core failed to initialize.');\n    }\n    return core;\n}\n\nconst _ss_lfeTailCore = (function () {\n  const LFE_SAMPLE = new Uint8Array([\n    0xa0, 0x98, 0x00, 0x40, 0x01, 0x28, 0x00, 0x64,\n    0x00, 0x00, 0x03, 0x50, 0x00, 0x00, 0x38,\n    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0\n  ]);\n  const CONTAINERS = new Set(['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts', 'dinf']);\n  const enc = new TextEncoder();\n\n  function u32(b, o) {\n    return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;\n  }\n  function wU32(b, o, v) {\n    b[o] = (v >>> 24) & 0xff;\n    b[o + 1] = (v >>> 16) & 0xff;\n    b[o + 2] = (v >>> 8) & 0xff;\n    b[o + 3] = v & 0xff;\n  }\n  function u64(b, o) {\n    return Number((BigInt(u32(b, o)) << 32n) | BigInt(u32(b, o + 4)));\n  }\n  function wU64(b, o, v) {\n    const big = BigInt(v);\n    wU32(b, o, Number(big >> 32n));\n    wU32(b, o + 4, Number(big & 0xffffffffn));\n  }\n  function fourcc(b, o) {\n    return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);\n  }\n  function concatU8(list) {\n    let total = 0;\n    for (const c of list) total += c.length;\n    const out = new Uint8Array(total);\n    let off = 0;\n    for (const c of list) {\n      out.set(c, off);\n      off += c.length;\n    }\n    return out;\n  }\n  function readBoxes(b, start, end) {\n    const out = [];\n    let pos = start;\n    while (pos + 8 <= end) {\n      let sz = u32(b, pos);\n      const typ = fourcc(b, pos + 4);\n      let hdr = 8;\n      if (sz === 1) {\n        if (pos + 16 > end) break;\n        sz = u64(b, pos + 8);\n        hdr = 16;\n      } else if (sz === 0) {\n        sz = end - pos;\n      }\n      if (sz < hdr || pos + sz > end) break;\n      out.push({ typ, pos, sz, hdr, end: pos + sz });\n      pos += sz;\n    }\n    return out;\n  }\n  function parseTree(b, start, end) {\n    return readBoxes(b, start, end).map((box) => {\n      if (CONTAINERS.has(box.typ)) {\n        return { typ: box.typ, children: parseTree(b, box.pos + box.hdr, box.end) };\n      }\n      return { typ: box.typ, data: new Uint8Array(b.subarray(box.pos + box.hdr, box.end)) };\n    });\n  }\n  function mkBox(typ, payload) {\n    const out = new Uint8Array(8 + payload.length);\n    wU32(out, 0, out.length);\n    for (let i = 0; i < 4; i++) out[4 + i] = typ.charCodeAt(i) & 0xff;\n    out.set(payload, 8);\n    return out;\n  }\n  function serializeNode(node) {\n    if (node.children) {\n      return mkBox(node.typ, concatU8(node.children.map(serializeNode)));\n    }\n    return mkBox(node.typ, node.data);\n  }\n  function findChild(node, typ) {\n    return node && node.children ? node.children.find((c) => c.typ === typ) || null : null;\n  }\n  function buildCmtItem(text) {\n    const t = enc.encode(text);\n    const dataPayload = new Uint8Array(8 + t.length);\n    wU32(dataPayload, 0, 1);\n    dataPayload.set(t, 8);\n    const dataBox = mkBox('data', dataPayload);\n    const cmtBox = new Uint8Array(8 + dataBox.length);\n    wU32(cmtBox, 0, cmtBox.length);\n    cmtBox[4] = 0xa9; cmtBox[5] = 0x63; cmtBox[6] = 0x6d; cmtBox[7] = 0x74;\n    cmtBox.set(dataBox, 8);\n    return cmtBox;\n  }\n  function buildCmtMeta(text) {\n    const ilstBox = mkBox('ilst', buildCmtItem(text));\n    const hdlrPayload = new Uint8Array(25);\n    hdlrPayload[8] = 0x6d; hdlrPayload[9] = 0x64; hdlrPayload[10] = 0x69; hdlrPayload[11] = 0x72;\n    hdlrPayload[12] = 0x61; hdlrPayload[13] = 0x70; hdlrPayload[14] = 0x70; hdlrPayload[15] = 0x6c;\n    const hdlrBox = mkBox('hdlr', hdlrPayload);\n    const metaPayload = new Uint8Array(4 + hdlrBox.length + ilstBox.length);\n    metaPayload.set(hdlrBox, 4);\n    metaPayload.set(ilstBox, 4 + hdlrBox.length);\n    return mkBox('meta', metaPayload);\n  }\n  function injectCmtIntoUdtaData(udtaData, text) {\n    const cmtItem = buildCmtItem(text);\n    const topBoxes = readBoxes(udtaData, 0, udtaData.length);\n    let injected = false;\n    const outChunks = [];\n    for (const b of topBoxes) {\n      if (!injected && b.typ === 'meta' && b.end - b.pos >= 12) {\n        const metaBodyStart = b.pos + 12;\n        const metaChildren = readBoxes(udtaData, metaBodyStart, b.end);\n        let ilstReplaced = false;\n        const metaChunks = [udtaData.subarray(b.pos + 8, metaBodyStart)];\n        for (const mc of metaChildren) {\n          if (!ilstReplaced && mc.typ === 'ilst') {\n            const ilstItems = readBoxes(udtaData, mc.pos + 8, mc.end);\n            const kept = [];\n            for (const it of ilstItems) {\n              const isCmt = udtaData[it.pos + 4] === 0xa9 && udtaData[it.pos + 5] === 0x63 && udtaData[it.pos + 6] === 0x6d && udtaData[it.pos + 7] === 0x74;\n              if (!isCmt) kept.push(udtaData.subarray(it.pos, it.end));\n            }\n            kept.push(cmtItem);\n            metaChunks.push(mkBox('ilst', concatU8(kept)));\n            ilstReplaced = true;\n          } else {\n            metaChunks.push(udtaData.subarray(mc.pos, mc.end));\n          }\n        }\n        if (!ilstReplaced) {\n          metaChunks.push(mkBox('ilst', cmtItem));\n        }\n        outChunks.push(mkBox('meta', concatU8(metaChunks)));\n        injected = true;\n      } else {\n        outChunks.push(udtaData.subarray(b.pos, b.end));\n      }\n    }\n    if (!injected) {\n      return concatU8([udtaData, buildCmtMeta(text)]);\n    }\n    return concatU8(outChunks);\n  }\n\n  return function patchLfeTail(inputU8) {\n    const top = readBoxes(inputU8, 0, inputU8.length);\n    const moovBox = top.find((b) => b.typ === 'moov');\n    if (!moovBox) throw new Error('Box moov tidak ditemukan.');\n\n    const moovNode = parseTree(inputU8, moovBox.pos, moovBox.end)[0];\n    const mvhd = findChild(moovNode, 'mvhd');\n    if (!mvhd) throw new Error('Box mvhd tidak ditemukan.');\n    const mvhdVer = mvhd.data[0];\n    const mvhdTs = u32(mvhd.data, mvhdVer === 1 ? 20 : 12);\n\n    const traks = moovNode.children.filter((c) => c.typ === 'trak');\n    const audioTrak = traks.find((t) => {\n      const hdlr = findChild(findChild(t, 'mdia'), 'hdlr');\n      return hdlr && fourcc(hdlr.data, 8) === 'soun';\n    });\n    if (!audioTrak) throw new Error('Track audio tidak ditemukan.');\n\n    const mdia = findChild(audioTrak, 'mdia');\n    const mdhd = findChild(mdia, 'mdhd');\n    const mdhdVer = mdhd.data[0];\n    const mdhdTs = u32(mdhd.data, mdhdVer === 1 ? 20 : 12);\n    const mdhdDurOff = mdhdVer === 1 ? 24 : 16;\n    const mdhdDur = mdhdVer === 1 ? u64(mdhd.data, mdhdDurOff) : u32(mdhd.data, mdhdDurOff);\n    if (mdhdVer === 1) wU64(mdhd.data, mdhdDurOff, mdhdDur + 1024);\n    else wU32(mdhd.data, mdhdDurOff, mdhdDur + 1024);\n\n    const deltaMvhd = Math.round((1024 / mdhdTs) * mvhdTs);\n    const tkhd = findChild(audioTrak, 'tkhd');\n    const tkhdVer = tkhd.data[0];\n    const tkhdDurOff = tkhdVer === 1 ? 28 : 20;\n    const tkhdDur = tkhdVer === 1 ? u64(tkhd.data, tkhdDurOff) : u32(tkhd.data, tkhdDurOff);\n    if (tkhdVer === 1) wU64(tkhd.data, tkhdDurOff, tkhdDur + deltaMvhd);\n    else wU32(tkhd.data, tkhdDurOff, tkhdDur + deltaMvhd);\n\n    const edts = findChild(audioTrak, 'edts');\n    if (edts) {\n      const elst = findChild(edts, 'elst');\n      if (elst) {\n        const ev = elst.data[0];\n        const cnt = u32(elst.data, 4);\n        const lastOff = 8 + (cnt - 1) * (ev === 1 ? 20 : 12);\n        const curSd = ev === 1 ? u64(elst.data, lastOff) : u32(elst.data, lastOff);\n        if (ev === 1) wU64(elst.data, lastOff, curSd + deltaMvhd);\n        else wU32(elst.data, lastOff, curSd + deltaMvhd);\n      }\n    }\n\n    const stbl = findChild(findChild(mdia, 'minf'), 'stbl');\n    const stts = findChild(stbl, 'stts');\n    const sttsCnt = u32(stts.data, 4);\n    const lastSampleDur = u32(stts.data, 8 + (sttsCnt - 1) * 8 + 4);\n    if (lastSampleDur === 1024) {\n      const lastCountOff = 8 + (sttsCnt - 1) * 8;\n      wU32(stts.data, lastCountOff, u32(stts.data, lastCountOff) + 1);\n    } else {\n      const ext = new Uint8Array(8);\n      wU32(ext, 0, 1);\n      wU32(ext, 4, 1024);\n      stts.data = concatU8([stts.data, ext]);\n      wU32(stts.data, 4, sttsCnt + 1);\n    }\n\n    const stsz = findChild(stbl, 'stsz');\n    const constSz = u32(stsz.data, 4);\n    const sampleCnt = u32(stsz.data, 8);\n    if (constSz !== 0) {\n      const table = new Uint8Array(12 + (sampleCnt + 1) * 4);\n      table.set(stsz.data.subarray(0, 12), 0);\n      wU32(table, 4, 0);\n      wU32(table, 8, sampleCnt + 1);\n      for (let i = 0; i < sampleCnt; i++) wU32(table, 12 + i * 4, constSz);\n      wU32(table, 12 + sampleCnt * 4, LFE_SAMPLE.length);\n      stsz.data = table;\n    } else {\n      const ext = new Uint8Array(4);\n      wU32(ext, 0, LFE_SAMPLE.length);\n      stsz.data = concatU8([stsz.data, ext]);\n      wU32(stsz.data, 8, sampleCnt + 1);\n    }\n\n    const newChunkOffset = inputU8.length + 8;\n    const stco = findChild(stbl, 'stco');\n    const co64 = findChild(stbl, 'co64');\n    let newChunkIdx1Based = 1;\n    if (stco) {\n      const cnt = u32(stco.data, 4);\n      newChunkIdx1Based = cnt + 1;\n      const ext = new Uint8Array(4);\n      wU32(ext, 0, newChunkOffset);\n      stco.data = concatU8([stco.data, ext]);\n      wU32(stco.data, 4, cnt + 1);\n    } else if (co64) {\n      const cnt = u32(co64.data, 4);\n      newChunkIdx1Based = cnt + 1;\n      const ext = new Uint8Array(8);\n      wU64(ext, 0, newChunkOffset);\n      co64.data = concatU8([co64.data, ext]);\n      wU32(co64.data, 4, cnt + 1);\n    }\n\n    const stsc = findChild(stbl, 'stsc');\n    const stscCnt = u32(stsc.data, 4);\n    const extSc = new Uint8Array(12);\n    wU32(extSc, 0, newChunkIdx1Based);\n    wU32(extSc, 4, 1);\n    wU32(extSc, 8, 1);\n    stsc.data = concatU8([stsc.data, extSc]);\n    wU32(stsc.data, 4, stscCnt + 1);\n\n    const existingUdta = findChild(moovNode, 'udta');\n    if (existingUdta) {\n      existingUdta.data = injectCmtIntoUdtaData(existingUdta.data, 'method from cutefish.my.id');\n    } else {\n      moovNode.children.push({ typ: 'udta', data: buildCmtMeta('method from cutefish.my.id') });\n    }\n\n    const outPrefix = new Uint8Array(inputU8.length);\n    outPrefix.set(inputU8);\n    outPrefix[moovBox.pos + 4] = 0x66;\n    outPrefix[moovBox.pos + 5] = 0x72;\n    outPrefix[moovBox.pos + 6] = 0x65;\n    outPrefix[moovBox.pos + 7] = 0x65;\n\n    const mdatBox = mkBox('mdat', LFE_SAMPLE);\n    const newMoov = serializeNode(moovNode);\n    return concatU8([outPrefix, mdatBox, newMoov]);\n  };\n})();\n\nfunction _ss_patchMp4Fish(inputBuffer, logFn) {\n    const log = logFn || (() => {});\n    const u8 = inputBuffer instanceof Uint8Array\n      ? new Uint8Array(inputBuffer.buffer, inputBuffer.byteOffset, inputBuffer.byteLength)\n      : new Uint8Array(inputBuffer);\n    log('  Applying FISH Direct Pass-Through (LFE+LFE2 audio tail + cutefish.my.id tag)...');\n    const patchedBytes = _ss_lfeTailCore(u8);\n    log(`  FISH patch applied (video mdat 100% bit-exact). Total size: ${patchedBytes.byteLength} bytes.`);\n    return patchedBytes;\n}\n\nwindow.patchMp4Fish = _ss_patchMp4Fish;\nwindow.patchMp4StreamShield = _ss_patchMp4Fish;\n\n(window.TikTokMethods = window.TikTokMethods || {\n    _items: [],\n    register(m) {\n        const i = this._items.findIndex(x => x.id === m.id);\n        if (i >= 0) this._items[i] = m; else this._items.push(m);\n        this._items.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));\n    }\n}).register({\n    id: 'fish',\n    aliases: ['streamshield'],\n    name: 'FISH',\n    category: 'recommended',\n    order: 1,\n    supportsCompress: true,\n    remuxFaststart: true,\n    requiresUserscript: false,\n    handlesOwn60FpsSlowmo: false,\n    outputOptions: 'hd',\n    descriptions: {\n        id: {\n            off: `\n                [format] .mp4\n                [mode] Direct Pass-Through\n                [info] Menerapkan LFE+LFE2 audio tail dengan tag encoder cutefish.my.id tanpa encode ulang — 1 track audio stereo valid, stream video 100% bit-exact.\n            `,\n            '720p': `\n                [format] .mp4\n                [resolution] 720p\n                [info] Mengompresi video ke 720p agar ukuran file lebih ringan, lalu menerapkan LFE+LFE2 audio tail.\n            `,\n            '1080p': `\n                [format] .mp4\n                [resolution] 1080p\n                [info] Mengompresi video ke Full HD 1080p untuk menjaga ketajaman, lalu menerapkan LFE+LFE2 audio tail.\n            `\n        },\n        en: {\n            off: `\n                [format] .mp4\n                [mode] Direct Pass-Through\n                [info] Applies the LFE+LFE2 audio tail with cutefish.my.id encoder tag without re-encoding — single valid stereo audio track, 100% bit-exact video stream.\n            `,\n            '720p': `\n                [format] .mp4\n                [resolution] 720p\n                [info] Compresses video to 720p for lighter file size, then applies the LFE+LFE2 audio tail.\n            `,\n            '1080p': `\n                [format] .mp4\n                [resolution] 1080p\n                [info] Compresses video to Full HD 1080p to preserve sharpness, then applies the LFE+LFE2 audio tail.\n            `\n        }\n    },\n    patch(buffer, ctx) {\n        const log = (ctx && ctx.log) || (() => {});\n        const patchedBytes = _ss_patchMp4Fish(buffer, log);\n        log('  FISH method successfully applied!');\n        return patchedBytes;\n    }\n});\n\n})();\n";
+const AWAN_LFE_TAG = 'Awan Method https://tiktok.com/@gueawan_';
+const SFI_BY_RATE_LFE = {96000:0,88200:1,64000:2,48000:3,44100:4,32000:5,24000:6,22050:7,16000:8,12000:9,11025:10,8000:11};
+function lfeU32(b,o){ return ((b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3])>>>0; }
+function lfeFourcc(b,o){ return String.fromCharCode(b[o],b[o+1],b[o+2],b[o+3]); }
+function lfeReadBoxes(b,start,end){
+  const out=[]; let p=start;
+  while(p+8<=end){
+    let sz=lfeU32(b,p); const typ=lfeFourcc(b,p+4); let hdr=8;
+    if(sz===1){ if(p+16>end) break; sz=Number((BigInt(lfeU32(b,p+8))<<32n)|BigInt(lfeU32(b,p+12))); hdr=16; }
+    else if(sz===0){ sz=end-p; }
+    if(sz<hdr||p+sz>end) break;
+    out.push({typ:typ,pos:p,sz:sz,hdr:hdr,end:p+sz}); p+=sz;
+  }
+  return out;
+}
+function lfeSampleRate(u8){
+  const top=lfeReadBoxes(u8,0,u8.length);
+  const moov=top.find(b=>b.typ==='moov'); if(!moov) return 0;
+  for(const tr of lfeReadBoxes(u8,moov.pos+moov.hdr,moov.end)){
+    if(tr.typ!=='trak') continue;
+    const mdia=lfeReadBoxes(u8,tr.pos+tr.hdr,tr.end).find(x=>x.typ==='mdia'); if(!mdia) continue;
+    const hdlr=lfeReadBoxes(u8,mdia.pos+mdia.hdr,mdia.end).find(x=>x.typ==='hdlr');
+    if(!hdlr || lfeFourcc(u8,hdlr.pos+hdlr.hdr+8)!=='soun') continue;
+    const minf=lfeReadBoxes(u8,mdia.pos+mdia.hdr,mdia.end).find(x=>x.typ==='minf'); if(!minf) continue;
+    const stbl=lfeReadBoxes(u8,minf.pos+minf.hdr,minf.end).find(x=>x.typ==='stbl'); if(!stbl) continue;
+    const stsd=lfeReadBoxes(u8,stbl.pos+stbl.hdr,stbl.end).find(x=>x.typ==='stsd'); if(!stsd) continue;
+    const entryPos=stsd.pos+stsd.hdr+8;
+    if(lfeFourcc(u8,entryPos+4)!=='mp4a') continue;
+    return lfeU32(u8,entryPos+8+24)>>>16;
+  }
+  return 0;
+}
+async function patchAwanLfe(file, opts){
+  const onStatus=(opts&&opts.onStatus)||(()=>{});
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const rate=lfeSampleRate(buf);
+  const sfi=SFI_BY_RATE_LFE[rate];
+  if(sfi===undefined) throw new Error('Sample rate audio tidak didukung: '+rate);
+  const pceByte1=0x80|((sfi&0xf)<<3);
+  let src=FISH_SRC_LFE;
+  const lfeLine='0xa0, 0x98, 0x00, 0x40, 0x01, 0x28, 0x00, 0x64,';
+  if(!src.includes(lfeLine)) throw new Error('LFE_SAMPLE tidak ditemukan.');
+  src=src.replace(lfeLine,'0xa0, 0x'+pceByte1.toString(16).padStart(2,'0')+', 0x00, 0x40, 0x01, 0x28, 0x00, 0x64,');
+  src=src.split('method from cutefish.my.id').join(AWAN_LFE_TAG);
+  const anchor="    if (!audioTrak) throw new Error('Track audio tidak ditemukan.');";
+  if(!src.includes(anchor)) throw new Error('Anchor strip track tidak ditemukan.');
+  src=src.replace(anchor, anchor + "\n    const _removedTracks = [];\n    moovNode.children = moovNode.children.filter((c) => {\n      if (c.typ !== 'trak') return true;\n      const _hdlr = findChild(findChild(c, 'mdia'), 'hdlr');\n      const _type = _hdlr ? fourcc(_hdlr.data, 8) : '?';\n      if (_type === 'vide' || _type === 'soun') return true;\n      _removedTracks.push(_type);\n      return false;\n    });\n    if (_removedTracks.length) console.log('  Track tambahan dibuang: ' + _removedTracks.join(', '));");
+  const origLog=console.log; const logs=[];
+  console.log=function(){ logs.push(Array.prototype.join.call(arguments,' ')); };
+  try{
+    eval(src);
+    const out=window.patchMp4Fish(buf,(m)=>{ onStatus(String(m).replace(/FISH/g,'AWAN LFE').replace(/cutefish\.my\.id/g,'@gueawan_')); });
+    logs.forEach((m)=>{ if(m.indexOf('Track tambahan dibuang:')===0) onStatus(m); });
+    return new Blob([out],{type:'video/mp4'});
+  } finally { console.log=origLog; }
+}
+
+
+
+const $ = id => document.getElementById(id);
+const logBody = $('logBody');
+const statusLine = $('statusLine');
+let selectedFile = null;
+let outputUrl = null;
+let audioSamples = null;
+
+function log(msg, tag='[Sistem]'){
+  const time = new Date().toLocaleTimeString('id-ID',{hour12:false});
+  const div = document.createElement('div');
+  div.innerHTML = `<span class="tag">${tag}</span>[${time}] ${msg}`;
+  logBody.appendChild(div);
+  logBody.scrollTop = logBody.scrollHeight;
+}
+
+let currentStatus = { key:'statusNoVideo', params:null };
+function renderStatus(){
+  if(!currentStatus) return;
+  statusLine.textContent = currentStatus.raw != null ? currentStatus.raw : fmtT(currentStatus.key, currentStatus.params);
+}
+function setStatusT(key, params){ currentStatus = { key, params: params || null }; renderStatus(); }
+function setStatusRaw(text){ currentStatus = { raw: text }; renderStatus(); }
+function setStatus(t){ setStatusRaw(t); }
+
+window.addEventListener('error', e=>{ log('Error: ' + (e.message || 'tidak diketahui'), '[Error]'); });
+window.addEventListener('unhandledrejection', e=>{ log('Error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason), '[Error]'); });
+// Batasi waktu tunggu sebuah cek (ms) — kalau macet, lanjut dengan nilai fallback
+function withTimeout(p, ms, fallback){
+  return Promise.race([p, new Promise(r => setTimeout(()=>r(fallback), ms))]);
+}
+
+
+const I18N = {
+  id: {
+    tagline: 'semua proses di lakukan secara lokal',
+    step1desc: 'Taruh video MP4 di sini — maks 100 MB, maks 1080p',
+    dropTitle: 'Klik atau seret video ke sini',
+    dropSub: 'MP4 biasa, tidak terenkripsi · maks 100 MB · maks 1080p · video diproses lokal, tidak diunggah ke mana-mana',
+    step2: 'PROSES',
+    step2desc: 'Pasang PCE di 4 sampel audio terakhir — video tidak disentuh',
+    step2descObx: 'Pasang PCE di 4 sampel audio terakhir — video tidak disentuh',
+    step2descLfe: 'Tempel ekor audio LFE+LFE2 (PCE 2-LFE) di ujung — video tidak disentuh',
+    methodVer1: 'VERSI 1 · OBX',
+    methodVer2: 'VERSI 2 · AWAN LFE',
+    methodHelpTitle: 'METHOD: VERSI 1 & VERSI 2',
+    methodHelpBody: '<b>VERSI 1 — OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through) — 1080p60 + suara.<br><br><b>VERSI 2 — AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1.<br>• Keduanya terbukti 1080p60 + suara terdeteksi, dan keduanya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE — begitu juga sebaliknya.',
+    process: 'PROSES VIDEO',
+    processing: 'MEMPROSES…',
+    waitMoment: 'Tunggu sebentar ya.',
+    statusNoVideo: 'Belum ada video dipilih.',
+    statusChecking: 'Mengecek resolusi video…',
+    statusReady: 'Video udah kepilih — siap diproses.',
+    statusProcessing: 'Memproses… Tunggu sebentar ya.',
+    statusDone: 'Selesai — file siap di-download.',
+    statusFail: 'Gagal — {msg}',
+    statusCantPatch: 'Tidak bisa dipatch — {list}',
+    step3: 'HASIL',
+    step3desc: 'Download, lalu upload manual via TikTok Studio',
+    statOrig: 'UKURAN ASLI',
+    statOut: 'UKURAN HASIL',
+    statSamples: 'SAMPEL ASLI',
+    statFake: 'SAMPEL PALSU',
+    saveResult: 'SIMPAN HASILNYA',
+    openStudio: 'BUKA TIKTOK STUDIO',
+    newVideo: 'VIDEO BARU',
+    howto: 'Cara pakai: download file hasil → buka <b>TikTok Studio</b> → upload file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — cuma 4 sampel audio terakhir yang diganti PCE.',
+    howtoLfe: 'Cara pakai: download file hasil → buka <b>TikTok Studio</b> → upload file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — cuma 1 sampel audio ekstra (ekor LFE) yang ditempel di ujung.',
+    emptyResult: 'Belum ada hasil. Pilih video di langkah 01, lalu tekan PROSES VIDEO.',
+    logReady: 'Studio siap — taruh video buat mulai.',
+    important: '⚠ PENTING',
+    gotIt: 'MENGERTI',
+    rule1: 'semua proses dilakukan secara offline (lokal)',
+    rule2: 'Method ini free tanpa batasan penggunaan, saya juga tidak meminta bayaran apapun :)',
+    rule3: 'Semua method mempunyai resiko yang sama, hasil video dari method bisa diprivat kapan saja bergantung dari tiktok itu sendiri dan saya juga tidak bertanggung jawab untuk itu. tapi dari analisis saya, untuk sekrang titkok tidak memprivat video jika method di tambal oleh titkok, hanya saja langsung di kompres maka dari itu resiko ditanggung sendiri',
+    rule4: 'Jika bisa ukuran video tidak terlalu besar, agar saat pemutaran di tiktok tidak lag',
+    rule5: 'Tag saya sekali saja kalau memakai method, kalau mau wkwkwk tapi itu terserah',
+    rule6: 'kalau ada pertanyaan, tanyakan saja ke saya',
+    checkTitle: 'HASIL CEK VIDEO',
+    checkSub: 'dicek otomatis pas file dipilih',
+    checkRes: 'Resolusi',
+    checkDur: 'Durasi',
+    checkFps: 'FPS',
+    checkCodec: 'Codec video',
+    checkBitrate: 'Bitrate video',
+    checkAudio: 'Audio',
+    checkExtra: 'Track lain',
+    checkTracks: 'Track',
+    checkSize: 'Ukuran file',
+    badgeOk: 'AMAN',
+    badgeWarn: 'PERHATIAN',
+    badgeBad: 'MASALAH',
+    badgeInfo: 'INFO',
+    noteAbove1080: 'di atas 1080p — alat ini menolak',
+    noteLong: 'di atas 10 menit — TikTok Studio bisa nolak',
+    noteFps: 'hasil tetap di fps asli (bukan 60)',
+    noteNoVideo: 'tidak ada track video — tidak bisa dipatch',
+    noteCodec: 'bukan H.264/HEVC — pass-through kurang pasti',
+    noteThin: 'sumber sudah tipis — hasil bisa kelihatan lembut',
+    noteNoAudio: 'OBX butuh track audio — tidak bisa dipatch',
+    noteNotAac: 'bukan AAC — patch OBX butuh AAC',
+    noteExtra: 'dibuang otomatis pas proses',
+    valNone: 'tidak ada',
+    valUnreadable: 'tidak kebaca',
+    valTracksOk: 'video + audio saja',
+    verdictOk: 'Siap diproses.',
+    verdictWarn: 'Bisa diproses — cek peringatannya dulu.',
+    verdictBad: 'Tidak bisa dipatch — {list}',
+    blockNoAudio: 'tidak ada track audio',
+    blockNotAac: 'audio bukan AAC',
+    blockFewSamples: 'sampel audio terlalu sedikit',
+    blockNoVideo: 'tidak ada track video',
+    blockAbove1080: 'resolusi di atas 1080p',
+    warnTooBig: 'File terlalu besar ({size}). Maksimal 100 MB — file ditolak.',
+    warnIncomplete: 'File tidak lengkap — cuma {n} dari {want} byte terakhir yang kebaca (ukuran file {size}). Video kemungkinan belum ter-download penuh di HP. Pastikan filenya utuh, lalu pilih lagi.',
+    warnAbove1080: 'Video di atas 1080p ({w}x{h}). Maksimal 1080p — turunkan dulu resolusinya, file ditolak.',
+    logAccepted: 'File diterima: {name} ({size}) — mengecek…',
+    logResUnknown: 'Resolusi tidak bisa dicek otomatis — lanjut, nanti patchObx yang validasi.',
+    logSelected: 'Video dipilih: {name} ({size}).',
+    logCheck: 'Cek video: {list}',
+    logStart: 'Mulai proses OBX…',
+    logDone: 'Selesai. Hasil: {name} ({size}). Upload manual via TikTok Studio ya.',
+    logFail: 'Gagal: {msg}{extra}',
+    logFailExtra: ' Struktur file MP4-nya tidak lengkap/rusak — kemungkinan video belum ter-download penuh di HP, atau format box-nya tidak biasa. Pastikan filenya utuh lalu coba lagi; kalau tetap gagal, kirim file videonya ke Holo biar dicek.',
+    logReset: 'Siap video baru — taruh video buat mulai.',
+    onStatusRemoved: 'Track tambahan dibuang: {list}'
+  },
+  en: {
+    tagline: 'everything is processed locally',
+    step1desc: 'Drop an MP4 video here — max 100 MB, max 1080p',
+    dropTitle: 'Click or drag a video here',
+    dropSub: 'Regular MP4, not encrypted · max 100 MB · max 1080p · processed locally, never uploaded anywhere',
+    step2: 'PROCESS',
+    step2desc: 'Installs a PCE on the last 4 audio samples — the video is untouched',
+    step2descObx: 'Installs a PCE on the last 4 audio samples — the video is untouched',
+    step2descLfe: 'Appends an LFE+LFE2 audio tail (2-LFE PCE) at the end — the video is untouched',
+    methodVer1: 'VERSION 1 · OBX',
+    methodVer2: 'VERSION 2 · AWAN LFE',
+    methodHelpTitle: 'METHODS: VERSION 1 & VERSION 2',
+    methodHelpBody: '<b>VERSION 1 — OBX</b><br>Replaces the LAST 4 audio samples with a PCE declaring exactly 2 LFE (no other channels). The video is not touched at all. TikTok reads this file as already professionally compressed, so it passes through without transcoding — 1080p60 + sound.<br><br><b>VERSION 2 — AWAN LFE</b><br>Appends an LFE+LFE2 audio tail (a PCE declaring exactly 2 LFE, using the file\'s own sample rate) as 1 EXTRA audio sample at the end of the file. The video is also untouched. Same trigger as OBX, different way of applying it.<br><br><b>What\'s the difference?</b><br>• OBX replaces the last 4 samples (file size almost unchanged); AWAN LFE adds 1 sample at the end (file becomes ~25 KB bigger).<br>• OBX: FAKE SAMPLES = 4; AWAN LFE: FAKE SAMPLES = 1.<br>• Both are proven to give 1080p60 + detected sound, and both automatically drop extra tracks (e.g. tmcd).<br>• Use OBX first. If one day OBX stops giving 1080p, try AWAN LFE — and vice versa.',
+    process: 'PROCESS VIDEO',
+    processing: 'PROCESSING…',
+    waitMoment: 'Please wait a moment.',
+    statusNoVideo: 'No video selected yet.',
+    statusChecking: 'Checking video resolution…',
+    statusReady: 'Video selected — ready to process.',
+    statusProcessing: 'Processing… Please wait a moment.',
+    statusDone: 'Done — file is ready to download.',
+    statusFail: 'Failed — {msg}',
+    statusCantPatch: 'Cannot patch — {list}',
+    step3: 'RESULT',
+    step3desc: 'Download, then upload manually via TikTok Studio',
+    statOrig: 'ORIGINAL SIZE',
+    statOut: 'RESULT SIZE',
+    statSamples: 'ORIGINAL SAMPLES',
+    statFake: 'FAKE SAMPLES',
+    saveResult: 'SAVE THE RESULT',
+    openStudio: 'OPEN TIKTOK STUDIO',
+    newVideo: 'NEW VIDEO',
+    howto: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all — only the last 4 audio samples are replaced with a PCE.',
+    howtoLfe: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all — only 1 extra audio sample (LFE tail) is appended at the end.',
+    emptyResult: 'No result yet. Pick a video in step 01, then press PROCESS VIDEO.',
+    logReady: 'Studio ready — drop a video to start.',
+    important: '⚠ IMPORTANT',
+    gotIt: 'GOT IT',
+    rule1: 'everything is processed offline (locally)',
+    rule2: 'This method is free with no usage limits, and I do not ask for any payment :)',
+    rule3: 'Every method carries the same risk — a video made with a method can be made private at any time depending on TikTok itself, and I am not responsible for that. But from my analysis, for now TikTok does not privatize videos when a method gets patched by TikTok, it just gets compressed, so the risk is yours to bear',
+    rule4: 'If possible, keep the video size not too large, so playback on TikTok does not lag',
+    rule5: 'Tag me just once if you use the method, if you want haha, but that is up to you',
+    rule6: 'if you have any questions, just ask me',
+    checkTitle: 'VIDEO CHECK RESULT',
+    checkSub: 'checked automatically when a file is picked',
+    checkRes: 'Resolution',
+    checkDur: 'Duration',
+    checkFps: 'FPS',
+    checkCodec: 'Video codec',
+    checkBitrate: 'Video bitrate',
+    checkAudio: 'Audio',
+    checkExtra: 'Other tracks',
+    checkTracks: 'Tracks',
+    checkSize: 'File size',
+    badgeOk: 'OK',
+    badgeWarn: 'CHECK',
+    badgeBad: 'ISSUE',
+    badgeInfo: 'INFO',
+    noteAbove1080: 'above 1080p — this tool rejects it',
+    noteLong: 'over 10 minutes — TikTok Studio may reject it',
+    noteFps: 'result keeps the original fps (not 60)',
+    noteNoVideo: 'no video track — cannot patch',
+    noteCodec: 'not H.264/HEVC — pass-through is less certain',
+    noteThin: 'source is already thin — result may look soft',
+    noteNoAudio: 'OBX needs an audio track — cannot patch',
+    noteNotAac: 'not AAC — the OBX patch needs AAC',
+    noteExtra: 'removed automatically during processing',
+    valNone: 'none',
+    valUnreadable: 'unreadable',
+    valTracksOk: 'video + audio only',
+    verdictOk: 'Ready to process.',
+    verdictWarn: 'Can be processed — check the warnings first.',
+    verdictBad: 'Cannot patch — {list}',
+    blockNoAudio: 'no audio track',
+    blockNotAac: 'audio is not AAC',
+    blockFewSamples: 'too few audio samples',
+    blockNoVideo: 'no video track',
+    blockAbove1080: 'resolution above 1080p',
+    warnTooBig: 'File too large ({size}). Maximum 100 MB — file rejected.',
+    warnIncomplete: 'File is incomplete — only {n} of the last {want} bytes could be read (file size {size}). The video may not have fully downloaded on your phone yet. Make sure the file is complete, then pick it again.',
+    warnAbove1080: 'Video is above 1080p ({w}x{h}). Maximum 1080p — lower the resolution first, file rejected.',
+    logAccepted: 'File accepted: {name} ({size}) — checking…',
+    logResUnknown: 'Resolution could not be checked automatically — continuing, patchObx will validate.',
+    logSelected: 'Video selected: {name} ({size}).',
+    logCheck: 'Video check: {list}',
+    logStart: 'Starting OBX process…',
+    logDone: 'Done. Result: {name} ({size}). Upload manually via TikTok Studio.',
+    logFail: 'Failed: {msg}{extra}',
+    logFailExtra: ' The MP4 structure is incomplete or corrupt — the video may not have fully downloaded on your phone, or its box format is unusual. Make sure the file is complete and try again; if it still fails, send the video file to Holo to check.',
+    logReset: 'Ready for a new video — drop a video to start.',
+    onStatusRemoved: 'Extra tracks removed: {list}'
+  }
+};
+let lang = 'id';
+try{ const saved = localStorage.getItem('awan-obx-lang'); if(saved === 'id' || saved === 'en') lang = saved; }catch(e){}
+function fmtT(key, params){
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.id[key] || key;
+  if(params) for(const k in params) s = s.split('{' + k + '}').join(String(params[k]));
+  return s;
+}
+function t(key, params){ return fmtT(key, params); }
+let currentWarn = null;
+let lastCheck = null;
+let lastResultSize = null;
+let isProcessing = false;
+let currentMethod = 'obx';
+function updateMethodUI(){
+  const btn = $('btnMethod');
+  if(btn) btn.textContent = t(currentMethod === 'lfe' ? 'methodVer2' : 'methodVer1');
+  const desc = document.querySelector('[data-i18n="step2desc"]');
+  if(desc) desc.textContent = t(currentMethod === 'lfe' ? 'step2descLfe' : 'step2descObx');
+  const howto = document.querySelector('[data-i18n-html="howto"]');
+  if(howto) howto.innerHTML = t(currentMethod === 'lfe' ? 'howtoLfe' : 'howto');
+}
+$('btnMethod').addEventListener('click', ()=>{
+  currentMethod = currentMethod === 'lfe' ? 'obx' : 'lfe';
+  updateMethodUI();
+});
+const methodModal = $('methodModal');
+function closeMethod(){ methodModal.classList.remove('show'); }
+$('btnMethodHelp').addEventListener('click', ()=> methodModal.classList.add('show'));
+$('btnMethodClose').addEventListener('click', closeMethod);
+$('btnMethodOk').addEventListener('click', closeMethod);
+methodModal.addEventListener('click', e=>{ if(e.target === methodModal) closeMethod(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeMethod(); });
+
+function trStatus(m){
+  if(m.indexOf('Track tambahan dibuang: ') === 0) return t('onStatusRemoved', { list: m.slice('Track tambahan dibuang: '.length) });
+  return m;
+}
+function applyLang(l){
+  lang = l;
+  try{ localStorage.setItem('awan-obx-lang', l); }catch(e){}
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k = el.getAttribute('data-i18n'); if(I18N[l][k] != null) el.textContent = I18N[l][k]; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{ const k = el.getAttribute('data-i18n-html'); if(I18N[l][k] != null) el.innerHTML = I18N[l][k]; });
+  const lb = $('btnLang'); if(lb) lb.textContent = l.toUpperCase();
+  renderStatus();
+  if(currentWarn != null) warnBox.textContent = currentWarn;
+  if(lastCheck) renderCheck(lastCheck.info, lastCheck.file);
+  if(lastResultSize != null){ const dl = $('dlLabel'); if(dl) dl.textContent = t('saveResult') + ' (' + fmtSize(lastResultSize) + ')'; }
+  if(isProcessing) btnGo.innerHTML = '<span class="spin"></span>' + t('processing');
+  updateMethodUI();
+}
+$('btnLang').addEventListener('click', ()=>{ applyLang(lang === 'id' ? 'en' : 'id'); });
+
+const drop = $('drop'), fi = $('fi'), btnGo = $('btnGo'), fileChip = $('fileChip'), warnBox = $('warnBox');
+const MAX_SIZE = 100 * 1024 * 1024; // 100 MB
+const MAX_EDGE = 1080;
+function showWarn(msg){
+  warnBox.textContent = msg;
+  warnBox.classList.add('show');
+  currentWarn = msg;
+  setStatusRaw(msg);
+  log(msg, '[Tolak]');
+}
+function hideWarn(){ warnBox.classList.remove('show'); currentWarn = null; }
+function rejectFile(msg){
+  lastCheck = null;
+  selectedFile = null;
+  fileChip.classList.remove('show');
+  btnGo.disabled = true;
+  $('checkPanel').style.display = 'none';
+  showWarn(msg);
+}
+function checkResolution(file){
+  return new Promise(resolve=>{
+    let done = false;
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    const finish = val => {
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      URL.revokeObjectURL(url);
+      resolve(val);
+    };
+    // Di HP, metadata video galeri kadang tidak pernah ke-load — jangan nunggu selamanya
+    const timer = setTimeout(()=> finish(null), 8000);
+    v.onloadedmetadata = ()=> finish({ w: v.videoWidth, h: v.videoHeight });
+    v.onerror = ()=> finish(null);
+    v.src = url;
+  });
+}
+
+async function analyzeMp4(file){
+  try{
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const u32 = o => dv.getUint32(o, false);
+    const u64 = o => Number(dv.getBigUint64(o, false));
+    const type = o => String.fromCharCode(buf[o], buf[o+1], buf[o+2], buf[o+3]);
+    function boxes(off, end){
+      const out = [];
+      while(off + 8 <= end){
+        let size = u32(off);
+        const hdr = size === 1 ? 16 : 8;
+        if(size === 1) size = u64(off + 8);
+        else if(size === 0) size = end - off;
+        if(size < hdr || off + size > end) break;
+        out.push({ name: type(off + 4), off, size, hdr });
+        off += size;
+      }
+      return out;
+    }
+    function find(list, name){ return list.find(b => b.name === name); }
+    const top = boxes(0, buf.length);
+    const moov = find(top, 'moov');
+    if(!moov) return { ok:false, error:'Bukan file MP4 (tidak ada box moov).' };
+    const moovBoxes = boxes(moov.off + moov.hdr, moov.off + moov.size);
+    const mvhd = find(moovBoxes, 'mvhd');
+    let durationSec = null;
+    if(mvhd){
+      const d = mvhd.off + mvhd.hdr, ver = buf[d];
+      const ts = ver === 1 ? u32(d + 20) : u32(d + 12);
+      const dur = ver === 1 ? u64(d + 24) : u32(d + 16);
+      if(ts > 0) durationSec = dur / ts;
+    }
+    const tracks = [];
+    for(const trak of moovBoxes.filter(b => b.name === 'trak')){
+      const trakBoxes = boxes(trak.off + trak.hdr, trak.off + trak.size);
+      const mdia = find(trakBoxes, 'mdia');
+      if(!mdia) continue;
+      const mdiaBoxes = boxes(mdia.off + mdia.hdr, mdia.off + mdia.size);
+      const hdlr = find(mdiaBoxes, 'hdlr');
+      const kind = hdlr ? type(hdlr.off + hdlr.hdr + 8) : '????';
+      const mdhd = find(mdiaBoxes, 'mdhd');
+      let tDur = null, tTs = null;
+      if(mdhd){
+        const d = mdhd.off + mdhd.hdr, ver = buf[d];
+        tTs = ver === 1 ? u32(d + 20) : u32(d + 12);
+        tDur = ver === 1 ? u64(d + 24) : u32(d + 16);
+      }
+      const minf = find(mdiaBoxes, 'minf');
+      const stbl = minf ? find(boxes(minf.off + minf.hdr, minf.off + minf.size), 'stbl') : null;
+      const stblBoxes = stbl ? boxes(stbl.off + stbl.hdr, stbl.off + stbl.size) : [];
+      const stsd = find(stblBoxes, 'stsd');
+      let codec = null, w = null, h = null, ch = null, sr = null;
+      if(stsd){
+        const sd = stsd.off + stsd.hdr;
+        const entryOff = sd + 8, entryType = type(entryOff + 4);
+        codec = entryType;
+        if(kind === 'vide'){
+          w = dv.getUint16(entryOff + 32, false);
+          h = dv.getUint16(entryOff + 34, false);
+        }else if(kind === 'soun'){
+          ch = dv.getUint16(entryOff + 24, false);
+          sr = dv.getUint32(entryOff + 32, false) >>> 16;
+        }
+      }
+      const stsz = find(stblBoxes, 'stsz');
+      let sampleCount = null, totalBytes = null;
+      if(stsz){
+        const sz = stsz.off + stsz.hdr;
+        const fixed = u32(sz + 4), count = u32(sz + 8);
+        sampleCount = count;
+        if(fixed > 0) totalBytes = fixed * count;
+        else{
+          let sum = 0;
+          for(let i = 0; i < count; i++) sum += u32(sz + 12 + i * 4);
+          totalBytes = sum;
+        }
+      }
+      tracks.push({ kind, codec, w, h, ch, sr, sampleCount, totalBytes,
+        durSec: (tTs && tDur != null) ? tDur / tTs : null });
+    }
+    const video = tracks.find(t => t.kind === 'vide');
+    const audio = tracks.find(t => t.kind === 'soun');
+    const extra = tracks.filter(t => t.kind !== 'vide' && t.kind !== 'soun').map(t => t.kind);
+    return { ok:true, durationSec, tracks, video, audio, extra,
+      audioSamples: audio ? audio.sampleCount : null,
+      videoBitrate: (video && video.totalBytes != null && durationSec) ? video.totalBytes * 8 / durationSec : null,
+      audioBitrate: (audio && audio.totalBytes != null && durationSec) ? audio.totalBytes * 8 / durationSec : null };
+  }catch(e){ return { ok:false, error:'Gagal membaca struktur MP4.' }; }
+}
+function fmtDur(s){
+  if(s == null || !isFinite(s)) return '---';
+  const m = Math.floor(s / 60), sec = Math.round(s % 60);
+  const u = lang === 'en' ? ['min', 'sec'] : ['mnt', 'dtk'];
+  return m > 0 ? m + ' ' + u[0] + ' ' + sec + ' ' + u[1] : sec + ' ' + u[1];
+}
+function fmtBitrate(bps){
+  if(bps == null || !isFinite(bps)) return '---';
+  return (bps / 1e6).toFixed(1) + ' Mbps';
+}
+
+function checkRow(label, value, level, note){
+  const badge = { ok:[t('badgeOk'),'b-ok'], warn:[t('badgeWarn'),'b-warn'], bad:[t('badgeBad'),'b-bad'], info:[t('badgeInfo'),'b-info'] }[level];
+  return '<div class="check-row"><span class="check-label">' + label + '</span><span class="check-val">' + value + '</span><span class="check-badge ' + badge[1] + '">' + badge[0] + '</span>' + (note ? '<span class="check-note">' + note + '</span>' : '') + '</div>';
+}
+function renderCheck(info, file){
+  const panel = $('checkPanel');
+  const rows = [];
+  const blockers = [];
+  let hasWarn = false;
+  const v = info.video, a = info.audio;
+  if(v && v.w && v.h){
+    const edge = Math.min(v.w, v.h);
+    if(edge > 1080){ rows.push(checkRow(t('checkRes'), v.w + 'x' + v.h, 'bad', t('noteAbove1080'))); blockers.push(t('blockAbove1080')); }
+    else rows.push(checkRow(t('checkRes'), v.w + 'x' + v.h, 'ok', ''));
+  }else rows.push(checkRow(t('checkRes'), t('valUnreadable'), 'warn', '')), hasWarn = true;
+  if(info.durationSec && info.durationSec > 600){ rows.push(checkRow(t('checkDur'), fmtDur(info.durationSec), 'warn', t('noteLong'))); hasWarn = true; }
+  else rows.push(checkRow(t('checkDur'), fmtDur(info.durationSec), 'ok', ''));
+  let fps = null;
+  if(v && v.sampleCount && (v.durSec || info.durationSec)) fps = v.sampleCount / (v.durSec || info.durationSec);
+  if(fps && Math.abs(fps - 60) > 1) rows.push(checkRow(t('checkFps'), fps.toFixed(1) + ' fps', 'info', t('noteFps')));
+  else rows.push(checkRow(t('checkFps'), fps ? fps.toFixed(1) + ' fps' : '---', 'ok', ''));
+  const vCodecOk = v && ['avc1','avc3','hev1','hvc1'].includes(v.codec);
+  if(!v){ rows.push(checkRow(t('checkCodec'), t('valNone'), 'bad', t('noteNoVideo'))); blockers.push(t('blockNoVideo')); }
+  else if(!vCodecOk){ rows.push(checkRow(t('checkCodec'), v.codec, 'warn', t('noteCodec'))); hasWarn = true; }
+  else rows.push(checkRow(t('checkCodec'), v.codec, 'ok', ''));
+  if(info.videoBitrate && info.videoBitrate < 4e6){ rows.push(checkRow(t('checkBitrate'), fmtBitrate(info.videoBitrate), 'warn', t('noteThin'))); hasWarn = true; }
+  else rows.push(checkRow(t('checkBitrate'), fmtBitrate(info.videoBitrate), 'ok', ''));
+  if(!a){
+    rows.push(checkRow(t('checkAudio'), t('valNone'), 'bad', t('noteNoAudio')));
+    blockers.push(t('blockNoAudio'));
+  }else{
+    const aac = a.codec === 'mp4a';
+    const aVal = (a.codec || '?') + ' \u2022 ' + (a.sr ? (a.sr/1000) + ' kHz' : '?') + ' \u2022 ' + (a.ch ? a.ch + ' ch' : '?');
+    if(!aac){ rows.push(checkRow(t('checkAudio'), aVal, 'bad', t('noteNotAac'))); blockers.push(t('blockNotAac')); }
+    else rows.push(checkRow(t('checkAudio'), aVal, 'ok', ''));
+    if(a.sampleCount != null && a.sampleCount <= 4) blockers.push(t('blockFewSamples'));
+  }
+  if(info.extra.length){ rows.push(checkRow(t('checkExtra'), info.extra.join(', '), 'info', t('noteExtra'))); hasWarn = true; }
+  else rows.push(checkRow(t('checkTracks'), t('valTracksOk'), 'ok', ''));
+  rows.push(checkRow(t('checkSize'), fmtSize(file.size), 'ok', ''));
+  let verdict, vClass;
+  if(blockers.length){ verdict = t('verdictBad', { list: blockers.join('; ') }); vClass = 'v-bad'; }
+  else if(hasWarn){ verdict = t('verdictWarn'); vClass = 'v-warn'; }
+  else { verdict = t('verdictOk'); vClass = 'v-ok'; }
+  panel.innerHTML = '<div class="check-title">' + t('checkTitle') + ' <span class="check-sub">' + t('checkSub') + '</span></div>' + rows.join('') + '<div class="check-verdict ' + vClass + '">' + verdict + '</div>';
+  panel.style.display = 'block';
+  return { blockers };
+}
+drop.addEventListener('click', ()=> fi.click());
+drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', ()=> drop.classList.remove('drag'));
+drop.addEventListener('drop', e=>{
+  e.preventDefault(); drop.classList.remove('drag');
+  if(e.dataTransfer.files.length) pickFile(e.dataTransfer.files[0]);
+});
+fi.addEventListener('change', ()=>{ if(fi.files.length) pickFile(fi.files[0]); });
+
+function fmtSize(n){
+  if(n >= 1048576) return (n/1048576).toFixed(2)+' MB';
+  if(n >= 1024) return (n/1024).toFixed(1)+' KB';
+  return n+' byte';
+}
+async function pickFile(f){
+  hideWarn();
+  // Batas 1: ukuran maks 100 MB
+  if(f.size > MAX_SIZE){
+    rejectFile(t('warnTooBig', { size: fmtSize(f.size) }));
+    return;
+  }
+  log(t('logAccepted', { name: f.name, size: fmtSize(f.size) }));
+  
+  if(f.size >= 16){
+    try{
+      const want = 16;
+      const tail = await f.slice(f.size - want, f.size).arrayBuffer();
+      if(tail.byteLength < want){
+        rejectFile(t('warnIncomplete', { n: tail.byteLength, want: want, size: fmtSize(f.size) }));
+        return;
+      }
+    }catch{ /* biarkan lanjut, patchObx yang akan validasi */ }
+  }
+  
+  setStatusT('statusChecking');
+  
+  const [res, info] = await Promise.all([
+    withTimeout(checkResolution(f), 8000, null),
+    withTimeout(analyzeMp4(f), 8000, null)
+  ]);
+  audioSamples = info && info.ok ? info.audioSamples : null;
+  if(info && info.ok){
+    
+    if(info.video && info.video.w && info.video.h && Math.min(info.video.w, info.video.h) > MAX_EDGE){
+      rejectFile(t('warnAbove1080', { w: info.video.w, h: info.video.h }));
+      return;
+    }
+    lastCheck = { info, file: f };
+    const verdict = renderCheck(info, f);
+    if(verdict && verdict.blockers.length){
+      selectedFile = null;
+      fileChip.classList.remove('show');
+      btnGo.disabled = true;
+      setStatusT('statusCantPatch', { list: verdict.blockers.join('; ') });
+      log(t('logCheck', { list: verdict.blockers.join('; ') }), '[Cek]');
+      return;
+    }
+  }else{
+    $('checkPanel').style.display = 'none';
+  }
+  if(res){
+    const edge = Math.min(res.w, res.h);
+    if(edge > MAX_EDGE){
+      rejectFile(t('warnAbove1080', { w: res.w, h: res.h }));
+      return;
+    }
+    selectedFile = f;
+    fileChip.textContent = `${f.name} • ${fmtSize(f.size)} • ${res.w}x${res.h}`;
+  }else{
+    
+    selectedFile = f;
+    fileChip.textContent = `${f.name} • ${fmtSize(f.size)}`;
+    log(t('logResUnknown'), '[Info]');
+  }
+  fileChip.classList.add('show');
+  btnGo.disabled = false;
+  setStatusT('statusReady');
+  log(t('logSelected', { name: f.name, size: fmtSize(f.size) }));
+}
+
+btnGo.addEventListener('click', async ()=>{
+  if(!selectedFile) return;
+  btnGo.disabled = true;
+  $('resultBox').classList.remove('show');
+  $('emptyResult').style.display = 'block';
+  isProcessing = true;
+  btnGo.innerHTML = '<span class="spin"></span>' + t('processing');
+  $('procBar').classList.add('show');
+  $('procOverlay').classList.add('show');
+  const t0 = Date.now();
+  
+  const waitMin = async ()=>{ const el = Date.now() - t0; if(el < 5000) await new Promise(r => setTimeout(r, 5000 - el)); };
+  setStatusT('statusProcessing');
+  log(t('logStart'));
+  try{
+    let result, fakeCount, outSuffix;
+    if(currentMethod === 'lfe'){
+      result = await patchAwanLfe(selectedFile, {
+        onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); log(tm, '[LFE]'); }
+      });
+      fakeCount = '1'; outSuffix = '_awan-lfe.mp4';
+    } else {
+      result = await patchObx(selectedFile, {
+        onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); log(tm, '[OBX]'); }
+      });
+      fakeCount = '4'; outSuffix = '_patch_awan.mp4';
+    }
+    await waitMin();
+    if(outputUrl) URL.revokeObjectURL(outputUrl);
+    outputUrl = URL.createObjectURL(result);
+    const outName = selectedFile.name.replace(/\.mp4$/i,'') + outSuffix;
+    const dl = $('btnDl');
+    dl.href = outputUrl;
+    dl.download = outName;
+    lastResultSize = result.size;
+    $('dlLabel').textContent = t('saveResult') + ' (' + fmtSize(result.size) + ')';
+    $('statOrigSize').textContent = fmtSize(selectedFile.size);
+    $('statOutSize').textContent = fmtSize(result.size);
+    $('statSamples').textContent = audioSamples != null ? audioSamples.toLocaleString('id-ID') : '---';
+    $('statFake').textContent = fakeCount;
+    $('resultBox').classList.add('show');
+    $('emptyResult').style.display = 'none';
+    setStatusT('statusDone');
+    log(t('logDone', { name: outName, size: fmtSize(result.size) }), '[OK]');
+  }catch(err){
+    await waitMin();
+    const msg = err.message || String(err);
+    let extra = '';
+    if(msg.includes('Invalid MP4 box size')) extra = t('logFailExtra');
+    setStatusT('statusFail', { msg: msg });
+    log(t('logFail', { msg: msg, extra: extra }), '[Error]');
+  }finally{
+    isProcessing = false;
+    btnGo.innerHTML = t('process');
+    $('procBar').classList.remove('show');
+    $('procOverlay').classList.remove('show');
+    btnGo.disabled = false;
+  }
+});
+
+$('btnReset').addEventListener('click', ()=>{
+  if(outputUrl){ URL.revokeObjectURL(outputUrl); outputUrl = null; }
+  selectedFile = null;
+  audioSamples = null;
+  fi.value = '';
+  fileChip.classList.remove('show');
+  $('checkPanel').style.display = 'none';
+  hideWarn();
+  btnGo.disabled = true;
+  $('resultBox').classList.remove('show');
+  $('emptyResult').style.display = 'block';
+  ['statOrigSize','statOutSize','statSamples','statFake'].forEach(id => $(id).textContent = '---');
+  lastCheck = null; lastResultSize = null;
+  setStatusT('statusNoVideo');
+  log(t('logReset'));
+});
+
+
+const GREETINGS = [
+  { lang:'Indonesia', text:'Halo', split:true },
+  { lang:'English', text:'Hello', split:true },
+  { lang:'Korea', text:'\uC548\uB155\uD558\uC138\uC694', split:true },
+  { lang:'Jepang', text:'\u3053\u3093\u306B\u3061\u306F', split:true },
+  { lang:'Jawa', text:'Sugeng rawuh', split:true },
+  { lang:'Sunda', text:'Wilujeng', split:true },
+  { lang:'Arab', text:'\u0645\u0631\u062D\u0628\u0627', split:false },
+  { lang:'Spanyol', text:'Hola', split:true },
+  { lang:'Prancis', text:'Bonjour', split:true },
+  { lang:'Jerman', text:'Hallo', split:true },
+  { lang:'Mandarin', text:'\u4F60\u597D', split:true },
+  { lang:'Thailand', text:'\u0E2A\u0E27\u0E31\u0E2A\u0E14\u0E35', split:false },
+  { lang:'Hindi', text:'\u0928\u092E\u0938\u094D\u0924\u0947', split:false },
+  { lang:'Rusia', text:'\u041F\u0440\u0438\u0432\u0435\u0442', split:true },
+];
+(function greetLoop(){
+  const helloEl = $('greetHello');
+  if(!helloEl) return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let idx = 0;
+  function show(i){
+    const g = GREETINGS[i];
+    helloEl.classList.remove('out');
+    helloEl.innerHTML = '';
+    if(reduceMotion || !g.split){
+      const s = document.createElement('span');
+      s.className = 'ch'; s.textContent = g.text;
+      helloEl.appendChild(s);
+    }else{
+      [...g.text].forEach((c, n)=>{
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = c === ' ' ? '\u00A0' : c;
+        s.style.animationDelay = (n * 0.05) + 's';
+        helloEl.appendChild(s);
+      });
+    }
+    setTimeout(()=>{
+      helloEl.classList.add('out');
+      setTimeout(()=>{ idx = (i + 1) % GREETINGS.length; show(idx); }, 350);
+    }, 2400);
+  }
+  show(0);
+})();
+
+
+const pentingModal = $('pentingModal');
+const modalPanel = pentingModal.querySelector('.modal-panel');
+const modalHead = pentingModal.querySelector('.modal-head');
+$('btnPenting').addEventListener('click', ()=> pentingModal.classList.add('show'));
+function closePenting(){
+  pentingModal.classList.remove('show');
+  
+  dragX = 0; dragY = 0;
+  modalPanel.style.transform = '';
+}
+$('btnPentingClose').addEventListener('click', closePenting);
+$('btnPentingOk').addEventListener('click', closePenting);
+pentingModal.addEventListener('click', e=>{ if(e.target === pentingModal) closePenting(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closePenting(); });
+
+let dragX = 0, dragY = 0, dragOffX = 0, dragOffY = 0, dragging = false;
+modalHead.addEventListener('pointerdown', e=>{
+  if(e.target.closest('.modal-close')) return; 
+  dragging = true;
+  dragOffX = e.clientX - dragX;
+  dragOffY = e.clientY - dragY;
+  modalHead.setPointerCapture(e.pointerId);
+});
+modalHead.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  dragX = e.clientX - dragOffX;
+  dragY = e.clientY - dragOffY;
+  modalPanel.style.transform = `translate(${dragX}px, ${dragY}px)`;
+});
+function endDrag(){ dragging = false; }
+modalHead.addEventListener('pointerup', endDrag);
+modalHead.addEventListener('pointercancel', endDrag);
+applyLang(lang);
+</script>
+<div class="proc-overlay" id="procOverlay">
+  <div class="proc-card">
+    <div class="proc-spinner"></div>
+    <div class="proc-title" data-i18n="processing">MEMPROSES…</div>
+    <div class="proc-sub" data-i18n="waitMoment">Tunggu sebentar ya.</div>
+    <div class="proc-bar"><div class="proc-fill"></div></div>
+  </div>
+</div>
+</body>
+</html>

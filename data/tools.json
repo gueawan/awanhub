@@ -1,0 +1,59 @@
+{
+  "folders": [
+    {
+      "id": "proyek",
+      "name": "Proyek",
+      "color": "green",
+      "icon": "folder",
+      "desc": "Proyek-proyek yang kubangun",
+      "kind": "projects"
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "color": "pink",
+      "icon": "tiktok",
+      "desc": "Unduh, analisis, dan patch video",
+      "kind": "tools",
+      "tools": [
+        { "id": "tiktok-downloader", "name": "TikTok Downloader", "desc": "Unduh video TikTok HD tanpa watermark, versi standar, atau audio MP3 langsung di browser.", "icon": "download", "type": "local", "url": "tools/tiktok-downloader.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "tiktok-analyzer", "name": "TikTok Analyzer", "desc": "Inspeksi mendalam statistik video, engagement rate, FPS, resolusi, bitrate, dan deteksi metode MP4.", "icon": "chart", "type": "local", "url": "tools/tiktok-analyzer.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "tiktok-method", "name": "Awan Method Studio", "desc": "Patch video jadi 1080p60 dengan method OBX atau Awan LFE.", "icon": "method", "type": "method", "url": "tools/awan-method-studio.html", "allowNewTab": false }
+      ]
+    },
+    {
+      "id": "video-tools",
+      "name": "Video/Foto Tools",
+      "color": "violet",
+      "icon": "video",
+      "desc": "Olah video dan foto langsung di browser",
+      "kind": "tools",
+      "tools": [
+        { "id": "video-compressor", "name": "Video Compressor", "desc": "Kompres ukuran video dengan 4 preset gaya HandBrake (CRF 22 High, Ringan, Ekstrem, dan Kustom) langsung di browser.", "icon": "compress", "type": "local", "url": "tools/video-compressor.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "media-upscaler", "name": "Media Upscaler", "desc": "Perjelas dan tingkatkan resolusi gambar atau video dengan 3 model AI, manajemen 1 model aktif, dan pratinjau Asli vs Enhanced.", "icon": "upscale", "type": "local", "url": "tools/media-upscaler.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "interpolation", "name": "Interpolation", "desc": "Gandakan FPS video (2x, 4x, 8x) lebih halus lengkap dengan trik timescale MP4 untuk TikTok.", "icon": "fps", "type": "local", "url": "tools/interpolation.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "remove-bg", "name": "Remove BG", "desc": "Hapus atau ganti latar belakang foto dan video (Transparan, Putih, Hitam, Hijau, atau Warna Kustom) langsung di browser.", "icon": "bg", "type": "local", "url": "tools/remove-bg.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "mp4-to-mp3", "name": "MP4 to MP3", "desc": "Ekstrak audio MP3, M4A, atau WAV dari file video lengkap dengan pemutar pratinjau audio.", "icon": "audio", "type": "local", "url": "tools/mp4-to-mp3.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "slowtime", "name": "SlowTime", "desc": "Putar pratinjau dan buat video slow motion halus (0.25x, 0.5x, 0.75x) dari tautan video atau file lokal.", "icon": "slow", "type": "local", "url": "tools/slowtime.html", "comingSoon": false, "allowNewTab": true }
+      ]
+    },
+    {
+      "id": "tools-lain",
+      "name": "Tools Lain",
+      "color": "amber",
+      "icon": "grid",
+      "desc": "Alight Motion, utilitas dokumen, dan tools kuliah",
+      "kind": "tools",
+      "tools": [
+        { "id": "universal-downloader", "name": "All-in-One Downloader", "desc": "Unduh video HD tanpa watermark, audio MP3, dan thumbnail dari TikTok, Instagram, YouTube, X, Facebook, atau Pinterest.", "icon": "cloudDownload", "type": "local", "url": "tools/universal-downloader.html", "allowNewTab": true },
+        { "id": "file-compressor", "name": "File Compressor", "desc": "Kompres ukuran foto, video, dan PDF langsung di browser dengan preset atau target ukuran kustom.", "icon": "fileCompress", "type": "local", "url": "tools/file-compressor.html", "allowNewTab": true },
+        { "id": "pdf-converter", "name": "PDF Converter", "desc": "Konversi PDF dua arah di browser: Foto/Dokumen ke PDF serta PDF ke Gambar atau Teks.", "icon": "pdfConvert", "type": "local", "url": "tools/pdf-converter.html", "allowNewTab": true },
+        { "id": "sequence-to-vid", "name": "Sequence to Vid", "desc": "Gabungkan urutan gambar dari arsip ZIP menjadi video MP4 dengan FPS dan bitrate pilihan.", "icon": "frames", "type": "local", "url": "tools/sequence-to-vid.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "beatmark", "name": "Beatmark", "desc": "Untuk konversi beat After Effects ke Alight Motion.", "icon": "beat", "type": "local", "url": "tools/beat-mark.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "am-5mb", "name": "AM 5MB", "desc": "Untuk mengganti media proyek XML Alight Motion.", "icon": "swap", "type": "local", "url": "tools/am-5mb.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "pre-gen", "name": "Pre-Gen", "desc": "Generator preset XML Alight Motion (Shake, Zoom, Transisi, Text Pop) dengan pratinjau kurva easing.", "icon": "gen", "type": "local", "url": "tools/pre-gen.html", "comingSoon": false, "allowNewTab": true },
+        { "id": "flowink", "name": "Flowink", "desc": "Editor flowchart dan mind map berbasis browser, buatan Awan. Tulis teks, jadi diagram; ekspor PNG, SVG, dan PDF.", "icon": "flowink", "type": "link", "url": "https://flowink-studio.vercel.app/", "repo": "https://github.com/gueawan/Flowink", "allowNewTab": true }
+      ]
+    }
+  ]
+}

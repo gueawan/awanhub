@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TikTok Analyzer - AWAN Hub</title>
+  <style>
+    :root {
+      --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-display: "Archivo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --ease-spring: cubic-bezier(.34, 1.42, .64, 1);
+
+      --bg: #FCF8FA;
+      --surface: #F4EFF4;
+      --surface-2: #EAE3EC;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #D9D0DF;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --success: #166534;
+      --success-bg: #DCFCE7;
+      --danger: #B3261E;
+      --danger-bg: #F9DEDC;
+      --warn: #8A5200;
+      --warn-bg: #FEF3C7;
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --r-pill: 999px;
+      --shadow-1: 0 2px 10px rgba(24, 18, 32, .06);
+    }
+
+    [data-scheme="dark"] {
+      --bg: #1C1A24;
+      --surface: #272331;
+      --surface-2: #332E3F;
+      --text: #F2ECF8;
+      --text-2: #C8BFC9;
+      --border: #484155;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --success: #86EFAC;
+      --success-bg: #143624;
+      --danger: #F2B8B5;
+      --danger-bg: #521D1A;
+      --warn: #FCD34D;
+      --warn-bg: #452F05;
+      --shadow-1: 0 6px 22px rgba(0, 0, 0, .28);
+    }
+
+    [data-theme="brutalist"] {
+      --bg: #FAF7F0;
+      --surface: #FFFFFF;
+      --surface-2: #F0ECE3;
+      --text: #111111;
+      --text-2: #3A3A3A;
+      --border: #111111;
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 12px;
+      --shadow-1: 4px 4px 0 #111111;
+    }
+
+    [data-theme="brutalist"][data-scheme="dark"] {
+      --bg: #15141A;
+      --surface: #1F1D26;
+      --surface-2: #2B2835;
+      --text: #F5F5F7;
+      --text-2: #C7C3D0;
+      --border: #F5F5F7;
+      --shadow-1: 4px 4px 0 #F5F5F7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: var(--font-body); background: var(--bg); color: var(--text);
+      line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased;
+    }
+    [hidden] { display: none !important; }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+
+    .hub-lock-screen { position: fixed; inset: 0; z-index: 9999; background: var(--bg); overflow: hidden; display: grid; place-items: center; padding: 20px 16px; }
+    .hub-lock-card {
+      width: min(460px, 100%); padding: 28px 24px; border-radius: var(--r-lg);
+      background: var(--surface); border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      text-align: center; display: grid; gap: 12px; justify-items: center;
+    }
+    [data-theme="brutalist"] .hub-lock-card { border: 3px solid var(--border); box-shadow: 6px 6px 0 var(--border); }
+
+    .tool-shell { width: 100%; max-width: 860px; margin: 0 auto; padding: clamp(12px, 3vw, 24px); box-sizing: border-box; overflow-x: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .tool-hero h1 {
+      font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px;
+    }
+    .tool-hero p { margin: 0; font-size: 14px; color: var(--text-2); }
+
+    .panel {
+      background: var(--surface); border-radius: var(--r-lg); padding: clamp(14px, 2.5vw, 18px);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent); min-width: 0;
+    }
+    [data-theme="brutalist"] .panel { border: 2.5px solid var(--border); box-shadow: var(--shadow-1); }
+
+    .field-label { display: block; font-size: 13px; font-weight: 800; color: var(--text-2); margin-bottom: 8px; }
+
+    .capsule-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px 6px 14px; border-radius: var(--r-pill);
+      background: var(--surface-2);
+      border: 1.5px solid color-mix(in srgb, var(--border) 75%, transparent);
+      transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .capsule-row:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+    [data-theme="brutalist"] .capsule-row {
+      border-radius: var(--r-sm); border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+    }
+    .capsule-icon { width: 22px; height: 22px; flex: none; display: grid; place-items: center; color: var(--text-2); }
+    .capsule-icon svg { width: 19px; height: 19px; }
+    .capsule-input {
+      flex: 1; min-width: 0; height: 42px; border: none; background: transparent;
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    .capsule-input::placeholder { color: var(--text-2); opacity: .75; }
+    .capsule-helpers { display: flex; align-items: center; gap: 6px; flex: none; }
+    .chip-btn {
+      min-height: 44px; padding: 6px 14px; border-radius: var(--r-pill);
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip-btn:hover { background: var(--primary-container); color: var(--on-primary-container); }
+    [data-theme="brutalist"] .chip-btn { border-radius: 6px; border: 2px solid var(--border); }
+
+    .action-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 10px 22px; border-radius: var(--r-pill);
+      border: 1.5px solid transparent; background: var(--primary); color: var(--on-primary);
+      font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap;
+      transition: transform .18s var(--ease-spring), filter .18s var(--ease);
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text);
+      border-color: color-mix(in srgb, var(--border) 75%, transparent);
+    }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+    [data-theme="brutalist"] .btn {
+      border-radius: var(--r-sm); border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+    }
+
+    /* Secondary Local MP4 Dropzone Button */
+    .local-mp4-wrap { position: relative; display: inline-flex; align-items: center; }
+    .local-mp4-input {
+      position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0;
+      overflow: hidden; clip-path: inset(50%); pointer-events: none;
+    }
+
+    .progress-wrap { display: grid; gap: 8px; margin-top: 14px; }
+    .progress-meta {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      height: 10px; border-radius: var(--r-pill);
+      background: color-mix(in srgb, var(--border) 45%, transparent); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: var(--r-pill);
+      background: var(--primary); transition: width .2s var(--ease);
+    }
+
+    .error-callout {
+      margin-top: 12px; padding: 12px 14px; border-radius: var(--r-sm);
+      background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 700;
+    }
+
+    /* Creator Profile Card */
+    .profile-card {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .profile-thumb {
+      width: 78px; height: 104px; flex: none; border-radius: 16px; overflow: hidden;
+      background: var(--primary-container); color: var(--on-primary-container);
+      display: grid; place-items: center;
+      font-family: var(--font-display); font-size: 24px; font-weight: 800;
+      border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    }
+    [data-theme="brutalist"] .profile-thumb { border-radius: var(--r-sm); border: 2px solid var(--border); }
+    .profile-thumb img { width: auto; height: auto; max-width: 100%; max-height: clamp(240px, 46vh, 420px); object-fit: contain; display: block; }
+    .profile-info { min-width: 0; display: grid; gap: 3px; }
+    .profile-name {
+      font-family: var(--font-display); font-size: 18px; font-weight: 800;
+      margin: 0; line-height: 1.25;
+    }
+    .profile-handle { font-size: 13.5px; font-weight: 700; color: var(--primary); }
+    .profile-caption {
+      margin: 4px 0 0; font-size: 13.5px; color: var(--text-2);
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* Complete Metrics List Card (No nested card sandwiches) */
+    .metrics-list { display: grid; gap: 4px; }
+    .metric-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 40px; padding: 6px 8px; border-radius: 10px;
+      transition: background .15s var(--ease);
+    }
+    .metric-row:hover { background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
+    .metric-key {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13.5px; font-weight: 700; color: var(--text-2);
+    }
+    .metric-key svg { width: 18px; height: 18px; color: var(--primary); flex: none; }
+    .metric-val {
+      font-family: var(--font-display); font-size: 14.5px; font-weight: 800;
+      color: var(--text); text-align: right; font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+    .metric-val.is-safe { color: var(--success); }
+    .metric-val.is-limited { color: var(--danger); }
+
+    .metrics-divider {
+      border: none;
+      height: 1px;
+      margin: 10px 4px;
+      background: color-mix(in srgb, var(--border) 65%, transparent);
+    }
+
+    /* Logs Panel */
+    .logs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .logs-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 800; margin: 0; }
+    .logs-badge {
+      padding: 3px 10px; border-radius: var(--r-pill); font-size: 11.5px; font-weight: 800;
+      background: var(--surface-2); color: var(--text-2);
+    }
+    .logs-badge[data-state="Running"] { background: var(--warn-bg); color: var(--warn); }
+    .logs-badge[data-state="Done"] { background: var(--success-bg); color: var(--success); }
+    .logs-badge[data-state="Error"] { background: var(--danger-bg); color: var(--danger); }
+    .logs-output {
+      margin: 0; padding: 12px 14px; border-radius: var(--r-sm);
+      background: var(--surface-2); color: var(--text-2);
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.55;
+      max-height: 170px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+    }
+
+    @media (max-width: 640px) {
+      .capsule-row { flex-wrap: wrap; border-radius: var(--r-md); padding: 10px 12px; }
+      .capsule-helpers { width: 100%; justify-content: flex-end; }
+      .profile-card { align-items: flex-start; }
+      .profile-thumb { width: 66px; height: 88px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-lock-screen" id="hub-lock-screen" hidden>
+    <div class="hub-lock-card">
+      <h1>Akses Melalui AWAN Hub</h1>
+      <p>TikTok Analyzer dikonfigurasi agar hanya dibuka dari dalam jendela AWAN Hub.</p>
+      <a class="btn" href="../index.html">Kembali ke AWAN Hub</a>
+    </div>
+  </div>
+
+  <main class="tool-shell" id="app-root">
+    <header class="tool-hero">
+      <h1>TikTok Analyzer</h1>
+      <p>Inspeksi mendalam statistik video, engagement rate, FPS, resolusi, bitrate, dan deteksi metode MP4 langsung di browser.</p>
+    </header>
+
+    <section class="panel" aria-label="Input analisis TikTok">
+      <label class="field-label" for="url-input">Tautan Video TikTok</label>
+      <div class="capsule-row">
+        <span class="capsule-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </span>
+        <input id="url-input" class="capsule-input" type="url" inputmode="url" placeholder="https://www.tiktok.com/@username/video/..." autocomplete="off">
+        <div class="capsule-helpers">
+          <button type="button" class="chip-btn" id="btn-paste">Tempel</button>
+          <button type="button" class="chip-btn" id="btn-clear">Bersihkan</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn" id="btn-start">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Analisis Video</span>
+        </button>
+
+        <div class="local-mp4-wrap">
+          <input id="local-mp4-input" class="local-mp4-input" type="file" accept="video/mp4,.mp4,.mov">
+          <label for="local-mp4-input" class="btn btn-secondary" style="cursor:pointer;">Inspeksi File MP4 Lokal</label>
+        </div>
+      </div>
+
+      <div class="progress-wrap" id="progress-box" hidden>
+        <div class="progress-meta">
+          <span id="progress-status">Mengambil metadata video...</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="error-callout" id="error-banner" hidden role="alert"></div>
+    </section>
+
+    <!-- Kartu Profil Kreator -->
+    <section class="panel" id="media-card" hidden aria-label="Profil kreator dan cuplikan video">
+      <div class="profile-card">
+        <div class="profile-thumb" id="media-thumb-wrap">
+          <img id="media-cover" alt="Thumbnail video TikTok" referrerpolicy="no-referrer" hidden>
+          <span id="media-initial">T</span>
+        </div>
+        <div class="profile-info">
+          <h2 class="profile-name" id="media-author">Creator</h2>
+          <div class="profile-handle" id="media-handle">@tiktok</div>
+          <p class="profile-caption" id="media-title">-</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kartu Metrik & Spesifikasi Teknis Lengkap -->
+    <section class="panel" id="metrics-card" hidden aria-label="Metrik dan spesifikasi teknis MP4">
+      <div class="metrics-list">
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Views
+          </span>
+          <span class="metric-val" id="kv-views">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            Likes
+          </span>
+          <span class="metric-val" id="kv-likes">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Komentar
+          </span>
+          <span class="metric-val" id="kv-comments">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Bagikan
+          </span>
+          <span class="metric-val" id="kv-shares">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            Simpan
+          </span>
+          <span class="metric-val" id="kv-saves">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            Engagement
+          </span>
+          <span class="metric-val" id="kv-engagement">-</span>
+        </div>
+
+        <hr class="metrics-divider">
+
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+            Resolusi
+          </span>
+          <span class="metric-val" id="kv-resolution">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            FPS
+          </span>
+          <span class="metric-val" id="kv-fps">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Bitrate
+          </span>
+          <span class="metric-val" id="kv-bitrate">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+            Durasi
+          </span>
+          <span class="metric-val" id="kv-duration">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Ukuran
+          </span>
+          <span class="metric-val" id="kv-size">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Metode
+          </span>
+          <span class="metric-val" id="kv-method">Undetected</span>
+        </div>
+
+        <hr class="metrics-divider">
+
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Status
+          </span>
+          <span class="metric-val" id="kv-shadowban">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Wilayah
+          </span>
+          <span class="metric-val" id="kv-region">-</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Tanggal Unggah
+          </span>
+          <span class="metric-val" id="kv-date">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Logs -->
+    <section class="panel" aria-label="Logs analisis">
+      <div class="logs-head">
+        <h2 class="logs-title">Logs</h2>
+        <span class="logs-badge" id="logs-badge" data-state="Ready">Ready</span>
+      </div>
+      <pre class="logs-output" id="logs-output">Siap melakukan inspeksi video TikTok atau file MP4 lokal.</pre>
+    </section>
+  </main>
+
+  <script src="../scripts/tiktok-tools-core.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* === Tema AWAN Hub & Kunci Hub === */
+      var PALETTES = {
+        coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
+        purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
+        rose: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        pink: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        blue: { light: { primary: "#3149A8", onPrimary: "#FFFFFF", container: "#DCE2FF", onContainer: "#141D45" }, dark: { primary: "#C8D0FF", onPrimary: "#161B38", container: "#2C3975", onContainer: "#E2E6FF" } },
+        cyan: { light: { primary: "#006973", onPrimary: "#FFFFFF", container: "#C2EEF2", onContainer: "#002326" }, dark: { primary: "#8FE0E8", onPrimary: "#00262A", container: "#0F4D54", onContainer: "#CBF4F8" } },
+        green: { light: { primary: "#265E32", onPrimary: "#FFFFFF", container: "#CDEED3", onContainer: "#0D2B14" }, dark: { primary: "#A8DFB2", onPrimary: "#0E2914", container: "#214D2B", onContainer: "#D4F2D9" } },
+        amber: { light: { primary: "#7D4700", onPrimary: "#FFFFFF", container: "#FFE0B5", onContainer: "#2E1700" }, dark: { primary: "#F7C986", onPrimary: "#2B1500", container: "#5E3900", onContainer: "#FFE4BE" } },
+        violet: { light: { primary: "#6E3A57", onPrimary: "#FFFFFF", container: "#F4D5E5", onContainer: "#2E1021" }, dark: { primary: "#E5B4CE", onPrimary: "#2D1020", container: "#592D45", onContainer: "#FADCEB" } }
+      };
+
+      function syncTheme(theme, scheme, palette) {
+        var root = document.documentElement;
+        var th = theme === "brutalist" ? "brutalist" : "material";
+        var sc = scheme === "light" ? "light" : "dark";
+        var pal = PALETTES[palette] ? palette : "coral";
+        var set = PALETTES[pal][sc];
+        root.setAttribute("data-theme", th);
+        root.setAttribute("data-scheme", sc);
+        root.style.setProperty("--primary", set.primary);
+        root.style.setProperty("--on-primary", set.onPrimary);
+        root.style.setProperty("--primary-container", set.container);
+        root.style.setProperty("--on-primary-container", set.onContainer);
+      }
+
+      try {
+        syncTheme(localStorage.getItem("awan-theme"), localStorage.getItem("awan-scheme"), localStorage.getItem("awan-palette"));
+      } catch (_) {
+        syncTheme("material", "dark", "coral");
+      }
+
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "awan-theme-sync") {
+          syncTheme(e.data.theme, e.data.scheme, e.data.palette);
+        }
+      });
+
+      (function checkHubLock() {
+        var standalone = false;
+        try { standalone = window.self === window.top; } catch (_) { standalone = false; }
+        if (!standalone) return;
+        var locked = false;
+        try {
+          var raw = localStorage.getItem("awan-tools-v4");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var folders = Array.isArray(parsed) ? parsed : (parsed && parsed.folders);
+            if (Array.isArray(folders)) {
+              for (var i = 0; i < folders.length; i++) {
+                var list = folders[i] && folders[i].tools;
+                if (!Array.isArray(list)) continue;
+                for (var j = 0; j < list.length; j++) {
+                  if (list[j] && (list[j].id === "tiktok-analyzer" || list[j].url === "tools/tiktok-analyzer.html")) {
+                    if (list[j].allowNewTab === false) locked = true;
+                  }
+                }
+              }
+            }
+          }
+        } catch (_) {}
+        if (locked) {
+          document.getElementById("app-root").hidden = true;
+          document.getElementById("hub-lock-screen").hidden = false;
+        }
+      })();
+
+      /* === Logika TikTok Analyzer (Inspeksi Mendalam) === */
+      var Core = window.AwanTikTokCore;
+      var CACHE_KEY = "awan_tt_analyzer_cache_v1";
+      var CACHE_TTL_MS = 60 * 1000;
+      var CACHE_MAX = 30;
+      var memCache = new Map();
+
+      var urlInput = document.getElementById("url-input");
+      var btnPaste = document.getElementById("btn-paste");
+      var btnClear = document.getElementById("btn-clear");
+      var btnStart = document.getElementById("btn-start");
+      var localMp4Input = document.getElementById("local-mp4-input");
+      var progressBox = document.getElementById("progress-box");
+      var progressStatus = document.getElementById("progress-status");
+      var progressPercent = document.getElementById("progress-percent");
+      var progressFill = document.getElementById("progress-fill");
+      var errorBanner = document.getElementById("error-banner");
+
+      var mediaCard = document.getElementById("media-card");
+      var mediaCover = document.getElementById("media-cover");
+      var mediaInitial = document.getElementById("media-initial");
+      var mediaAuthor = document.getElementById("media-author");
+      var mediaHandle = document.getElementById("media-handle");
+      var mediaTitle = document.getElementById("media-title");
+      var metricsCard = document.getElementById("metrics-card");
+
+      var logsBadge = document.getElementById("logs-badge");
+      var logsOutput = document.getElementById("logs-output");
+
+      var isRunning = false;
+      var logLines = [];
+
+      function appendLog(msg) {
+        var now = new Date();
+        var stamp = String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+        logLines.push("[" + stamp + "] " + msg);
+        if (logLines.length > 80) logLines.shift();
+        logsOutput.textContent = logLines.join("\n");
+        logsOutput.scrollTop = logsOutput.scrollHeight;
+      }
+
+      function setLogBadge(state) {
+        logsBadge.textContent = state;
+        logsBadge.setAttribute("data-state", state);
+      }
+
+      function setText(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+
+      function showError(msg) {
+        errorBanner.textContent = msg;
+        errorBanner.hidden = false;
+      }
+      function hideError() {
+        errorBanner.hidden = true;
+      }
+
+      function setProgress(pct, status) {
+        var p = Math.max(0, Math.min(100, Math.round(pct)));
+        progressBox.hidden = false;
+        progressFill.style.width = p + "%";
+        progressPercent.textContent = p + "%";
+        if (status) progressStatus.textContent = status;
+      }
+
+      /* Cache lokal 60 detik */
+      function loadStoredCache() {
+        try {
+          var raw = localStorage.getItem(CACHE_KEY);
+          if (!raw) return {};
+          var obj = JSON.parse(raw);
+          return obj && typeof obj === "object" ? obj : {};
+        } catch (_) { return {}; }
+      }
+      function isValidEntry(entry, now) {
+        return Boolean(entry && entry.meta && typeof entry.ts === "number" && (now - entry.ts) < CACHE_TTL_MS);
+      }
+      function getCached(key) {
+        var now = Date.now();
+        if (memCache.has(key)) {
+          var hit = memCache.get(key);
+          if (isValidEntry(hit, now)) return hit;
+          memCache.delete(key);
+        }
+        var stored = loadStoredCache();
+        if (isValidEntry(stored[key], now)) {
+          memCache.set(key, stored[key]);
+          return stored[key];
+        }
+        return null;
+      }
+      function saveCached(key, meta, streamMeta) {
+        var entry = { meta: meta, streamMeta: streamMeta || null, ts: Date.now() };
+        memCache.set(key, entry);
+        if (meta && meta.id) memCache.set("vid:" + meta.id, entry);
+        try {
+          var stored = loadStoredCache();
+          var now = Date.now();
+          Object.keys(stored).forEach(function (k) {
+            if (!isValidEntry(stored[k], now)) delete stored[k];
+          });
+          stored[key] = entry;
+          if (meta && meta.id) stored["vid:" + meta.id] = entry;
+          var keys = Object.keys(stored);
+          if (keys.length > CACHE_MAX) {
+            keys.sort(function (a, b) { return (stored[a].ts || 0) - (stored[b].ts || 0); });
+            keys.slice(0, keys.length - CACHE_MAX).forEach(function (k) { delete stored[k]; });
+          }
+          localStorage.setItem(CACHE_KEY, JSON.stringify(stored));
+        } catch (_) {}
+      }
+
+      async function resolveTikTokData(pageUrl) {
+        return Core.resolveTikTokData(pageUrl, {
+          timeoutMs: 8000,
+          onLog: appendLog,
+          onStage: function (pct, label) {
+            setProgress(pct, label);
+          }
+        });
+      }
+
+      async function probeVideoElementFallback(streamUrl) {
+        return new Promise(function (resolve) {
+          var vid = document.createElement("video");
+          vid.muted = true;
+          vid.preload = "metadata";
+          var finished = false;
+          var timer = setTimeout(function () {
+            if (!finished) { finished = true; resolve(null); }
+          }, 5000);
+          vid.onloadedmetadata = function () {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            resolve({
+              width: vid.videoWidth || 0,
+              height: vid.videoHeight || 0,
+              duration: isFinite(vid.duration) ? Math.round(vid.duration) : 0,
+              fps: 0,
+              detectedMethod: "Undetected",
+              size: 0
+            });
+          };
+          vid.onerror = function () {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            resolve(null);
+          };
+          vid.src = streamUrl;
+        });
+      }
+
+      function renderMetrics(meta, streamMeta) {
+        mediaAuthor.textContent = meta.author_nickname || "Creator";
+        mediaHandle.textContent = meta.author_unique_id ? ("@" + meta.author_unique_id) : "Berkas MP4 Lokal";
+        mediaTitle.textContent = meta.title || "-";
+        mediaInitial.textContent = (meta.author_nickname || "V").charAt(0).toUpperCase();
+
+        if (meta.cover) {
+          mediaCover.src = meta.cover;
+          mediaCover.hidden = false;
+          mediaInitial.hidden = true;
+          mediaCover.onerror = function () {
+            mediaCover.hidden = true;
+            mediaInitial.hidden = false;
+          };
+        } else {
+          mediaCover.hidden = true;
+          mediaInitial.hidden = false;
+        }
+        mediaCard.hidden = false;
+
+        var plays = meta.play_count || 0;
+        var engagement = Core.computeEngagement(meta);
+        setText("kv-views", plays ? Core.formatNumber(plays) : "-");
+        setText("kv-likes", meta.digg_count ? Core.formatNumber(meta.digg_count) : "-");
+        setText("kv-comments", meta.comment_count ? Core.formatNumber(meta.comment_count) : "-");
+        setText("kv-shares", meta.share_count ? Core.formatNumber(meta.share_count) : "-");
+        setText("kv-saves", meta.collect_count ? Core.formatNumber(meta.collect_count) : "-");
+        setText("kv-engagement", engagement);
+
+        var finalSize = (streamMeta && streamMeta.size) || meta.hd_size || meta.size || 0;
+        var finalDur = meta.duration || (streamMeta && streamMeta.duration) || 0;
+        var resW = (streamMeta && streamMeta.width) || meta.w || 0;
+        var resH = (streamMeta && streamMeta.height) || meta.h || 0;
+
+        setText("kv-resolution", resW && resH ? (resW + " x " + resH) : "-");
+        setText("kv-fps", streamMeta && streamMeta.fps ? (streamMeta.fps + " fps") : "-");
+        setText("kv-bitrate", Core.formatBitrate(finalSize, finalDur));
+        setText("kv-duration", finalDur ? (finalDur + "s") : "-");
+        setText("kv-size", Core.formatBytes(finalSize));
+        setText("kv-method", (streamMeta && streamMeta.detectedMethod) || Core.cleanMethodTag(streamMeta && streamMeta.comment));
+
+        var statusEl = document.getElementById("kv-shadowban");
+        if (meta.is_local_file) {
+          statusEl.textContent = "Berkas Lokal";
+          statusEl.className = "metric-val";
+        } else if (meta.is_nff_or_nr) {
+          statusEl.textContent = "Terbatas";
+          statusEl.className = "metric-val is-limited";
+        } else {
+          statusEl.textContent = "Aman";
+          statusEl.className = "metric-val is-safe";
+        }
+
+        setText("kv-region", Core.formatRegion(meta.region));
+        setText("kv-date", Core.formatUploadDate(meta.create_time));
+        metricsCard.hidden = false;
+      }
+
+      async function runAnalysis() {
+        if (isRunning) return;
+        hideError();
+
+        var raw = (urlInput.value || "").trim();
+        if (!raw) {
+          showError("Masukkan tautan video TikTok terlebih dahulu.");
+          return;
+        }
+        var pageUrl = Core.extractTikTokUrl(raw);
+        if (!pageUrl) {
+          showError("Tautan bukan URL TikTok yang valid.");
+          return;
+        }
+
+        isRunning = true;
+        btnStart.disabled = true;
+        mediaCard.hidden = true;
+        metricsCard.hidden = true;
+        setLogBadge("Running");
+        setProgress(20, "Mengambil metadata video...");
+
+        var hadError = false;
+        try {
+          var cacheKey = Core.normalizeTikTokCacheKey(pageUrl);
+          var cached = getCached(cacheKey);
+          var meta;
+          var streamMeta = null;
+
+          if (cached) {
+            appendLog("Menggunakan cache lokal 60 detik (hemat kuota API).");
+            meta = cached.meta;
+            streamMeta = cached.streamMeta;
+            setProgress(80, "Memuat hasil dari cache lokal...");
+          } else {
+            meta = await resolveTikTokData(pageUrl);
+            renderMetrics(meta, null);
+            setProgress(65, "Memeriksa stream video (FPS & resolusi)...");
+
+            var primaryUrl = meta.play || meta.hdplay;
+            var configuredEps = typeof Core.getConfiguredApiEndpoints === "function"
+              ? Core.getConfiguredApiEndpoints()
+              : { tiktokFps: "/api/tiktok-fps" };
+            var fpsEndpoint = configuredEps.tiktokFps || "/api/tiktok-fps";
+            var isAbsFps = /^https?:\/\//i.test(fpsEndpoint);
+            if (isAbsFps || (window.location && (window.location.protocol === "http:" || window.location.protocol === "https:"))) {
+              try {
+                appendLog("Memeriksa atom MP4 melalui endpoint " + fpsEndpoint + "...");
+                var fpsSep = fpsEndpoint.indexOf("?") === -1 ? "?" : "&";
+                var fpsRes = await Core.fetchWithTimeout(
+                  fpsEndpoint + fpsSep + "url=" + encodeURIComponent(primaryUrl),
+                  { headers: { Accept: "application/json" } },
+                  8000
+                );
+                var ct = fpsRes && fpsRes.headers ? (fpsRes.headers.get("content-type") || "") : "";
+                if (fpsRes && fpsRes.ok && ct.indexOf("application/json") !== -1) {
+                  var fpsData = await fpsRes.json();
+                  if (fpsData && (fpsData.fps || fpsData.width || fpsData.comment)) {
+                    streamMeta = {
+                      fps: fpsData.fps || 0,
+                      width: fpsData.width || 0,
+                      height: fpsData.height || 0,
+                      duration: fpsData.duration || 0,
+                      size: fpsData.size || 0,
+                      comment: fpsData.comment || "",
+                      detectedMethod: Core.cleanMethodTag(fpsData.comment)
+                    };
+                    appendLog("Atom MP4 berhasil dibaca via " + fpsEndpoint + ".");
+                  }
+                }
+              } catch (_) {
+                appendLog("Endpoint " + fpsEndpoint + " tidak aktif di mode lokal, beralih ke probe browser...");
+              }
+            }
+
+            if (!streamMeta || (!streamMeta.fps && !streamMeta.width)) {
+              try {
+                appendLog("Membaca atom MP4 (moov/stts/udta) dari stream video...");
+                streamMeta = await Core.probeRemoteMp4Stream(primaryUrl, null, 8000);
+              } catch (err1) {
+                appendLog("Probe Range utama tidak tersedia (" + ((err1 && err1.message) || "CORS / Timeout") + ").");
+                streamMeta = null;
+              }
+            }
+
+            if (!streamMeta || (!streamMeta.fps && !streamMeta.width)) {
+              try {
+                appendLog("Beralih ke jalur relay CORS untuk membaca atom MP4...");
+                setProgress(75, "Memeriksa atom MP4 melalui jalur relay...");
+                var relayedUrl = "https://corsproxy.io/?" + encodeURIComponent(primaryUrl);
+                var relayStream = await Core.probeRemoteMp4Stream(relayedUrl, null, 8000);
+                if (relayStream) streamMeta = relayStream;
+              } catch (errRelay) {
+                appendLog("Probe relay MP4 dilewati (" + ((errRelay && errRelay.message) || "CORS / Timeout") + ").");
+              }
+            }
+
+            if ((!streamMeta || (!streamMeta.fps && !streamMeta.width)) && meta.hdplay && meta.hdplay !== primaryUrl) {
+              try {
+                appendLog("Mencoba stream HD untuk pembacaan atom MP4...");
+                var hdStream = await Core.probeRemoteMp4Stream(meta.hdplay, null, 8000);
+                if (hdStream) streamMeta = hdStream;
+              } catch (_) {}
+            }
+
+            if (!streamMeta || (!streamMeta.width && !streamMeta.fps)) {
+              appendLog("Membaca metadata dasar melalui elemen video browser...");
+              setProgress(88, "Membaca dimensi melalui pemutar video...");
+              var elemMeta = await probeVideoElementFallback(meta.play || meta.hdplay);
+              if (elemMeta) {
+                streamMeta = Object.assign({ detectedMethod: "Undetected" }, streamMeta || {}, elemMeta);
+              }
+            }
+
+            saveCached(cacheKey, meta, streamMeta);
+          }
+
+          setProgress(100, "Analisis selesai.");
+          renderMetrics(meta, streamMeta);
+          setLogBadge("Done");
+          appendLog(
+            "Analisis selesai: @" + meta.author_unique_id +
+            " (" + Core.formatNumber(meta.play_count) + " views, " +
+            Core.computeEngagement(meta) + " ER, " +
+            ((streamMeta && streamMeta.fps) ? (streamMeta.fps + " fps") : "FPS tidak terbaca via CORS") + ")."
+          );
+        } catch (err) {
+          hadError = true;
+          progressBox.hidden = true;
+          var baseMsg = (err && err.message) || "Semua jalur analisis video TikTok gagal atau melewati batas waktu 8 detik.";
+          var finalMsg = baseMsg.replace(/\.?\s*Periksa koneksi\/tautan lalu coba ulang\.?/i, ".") +
+            " Coba ulangi beberapa saat lagi atau gunakan tombol \"Inspeksi File MP4 Lokal\" untuk analisis biner langsung.";
+          showError(finalMsg);
+          setLogBadge("Error");
+          appendLog("Error: " + finalMsg);
+        } finally {
+          isRunning = false;
+          btnStart.disabled = false;
+          if (!hadError) {
+            setTimeout(function () { progressBox.hidden = true; }, 1000);
+          }
+        }
+      }
+
+      async function inspectLocalMp4File(file) {
+        if (!file || isRunning) return;
+        hideError();
+        isRunning = true;
+        setLogBadge("Running");
+        setProgress(35, "Membaca biner atom MP4 lokal...");
+        appendLog("Memulai inspeksi file MP4 lokal: " + file.name + " (" + Core.formatBytes(file.size) + ")");
+
+        try {
+          var bytes = new Uint8Array(await file.arrayBuffer());
+          setProgress(75, "Menganalisis atom mvhd, tkhd, mdhd, stts, dan udta...");
+          var parsed = Core.inspectMp4Bytes(bytes);
+          if (!parsed.foundMoov) {
+            throw new Error("Atom moov MP4 tidak ditemukan pada berkas ini. Pastikan berkas berformat MP4 yang valid.");
+          }
+          var localMeta = {
+            author_nickname: file.name,
+            author_unique_id: "",
+            title: "Inspeksi atom ISO BMFF lokal (" + Core.formatBytes(file.size) + ")",
+            cover: "",
+            duration: parsed.duration,
+            size: file.size,
+            create_time: Math.floor((file.lastModified || Date.now()) / 1000),
+            region: "",
+            is_local_file: true
+          };
+          setProgress(100, "Inspeksi MP4 lokal selesai.");
+          renderMetrics(localMeta, parsed);
+          setLogBadge("Done");
+          appendLog(
+            "Inspeksi lokal selesai: " +
+            (parsed.width && parsed.height ? (parsed.width + "x" + parsed.height) : "-") + ", " +
+            (parsed.fps ? (parsed.fps + " fps") : "-") + ", Metode: " + parsed.detectedMethod + "."
+          );
+        } catch (err) {
+          var msg = (err && err.message) || "Gagal membaca file MP4 lokal.";
+          showError(msg);
+          setLogBadge("Error");
+          appendLog("Error: " + msg);
+        } finally {
+          isRunning = false;
+          localMp4Input.value = "";
+          setTimeout(function () { progressBox.hidden = true; }, 1000);
+        }
+      }
+
+      /* Event bindings */
+      btnStart.addEventListener("click", runAnalysis);
+      urlInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runAnalysis();
+        }
+      });
+
+      btnPaste.addEventListener("click", async function () {
+        hideError();
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+            throw new Error("Clipboard tidak tersedia");
+          }
+          var text = await navigator.clipboard.readText();
+          if (text) {
+            urlInput.value = text.trim();
+            urlInput.focus();
+            appendLog("Tautan ditempel dari clipboard.");
+          }
+        } catch (_) {
+          showError("Izin clipboard ditolak browser. Tempel tautan secara manual dengan Ctrl+V.");
+          urlInput.focus();
+        }
+      });
+
+      btnClear.addEventListener("click", function () {
+        urlInput.value = "";
+        hideError();
+        mediaCard.hidden = true;
+        metricsCard.hidden = true;
+        setLogBadge("Ready");
+        urlInput.focus();
+      });
+
+      localMp4Input.addEventListener("change", function () {
+        if (localMp4Input.files && localMp4Input.files[0]) {
+          inspectLocalMp4File(localMp4Input.files[0]);
+        }
+      });
+    })();
+  </script>
+  <script src="../scripts/tools-i18n.js"></script>
+</body>
+</html>

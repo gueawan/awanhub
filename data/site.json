@@ -1,0 +1,26 @@
+{
+  "avatar": "",
+  "gallery": [],
+  "socials": {
+    "github": "https://github.com/gueawan",
+    "whatsapp": "https://wa.me/",
+    "instagram": "https://instagram.com/",
+    "tiktok": "https://tiktok.com/@gueawan_"
+  },
+  "texts": {
+    "siteTitle": "AWAN Hub",
+    "wordmark": "AWAN",
+    "lockHint": "Tekan Enter atau klik Masuk",
+    "frequentTitle": "Sering dibuka",
+    "aboutTitle": "Tentang Awan",
+    "aboutBody": "bagian ini diisi tentang dirimu sendiri",
+    "helpTitle": "Bantuan",
+    "helpIntro": "Cara memakai hub ini:",
+    "helpItems": "Klik folder untuk melihat isinya, lalu klik aplikasi untuk membukanya.\nTombol launcher di shelf bawah membuka semua aplikasi dan kolom cari.\nAplikasi yang sering kamu buka muncul di strip Sering dibuka.\nAwan Method membuka Studio patch 1080p langsung di jendela ini.\nMode Admin tersembunyi untuk menambah folder, proyek, dan tool baru."
+  },
+  "translations": {},
+  "apiEndpoints": {
+    "tiktokResolve": "/api/tiktok-resolve",
+    "tiktokFps": "/api/tiktok-fps"
+  }
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "awan-method-studio",
+    "name": "Awan Method Studio",
+    "short": "Patcher video TikTok 1080p60 offline dalam satu file HTML. Dua method: OBX dan Awan LFE.",
+    "long": "Alat patch video TikTok 1080p60 yang jalan sepenuhnya offline di browser. Pilih video, pilih method di langkah 02 (VERSI 1 OBX atau VERSI 2 AWAN LFE), lalu proses. OBX mengganti 4 sampel AAC terakhir dengan frame PCE two-LFE, sementara Awan LFE menempelkan ekor audio LFE+LFE2 dengan sample rate asli file. Alat ini juga otomatis membuang track tambahan seperti tmcd dan menolak video di atas 1080p atau di atas 100 MB.",
+    "category": "TikTok",
+    "icon": "method",
+    "type": "method",
+    "url": "tools/awan-method-studio.html",
+    "allowNewTab": false,
+    "status": "Aktif",
+    "tags": ["TikTok", "1080p", "Offline"],
+    "links": []
+  },
+  {
+    "id": "fog-mirror",
+    "name": "Fog Mirror",
+    "short": "Ruang refleksi visual dan eksperimen web interaktif dengan efek kaca berkabut buatan Awan.",
+    "long": "Fog Mirror adalah proyek web interaktif dengan nuansa cermin berkabut yang responsif dan ringan langsung di browser.",
+    "category": "Alat",
+    "icon": "fogMirror",
+    "type": "external",
+    "url": "https://fog-mirror.vercel.app/",
+    "allowNewTab": true,
+    "status": "Aktif",
+    "tags": ["Web", "Visual", "Interaktif"],
+    "links": [
+      { "label": "Buka Fog Mirror", "url": "https://fog-mirror.vercel.app/" }
+    ]
+  },
+  {
+    "id": "flowink",
+    "name": "Flowink",
+    "short": "Editor flowchart dan mind map berbasis browser, buatan Awan. Tulis teks, jadi diagram; ekspor PNG, SVG, dan PDF.",
+    "long": "Flowink memungkinkan kamu menulis struktur teks sederhana lalu otomatis merender flowchart dan mind map yang rapi, siap ekspor ke PNG, SVG, dan PDF.",
+    "category": "Alat",
+    "icon": "flowink",
+    "type": "external",
+    "url": "https://flowink-studio.vercel.app/",
+    "repo": "https://github.com/gueawan/Flowink",
+    "allowNewTab": true,
+    "status": "Aktif",
+    "tags": ["Flowchart", "Mind Map", "SVG"],
+    "links": [
+      { "label": "Buka Flowink", "url": "https://flowink-studio.vercel.app/" },
+      { "label": "Repo GitHub", "url": "https://github.com/gueawan/Flowink" }
+    ]
+  },
+  {
+    "id": "photo-booth",
+    "name": "Photo Booth",
+    "short": "Studio photo strip interaktif langsung di browser dengan kamera webcam, filter live, bingkai, stiker, dan unduh PNG/JPG HD.",
+    "long": "Photo Booth client-side penuh dengan dukungan webcam langsung maupun unggah foto galeri, 4 tata letak strip, 7 filter real-time, 6 gaya bingkai, stiker dekorasi, teks kustom, dan ekspor PNG/JPG beresolusi tinggi.",
+    "category": "Video",
+    "icon": "photoBooth",
+    "type": "local",
+    "url": "tools/photo-booth.html",
+    "allowNewTab": true,
+    "status": "Aktif",
+    "tags": ["Kamera", "Photo Strip", "Canvas"],
+    "links": [
+      { "label": "Buka Photo Booth", "url": "tools/photo-booth.html" }
+    ]
+  }
+]

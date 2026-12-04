@@ -1,0 +1,2880 @@
+<!DOCTYPE html>
+<html lang="id" data-scheme="dark" data-theme="material" data-palette="pink">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Upscaler - AWAN Hub</title>
+  <style>
+    :root {
+      --bg: #131116;
+      --surface: #1C1A21;
+      --surface-2: #25222C;
+      --surface-3: #2E2A36;
+      --text: #F2EDF5;
+      --text-2: #B9B1C2;
+      --border: #484252;
+      --primary: #F2B8B5;
+      --on-primary: #4C1717;
+      --primary-container: #662727;
+      --on-primary-container: #FFDAD6;
+      --secondary-container: #393442;
+      --on-secondary-container: #E7DFEE;
+      --warn-bg: rgba(250, 198, 92, 0.14);
+      --warn-text: #FFD584;
+      --warn-border: rgba(250, 198, 92, 0.45);
+      --danger-bg: rgba(242, 139, 130, 0.16);
+      --danger-text: #FFB4AB;
+      --ok-bg: rgba(129, 212, 168, 0.16);
+      --ok-text: #8AE3B2;
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --r-pill: 999px;
+      --shadow-1: 0 8px 24px rgba(0, 0, 0, .28);
+      --ease: cubic-bezier(.2, 0, 0, 1);
+      --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-display: "Archivo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-scheme="light"] {
+      --bg: #FCF8FB;
+      --surface: #FFFFFF;
+      --surface-2: #F3EEF5;
+      --surface-3: #EAE3EE;
+      --text: #1E1A22;
+      --text-2: #5E5668;
+      --border: #D2C9DA;
+      --primary: #8E3A3E;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD6;
+      --on-primary-container: #3F0A0F;
+      --secondary-container: #ECE4F1;
+      --on-secondary-container: #241D2A;
+      --warn-bg: #FFF3D6;
+      --warn-text: #7A4A00;
+      --warn-border: #E5B95C;
+      --danger-bg: #FDE8E8;
+      --danger-text: #9B1C1C;
+      --ok-bg: #E1F7EA;
+      --ok-text: #12693B;
+      --shadow-1: 0 6px 20px rgba(30, 26, 34, .08);
+    }
+
+    html[data-palette="sage"] { --primary: #A6D4B8; --on-primary: #0F3521; --primary-container: #234E36; --on-primary-container: #C2F0D3; }
+    html[data-scheme="light"][data-palette="sage"] { --primary: #2D6A4A; --on-primary: #FFFFFF; --primary-container: #C5F0D6; --on-primary-container: #0D3520; }
+    html[data-palette="lilac"] { --primary: #D2BCFF; --on-primary: #371E66; --primary-container: #4E3580; --on-primary-container: #EADDFF; }
+    html[data-scheme="light"][data-palette="lilac"] { --primary: #674EA7; --on-primary: #FFFFFF; --primary-container: #EADDFF; --on-primary-container: #250D53; }
+    html[data-palette="sky"] { --primary: #9CCAFF; --on-primary: #00325A; --primary-container: #0A497D; --on-primary-container: #D1E4FF; }
+    html[data-scheme="light"][data-palette="sky"] { --primary: #1B60A3; --on-primary: #FFFFFF; --primary-container: #D3E4FF; --on-primary-container: #002344; }
+    html[data-palette="sand"] { --primary: #E8C284; --on-primary: #422B05; --primary-container: #5C3F10; --on-primary-container: #FFE0B0; }
+    html[data-scheme="light"][data-palette="sand"] { --primary: #8A5A12; --on-primary: #FFFFFF; --primary-container: #FFE0B0; --on-primary-container: #2E1A00; }
+    html[data-palette="mint"] { --primary: #8CD6CE; --on-primary: #003734; --primary-container: #12504C; --on-primary-container: #B2F2EB; }
+    html[data-scheme="light"][data-palette="mint"] { --primary: #166B65; --on-primary: #FFFFFF; --primary-container: #B5F1EA; --on-primary-container: #002825; }
+
+    [data-theme="brutalist"] {
+      --r-sm: 6px;
+      --r-md: 8px;
+      --r-lg: 10px;
+      --r-pill: 8px;
+      --shadow-1: 4px 4px 0 var(--border);
+    }
+    [data-theme="brutalist"][data-scheme="light"] { --border: #1A1A1A; }
+    [data-theme="brutalist"][data-scheme="dark"] { --border: #EFEFEF; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hub Lock Screen (Fixed Fullscreen, Anti-Scroll) */
+    .hub-lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .hub-lock-card {
+      width: min(460px, 100%);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow-1);
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+      min-width: 0;
+    }
+    [data-theme="brutalist"] .hub-lock-card { border: 2.5px solid var(--border); }
+    .hub-lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Layout 1 Kolom Mobile-First (Zero Horizontal Overflow) */
+    .tool-shell {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 24px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .tool-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .hero-copy { min-width: 0; flex: 1; }
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    [data-theme="brutalist"] .hero-icon {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+    }
+    .tool-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(19px, 3vw, 25px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 2px;
+      min-width: 0;
+    }
+    .tool-hero p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-2);
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+    .hero-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ok-text);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    [data-theme="brutalist"] .hero-status {
+      border: 2px solid var(--border);
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: clamp(14px, 2.5vw, 18px);
+      min-width: 0;
+      width: 100%;
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+    }
+    [data-theme="brutalist"] .panel {
+      border: 2.5px solid var(--border);
+      box-shadow: var(--shadow-1);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      min-width: 0;
+    }
+    .panel-meta {
+      font-size: 12px;
+      color: var(--text-2);
+      font-weight: 700;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .control-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      min-width: 0;
+    }
+    .control-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      min-width: 0;
+    }
+    .control-divider {
+      height: 1px;
+      width: 100%;
+      background: color-mix(in srgb, var(--border) 42%, transparent);
+    }
+    .sub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .sub-title {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      margin: 0;
+      min-width: 0;
+    }
+
+    /* Buttons (Min-Height 44px Touch Friendly) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      min-width: 0;
+      padding: 8px 16px;
+      border-radius: var(--r-pill);
+      border: 1.5px solid transparent;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      max-width: 100%;
+      transition: transform .15s var(--ease), filter .15s var(--ease);
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-tonal {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: color-mix(in srgb, var(--danger-text) 35%, transparent);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    [data-theme="brutalist"] .btn {
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+
+    /* Dropzone */
+    .file-dropzone { position: relative; display: block; width: 100%; min-width: 0; }
+    .file-drop-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .file-drop-surface {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+      min-height: 82px;
+      padding: 14px;
+      border-radius: var(--r-md);
+      border: 2px dashed color-mix(in srgb, var(--border) 82%, transparent);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color .18s var(--ease), background .18s var(--ease);
+    }
+    .file-drop-surface:hover,
+    .file-dropzone.is-dragover .file-drop-surface {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 34%, var(--surface-2));
+    }
+    [data-theme="brutalist"] .file-drop-surface {
+      border-style: dashed;
+      border-color: var(--border);
+    }
+    .file-drop-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .file-drop-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .file-drop-title { font-size: 13.5px; font-weight: 800; color: var(--text); overflow-wrap: break-word; }
+    .file-drop-hint { font-size: 12px; color: var(--text-2); overflow-wrap: break-word; }
+    .file-drop-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Queue Strip */
+    .queue-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color .15s var(--ease);
+    }
+    .queue-item.is-selected {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 26%, var(--surface-2));
+    }
+    [data-theme="brutalist"] .queue-item { border-color: var(--border); }
+    .queue-info { min-width: 0; flex: 1 1 160px; }
+    .queue-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .queue-sub { font-size: 11.5px; color: var(--text-2); overflow-wrap: anywhere; }
+    .queue-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: none; }
+
+    /* Segmented Controls (Urutan Proses & Format Video) */
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+    .seg-grid--3 {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    }
+    .codec-note {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-2);
+      padding: 8px 11px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+    }
+    .seg-btn {
+      text-align: left;
+      padding: 11px 14px;
+      min-height: 44px;
+      min-width: 0;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1.5px solid color-mix(in srgb, var(--border) 55%, transparent);
+      color: var(--text);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      transition: border-color .15s var(--ease), background .15s var(--ease), transform .14s var(--ease);
+    }
+    .seg-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: color-mix(in srgb, var(--primary) 55%, transparent); }
+    .seg-btn:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .seg-btn[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 45%, var(--surface-2));
+    }
+    [data-theme="brutalist"] .seg-btn { border: 2px solid var(--border); }
+    [data-theme="brutalist"] .seg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    [data-theme="brutalist"] .seg-btn[aria-pressed="true"] .seg-sub { color: var(--on-primary); opacity: 0.92; }
+    .seg-title { font-family: var(--font-display); font-size: 14px; font-weight: 800; }
+    .seg-sub { font-size: 12px; color: var(--text-2); line-height: 1.38; }
+
+    /* 6 Preset Filter GPU Adaptive Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+    .preset-card {
+      text-align: left;
+      padding: 12px 14px;
+      min-height: 44px;
+      min-width: 0;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1.5px solid color-mix(in srgb, var(--border) 55%, transparent);
+      color: var(--text);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: border-color .16s var(--ease), background .16s var(--ease), transform .14s var(--ease);
+    }
+    .preset-card:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--primary) 55%, transparent); }
+    .preset-card[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 46%, var(--surface-2));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+    [data-theme="brutalist"] .preset-card { border: 2px solid var(--border); }
+    [data-theme="brutalist"] .preset-card[aria-pressed="true"] {
+      background: var(--primary-container);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    .preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+      width: 100%;
+    }
+    .preset-name {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      min-width: 0;
+    }
+    .preset-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--r-pill);
+      background: var(--surface-3);
+      color: var(--text-2);
+      white-space: nowrap;
+      flex: none;
+    }
+    .preset-card[aria-pressed="true"] .preset-tag {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .preset-desc {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-2);
+      line-height: 1.42;
+      overflow-wrap: break-word;
+    }
+
+    /* Live Shader Params Readout */
+    .shader-params {
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+      gap: 6px 12px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      min-width: 0;
+    }
+    .shader-param-item { display: flex; justify-content: space-between; gap: 6px; color: var(--text-2); min-width: 0; }
+    .shader-param-item strong { color: var(--text); }
+
+    /* Switch Toggle 9:16 (Min-Height 44px, Wrap-Safe) */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      min-height: 44px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1.5px solid color-mix(in srgb, var(--border) 55%, transparent);
+      cursor: pointer;
+      min-width: 0;
+    }
+    [data-theme="brutalist"] .switch-row { border: 2px solid var(--border); }
+    .switch-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
+    .switch-title { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; }
+    .switch-desc { font-size: 12px; color: var(--text-2); line-height: 1.4; }
+    .m3-switch {
+      position: relative;
+      width: 50px;
+      height: 30px;
+      flex: none;
+    }
+    .m3-switch input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      margin: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .m3-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 2px solid var(--border);
+      transition: background .18s var(--ease), border-color .18s var(--ease);
+    }
+    .m3-switch-thumb {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text-2);
+      transition: transform .18s var(--ease), background .18s var(--ease);
+    }
+    .m3-switch input:checked + .m3-switch-track {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .m3-switch input:checked + .m3-switch-track .m3-switch-thumb {
+      transform: translateX(20px);
+      background: var(--on-primary);
+    }
+
+    /* Notice Boxes */
+    .notice-box {
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+    .notice-box.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .notice-box.is-danger {
+      background: var(--danger-bg);
+      border-color: color-mix(in srgb, var(--danger-text) 55%, transparent);
+      color: var(--danger-text);
+      margin-top: 12px;
+    }
+    [data-theme="brutalist"] .notice-box { border-width: 2px; border-color: var(--border); }
+    .notice-title { font-size: 13px; font-weight: 800; margin: 0; }
+    .notice-text { font-size: 12px; margin: 0; opacity: 0.95; line-height: 1.48; overflow-wrap: anywhere; }
+
+    /* Compare Stage: Natural resolution sizing (NEVER stretches small media!) */
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      border-radius: var(--r-pill);
+      padding: 4px 6px;
+      flex-wrap: wrap;
+    }
+    [data-theme="brutalist"] .zoom-controls { border: 2px solid var(--border); }
+    .zoom-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: var(--r-pill);
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 0 9px;
+      cursor: pointer;
+    }
+    .zoom-btn:hover:not(:disabled) { background: var(--surface-3); }
+    .zoom-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .zoom-btn-reset { font-size: 12px; }
+    .zoom-readout {
+      min-width: 42px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--primary);
+      user-select: none;
+    }
+
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      min-height: 180px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background-color: #16141C;
+      background-image:
+        linear-gradient(45deg, #211E2A 25%, transparent 25%),
+        linear-gradient(-45deg, #211E2A 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #211E2A 75%),
+        linear-gradient(-45deg, transparent 75%, #211E2A 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      user-select: none;
+      touch-action: none;
+    }
+    html[data-scheme="light"] .compare-stage {
+      background-color: #EFEFEF;
+      background-image:
+        linear-gradient(45deg, #DFDFDF 25%, transparent 25%),
+        linear-gradient(-45deg, #DFDFDF 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #DFDFDF 75%),
+        linear-gradient(-45deg, transparent 75%, #DFDFDF 75%);
+    }
+    [data-theme="brutalist"] .compare-stage { border: 2.5px solid var(--border); }
+
+    .compare-clip-orig {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      min-width: 0;
+    }
+    .compare-clip-enhanced {
+      position: absolute;
+      inset: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      min-width: 0;
+    }
+    .compare-layer {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 50%;
+      will-change: transform;
+      min-width: 0;
+    }
+    .compare-clip-enhanced .compare-layer { height: 100%; }
+    .compare-layer img,
+    .compare-layer video,
+    .compare-layer canvas {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(240px, 46vh, 420px);
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 44px;
+      transform: translateX(-50%);
+      z-index: 6;
+      cursor: ew-resize;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .compare-divider::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2.5px;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      box-shadow: 0 0 8px rgba(0, 0, 0, .65);
+      pointer-events: none;
+    }
+    .compare-handle {
+      position: relative;
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .42);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .compare-badge {
+      position: absolute;
+      top: 10px;
+      z-index: 5;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(16, 14, 22, 0.82);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      pointer-events: none;
+      max-width: 44%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .compare-badge--left { left: 10px; }
+    .compare-badge--right { right: 10px; }
+
+    .compare-empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 16px;
+      text-align: center;
+      background: rgba(16, 14, 22, 0.72);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      z-index: 7;
+      pointer-events: none;
+    }
+    .compare-empty-overlay strong { font-size: 13.5px; }
+    .compare-empty-overlay span { font-size: 11.5px; opacity: 0.9; max-width: 290px; }
+
+    .compare-range-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      min-width: 0;
+    }
+    .compare-range-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+    .slider-range {
+      flex: 1;
+      min-width: 90px;
+      max-width: 220px;
+      accent-color: var(--primary);
+    }
+
+    /* Progress & Stats */
+    .progress-wrap { display: grid; gap: 6px; margin-top: 12px; min-width: 0; }
+    .progress-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+    .progress-track { height: 9px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width .16s linear; }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      min-width: 0;
+    }
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      min-width: 0;
+    }
+    .stat-card {
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+    .stat-label { font-size: 11px; color: var(--text-2); font-weight: 700; }
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    /* Logs Box */
+    .log-box {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text-2);
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-width: 0;
+    }
+    [data-theme="brutalist"] .log-box { border: 2px solid var(--border); }
+
+    /* Fullscreen Preview Modal */
+    .preview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 9, 14, 0.9);
+      backdrop-filter: blur(8px);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      padding: clamp(12px, 3vw, 20px);
+      gap: 12px;
+    }
+    .preview-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #FFFFFF;
+      min-width: 0;
+    }
+    .preview-modal-body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      min-height: 0;
+      min-width: 0;
+    }
+    .preview-modal-body img,
+    .preview-modal-body video {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(240px, 46vh, 420px);
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- Layar Kunci (Fixed Fullscreen, hanya aktif jika allowNewTab=false & dibuka di luar iframe Hub) -->
+  <section class="hub-lock-screen" id="hub-lock-screen" hidden>
+    <div class="hub-lock-card">
+      <div class="hub-lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h1 style="margin:0; font-family:var(--font-display); font-size:20px;">Aplikasi Terkunci di AWAN Hub</h1>
+      <p style="margin:0; font-size:14px; color:var(--text-2);">Alat ini diatur untuk dijalankan langsung dari dalam jendela desktop AWAN Hub.</p>
+      <a class="btn" href="../index.html">Kembali ke AWAN Hub</a>
+    </div>
+  </section>
+
+  <main class="tool-shell" id="app-root">
+    <!-- Header -->
+    <header class="tool-hero">
+      <div class="hero-left">
+        <div class="hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+        </div>
+        <div class="hero-copy">
+          <h1>Media Upscaler</h1>
+          <p>AI Super-Resolution SPAN 4x &amp; ESRGAN Medium 4x serta 6 preset shader WebGL2 GPU langsung di browser untuk foto dan video batch.</p>
+        </div>
+      </div>
+      <span class="hero-status" id="engine-badge">SPAN 4x + WebGL2 Siap</span>
+    </header>
+
+    <!-- 1. Unggah Gambar / Video (Batch) -->
+    <section class="panel" aria-labelledby="upload-heading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="upload-heading">Unggah Gambar / Video (Batch)</h2>
+        <span class="panel-meta" id="queue-count">0 berkas</span>
+      </div>
+
+      <div class="file-dropzone" id="media-dropzone">
+        <input id="media-input" class="file-drop-input" type="file" accept="image/*,video/*" multiple>
+        <label for="media-input" class="file-drop-surface">
+          <span class="file-drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <span class="file-drop-body">
+            <span class="file-drop-title">Pilih atau seret gambar &amp; video ke sini</span>
+            <span class="file-drop-hint">Mendukung batch PNG, JPG, WebP, MP4, MOV, WebM</span>
+            <span class="file-drop-status" id="dropzone-status">Belum ada berkas dipilih</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="queue-list" id="queue-list" hidden></div>
+
+      <div class="action-bar" id="process-bar" hidden>
+        <div class="action-group">
+          <button type="button" class="btn btn-tonal" id="btn-preview-frame">Preview (1 Frame)</button>
+          <button type="button" class="btn" id="btn-start-upscale">Mulai Upscale 4x</button>
+          <button type="button" class="btn btn-secondary" id="btn-add-more">+ Tambah</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-queue">Bersihkan</button>
+        </div>
+        <span class="panel-meta" id="process-status-text">Siap diproses</span>
+      </div>
+
+      <div class="progress-wrap" id="upscale-progress-wrap" hidden>
+        <div class="progress-meta">
+          <span id="upscale-status-label">Memproses SPAN 4x...</span>
+          <span id="upscale-progress-pct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="upscale-progress-fill"></div></div>
+      </div>
+
+      <div class="notice-box is-danger" id="error-box" hidden role="alert">
+        <p class="notice-title" id="error-title">Terjadi Kesalahan Pemrosesan</p>
+        <p class="notice-text" id="error-text"></p>
+      </div>
+    </section>
+
+    <!-- 2. Pengaturan AI SPAN 4x, 6 Preset Filter GPU, Urutan Proses & Normalisasi 9:16 -->
+    <section class="panel" aria-labelledby="config-heading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="config-heading">Pengaturan AI SPAN 4x &amp; GPU Shader</h2>
+        <span class="panel-meta" id="target-dim-badge">SPAN 4x (tile 128px)</span>
+      </div>
+
+      <div class="control-stack">
+        <!-- Info Engine AI Upscaler -->
+        <div class="notice-box is-warn" id="span-info-box">
+          <p class="notice-title" id="span-info-title">Mesin AI Super-Resolution SPAN 4x (GPU WebGL)</p>
+          <p class="notice-text" id="span-info-text">Inferensi dijalankan di Web Worker memakai model <strong>span4x_128</strong> (4x pembesaran, tile 128px) dan disimpan otomatis ke cache IndexedDB browser. Kecepatan bergantung pada GPU perangkat.</p>
+        </div>
+
+        <!-- 0. Pilihan Model AI -->
+        <div class="control-block">
+          <div class="sub-head">
+            <h3 class="sub-title">Model AI Super-Resolution (4x)</h3>
+            <span class="panel-meta" id="ai-model-active-label">Cepat - SPAN 4x (tile 128px)</span>
+          </div>
+
+          <div class="seg-grid" id="ai-model-group" role="group" aria-label="Pilih model AI super-resolution">
+            <button type="button" class="seg-btn" id="btn-model-span4x" data-ai-model="span4x" aria-pressed="true">
+              <span class="seg-title">Cepat - SPAN 4x (Default)</span>
+              <span class="seg-sub">Model span4x_128 (tile 128px). Cepat, ringan, dan otomatis dipakai untuk semua Video.</span>
+            </button>
+            <button type="button" class="seg-btn" id="btn-model-esrgan" data-ai-model="esrgan_medium_4x" aria-pressed="false">
+              <span class="seg-title">Detail Tinggi - ESRGAN Medium 4x (Khusus Foto)</span>
+              <span class="seg-sub">Model esrgan_medium_4x (tile 64px aman memori WebGL). Nonaktif otomatis untuk Video.</span>
+            </button>
+          </div>
+          <p class="codec-note" id="ai-model-note">Mode aktif: Cepat - SPAN 4x (tile 128px). Mendukung foto maupun video.</p>
+        </div>
+
+        <div class="control-divider" aria-hidden="true"></div>
+
+        <!-- 1. 6 Preset Filter GPU -->
+        <div class="control-block">
+          <div class="sub-head">
+            <h3 class="sub-title">1. Preset Filter GPU Shader (6 Gaya)</h3>
+            <span class="panel-meta" id="preset-active-label">Cartoonist</span>
+          </div>
+
+          <div class="preset-grid" id="preset-grid" role="group" aria-label="Pilih preset filter WebGL2 GPU">
+            <button type="button" class="preset-card" data-preset="cartoonist" aria-pressed="true">
+              <div class="preset-top">
+                <span class="preset-name">Cartoonist</span>
+                <span class="preset-tag">Garis Tegas</span>
+              </div>
+              <p class="preset-desc">Haluskan tekstur permukaan, pertegas garis tepi dengan unsharp mask, dan jaga saturasi cerah.</p>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="cartoonist2" aria-pressed="false">
+              <div class="preset-top">
+                <span class="preset-name">Cartoonist 2</span>
+                <span class="preset-tag">Kontras Tinggi</span>
+              </div>
+              <p class="preset-desc">Unsharp radius lebih lebar, penajaman tepi kuat, angkat shadow, dan warna lebih hidup.</p>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="humanDetail" aria-pressed="false">
+              <div class="preset-top">
+                <span class="preset-name">Human Detail</span>
+                <span class="preset-tag">Mikro-Detail</span>
+              </div>
+              <p class="preset-desc">Pertajam mikro-detail wajah, mata, dan rambut dengan denoise ringan agar tetap bersih.</p>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="smoothFace" aria-pressed="false">
+              <div class="preset-top">
+                <span class="preset-name">Smooth Face</span>
+                <span class="preset-tag">Kulit Natural</span>
+              </div>
+              <p class="preset-desc">Penajaman lembut dengan radius halus agar tekstur kulit terlihat natural dan bersih.</p>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="idgaf" aria-pressed="false">
+              <div class="preset-top">
+                <span class="preset-name">IDGAF</span>
+                <span class="preset-tag">Agresif</span>
+              </div>
+              <p class="preset-desc">Ketajaman Laplacian maksimal 100 tanpa denoise untuk gaya edit super tajam.</p>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="none" aria-pressed="false">
+              <div class="preset-top">
+                <span class="preset-name">No Filter</span>
+                <span class="preset-tag">Murni SPAN 4x</span>
+              </div>
+              <p class="preset-desc">Murni AI Super-Resolution SPAN 4x tanpa tambahan shader filter warna maupun penajaman.</p>
+            </button>
+          </div>
+
+          <div class="shader-params" id="shader-params" aria-label="Parameter shader WebGL2 aktif"></div>
+        </div>
+
+        <div class="control-divider" aria-hidden="true"></div>
+
+        <!-- 2. Urutan Proses & Normalisasi 9:16 -->
+        <div class="control-block">
+          <div class="sub-head">
+            <h3 class="sub-title">2. Urutan Proses &amp; Kanvas</h3>
+            <span class="panel-meta" id="order-active-label">Filter &gt; Upscale</span>
+          </div>
+
+          <div class="seg-grid" id="order-group" role="group" aria-label="Pilih urutan proses GPU">
+            <button type="button" class="seg-btn" data-order="filter-first" aria-pressed="true">
+              <span class="seg-title">Filter &gt; Upscale</span>
+              <span class="seg-sub">Terapkan GPU Shader dulu, lalu AI SPAN 4x</span>
+            </button>
+            <button type="button" class="seg-btn" data-order="upscale-first" aria-pressed="false">
+              <span class="seg-title">Upscale &gt; Filter</span>
+              <span class="seg-sub">AI SPAN 4x dulu, lalu terapkan GPU Shader</span>
+            </button>
+          </div>
+
+          <label class="switch-row" for="toggle-normalize-916">
+            <span class="switch-copy">
+              <span class="switch-title">Normalisasi 9:16 (1080x1920)</span>
+              <span class="switch-desc">Crop proporsional 9:16 dan sesuaikan hasil akhir ke resolusi vertikal 1080x1920.</span>
+            </span>
+            <span class="m3-switch">
+              <input type="checkbox" role="switch" id="toggle-normalize-916">
+              <span class="m3-switch-track"><span class="m3-switch-thumb"></span></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="control-divider" aria-hidden="true"></div>
+
+        <!-- 3. Format Output Dinamis (Foto: PNG/JPG/WebP vs Video: MP4/WebM) -->
+        <div class="control-block" id="output-format-block">
+          <div class="sub-head">
+            <h3 class="sub-title" id="output-format-title">3. Format Unduhan Foto</h3>
+            <span class="panel-meta" id="video-format-active-label">PNG</span>
+          </div>
+
+          <div id="photo-format-panel" class="control-block">
+            <div class="seg-grid seg-grid--3" id="photo-format-group" role="group" aria-label="Pilih format unduhan foto">
+              <button type="button" class="seg-btn" data-photo-format="png" aria-pressed="true">
+                <span class="seg-title">PNG</span>
+                <span class="seg-sub">Tanpa kompresi lossy, hasil paling tajam</span>
+              </button>
+              <button type="button" class="seg-btn" data-photo-format="jpg" aria-pressed="false">
+                <span class="seg-title">JPG</span>
+                <span class="seg-sub">Ukuran ringan, cocok untuk berbagi cepat</span>
+              </button>
+              <button type="button" class="seg-btn" data-photo-format="webp" aria-pressed="false">
+                <span class="seg-title">WebP</span>
+                <span class="seg-sub">Format modern ringan dengan kualitas tinggi</span>
+              </button>
+            </div>
+            <p class="codec-note" id="photo-format-note">Berlaku untuk ekspor foto. Pilih PNG untuk kualitas maksimal, JPG untuk kompatibilitas, atau WebP untuk ukuran hemat.</p>
+          </div>
+
+          <div id="video-format-panel" class="control-block" hidden>
+            <div class="seg-grid seg-grid--3" id="video-format-group" role="group" aria-label="Pilih format dan codec ekspor video">
+              <button type="button" class="seg-btn" data-export-format="mp4-h264" aria-pressed="true">
+                <span class="seg-title">MP4 (H.264)</span>
+                <span class="seg-sub">Paling kompatibel untuk semua perangkat</span>
+              </button>
+              <button type="button" class="seg-btn" data-export-format="mp4-h265" aria-pressed="false">
+                <span class="seg-title">MP4 (H.265 / HEVC)</span>
+                <span class="seg-sub">Lebih hemat ukuran, fallback otomatis ke H.264</span>
+              </button>
+              <button type="button" class="seg-btn" data-export-format="webm-vp9" aria-pressed="false">
+                <span class="seg-title">WebM (VP9)</span>
+                <span class="seg-sub">Format web modern ringan dan tajam</span>
+              </button>
+            </div>
+            <p class="codec-note" id="codec-note">Berlaku saat mengekspor berkas video. Default MP4 (H.264) untuk kompatibilitas maksimal.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Area Perbandingan Asli vs Enhanced -->
+    <section class="panel" id="result-panel" hidden aria-labelledby="compare-heading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="compare-heading">Perbandingan Asli vs Enhanced</h2>
+        <span class="panel-meta" id="compare-dim-meta">-</span>
+      </div>
+
+      <div class="stage-toolbar">
+        <span class="panel-meta">Geser pembatas tengah. Gunakan tombol + / - untuk Zoom (1x-5x).</span>
+        <div class="zoom-controls" aria-label="Kontrol zoom manual">
+          <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Perkecil zoom" disabled>-</button>
+          <span class="zoom-readout" id="zoom-readout">1.0x</span>
+          <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Perbesar zoom">+</button>
+          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-zoom-reset" disabled>Reset</button>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="compare-stage" aria-label="Area perbandingan gambar asli dan hasil upscale">
+        <span class="compare-badge compare-badge--left">Asli</span>
+        <span class="compare-badge compare-badge--right" id="enhanced-badge">Enhanced</span>
+
+        <div class="compare-clip-orig" id="orig-clip">
+          <div class="compare-layer" id="layer-orig">
+            <img id="orig-img" alt="Pratinjau asli" hidden>
+            <video id="orig-video" muted loop playsinline hidden></video>
+            <canvas id="orig-compare-canvas" hidden></canvas>
+          </div>
+        </div>
+
+        <div class="compare-clip-enhanced" id="enhanced-clip">
+          <div class="compare-layer" id="layer-enhanced">
+            <img id="enhanced-img" alt="Pratinjau hasil enhanced" hidden>
+            <video id="enhanced-video" muted loop playsinline hidden></video>
+          </div>
+        </div>
+
+        <div class="compare-divider" id="compare-divider" role="slider" aria-label="Pembatas perbandingan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+          <span class="compare-handle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>
+          </span>
+        </div>
+
+        <div class="compare-empty-overlay" id="unprocessed-overlay">
+          <strong>Belum diproses</strong>
+          <span>Tekan "Preview (1 Frame)" untuk cek cepat AI SPAN 4x atau "Mulai Upscale 4x" untuk ekspor penuh.</span>
+        </div>
+      </div>
+
+      <div class="compare-range-row">
+        <label class="compare-range-label">
+          <span>Pembatas</span>
+          <input id="compare-range" class="slider-range" type="range" min="0" max="100" value="50">
+        </label>
+        <button type="button" class="btn btn-secondary" id="btn-fullscreen-preview" disabled>Layar Penuh</button>
+      </div>
+
+      <div class="stats-grid" id="stats-grid" hidden>
+        <div class="stat-card">
+          <span class="stat-label">Resolusi Asli</span>
+          <span class="stat-val" id="stat-orig-res">-</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Resolusi Output</span>
+          <span class="stat-val" id="stat-out-res">-</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Ukuran &amp; Waktu</span>
+          <span class="stat-val" id="stat-out-size">-</span>
+        </div>
+      </div>
+
+      <div class="action-bar" id="result-actions" hidden>
+        <div class="action-group">
+          <button type="button" class="btn" id="btn-download-result" disabled>Unduh Hasil</button>
+          <button type="button" class="btn btn-secondary" id="btn-download-all" hidden>Unduh Semua Hasil</button>
+        </div>
+        <span class="panel-meta" id="result-file-label"></span>
+      </div>
+    </section>
+
+    <!-- 4. Logs Pemrosesan -->
+    <section class="panel" aria-labelledby="logs-heading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="logs-heading">Logs Pemrosesan</h2>
+        <button type="button" class="btn btn-secondary btn-compact" id="btn-clear-logs">Bersihkan Log</button>
+      </div>
+      <pre class="log-box" id="log-output" aria-live="polite"></pre>
+    </section>
+  </main>
+
+  <!-- Modal Preview Layar Penuh -->
+  <div class="preview-modal" id="preview-modal" hidden role="dialog" aria-modal="true" aria-label="Preview layar penuh hasil upscale">
+    <div class="preview-modal-head">
+      <strong id="modal-title">Preview Hasil Enhanced</strong>
+      <button type="button" class="btn btn-secondary" id="btn-close-modal">Tutup</button>
+    </div>
+    <div class="preview-modal-body">
+      <img id="modal-img" alt="Preview hasil upscale layar penuh" hidden>
+      <video id="modal-video" controls playsinline hidden></video>
+    </div>
+  </div>
+
+  <script src="../scripts/media-tools-core.js"></script>
+  <script src="../scripts/video-export-core.js"></script>
+  <script src="../assets/vendor/upscale/upscale-gpu-enhancer.js"></script>
+  <script src="../scripts/tools-i18n.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* === Sinkronisasi Tema & Palet dengan AWAN Hub === */
+      function applyThemeState(state) {
+        var html = document.documentElement;
+        if (!state || typeof state !== "object") return;
+        if (state.scheme) html.setAttribute("data-scheme", state.scheme);
+        if (state.theme) html.setAttribute("data-theme", state.theme);
+        if (state.palette) html.setAttribute("data-palette", state.palette);
+      }
+
+      function syncThemeFromStorage() {
+        var scheme = "dark";
+        var theme = "material";
+        var palette = "pink";
+        try {
+          scheme = localStorage.getItem("awan-scheme") || scheme;
+          theme = localStorage.getItem("awan-theme") || theme;
+          palette = localStorage.getItem("awan-palette") || palette;
+        } catch (_) {}
+        applyThemeState({ scheme: scheme, theme: theme, palette: palette });
+      }
+      syncThemeFromStorage();
+      window.addEventListener("storage", syncThemeFromStorage);
+      window.addEventListener("message", function (ev) {
+        if (ev.data && ev.data.type === "awan-theme-sync") {
+          applyThemeState(ev.data);
+        }
+      });
+
+      /* === Hub Lock Guard: HANYA kunci jika dibuka di top window (bukan di dalam iframe AWAN Hub) === */
+      function checkHubLock() {
+        var appRoot = document.getElementById("app-root");
+        var lockScreen = document.getElementById("hub-lock-screen");
+        if (window.self !== window.top) {
+          lockScreen.hidden = true;
+          appRoot.hidden = false;
+          document.documentElement.style.overflow = "";
+          document.body.style.overflow = "";
+          return false;
+        }
+        var locked = false;
+        try {
+          var raw = localStorage.getItem("awan-folders-v4");
+          if (raw) {
+            var folders = JSON.parse(raw);
+            if (Array.isArray(folders)) {
+              for (var i = 0; i < folders.length; i++) {
+                var tools = folders[i] && folders[i].tools;
+                if (!Array.isArray(tools)) continue;
+                for (var j = 0; j < tools.length; j++) {
+                  if (tools[j] && (tools[j].id === "media-upscaler" || String(tools[j].url || "").indexOf("media-upscaler.html") !== -1)) {
+                    if (tools[j].allowNewTab === false) locked = true;
+                  }
+                }
+              }
+            }
+          }
+        } catch (_) {}
+
+        if (locked && window.self === window.top) {
+          appRoot.hidden = true;
+          lockScreen.hidden = false;
+          document.documentElement.style.overflow = "hidden";
+          document.body.style.overflow = "hidden";
+          return true;
+        }
+        lockScreen.hidden = true;
+        appRoot.hidden = false;
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+        return false;
+      }
+
+      if (checkHubLock()) {
+        return;
+      }
+
+      /* === DOM Refs === */
+      var engineBadge = document.getElementById("engine-badge");
+      var targetDimBadge = document.getElementById("target-dim-badge");
+      var spanInfoTitle = document.getElementById("span-info-title");
+      var spanInfoText = document.getElementById("span-info-text");
+      var aiModelGroup = document.getElementById("ai-model-group");
+      var aiModelActiveLabel = document.getElementById("ai-model-active-label");
+      var aiModelNote = document.getElementById("ai-model-note");
+      var btnModelSpan4x = document.getElementById("btn-model-span4x");
+      var btnModelEsrgan = document.getElementById("btn-model-esrgan");
+      var presetGrid = document.getElementById("preset-grid");
+      var presetActiveLabel = document.getElementById("preset-active-label");
+      var shaderParamsEl = document.getElementById("shader-params");
+      var orderGroup = document.getElementById("order-group");
+      var orderActiveLabel = document.getElementById("order-active-label");
+      var toggle916 = document.getElementById("toggle-normalize-916");
+      var outputFormatTitle = document.getElementById("output-format-title");
+      var photoFormatPanel = document.getElementById("photo-format-panel");
+      var photoFormatGroup = document.getElementById("photo-format-group");
+      var videoFormatPanel = document.getElementById("video-format-panel");
+      var videoFormatGroup = document.getElementById("video-format-group");
+      var videoFormatActiveLabel = document.getElementById("video-format-active-label");
+      var codecNote = document.getElementById("codec-note");
+
+      var mediaDropzone = document.getElementById("media-dropzone");
+      var mediaInput = document.getElementById("media-input");
+      var dropzoneStatus = document.getElementById("dropzone-status");
+      var queueCount = document.getElementById("queue-count");
+      var queueList = document.getElementById("queue-list");
+      var processBar = document.getElementById("process-bar");
+      var btnPreviewFrame = document.getElementById("btn-preview-frame");
+      var btnStartUpscale = document.getElementById("btn-start-upscale");
+      var btnAddMore = document.getElementById("btn-add-more");
+      var btnClearQueue = document.getElementById("btn-clear-queue");
+      var processStatusText = document.getElementById("process-status-text");
+      var upscaleProgressWrap = document.getElementById("upscale-progress-wrap");
+      var upscaleStatusLabel = document.getElementById("upscale-status-label");
+      var upscaleProgressPct = document.getElementById("upscale-progress-pct");
+      var upscaleProgressFill = document.getElementById("upscale-progress-fill");
+      var errorBox = document.getElementById("error-box");
+      var errorTitle = document.getElementById("error-title");
+      var errorText = document.getElementById("error-text");
+
+      var resultPanel = document.getElementById("result-panel");
+      var compareDimMeta = document.getElementById("compare-dim-meta");
+      var compareStage = document.getElementById("compare-stage");
+      var origClip = document.getElementById("orig-clip");
+      var enhancedClip = document.getElementById("enhanced-clip");
+      var layerOrig = document.getElementById("layer-orig");
+      var layerEnhanced = document.getElementById("layer-enhanced");
+      var origImg = document.getElementById("orig-img");
+      var origVideo = document.getElementById("orig-video");
+      var origCompareCanvas = document.getElementById("orig-compare-canvas");
+      var enhancedImg = document.getElementById("enhanced-img");
+      var enhancedVideo = document.getElementById("enhanced-video");
+      var enhancedBadge = document.getElementById("enhanced-badge");
+      var compareDivider = document.getElementById("compare-divider");
+      var compareRange = document.getElementById("compare-range");
+      var unprocessedOverlay = document.getElementById("unprocessed-overlay");
+      var btnZoomOut = document.getElementById("btn-zoom-out");
+      var btnZoomIn = document.getElementById("btn-zoom-in");
+      var btnZoomReset = document.getElementById("btn-zoom-reset");
+      var zoomReadout = document.getElementById("zoom-readout");
+      var btnFullscreenPreview = document.getElementById("btn-fullscreen-preview");
+
+      var statsGrid = document.getElementById("stats-grid");
+      var statOrigRes = document.getElementById("stat-orig-res");
+      var statOutRes = document.getElementById("stat-out-res");
+      var statOutSize = document.getElementById("stat-out-size");
+      var resultActions = document.getElementById("result-actions");
+      var btnDownloadResult = document.getElementById("btn-download-result");
+      var btnDownloadAll = document.getElementById("btn-download-all");
+      var resultFileLabel = document.getElementById("result-file-label");
+
+      var logOutput = document.getElementById("log-output");
+      var btnClearLogs = document.getElementById("btn-clear-logs");
+
+      var previewModal = document.getElementById("preview-modal");
+      var modalTitle = document.getElementById("modal-title");
+      var modalImg = document.getElementById("modal-img");
+      var modalVideo = document.getElementById("modal-video");
+      var btnCloseModal = document.getElementById("btn-close-modal");
+
+      /* === Logging & Detailed Error Reporting === */
+      var logs = [];
+      function appendLog(msg) {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, "0");
+        var mm = String(now.getMinutes()).padStart(2, "0");
+        var ss = String(now.getSeconds()).padStart(2, "0");
+        logs.push("[" + hh + ":" + mm + ":" + ss + "] " + msg);
+        if (logs.length > 150) logs.shift();
+        logOutput.textContent = logs.join("\n");
+        logOutput.scrollTop = logOutput.scrollHeight;
+      }
+
+      function showError(errOrMsg, contextLabel) {
+        if (!errOrMsg) {
+          errorBox.hidden = true;
+          errorText.textContent = "";
+          return;
+        }
+        var rawMsg = "";
+        if (typeof errOrMsg === "string") {
+          rawMsg = errOrMsg;
+        } else if (errOrMsg && typeof errOrMsg.message === "string" && errOrMsg.message.trim()) {
+          rawMsg = errOrMsg.message.trim();
+        } else {
+          rawMsg = String(errOrMsg);
+        }
+        var prefix = contextLabel ? "[" + contextLabel + "] " : "";
+        errorTitle.textContent = contextLabel ? "Kesalahan: " + contextLabel : "Terjadi Kesalahan Pemrosesan";
+        errorText.textContent = rawMsg;
+        errorBox.hidden = false;
+        appendLog("ERROR " + prefix + rawMsg);
+      }
+
+      function setProgress(pct, label) {
+        var safePct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        upscaleProgressWrap.hidden = false;
+        upscaleProgressFill.style.width = safePct + "%";
+        upscaleProgressPct.textContent = safePct + "%";
+        if (label) upscaleStatusLabel.textContent = label;
+      }
+
+      function hideProgress() {
+        upscaleProgressWrap.hidden = true;
+      }
+
+      /* === Dependency & Engine Init === */
+      var Core = window.AwanMediaCore;
+      if (!Core || !Core.UPSCALER_FILTER_PRESETS || typeof Core.getUpscalerFilterPreset !== "function") {
+        engineBadge.textContent = "Core Tidak Ditemukan";
+        showError("Modul ../scripts/media-tools-core.js gagal dimuat. Muat ulang halaman ini.", "Inisialisasi Core");
+        return;
+      }
+      if (typeof window.UpscaleGpuEnhancer !== "function") {
+        engineBadge.textContent = "GPU Shader Tidak Ditemukan";
+        showError("Modul ../assets/vendor/upscale/upscale-gpu-enhancer.js gagal dimuat. Muat ulang halaman ini.", "Inisialisasi GPU Shader");
+        return;
+      }
+
+      var PRESETS = Core.UPSCALER_FILTER_PRESETS;
+      var UPSCALE_FACTOR = 4;
+      var gpuEnhancer = new window.UpscaleGpuEnhancer();
+      var gpuReady = false;
+      try {
+        gpuReady = Boolean(gpuEnhancer.init());
+      } catch (initErr) {
+        gpuReady = false;
+        appendLog("Info WebGL2 Shader: " + (initErr && initErr.message ? initErr.message : "Fallback ke Canvas 2D."));
+      }
+
+      var spanWorker = null;
+      var activeJob = null;
+
+      var VideoExport = window.AwanVideoExport;
+      var selectedAiModelId = "span4x";
+      var selectedPresetId = "cartoonist";
+      var selectedOrder = "filter-first";
+      var selectedPhotoFormat = "png";
+      var selectedVideoFormat = "mp4-h264";
+      var videoCodecSupport = { "mp4-h264": true, "mp4-h265": false, "webm-vp9": true };
+      var normalize916 = false;
+      var isProcessing = false;
+      var queue = [];
+      var selectedIdx = -1;
+      var sliderPct = 50;
+      var zoomLevel = 1;
+      var panX = 0;
+      var panY = 0;
+
+      function isActiveMediaVideo() {
+        var activeItem = selectedIdx >= 0 ? queue[selectedIdx] : null;
+        if (activeItem) return !activeItem.isImage;
+        if (queue.length > 0) {
+          return queue.some(function (q) { return !q.isImage; });
+        }
+        return false;
+      }
+
+      function getActiveAiModel(forIsVideo) {
+        if (typeof Core.resolveUpscalerAiModel === "function") {
+          return Core.resolveUpscalerAiModel(selectedAiModelId, Boolean(forIsVideo));
+        }
+        var useEsrgan = !forIsVideo && selectedAiModelId === "esrgan_medium_4x";
+        return useEsrgan
+          ? { id: "esrgan_medium_4x", shortLabel: "ESRGAN Medium 4x", workerModelType: "esrgan", workerModel: "esrgan_medium_4x", tileSize: 64, minLap: 8, factor: 4, supportsVideo: false, forcedForVideo: false }
+          : { id: "span4x", shortLabel: "SPAN 4x", workerModelType: "span", workerModel: "span4x_128", tileSize: 128, minLap: 8, factor: 4, supportsVideo: true, forcedForVideo: Boolean(forIsVideo && selectedAiModelId === "esrgan_medium_4x") };
+      }
+
+      function updateVideoCodecNote(extraNotice) {
+        if (!codecNote || !videoFormatActiveLabel) return;
+        var meta = VideoExport ? VideoExport.getFormatMeta(selectedVideoFormat) : { label: "MP4 (H.264)" };
+        if (isActiveMediaVideo()) {
+          videoFormatActiveLabel.textContent = meta.label;
+        }
+        if (extraNotice) {
+          codecNote.textContent = extraNotice;
+          return;
+        }
+        if (selectedVideoFormat === "mp4-h265") {
+          codecNote.textContent = videoCodecSupport["mp4-h265"]
+            ? "Berlaku untuk ekspor video: MP4 (H.265 / HEVC) didukung langsung oleh perangkat keras browser ini."
+            : "Perangkat/browser belum mendukung encoder H.265 secara langsung. Saat ekspor video akan otomatis dialihkan ke MP4 (H.264).";
+        } else if (selectedVideoFormat === "webm-vp9") {
+          codecNote.textContent = "Berlaku untuk ekspor video: menghasilkan berkas .webm dengan codec VP9 yang ringan untuk web.";
+        } else {
+          codecNote.textContent = "Berlaku saat mengekspor berkas video. Default MP4 (H.264) untuk kompatibilitas maksimal.";
+        }
+      }
+
+      if (VideoExport && typeof VideoExport.probeVideoExportSupport === "function") {
+        VideoExport.probeVideoExportSupport(1280, 720, 24).then(function (sup) {
+          if (sup) {
+            videoCodecSupport = sup;
+            updateVideoCodecNote();
+          }
+        }).catch(function () {});
+      }
+
+      function isMobileDevice() {
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || (window.innerWidth || 1024) <= 640;
+      }
+
+      engineBadge.textContent = gpuReady ? "SPAN 4x + WebGL2 Aktif" : "SPAN 4x + Canvas 2D";
+      appendLog("Engine siap: AI SPAN 4x Worker (span4x_128) + " + (gpuReady ? "UpscaleGpuEnhancer WebGL2." : "Canvas 2D Fallback."));
+
+      /* === AI SPAN 4x Web Worker (../assets/vendor/upscale/upscaleWorker.js) === */
+      function getSpanWorker() {
+        if (spanWorker) return spanWorker;
+        if (typeof Worker === "undefined") {
+          throw new Error("Browser tidak mendukung Web Worker untuk inferensi AI SPAN 4x.");
+        }
+        spanWorker = new Worker("../assets/vendor/upscale/upscaleWorker.js");
+        spanWorker.addEventListener("message", function (e) {
+          var d = e.data || {};
+          if (d.info) {
+            appendLog("[SPAN] " + d.info);
+          }
+          if (d.progress !== undefined && activeJob && activeJob.onProgress) {
+            activeJob.onProgress(d.progress);
+          }
+          if (d.alertmsg && activeJob) {
+            var rej = activeJob.reject;
+            activeJob = null;
+            rej(new Error(d.alertmsg));
+            return;
+          }
+          if (d.done && d.output && activeJob) {
+            var job = activeJob;
+            activeJob = null;
+            var outW = job.w * UPSCALE_FACTOR;
+            var outH = job.h * UPSCALE_FACTOR;
+            if (job.target.width !== outW) job.target.width = outW;
+            if (job.target.height !== outH) job.target.height = outH;
+            var ctx = job.target.getContext("2d");
+            var imgData = ctx.createImageData(outW, outH);
+            imgData.data.set(new Uint8ClampedArray(d.output));
+            ctx.putImageData(imgData, 0, 0);
+            job.resolve({ width: outW, height: outH });
+          }
+        });
+        spanWorker.addEventListener("error", function (err) {
+          var msg = (err && err.message) ? err.message : "SPAN 4x Worker error";
+          appendLog("[SPAN] Worker error: " + msg);
+          if (activeJob) {
+            var rej = activeJob.reject;
+            activeJob = null;
+            rej(new Error(msg));
+          }
+        });
+        return spanWorker;
+      }
+
+      function runSpanFrame(source, targetCanvas, onProgress, aiModelOpt) {
+        return new Promise(function (resolve, reject) {
+          var modelCfg = aiModelOpt || getActiveAiModel(false);
+          var wkr;
+          try {
+            wkr = getSpanWorker();
+          } catch (wErr) {
+            reject(wErr);
+            return;
+          }
+
+          var srcW = Math.floor(source.naturalWidth || source.videoWidth || source.width || 0);
+          var srcH = Math.floor(source.naturalHeight || source.videoHeight || source.height || 0);
+          if (srcW <= 0 || srcH <= 0) {
+            reject(new Error("Dimensi sumber media 0x0 saat menyiapkan frame " + modelCfg.shortLabel + "."));
+            return;
+          }
+
+          var maxDim = isMobileDevice() ? 800 : 1280;
+          var dims = Core.computeSpanInputDimensions(srcW, srcH, maxDim);
+          var procW = dims.procW;
+          var procH = dims.procH;
+
+          var off = document.createElement("canvas");
+          off.width = procW;
+          off.height = procH;
+          var ctx = off.getContext("2d", { willReadFrequently: true });
+          if (!ctx) {
+            reject(new Error("Gagal membuat Canvas 2D buffer untuk input " + modelCfg.shortLabel + "."));
+            return;
+          }
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(source, 0, 0, procW, procH);
+          var imgData = ctx.getImageData(0, 0, procW, procH);
+
+          activeJob = {
+            resolve: resolve,
+            reject: reject,
+            onProgress: onProgress,
+            target: targetCanvas,
+            w: procW,
+            h: procH
+          };
+
+          wkr.postMessage({
+            input: imgData.data.buffer,
+            width: procW,
+            height: procH,
+            factor: modelCfg.factor || 4,
+            tile_size: modelCfg.tileSize || 128,
+            min_lap: modelCfg.minLap || 8,
+            model_type: modelCfg.workerModelType || "span",
+            model: modelCfg.workerModel || "span4x_128",
+            backend: "webgl",
+            hasAlpha: false
+          }, [imgData.data.buffer]);
+        });
+      }
+
+      /* === GPU Shader Filter (window.UpscaleGpuEnhancer) === */
+      function applyShader(source, params, targetCanvas) {
+        var w = Math.floor(source.naturalWidth || source.videoWidth || source.width || 0);
+        var h = Math.floor(source.naturalHeight || source.videoHeight || source.height || 0);
+        if (w <= 0 || h <= 0) {
+          throw new Error("Dimensi sumber 0x0 saat menerapkan GPU Shader.");
+        }
+        if (targetCanvas.width !== w) targetCanvas.width = w;
+        if (targetCanvas.height !== h) targetCanvas.height = h;
+        if (gpuEnhancer && selectedPresetId !== "none") {
+          gpuEnhancer.process(source, params, targetCanvas);
+        } else {
+          var ctx = targetCanvas.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(source, 0, 0, w, h);
+        }
+        return targetCanvas;
+      }
+
+      /* === Normalisasi 9:16 (1080x1920) === */
+      function applyCropTo916(src) {
+        var w = Math.floor(src.naturalWidth || src.videoWidth || src.width || 0);
+        var h = Math.floor(src.naturalHeight || src.videoHeight || src.height || 0);
+        if (!w || !h) return null;
+        var targetAspect = 9 / 16;
+        var srcAspect = w / h;
+        if (Math.abs(srcAspect - targetAspect) < 0.001) return null;
+        var cropW = srcAspect > targetAspect ? Math.round(h * targetAspect) : w;
+        var cropH = srcAspect > targetAspect ? h : Math.round(w / targetAspect);
+        var cropX = Math.floor((w - cropW) / 2);
+        var cropY = Math.floor((h - cropH) / 2);
+        var out = document.createElement("canvas");
+        out.width = Math.max(1, cropW);
+        out.height = Math.max(1, cropH);
+        var ctx = out.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(src, cropX, cropY, cropW, cropH, 0, 0, out.width, out.height);
+        return out;
+      }
+
+      function resizeTo1080x1920(src) {
+        var out = document.createElement("canvas");
+        out.width = 1080;
+        out.height = 1920;
+        var ctx = out.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(src, 0, 0, 1080, 1920);
+        return out;
+      }
+
+      /* === Pipeline Gabungan: Filter > Upscale atau Upscale > Filter + 9:16 === */
+      async function runPipelineFrame(sourceEl, preset, onStepProgress, isVideoInput) {
+        var aiModel = getActiveAiModel(Boolean(isVideoInput));
+        var work = sourceEl;
+        if (normalize916) {
+          var cropped = applyCropTo916(work);
+          if (cropped) work = cropped;
+        }
+
+        var params = preset.params;
+        var outCanvas = document.createElement("canvas");
+        var spanUsed = true;
+        var spanFallbackReason = "";
+
+        if (selectedOrder === "filter-first") {
+          if (onStepProgress) onStepProgress(20, "Menerapkan GPU Shader (" + preset.name + ")...");
+          var filtered = document.createElement("canvas");
+          applyShader(work, params, filtered);
+
+          if (onStepProgress) onStepProgress(30, "Menjalankan AI " + aiModel.shortLabel + " (tile " + aiModel.tileSize + "px)...");
+          try {
+            await runSpanFrame(filtered, outCanvas, function (p) {
+              if (onStepProgress) {
+                onStepProgress(30 + Math.round((p / 100) * 62), "AI " + aiModel.shortLabel + " (" + Math.round(p) + "%)...");
+              }
+            }, aiModel);
+          } catch (aiErr) {
+            spanUsed = false;
+            spanFallbackReason = aiErr && aiErr.message ? aiErr.message : String(aiErr);
+            showError(aiModel.shortLabel + " Worker: " + spanFallbackReason, "AI " + aiModel.shortLabel);
+            outCanvas = filtered;
+          }
+        } else {
+          if (onStepProgress) onStepProgress(20, "Menjalankan AI " + aiModel.shortLabel + " (tile " + aiModel.tileSize + "px)...");
+          var upscaled = document.createElement("canvas");
+          try {
+            await runSpanFrame(work, upscaled, function (p) {
+              if (onStepProgress) {
+                onStepProgress(20 + Math.round((p / 100) * 65), "AI " + aiModel.shortLabel + " (" + Math.round(p) + "%)...");
+              }
+            }, aiModel);
+          } catch (aiErr) {
+            spanUsed = false;
+            spanFallbackReason = aiErr && aiErr.message ? aiErr.message : String(aiErr);
+            showError(aiModel.shortLabel + " Worker: " + spanFallbackReason, "AI " + aiModel.shortLabel);
+            upscaled = work;
+          }
+
+          if (onStepProgress) onStepProgress(88, "Menerapkan GPU Shader (" + preset.name + ")...");
+          applyShader(upscaled, params, outCanvas);
+        }
+
+        if (normalize916) {
+          if (onStepProgress) onStepProgress(95, "Normalisasi 9:16 (1080x1920)...");
+          outCanvas = resizeTo1080x1920(outCanvas);
+        }
+
+        return {
+          canvas: outCanvas,
+          alignedOrig: work,
+          width: outCanvas.width,
+          height: outCanvas.height,
+          aiModel: aiModel,
+          backend: spanUsed ? (aiModel.shortLabel + " + WebGL2") : "GPU Shader Fallback",
+          spanFallbackReason: spanFallbackReason
+        };
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function renderShaderParams() {
+        var preset = Core.getUpscalerFilterPreset(selectedPresetId);
+        var p = preset.params;
+        shaderParamsEl.innerHTML =
+          '<span class="shader-param-item"><span>sharpen</span><strong>' + p.sharpen + '</strong></span>' +
+          '<span class="shader-param-item"><span>unsharp</span><strong>' + p.unsharpAmount + '</strong></span>' +
+          '<span class="shader-param-item"><span>radius</span><strong>' + p.unsharpRadius + '</strong></span>' +
+          '<span class="shader-param-item"><span>denoise</span><strong>' + p.denoise + '</strong></span>' +
+          '<span class="shader-param-item"><span>shadows</span><strong>' + p.shadows + '</strong></span>' +
+          '<span class="shader-param-item"><span>sat</span><strong>' + p.saturation + '</strong></span>';
+      }
+
+      function updateControlsUI() {
+        var videoLocked = isActiveMediaVideo();
+        if (videoLocked && selectedAiModelId === "esrgan_medium_4x") {
+          selectedAiModelId = "span4x";
+          appendLog("Berkas video terdeteksi: Model AI otomatis dialihkan ke Cepat - SPAN 4x (tile 128px).");
+        }
+        var activeModel = getActiveAiModel(videoLocked);
+
+        if (btnModelSpan4x) {
+          btnModelSpan4x.setAttribute("aria-pressed", activeModel.id === "span4x" ? "true" : "false");
+        }
+        if (btnModelEsrgan) {
+          btnModelEsrgan.disabled = videoLocked;
+          btnModelEsrgan.setAttribute("aria-disabled", videoLocked ? "true" : "false");
+          btnModelEsrgan.setAttribute("aria-pressed", (!videoLocked && activeModel.id === "esrgan_medium_4x") ? "true" : "false");
+        }
+        if (aiModelActiveLabel) {
+          aiModelActiveLabel.textContent = activeModel.shortLabel + " (tile " + activeModel.tileSize + "px)";
+        }
+        if (aiModelNote) {
+          if (videoLocked) {
+            aiModelNote.textContent = "Berkas video terdeteksi: opsi ESRGAN Medium 4x dinonaktifkan dan sistem wajib memakai Cepat - SPAN 4x (tile 128px) agar pemrosesan tetap lancar.";
+          } else if (activeModel.id === "esrgan_medium_4x") {
+            aiModelNote.textContent = "Mode aktif: Detail Tinggi - ESRGAN Medium 4x (khusus foto). Ukuran tile otomatis disetel ke 64px agar memori WebGL browser tetap aman.";
+          } else {
+            aiModelNote.textContent = "Mode aktif: Cepat - SPAN 4x (tile 128px). Mendukung foto maupun video secara efisien.";
+          }
+        }
+        if (spanInfoTitle && spanInfoText) {
+          if (activeModel.id === "esrgan_medium_4x") {
+            spanInfoTitle.textContent = "Mesin AI Detail Tinggi ESRGAN Medium 4x (Khusus Foto)";
+            spanInfoText.innerHTML = "Inferensi dijalankan di Web Worker memakai model <strong>esrgan_medium_4x</strong> (4x pembesaran, tile otomatis 64px agar memori WebGL aman) dan disimpan ke cache IndexedDB browser.";
+          } else {
+            spanInfoTitle.textContent = "Mesin AI Super-Resolution SPAN 4x (GPU WebGL)";
+            spanInfoText.innerHTML = "Inferensi dijalankan di Web Worker memakai model <strong>span4x_128</strong> (4x pembesaran, tile 128px) dan disimpan otomatis ke cache IndexedDB browser. Kecepatan bergantung pada GPU perangkat.";
+          }
+        }
+        if (engineBadge) {
+          engineBadge.textContent = activeModel.shortLabel + (gpuReady ? " + WebGL2 Aktif" : " + Canvas 2D");
+        }
+
+        var presetBtns = presetGrid.querySelectorAll("[data-preset]");
+        for (var j = 0; j < presetBtns.length; j++) {
+          presetBtns[j].setAttribute("aria-pressed", presetBtns[j].getAttribute("data-preset") === selectedPresetId ? "true" : "false");
+        }
+        var preset = Core.getUpscalerFilterPreset(selectedPresetId);
+        presetActiveLabel.textContent = preset.name;
+        renderShaderParams();
+
+        var orderBtns = orderGroup.querySelectorAll("[data-order]");
+        for (var k = 0; k < orderBtns.length; k++) {
+          orderBtns[k].setAttribute("aria-pressed", orderBtns[k].getAttribute("data-order") === selectedOrder ? "true" : "false");
+        }
+        orderActiveLabel.textContent = selectedOrder === "filter-first" ? "Filter > Upscale" : "Upscale > Filter";
+
+        var activeItem = selectedIdx >= 0 ? queue[selectedIdx] : null;
+        if (normalize916) {
+          targetDimBadge.textContent = "Target: 1080x1920 (9:16)";
+        } else if (activeItem && activeItem.origW > 0 && activeItem.origH > 0) {
+          var dims = Core.computeSpanInputDimensions(activeItem.origW, activeItem.origH, isMobileDevice() ? 800 : 1280);
+          targetDimBadge.textContent = "Target " + activeModel.shortLabel + ": " + dims.outW + "x" + dims.outH;
+        } else {
+          targetDimBadge.textContent = activeModel.shortLabel + " (tile " + activeModel.tileSize + "px)";
+        }
+
+        if (photoFormatPanel) photoFormatPanel.hidden = videoLocked;
+        if (videoFormatPanel) videoFormatPanel.hidden = !videoLocked;
+        if (outputFormatTitle) {
+          outputFormatTitle.textContent = videoLocked ? "3. Format & Codec Video" : "3. Format Unduhan Foto";
+        }
+        var photoBtns = photoFormatGroup ? photoFormatGroup.querySelectorAll("[data-photo-format]") : [];
+        for (var pf = 0; pf < photoBtns.length; pf++) {
+          photoBtns[pf].setAttribute("aria-pressed", photoBtns[pf].getAttribute("data-photo-format") === selectedPhotoFormat ? "true" : "false");
+        }
+        var fmtBtns = videoFormatGroup ? videoFormatGroup.querySelectorAll("[data-export-format]") : [];
+        for (var f = 0; f < fmtBtns.length; f++) {
+          fmtBtns[f].setAttribute("aria-pressed", fmtBtns[f].getAttribute("data-export-format") === selectedVideoFormat ? "true" : "false");
+        }
+        if (videoLocked) {
+          updateVideoCodecNote();
+        } else if (videoFormatActiveLabel) {
+          var pMeta = typeof Core.resolveUpscalerPhotoFormat === "function"
+            ? Core.resolveUpscalerPhotoFormat(selectedPhotoFormat)
+            : { label: selectedPhotoFormat.toUpperCase() };
+          videoFormatActiveLabel.textContent = pMeta.label;
+        }
+
+        updateProcessButtons();
+      }
+
+      if (aiModelGroup) {
+        aiModelGroup.addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-ai-model]");
+          if (!btn || btn.disabled || isProcessing) return;
+          var mid = btn.getAttribute("data-ai-model");
+          if (mid === "esrgan_medium_4x" && isActiveMediaVideo()) {
+            return;
+          }
+          selectedAiModelId = mid === "esrgan_medium_4x" ? "esrgan_medium_4x" : "span4x";
+          var resolved = getActiveAiModel(isActiveMediaVideo());
+          appendLog("Model AI dipilih: " + resolved.shortLabel + " (tile " + resolved.tileSize + "px).");
+          updateControlsUI();
+        });
+      }
+
+      presetGrid.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-preset]");
+        if (!btn || isProcessing) return;
+        var pid = btn.getAttribute("data-preset");
+        if (!PRESETS[pid]) return;
+        selectedPresetId = pid;
+        appendLog("Preset GPU Shader dipilih: " + PRESETS[pid].name + ".");
+        updateControlsUI();
+      });
+
+      orderGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-order]");
+        if (!btn || isProcessing) return;
+        selectedOrder = btn.getAttribute("data-order") === "upscale-first" ? "upscale-first" : "filter-first";
+        appendLog("Urutan proses diubah ke " + (selectedOrder === "filter-first" ? "Filter > Upscale" : "Upscale > Filter") + ".");
+        updateControlsUI();
+      });
+
+      if (photoFormatGroup) {
+        photoFormatGroup.addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-photo-format]");
+          if (!btn || isProcessing) return;
+          var fmtId = btn.getAttribute("data-photo-format") || "png";
+          selectedPhotoFormat = fmtId;
+          var pMeta = typeof Core.resolveUpscalerPhotoFormat === "function"
+            ? Core.resolveUpscalerPhotoFormat(fmtId)
+            : { label: fmtId.toUpperCase() };
+          appendLog("Format unduhan foto diubah ke " + pMeta.label + ".");
+          updateControlsUI();
+        });
+      }
+
+      if (videoFormatGroup) {
+        videoFormatGroup.addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-export-format]");
+          if (!btn || isProcessing) return;
+          var fmtId = btn.getAttribute("data-export-format") || "mp4-h264";
+          selectedVideoFormat = fmtId;
+          var meta = VideoExport ? VideoExport.getFormatMeta(fmtId) : { label: fmtId };
+          appendLog("Format ekspor video diubah ke " + meta.label + ".");
+          updateControlsUI();
+        });
+      }
+
+      toggle916.addEventListener("change", function () {
+        normalize916 = Boolean(toggle916.checked);
+        appendLog("Normalisasi 9:16 (1080x1920): " + (normalize916 ? "AKTIF" : "NONAKTIF") + ".");
+        updateControlsUI();
+      });
+
+      btnClearLogs.addEventListener("click", function () {
+        logs = [];
+        logOutput.textContent = "";
+      });
+
+      /* === Zoom & Pan Manual (Hanya Saat Tombol Zoom Ditekan, 1x-5x) === */
+      function applyZoomTransform() {
+        var stageW = compareStage.clientWidth || 400;
+        var stageH = compareStage.clientHeight || 300;
+        var clamped = Core.clampZoomPan(zoomLevel, panX, panY, stageW, stageH, 1, 5);
+        zoomLevel = clamped.zoom;
+        panX = clamped.panX;
+        panY = clamped.panY;
+
+        var tf = zoomLevel > 1.001
+          ? "translate(" + panX.toFixed(1) + "px, " + panY.toFixed(1) + "px) scale(" + zoomLevel.toFixed(2) + ")"
+          : "none";
+        layerOrig.style.transform = tf;
+        layerEnhanced.style.transform = tf;
+        zoomReadout.textContent = zoomLevel.toFixed(1) + "x";
+        btnZoomOut.disabled = zoomLevel <= 1.01;
+        btnZoomIn.disabled = zoomLevel >= 4.99;
+        btnZoomReset.disabled = zoomLevel <= 1.01 && Math.abs(panX) < 0.5 && Math.abs(panY) < 0.5;
+        compareStage.style.cursor = zoomLevel > 1.01 ? "grab" : "default";
+      }
+
+      function resetZoom() {
+        zoomLevel = 1;
+        panX = 0;
+        panY = 0;
+        applyZoomTransform();
+      }
+
+      btnZoomIn.addEventListener("click", function () {
+        zoomLevel = Math.min(5, Math.round((zoomLevel + 0.5) * 10) / 10);
+        applyZoomTransform();
+      });
+      btnZoomOut.addEventListener("click", function () {
+        zoomLevel = Math.max(1, Math.round((zoomLevel - 0.5) * 10) / 10);
+        if (zoomLevel <= 1) { panX = 0; panY = 0; }
+        applyZoomTransform();
+      });
+      btnZoomReset.addEventListener("click", resetZoom);
+
+      /* === Before/After Divider & Pan Terpisah === */
+      function setSlider(pct) {
+        sliderPct = Math.max(0, Math.min(100, pct));
+        var activeItem = selectedIdx >= 0 ? queue[selectedIdx] : null;
+        var hasResult = Boolean(activeItem && (activeItem.previewUrl || activeItem.outUrl));
+        if (hasResult) {
+          origClip.style.clipPath = "inset(0 " + (100 - sliderPct) + "% 0 0)";
+          enhancedClip.style.clipPath = "inset(0 0 0 " + sliderPct + "%)";
+        } else {
+          origClip.style.clipPath = "none";
+          enhancedClip.style.clipPath = "inset(0 0 0 100%)";
+        }
+        compareDivider.style.left = sliderPct + "%";
+        compareDivider.setAttribute("aria-valuenow", String(Math.round(sliderPct)));
+        compareRange.value = String(Math.round(sliderPct));
+      }
+
+      var draggingDivider = false;
+      var draggingPan = false;
+      var panStartX = 0;
+      var panStartY = 0;
+      var panOrigX = 0;
+      var panOrigY = 0;
+
+      compareDivider.addEventListener("pointerdown", function (e) {
+        e.stopPropagation();
+        draggingDivider = true;
+        try { compareDivider.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      compareDivider.addEventListener("pointermove", function (e) {
+        if (!draggingDivider) return;
+        var rect = compareStage.getBoundingClientRect();
+        if (rect.width > 0) setSlider(((e.clientX - rect.left) / rect.width) * 100);
+      });
+      compareDivider.addEventListener("pointerup", function () { draggingDivider = false; });
+      compareDivider.addEventListener("pointercancel", function () { draggingDivider = false; });
+
+      compareStage.addEventListener("pointerdown", function (e) {
+        if (e.target === compareDivider || compareDivider.contains(e.target)) return;
+        if (zoomLevel > 1.01) {
+          draggingPan = true;
+          panStartX = e.clientX;
+          panStartY = e.clientY;
+          panOrigX = panX;
+          panOrigY = panY;
+          compareStage.style.cursor = "grabbing";
+          try { compareStage.setPointerCapture(e.pointerId); } catch (_) {}
+        } else {
+          draggingDivider = true;
+          try { compareStage.setPointerCapture(e.pointerId); } catch (_) {}
+          var rect = compareStage.getBoundingClientRect();
+          if (rect.width > 0) setSlider(((e.clientX - rect.left) / rect.width) * 100);
+        }
+      });
+      compareStage.addEventListener("pointermove", function (e) {
+        if (draggingPan) {
+          panX = panOrigX + (e.clientX - panStartX);
+          panY = panOrigY + (e.clientY - panStartY);
+          applyZoomTransform();
+          return;
+        }
+        if (draggingDivider) {
+          var rect = compareStage.getBoundingClientRect();
+          if (rect.width > 0) setSlider(((e.clientX - rect.left) / rect.width) * 100);
+        }
+      });
+      compareStage.addEventListener("pointerup", function () {
+        draggingDivider = false;
+        draggingPan = false;
+        if (zoomLevel > 1.01) compareStage.style.cursor = "grab";
+      });
+      compareStage.addEventListener("pointercancel", function () {
+        draggingDivider = false;
+        draggingPan = false;
+      });
+      compareRange.addEventListener("input", function () { setSlider(Number(compareRange.value)); });
+
+      /* === Antrian Media === */
+      function isImageFile(file) {
+        if (file.type && file.type.indexOf("image/") === 0) return true;
+        return /\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(file.name || "");
+      }
+      function isVideoFile(file) {
+        if (file.type && file.type.indexOf("video/") === 0) return true;
+        return /\.(mp4|mov|webm|mkv|avi|m4v)$/i.test(file.name || "");
+      }
+
+      function addFiles(fileList) {
+        showError("");
+        var added = 0;
+        for (var i = 0; i < fileList.length; i++) {
+          var f = fileList[i];
+          if (!isImageFile(f) && !isVideoFile(f)) continue;
+          queue.push({
+            id: "q-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+            file: f,
+            isImage: isImageFile(f),
+            origUrl: URL.createObjectURL(f),
+            previewUrl: null,
+            activePreviewKind: "",
+            outBlob: null,
+            outUrl: null,
+            outName: "",
+            origW: 0,
+            origH: 0,
+            outW: 0,
+            outH: 0,
+            elapsedSec: 0,
+            lastModeLabel: "",
+            lastNormalized: false,
+            status: "Menunggu"
+          });
+          added++;
+        }
+        if (added === 0) {
+          showError("Format berkas tidak didukung. Pilih gambar (PNG, JPG, WebP) atau video (MP4, MOV, WebM).", "Unggah Berkas");
+          return;
+        }
+        appendLog("Ditambahkan " + added + " berkas ke antrian batch.");
+        if (selectedIdx < 0) selectedIdx = 0;
+        renderQueue();
+        selectQueueItem(selectedIdx);
+      }
+
+      function renderQueue() {
+        queueCount.textContent = queue.length + " berkas";
+        dropzoneStatus.textContent = queue.length > 0
+          ? queue.length + " berkas siap (" + queue[0].file.name + (queue.length > 1 ? ", +" + (queue.length - 1) + " lainnya" : "") + ")"
+          : "Belum ada berkas dipilih";
+        queueList.hidden = queue.length === 0;
+        processBar.hidden = queue.length === 0;
+        resultPanel.hidden = queue.length === 0;
+
+        queueList.innerHTML = "";
+        for (var i = 0; i < queue.length; i++) {
+          (function (idx) {
+            var item = queue[idx];
+            var row = document.createElement("div");
+            row.className = "queue-item" + (idx === selectedIdx ? " is-selected" : "");
+            row.innerHTML =
+              '<div class="queue-info">' +
+                '<div class="queue-name">' + escapeHtml(item.file.name) + '</div>' +
+                '<div class="queue-sub">' + (item.isImage ? "Gambar" : "Video") + " - " + Core.formatBytes(item.file.size) + " - " + escapeHtml(item.status) + '</div>' +
+              '</div>';
+            var actions = document.createElement("div");
+            actions.className = "queue-actions";
+            if (item.outBlob) {
+              var dlBtn = document.createElement("button");
+              dlBtn.type = "button";
+              dlBtn.className = "btn btn-compact";
+              dlBtn.textContent = "Unduh";
+              dlBtn.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                triggerDownload(item.outBlob, item.outName);
+              });
+              actions.appendChild(dlBtn);
+            }
+            var rmBtn = document.createElement("button");
+            rmBtn.type = "button";
+            rmBtn.className = "btn btn-secondary btn-compact";
+            rmBtn.textContent = "Hapus";
+            rmBtn.disabled = isProcessing;
+            rmBtn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              removeQueueItem(idx);
+            });
+            actions.appendChild(rmBtn);
+            row.appendChild(actions);
+            row.addEventListener("click", function () { selectQueueItem(idx); });
+            queueList.appendChild(row);
+          })(i);
+        }
+        updateProcessButtons();
+      }
+
+      function removeQueueItem(idx) {
+        var removed = queue.splice(idx, 1)[0];
+        if (removed) {
+          if (removed.origUrl) URL.revokeObjectURL(removed.origUrl);
+          if (removed.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+          if (removed.outUrl) URL.revokeObjectURL(removed.outUrl);
+        }
+        if (queue.length === 0) selectedIdx = -1;
+        else if (selectedIdx >= queue.length) selectedIdx = queue.length - 1;
+        renderQueue();
+        if (selectedIdx >= 0) selectQueueItem(selectedIdx);
+        else updateControlsUI();
+      }
+
+      function drawAlignedOriginalCanvas(sourceLike, outW, outH, is916) {
+        var src = sourceLike;
+        if (is916) {
+          var cropped = applyCropTo916(sourceLike);
+          if (cropped) src = cropped;
+        }
+        if (origCompareCanvas.width !== outW) origCompareCanvas.width = outW;
+        if (origCompareCanvas.height !== outH) origCompareCanvas.height = outH;
+        var ctx = origCompareCanvas.getContext("2d");
+        if (!ctx) return;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.clearRect(0, 0, outW, outH);
+        ctx.drawImage(src, 0, 0, outW, outH);
+      }
+
+      function selectQueueItem(idx) {
+        if (idx < 0 || idx >= queue.length) return;
+        selectedIdx = idx;
+        var item = queue[idx];
+        resetZoom();
+        renderQueue();
+
+        origImg.hidden = true;
+        origVideo.hidden = true;
+        origCompareCanvas.hidden = true;
+        enhancedImg.hidden = true;
+        enhancedVideo.hidden = true;
+
+        var hasOutput = Boolean(item.outUrl || item.previewUrl);
+        var preferPreview = item.activePreviewKind === "preview" && Boolean(item.previewUrl);
+        var showEnhancedVideo = Boolean(!preferPreview && item.outUrl && !item.isImage);
+
+        if (hasOutput && item.outW > 0 && item.outH > 0) {
+          if (showEnhancedVideo) {
+            origVideo.src = item.origUrl;
+            origVideo.hidden = false;
+            origVideo.play().catch(function () {});
+            enhancedVideo.src = item.outUrl;
+            enhancedVideo.hidden = false;
+            enhancedVideo.play().catch(function () {});
+          } else {
+            origCompareCanvas.hidden = false;
+            enhancedImg.src = preferPreview ? item.previewUrl : (item.outUrl || item.previewUrl);
+            enhancedImg.hidden = false;
+            if (item.isImage) {
+              loadImageElement(item.origUrl).then(function (imgEl) {
+                item.origW = imgEl.naturalWidth || imgEl.width;
+                item.origH = imgEl.naturalHeight || imgEl.height;
+                drawAlignedOriginalCanvas(imgEl, item.outW, item.outH, item.lastNormalized);
+              }).catch(function () {});
+            }
+          }
+          unprocessedOverlay.hidden = true;
+          statsGrid.hidden = false;
+          statOrigRes.textContent = item.origW + " x " + item.origH + " px";
+          statOutRes.textContent = item.outW + " x " + item.outH + " px";
+          statOutSize.textContent = (item.outBlob ? Core.formatBytes(item.outBlob.size) : "Preview 1 Frame") + " (" + item.elapsedSec.toFixed(2) + "d)";
+          compareDimMeta.textContent = item.origW + "x" + item.origH + " -> " + item.outW + "x" + item.outH;
+          enhancedBadge.textContent = item.lastModeLabel || "Enhanced SPAN 4x";
+          btnFullscreenPreview.disabled = false;
+          if (item.outBlob) {
+            resultActions.hidden = false;
+            btnDownloadResult.disabled = false;
+            resultFileLabel.textContent = item.outName;
+            var readyCount = queue.filter(function (q) { return Boolean(q.outBlob); }).length;
+            btnDownloadAll.hidden = readyCount < 2;
+          } else {
+            resultActions.hidden = true;
+            btnDownloadResult.disabled = true;
+          }
+        } else {
+          if (item.isImage) {
+            origImg.onload = function () {
+              item.origW = origImg.naturalWidth || origImg.width;
+              item.origH = origImg.naturalHeight || origImg.height;
+              compareDimMeta.textContent = item.file.name + " (" + item.origW + "x" + item.origH + ")";
+              updateControlsUI();
+            };
+            origImg.src = item.origUrl;
+            origImg.hidden = false;
+          } else {
+            origVideo.onloadedmetadata = function () {
+              item.origW = origVideo.videoWidth || 640;
+              item.origH = origVideo.videoHeight || 360;
+              compareDimMeta.textContent = item.file.name + " (" + item.origW + "x" + item.origH + ")";
+              updateControlsUI();
+            };
+            origVideo.src = item.origUrl;
+            origVideo.hidden = false;
+            origVideo.play().catch(function () {});
+          }
+          unprocessedOverlay.hidden = false;
+          statsGrid.hidden = true;
+          resultActions.hidden = true;
+          btnDownloadResult.disabled = true;
+          btnFullscreenPreview.disabled = true;
+          compareDimMeta.textContent = item.file.name;
+        }
+
+        updateControlsUI();
+        setSlider(sliderPct);
+      }
+
+      function updateProcessButtons() {
+        var preset = Core.getUpscalerFilterPreset(selectedPresetId);
+        var activeModel = getActiveAiModel(isActiveMediaVideo());
+        btnPreviewFrame.disabled = isProcessing || queue.length === 0;
+        btnStartUpscale.disabled = isProcessing || queue.length === 0;
+        btnStartUpscale.textContent = queue.length > 1 ? "Mulai Upscale Semua (" + queue.length + ")" : "Mulai Upscale 4x";
+        if (!isProcessing) {
+          processStatusText.textContent = preset.name + " | " + activeModel.shortLabel + (normalize916 ? " | 9:16" : "");
+        }
+      }
+
+      /* === Loader Media & Export Helpers === */
+      function loadImageElement(url) {
+        return new Promise(function (resolve, reject) {
+          var img = new Image();
+          img.onload = function () {
+            if (!img.naturalWidth || !img.naturalHeight) {
+              reject(new Error("Gambar berhasil dimuat tetapi resolusinya 0x0 piksel."));
+              return;
+            }
+            resolve(img);
+          };
+          img.onerror = function () {
+            reject(new Error("Gagal mendekode berkas gambar. Pastikan format PNG/JPG/WebP valid."));
+          };
+          img.src = url;
+        });
+      }
+
+      function loadVideoFrame(url) {
+        return new Promise(function (resolve, reject) {
+          var v = document.createElement("video");
+          var settled = false;
+          var timer = setTimeout(function () {
+            if (!settled) {
+              settled = true;
+              reject(new Error("Timeout saat memuat frame pertama video. Coba format MP4 H.264 atau WebM."));
+            }
+          }, 10000);
+
+          function doneOk() {
+            if (settled) return;
+            if ((v.videoWidth || 0) <= 0 || (v.videoHeight || 0) <= 0) {
+              settled = true;
+              clearTimeout(timer);
+              reject(new Error("Codec video tidak didukung browser sehingga frame tidak terbaca (0x0)."));
+              return;
+            }
+            settled = true;
+            clearTimeout(timer);
+            resolve(v);
+          }
+
+          v.muted = true;
+          v.playsInline = true;
+          v.preload = "auto";
+          v.onloadeddata = doneOk;
+          v.onseeked = doneOk;
+          v.onerror = function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(new Error("Gagal membaca berkas video. Pastikan codec video didukung oleh browser."));
+          };
+          v.src = url;
+          v.load();
+        });
+      }
+
+      function dataUrlToBlob(dataUrl, mime) {
+        var parts = dataUrl.split(",");
+        var bin = atob(parts[1] || "");
+        var len = bin.length;
+        var bytes = new Uint8Array(len);
+        for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: mime || "image/png" });
+      }
+
+      function canvasToBlob(canvas, mime, quality) {
+        var fmt = mime || "image/png";
+        return new Promise(function (resolve, reject) {
+          try {
+            if (typeof canvas.toBlob === "function") {
+              canvas.toBlob(function (b) {
+                if (b && b.size > 0) {
+                  resolve(b);
+                  return;
+                }
+                try {
+                  var fallbackBlob = dataUrlToBlob(canvas.toDataURL(fmt, quality), fmt);
+                  if (fallbackBlob.size > 0) resolve(fallbackBlob);
+                  else reject(new Error("Kanvas menghasilkan berkas kosong (" + canvas.width + "x" + canvas.height + ")."));
+                } catch (e2) {
+                  reject(new Error("Gagal ekspor kanvas " + canvas.width + "x" + canvas.height + ": " + e2.message));
+                }
+              }, fmt, quality);
+            } else {
+              resolve(dataUrlToBlob(canvas.toDataURL(fmt, quality), fmt));
+            }
+          } catch (err) {
+            reject(new Error("Gagal konversi hasil kanvas: " + (err && err.message ? err.message : String(err))));
+          }
+        });
+      }
+
+      /* === Preview 1 Frame (AI SPAN 4x + GPU Shader) === */
+      async function runQuickPreview() {
+        if (isProcessing || selectedIdx < 0 || !queue[selectedIdx]) return;
+        var item = queue[selectedIdx];
+        var preset = Core.getUpscalerFilterPreset(selectedPresetId);
+        isProcessing = true;
+        showError("");
+        setProgress(10, "Menyiapkan frame preview...");
+        processStatusText.textContent = "Merender preview 1 frame...";
+        updateProcessButtons();
+        var started = performance.now();
+
+        try {
+          var sourceEl = item.isImage ? await loadImageElement(item.origUrl) : await loadVideoFrame(item.origUrl);
+          item.origW = sourceEl.naturalWidth || sourceEl.videoWidth || sourceEl.width;
+          item.origH = sourceEl.naturalHeight || sourceEl.videoHeight || sourceEl.height;
+
+          var res = await runPipelineFrame(sourceEl, preset, function (p, label) {
+            setProgress(p, label);
+          }, !item.isImage);
+
+          var blob = await canvasToBlob(res.canvas, "image/png");
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+          item.previewUrl = URL.createObjectURL(blob);
+          item.activePreviewKind = "preview";
+          item.outW = res.width;
+          item.outH = res.height;
+          item.elapsedSec = (performance.now() - started) / 1000;
+          item.lastNormalized = normalize916;
+          item.lastModeLabel = preset.name + " " + (res.aiModel ? res.aiModel.shortLabel : "4x") + (normalize916 ? " 9:16" : "");
+          if (!item.outBlob) item.status = "Preview siap (" + res.width + "x" + res.height + ")";
+
+          drawAlignedOriginalCanvas(sourceEl, res.width, res.height, normalize916);
+          appendLog("Preview 1 frame selesai (" + item.file.name + "): " + item.origW + "x" + item.origH + " -> " + res.width + "x" + res.height + " [" + preset.name + ", " + selectedOrder + ", " + res.backend + ", " + item.elapsedSec.toFixed(2) + "d].");
+          selectQueueItem(selectedIdx);
+        } catch (err) {
+          showError(err, "Preview 1 Frame");
+          processStatusText.textContent = "Preview gagal";
+        } finally {
+          isProcessing = false;
+          hideProgress();
+          updateProcessButtons();
+        }
+      }
+
+      /* === Full Export Gambar & Video === */
+      async function upscaleSingleImage(item, preset, onPct) {
+        var img = await loadImageElement(item.origUrl);
+        item.origW = img.naturalWidth || img.width;
+        item.origH = img.naturalHeight || img.height;
+
+        var res = await runPipelineFrame(img, preset, function (p, label) {
+          if (onPct) onPct(p, label);
+        }, false);
+
+        item.outW = res.width;
+        item.outH = res.height;
+        item.lastNormalized = normalize916;
+        item.lastModeLabel = preset.name + " " + (res.aiModel ? res.aiModel.shortLabel : "4x") + (normalize916 ? " 9:16" : "");
+
+        var photoFmt = typeof Core.resolveUpscalerPhotoFormat === "function"
+          ? Core.resolveUpscalerPhotoFormat(selectedPhotoFormat)
+          : { mime: "image/png", ext: ".png", quality: 0.92 };
+        var blob = await canvasToBlob(res.canvas, photoFmt.mime, photoFmt.quality);
+        if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+        item.outBlob = blob;
+        item.outUrl = URL.createObjectURL(blob);
+        item.activePreviewKind = "export";
+        var modelTag = (res.aiModel && res.aiModel.id === "esrgan_medium_4x") ? "_esrgan4x" : "_span4x";
+        var suffix = normalize916 ? "_9x16_1080x1920" : modelTag;
+        item.outName = item.file.name.replace(/\.[^/.]+$/, "") + "_" + preset.id + suffix + photoFmt.ext;
+        return res;
+      }
+
+      async function upscaleSingleVideo(item, preset, onPct) {
+        var video = await loadVideoFrame(item.origUrl);
+        item.origW = video.videoWidth || 640;
+        item.origH = video.videoHeight || 360;
+        var duration = Math.max(0.4, isFinite(video.duration) && video.duration > 0 ? video.duration : 2);
+
+        if (onPct) onPct(8, "Menyiapkan kanvas video GPU...");
+        var firstWork = normalize916 ? (applyCropTo916(video) || video) : video;
+        var outCanvas = document.createElement("canvas");
+        if (normalize916) {
+          outCanvas.width = 1080;
+          outCanvas.height = 1920;
+        } else {
+          var rawW = firstWork.videoWidth || firstWork.width || item.origW;
+          var rawH = firstWork.videoHeight || firstWork.height || item.origH;
+          outCanvas.width = Math.max(2, rawW & ~1);
+          outCanvas.height = Math.max(2, rawH & ~1);
+        }
+        var outCtx = outCanvas.getContext("2d");
+        var tempShader = document.createElement("canvas");
+
+        function renderVideoFrame() {
+          var src = normalize916 ? (applyCropTo916(video) || video) : video;
+          applyShader(src, preset.params, tempShader);
+          outCtx.imageSmoothingEnabled = true;
+          outCtx.imageSmoothingQuality = "high";
+          outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+          outCtx.drawImage(tempShader, 0, 0, outCanvas.width, outCanvas.height);
+        }
+        renderVideoFrame();
+
+        item.outW = outCanvas.width;
+        item.outH = outCanvas.height;
+        item.lastNormalized = normalize916;
+
+        /* Jalur utama: WebCodecs CFR dengan pilihan format & codec (MP4 H.264, MP4 H.265, WebM VP9) */
+        if (VideoExport && typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined") {
+          var targetFps = 24;
+          var cappedDuration = Math.min(duration, 25);
+          var schedule = VideoExport.buildCfrFrameSchedule({
+            durationSec: cappedDuration,
+            sourceFps: targetFps,
+            targetFps: targetFps,
+            maxFrames: 600
+          });
+          var encoder = await VideoExport.createCfrEncoder({
+            format: selectedVideoFormat,
+            width: outCanvas.width,
+            height: outCanvas.height,
+            fps: targetFps,
+            bitrate: 7000000
+          });
+          if (encoder.fallbackUsed && encoder.fallbackReason) {
+            appendLog("Info Codec: " + encoder.fallbackReason);
+            updateVideoCodecNote(encoder.fallbackReason);
+          }
+
+          var totalFrames = schedule.frames.length;
+          var codecLabel = encoder.formatMeta ? encoder.formatMeta.label : "MP4 (H.264)";
+          appendLog("Merender " + totalFrames + " frame video (" + outCanvas.width + "x" + outCanvas.height + " @ " + targetFps + " FPS, " + codecLabel + ")...");
+          for (var fi = 0; fi < totalFrames; fi++) {
+            var f = schedule.frames[fi];
+            await VideoExport.seekVideoDeterministic(video, f.sourceTimeSec);
+            renderVideoFrame();
+            await encoder.encodeCanvasFrame(outCanvas, f.index);
+            var p = 10 + Math.round(((fi + 1) / totalFrames) * 84);
+            if (onPct) onPct(Math.min(94, p), "Merender frame " + (fi + 1) + "/" + totalFrames + " (" + codecLabel + ")...");
+          }
+          if (onPct) onPct(96, "Membungkus berkas " + codecLabel + "...");
+          var encoded = await encoder.finalize();
+          if (!encoded || !encoded.blob || encoded.blob.size < 100) {
+            throw new Error("Hasil video kosong (0 byte). Pastikan video berdurasi minimal 0.5 detik.");
+          }
+          if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+          item.outBlob = encoded.blob;
+          item.outUrl = URL.createObjectURL(encoded.blob);
+          item.activePreviewKind = "export";
+          item.lastModeLabel = preset.name + " " + (encoded.codecLabel || codecLabel);
+          var suffixCfr = normalize916 ? "_9x16_1080x1920" : "_enhanced";
+          item.outName = item.file.name.replace(/\.[^/.]+$/, "") + "_" + preset.id + suffixCfr + "." + encoded.ext;
+          return { width: item.outW, height: item.outH, backend: (gpuReady ? "WebGL2" : "Canvas 2D") + " + " + (encoded.codecLabel || codecLabel) };
+        }
+
+        /* Fallback terakhir jika browser belum memiliki WebCodecs VideoEncoder */
+        item.lastModeLabel = preset.name + " " + (normalize916 ? "9:16" : "GPU");
+        if (typeof MediaRecorder === "undefined") {
+          throw new Error("Browser ini belum mendukung perekaman video (WebCodecs maupun MediaRecorder).");
+        }
+        var mimeCandidates = selectedVideoFormat === "webm-vp9"
+          ? ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
+          : ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+        var mime = "";
+        for (var m = 0; m < mimeCandidates.length; m++) {
+          if (typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(mimeCandidates[m])) {
+            mime = mimeCandidates[m];
+            break;
+          }
+        }
+        var stream = outCanvas.captureStream(24);
+        var recorder;
+        try {
+          recorder = mime
+            ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 7000000 })
+            : new MediaRecorder(stream);
+        } catch (_) {
+          recorder = new MediaRecorder(stream);
+        }
+        var chunks = [];
+        recorder.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+
+        var donePromise = new Promise(function (resolve, reject) {
+          recorder.onstop = function () {
+            resolve(new Blob(chunks, { type: recorder.mimeType || mime || "video/webm" }));
+          };
+          recorder.onerror = function (ev) {
+            reject(new Error("MediaRecorder error: " + (ev && ev.error && ev.error.message ? ev.error.message : "gagal merekam video.")));
+          };
+        });
+
+        video.currentTime = 0;
+        recorder.start(100);
+        await video.play();
+
+        await new Promise(function (resolve, reject) {
+          function drawStep() {
+            try {
+              if (video.ended || video.paused) {
+                if (recorder.state !== "inactive") recorder.stop();
+                resolve();
+                return;
+              }
+              renderVideoFrame();
+              var p = Math.min(98, Math.round((video.currentTime / duration) * 100));
+              if (onPct) onPct(p, "Merender video GPU (" + p + "%)...");
+              requestAnimationFrame(drawStep);
+            } catch (stepErr) {
+              try { video.pause(); } catch (_) {}
+              try { if (recorder.state !== "inactive") recorder.stop(); } catch (_) {}
+              reject(stepErr);
+            }
+          }
+          requestAnimationFrame(drawStep);
+        });
+
+        var blob = await donePromise;
+        if (!blob || blob.size < 100) {
+          throw new Error("Hasil video kosong (0 byte). Pastikan video berdurasi minimal 0.5 detik.");
+        }
+        if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+        item.outBlob = blob;
+        item.outUrl = URL.createObjectURL(blob);
+        item.activePreviewKind = "export";
+        var suffix = normalize916 ? "_9x16_1080x1920" : "_enhanced";
+        var ext = (blob.type || "").indexOf("mp4") !== -1 ? ".mp4" : ".webm";
+        item.outName = item.file.name.replace(/\.[^/.]+$/, "") + "_" + preset.id + suffix + ext;
+        return { width: item.outW, height: item.outH, backend: gpuReady ? "WebGL2 Video" : "Canvas 2D" };
+      }
+
+      async function runUpscaleBatch() {
+        if (isProcessing || queue.length === 0) return;
+        var preset = Core.getUpscalerFilterPreset(selectedPresetId);
+        var activeModel = getActiveAiModel(isActiveMediaVideo());
+        isProcessing = true;
+        showError("");
+        setProgress(5, "Menyiapkan antrian " + activeModel.shortLabel + "...");
+        processStatusText.textContent = "Mengekspor batch...";
+        updateProcessButtons();
+
+        appendLog("Memulai ekspor penuh (" + queue.length + " berkas) | Model AI " + activeModel.shortLabel + " (tile " + activeModel.tileSize + "px) | Preset " + preset.name + " | " + (selectedOrder === "filter-first" ? "Filter > Upscale" : "Upscale > Filter") + (normalize916 ? " | 9:16 1080x1920" : "") + ".");
+
+        try {
+          for (var i = 0; i < queue.length; i++) {
+            var item = queue[i];
+            var started = performance.now();
+            item.status = "Memproses...";
+            renderQueue();
+
+            var filePrefix = "(" + (i + 1) + "/" + queue.length + ") " + item.file.name + ": ";
+            await new Promise(function (r) { requestAnimationFrame(r); });
+
+            var res;
+            if (item.isImage) {
+              res = await upscaleSingleImage(item, preset, function (p, label) {
+                var combined = Math.round(((i + p / 100) / queue.length) * 100);
+                setProgress(combined, filePrefix + (label || "Memproses..."));
+              });
+            } else {
+              res = await upscaleSingleVideo(item, preset, function (p, label) {
+                var combined = Math.round(((i + p / 100) / queue.length) * 100);
+                setProgress(combined, filePrefix + (label || "Merender video..."));
+              });
+            }
+
+            item.elapsedSec = (performance.now() - started) / 1000;
+            item.status = "Selesai (" + item.outW + "x" + item.outH + ")";
+            var donePct = Math.round(((i + 1) / queue.length) * 100);
+            setProgress(donePct, "Selesai " + (i + 1) + "/" + queue.length);
+            appendLog("Selesai [" + (i + 1) + "/" + queue.length + "] " + item.outName + " (" + item.outW + "x" + item.outH + ", " + Core.formatBytes(item.outBlob.size) + ", " + res.backend + ", " + item.elapsedSec.toFixed(2) + "d).");
+            renderQueue();
+          }
+
+          processStatusText.textContent = "Selesai (" + queue.length + " berkas)";
+          selectQueueItem(selectedIdx >= 0 ? selectedIdx : 0);
+        } catch (err) {
+          showError(err, "Ekspor Upscale");
+          processStatusText.textContent = "Gagal memproses";
+        } finally {
+          isProcessing = false;
+          hideProgress();
+          updateProcessButtons();
+          renderQueue();
+        }
+      }
+
+      /* === Download & Fullscreen Modal === */
+      function triggerDownload(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      }
+
+      btnFullscreenPreview.addEventListener("click", function () {
+        var item = queue[selectedIdx];
+        if (!item) return;
+        var preferPreview = item.activePreviewKind === "preview" && Boolean(item.previewUrl);
+        var src = preferPreview ? item.previewUrl : (item.outUrl || item.previewUrl);
+        if (!src) return;
+        modalTitle.textContent = (item.outName || item.file.name) + " (" + item.outW + " x " + item.outH + " px)";
+        modalImg.hidden = true;
+        modalVideo.hidden = true;
+        if (!preferPreview && item.outUrl && !item.isImage) {
+          modalVideo.src = item.outUrl;
+          modalVideo.hidden = false;
+        } else {
+          modalImg.src = src;
+          modalImg.hidden = false;
+        }
+        previewModal.hidden = false;
+      });
+      btnCloseModal.addEventListener("click", function () {
+        previewModal.hidden = true;
+        modalVideo.pause();
+      });
+
+      btnDownloadResult.addEventListener("click", function () {
+        var item = queue[selectedIdx];
+        if (item && item.outBlob) triggerDownload(item.outBlob, item.outName);
+      });
+      btnDownloadAll.addEventListener("click", function () {
+        queue.forEach(function (item, idx) {
+          if (item.outBlob) {
+            setTimeout(function () { triggerDownload(item.outBlob, item.outName); }, idx * 250);
+          }
+        });
+      });
+
+      btnPreviewFrame.addEventListener("click", runQuickPreview);
+      btnStartUpscale.addEventListener("click", runUpscaleBatch);
+      btnAddMore.addEventListener("click", function () { mediaInput.value = ""; mediaInput.click(); });
+      btnClearQueue.addEventListener("click", function () {
+        if (isProcessing) return;
+        queue.forEach(function (q) {
+          if (q.origUrl) URL.revokeObjectURL(q.origUrl);
+          if (q.previewUrl) URL.revokeObjectURL(q.previewUrl);
+          if (q.outUrl) URL.revokeObjectURL(q.outUrl);
+        });
+        queue = [];
+        selectedIdx = -1;
+        showError("");
+        resetZoom();
+        renderQueue();
+        updateControlsUI();
+        appendLog("Antrian dibersihkan.");
+      });
+
+      mediaInput.addEventListener("change", function () {
+        if (mediaInput.files && mediaInput.files.length > 0) addFiles(mediaInput.files);
+      });
+      mediaDropzone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        mediaDropzone.classList.add("is-dragover");
+      });
+      mediaDropzone.addEventListener("dragleave", function () {
+        mediaDropzone.classList.remove("is-dragover");
+      });
+      mediaDropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        mediaDropzone.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          addFiles(e.dataTransfer.files);
+        }
+      });
+
+      setSlider(50);
+      applyZoomTransform();
+      updateControlsUI();
+    })();
+  </script>
+</body>
+</html>

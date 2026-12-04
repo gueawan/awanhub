@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MP4 to MP3 - AWAN Hub</title>
+  <style>
+    :root {
+      --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-display: "Archivo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --ease-spring: cubic-bezier(.34, 1.42, .64, 1);
+
+      --bg: #FCF8FA;
+      --surface: #F4EFF4;
+      --surface-2: #EAE3EC;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #D9D0DF;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --success: #166534;
+      --success-bg: #DCFCE7;
+      --danger: #B3261E;
+      --danger-bg: #F9DEDC;
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --r-pill: 999px;
+      --shadow-1: 0 2px 10px rgba(24, 18, 32, .06);
+    }
+
+    [data-scheme="dark"] {
+      --bg: #1C1A24;
+      --surface: #272331;
+      --surface-2: #332E3F;
+      --text: #F2ECF8;
+      --text-2: #C8BFC9;
+      --border: #484155;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --success: #86EFAC;
+      --success-bg: #143624;
+      --danger: #F2B8B5;
+      --danger-bg: #521D1A;
+      --shadow-1: 0 6px 22px rgba(0, 0, 0, .28);
+    }
+
+    [data-theme="brutalist"] {
+      --bg: #FAF7F0;
+      --surface: #FFFFFF;
+      --surface-2: #F0ECE3;
+      --text: #111111;
+      --text-2: #3A3A3A;
+      --border: #111111;
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 12px;
+      --shadow-1: 4px 4px 0 #111111;
+    }
+
+    [data-theme="brutalist"][data-scheme="dark"] {
+      --bg: #15141A;
+      --surface: #1F1D26;
+      --surface-2: #2B2835;
+      --text: #F5F5F7;
+      --text-2: #C7C3D0;
+      --border: #F5F5F7;
+      --shadow-1: 4px 4px 0 #F5F5F7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: var(--font-body); background: var(--bg); color: var(--text);
+      line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased;
+    }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+
+    .hub-lock-screen { position: fixed; inset: 0; z-index: 9999; background: var(--bg); overflow: hidden; display: grid; place-items: center; padding: 20px 16px; }
+    .hub-lock-card {
+      width: min(460px, 100%); padding: 28px 24px; border-radius: var(--r-lg);
+      background: var(--surface); border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      text-align: center; display: grid; gap: 12px; justify-items: center;
+    }
+    [data-theme="brutalist"] .hub-lock-card { border: 3px solid var(--border); box-shadow: 6px 6px 0 var(--border); }
+
+    .tool-shell { width: 100%; max-width: 860px; margin: 0 auto; padding: clamp(12px, 3vw, 24px); box-sizing: border-box; overflow-x: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .tool-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; min-width: 0; }
+    .tool-hero h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
+    .tool-hero p { margin: 0; font-size: 14px; color: var(--text-2); }
+    .hero-meta { font-size: 12.5px; font-weight: 700; color: var(--text-2); padding-top: 6px; white-space: nowrap; }
+
+    .panel {
+      background: var(--surface); border-radius: var(--r-lg); padding: clamp(14px, 2.5vw, 18px);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent); min-width: 0;
+    }
+    [data-theme="brutalist"] .panel { border: 2.5px solid var(--border); box-shadow: var(--shadow-1); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .panel-title { font-family: var(--font-display); font-size: 15.5px; font-weight: 800; margin: 0; }
+    .panel-meta { font-size: 12.5px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 10px 18px; border-radius: var(--r-pill);
+      border: 1.5px solid transparent; background: var(--primary); color: var(--on-primary);
+      font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+      transition: transform .18s var(--ease-spring), filter .18s var(--ease);
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: color-mix(in srgb, var(--border) 75%, transparent); }
+    .btn-small { min-height: 44px; padding: 8px 14px; font-size: 13px; }
+    [data-theme="brutalist"] .btn { border-radius: var(--r-sm); border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border); }
+
+    /* Custom File Dropzone */
+    .file-dropzone { position: relative; display: block; width: 100%; }
+    .file-drop-input { position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+    .file-drop-surface {
+      display: flex; align-items: center; gap: 16px; width: 100%; min-height: 96px; padding: 18px 20px;
+      cursor: pointer; user-select: none; border-radius: 22px;
+      background: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
+      border: 1.5px dashed color-mix(in srgb, var(--primary) 50%, var(--border));
+      transition: background-color .22s var(--ease), border-color .22s var(--ease), transform .2s var(--ease-spring);
+    }
+    .file-drop-surface:hover, .file-dropzone.is-dragover .file-drop-surface {
+      border-style: solid; border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, var(--surface));
+      transform: translateY(-1px);
+    }
+    [data-theme="brutalist"] .file-drop-surface { border-radius: var(--r-md); border: 2.5px dashed var(--border); box-shadow: var(--shadow-1); }
+    .file-drop-icon {
+      width: 52px; height: 52px; flex: none; border-radius: 16px; display: grid; place-items: center;
+      background: var(--primary-container); color: var(--on-primary-container);
+    }
+    .file-drop-icon svg { width: 24px; height: 24px; }
+    .file-drop-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+    .file-drop-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    .file-drop-cta {
+      display: inline-flex; align-items: center; min-height: 36px; padding: 6px 15px;
+      border-radius: var(--r-pill); background: var(--primary); color: var(--on-primary);
+      font-size: 13.5px; font-weight: 700; white-space: nowrap;
+    }
+    [data-theme="brutalist"] .file-drop-cta { border-radius: var(--r-sm); }
+    .file-drop-hint { font-size: 13.5px; color: var(--text-2); }
+    .file-drop-status { font-size: 13px; font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .file-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px 16px; border-radius: var(--r-md); background: var(--surface-2); margin-top: 12px;
+    }
+    .file-card-name { font-family: var(--font-display); font-size: 15px; font-weight: 800; word-break: break-word; }
+    .file-card-meta { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+    .control-block { display: grid; gap: 8px; min-width: 0; }
+    .control-label { font-size: 13px; font-weight: 700; color: var(--text-2); }
+
+    .seg-capsule {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px;
+      border-radius: var(--r-pill); background: var(--surface-2);
+      border: 1.5px solid color-mix(in srgb, var(--border) 60%, transparent);
+    }
+    [data-theme="brutalist"] .seg-capsule { border-radius: var(--r-sm); border: 2.5px solid var(--border); }
+    .seg-opt {
+      min-height: 44px; border: none; border-radius: var(--r-pill); background: transparent;
+      color: var(--text); font-family: var(--font-display); font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .seg-opt[aria-checked="true"] { background: var(--primary); color: var(--on-primary); }
+    [data-theme="brutalist"] .seg-opt { border-radius: 6px; }
+
+    .progress-wrap { display: grid; gap: 8px; margin-top: 14px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .progress-track { height: 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--border) 45%, transparent); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: var(--r-pill); background: var(--primary); transition: width .16s linear; }
+
+    .error-callout {
+      margin-top: 12px; padding: 12px 14px; border-radius: var(--r-sm);
+      background: var(--danger-bg); color: var(--danger); font-size: 13px; font-weight: 700;
+    }
+
+    .player-card {
+      margin-top: 14px; padding: 16px; border-radius: var(--r-md); background: var(--surface-2);
+      display: grid; gap: 12px; min-width: 0;
+    }
+    .player-card audio { width: 100%; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+    .stat-card { padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface); display: grid; gap: 2px; min-width: 0; }
+    .stat-label { font-size: 11.5px; color: var(--text-2); font-weight: 700; }
+    .stat-val { font-family: var(--font-display); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .action-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <section class="hub-lock-screen" id="hub-lock-screen" hidden>
+    <div class="hub-lock-card">
+      <h1 style="margin:0; font-family:var(--font-display); font-size:20px;">Aplikasi Terkunci di AWAN Hub</h1>
+      <p style="margin:0; font-size:14px; color:var(--text-2);">Alat ini diatur untuk dijalankan dari dalam jendela desktop AWAN Hub.</p>
+      <a class="btn" href="../index.html">Kembali ke AWAN Hub</a>
+    </div>
+  </section>
+
+  <main class="tool-shell" id="app-root">
+    <header class="tool-hero">
+      <div>
+        <h1>MP4 to MP3</h1>
+        <p>Ekstrak trek audio bersih dari file video (MP4, MOV, WebM, MKV, AVI) langsung di browser lengkap dengan pemutar pratinjau audio.</p>
+      </div>
+      <span class="hero-meta" id="engine-label">FFmpeg / Web Audio Siap</span>
+    </header>
+
+    <!-- 1. Unggah Video -->
+    <section class="panel" aria-labelledby="upload-heading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="upload-heading">1. Pilih File Video</h2>
+        <span class="panel-meta">MP4, MOV, WebM, MKV, AVI</span>
+      </div>
+
+      <div class="file-dropzone" id="video-dropzone">
+        <input id="video-input" class="file-drop-input" type="file" accept="video/*,audio/*">
+        <label for="video-input" class="file-drop-surface">
+          <span class="file-drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </span>
+          <span class="file-drop-body">
+            <span class="file-drop-head">
+              <span class="file-drop-cta">Pilih Video / Audio</span>
+              <span class="file-drop-hint">Seret video MP4, MOV, WebM, MKV, atau AVI ke sini</span>
+            </span>
+            <span class="file-drop-status" id="dropzone-status">Belum ada berkas dipilih</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="file-card" id="file-info-card" hidden>
+        <div>
+          <div class="file-card-name" id="file-name">-</div>
+          <div class="file-card-meta" id="file-details">-</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-small" id="btn-change-file">Ganti File</button>
+      </div>
+    </section>
+
+    <!-- 2. Pengaturan Format & Bitrate -->
+    <section class="panel" id="workspace-panel" hidden aria-labelledby="format-heading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="format-heading">2. Pilih Format &amp; Bitrate Audio</h2>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-block">
+          <span class="control-label">Format Keluaran</span>
+          <div class="seg-capsule" id="format-group" role="radiogroup" aria-label="Format keluaran audio">
+            <button type="button" class="seg-opt" data-format="mp3" role="radio" aria-checked="true">MP3</button>
+            <button type="button" class="seg-opt" data-format="m4a" role="radio" aria-checked="false">M4A</button>
+            <button type="button" class="seg-opt" data-format="wav" role="radio" aria-checked="false">WAV</button>
+          </div>
+        </div>
+
+        <div class="control-block" id="bitrate-block">
+          <span class="control-label">Bitrate Audio</span>
+          <div class="seg-capsule" id="bitrate-group" role="radiogroup" aria-label="Bitrate audio">
+            <button type="button" class="seg-opt" data-bitrate="128k" role="radio" aria-checked="false">128 kbps</button>
+            <button type="button" class="seg-opt" data-bitrate="192k" role="radio" aria-checked="true">192 kbps</button>
+            <button type="button" class="seg-opt" data-bitrate="320k" role="radio" aria-checked="false">320 kbps</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-wrap" id="progress-wrap" hidden>
+        <div class="progress-meta">
+          <span id="progress-status">Mengekstrak audio...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="error-callout" id="error-box" hidden role="alert"></div>
+
+      <div class="action-bar">
+        <div class="action-group">
+          <button type="button" class="btn" id="btn-start">Ekstrak Audio</button>
+          <button type="button" class="btn btn-secondary" id="btn-download" hidden disabled>Unduh MP3</button>
+        </div>
+        <span class="panel-meta" id="result-meta"></span>
+      </div>
+
+      <!-- Pemutar Pratinjau Audio Hasil -->
+      <div class="player-card" id="player-card" hidden>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Ukuran Video Asli</span>
+            <span class="stat-val" id="stat-orig">-</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Ukuran Audio Hasil</span>
+            <span class="stat-val" id="stat-out">-</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Format &amp; Durasi</span>
+            <span class="stat-val" id="stat-format">-</span>
+          </div>
+        </div>
+        <audio id="audio-player" controls preload="metadata"></audio>
+      </div>
+    </section>
+  </main>
+
+  <script src="../scripts/media-tools-core.js"></script>
+  <script src="../assets/vendor/ffmpeg/awan-ffmpeg-client.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* === Tema AWAN Hub & Kunci Hub === */
+      var PALETTES = {
+        coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
+        purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
+        rose: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        blue: { light: { primary: "#3149A8", onPrimary: "#FFFFFF", container: "#DCE2FF", onContainer: "#141D45" }, dark: { primary: "#C8D0FF", onPrimary: "#161B38", container: "#2C3975", onContainer: "#E2E6FF" } },
+        cyan: { light: { primary: "#006973", onPrimary: "#FFFFFF", container: "#C2EEF2", onContainer: "#002326" }, dark: { primary: "#8FE0E8", onPrimary: "#00262A", container: "#0F4D54", onContainer: "#CBF4F8" } },
+        green: { light: { primary: "#265E32", onPrimary: "#FFFFFF", container: "#CDEED3", onContainer: "#0D2B14" }, dark: { primary: "#A8DFB2", onPrimary: "#0E2914", container: "#214D2B", onContainer: "#D4F2D9" } },
+        amber: { light: { primary: "#7D4700", onPrimary: "#FFFFFF", container: "#FFE0B5", onContainer: "#2E1700" }, dark: { primary: "#F7C986", onPrimary: "#2B1500", container: "#5E3900", onContainer: "#FFE4BE" } },
+        violet: { light: { primary: "#6E3A57", onPrimary: "#FFFFFF", container: "#F4D5E5", onContainer: "#2E1021" }, dark: { primary: "#E5B4CE", onPrimary: "#2D1020", container: "#592D45", onContainer: "#FADCEB" } }
+      };
+
+      function syncTheme(theme, scheme, palette) {
+        var root = document.documentElement;
+        var th = theme === "brutalist" ? "brutalist" : "material";
+        var sc = scheme === "light" ? "light" : "dark";
+        var pal = PALETTES[palette] ? palette : "coral";
+        var set = PALETTES[pal][sc];
+        root.setAttribute("data-theme", th);
+        root.setAttribute("data-scheme", sc);
+        root.style.setProperty("--primary", set.primary);
+        root.style.setProperty("--on-primary", set.onPrimary);
+        root.style.setProperty("--primary-container", set.container);
+        root.style.setProperty("--on-primary-container", set.onContainer);
+      }
+
+      try {
+        syncTheme(localStorage.getItem("awan-theme"), localStorage.getItem("awan-scheme"), localStorage.getItem("awan-palette"));
+      } catch (_) {
+        syncTheme("material", "dark", "coral");
+      }
+
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "awan-theme-sync") {
+          syncTheme(e.data.theme, e.data.scheme, e.data.palette);
+        }
+      });
+
+      (function checkHubLock() {
+        var standalone = false;
+        try { standalone = window.self === window.top; } catch (_) { standalone = false; }
+        if (!standalone) return;
+        var locked = false;
+        try {
+          var raw = localStorage.getItem("awan-tools-v4");
+          if (raw) {
+            var folders = JSON.parse(raw);
+            if (Array.isArray(folders)) {
+              for (var i = 0; i < folders.length; i++) {
+                var list = folders[i] && folders[i].tools;
+                if (!Array.isArray(list)) continue;
+                for (var j = 0; j < list.length; j++) {
+                  if (list[j] && (list[j].id === "mp4-to-mp3" || list[j].url === "tools/mp4-to-mp3.html")) {
+                    if (list[j].allowNewTab === false) locked = true;
+                  }
+                }
+              }
+            }
+          }
+        } catch (_) {}
+        if (locked) {
+          document.getElementById("app-root").hidden = true;
+          document.getElementById("hub-lock-screen").hidden = false;
+        }
+      })();
+
+      /* === Logika MP4 to MP3 === */
+      var Core = window.AwanMediaCore;
+      var FORMATS = {
+        mp3: { codec: "libmp3lame", ext: "mp3", mime: "audio/mpeg", label: "MP3" },
+        m4a: { codec: "aac", ext: "m4a", mime: "audio/mp4", label: "M4A" },
+        wav: { codec: "pcm_s16le", ext: "wav", mime: "audio/wav", label: "WAV" }
+      };
+
+      var dropzone = document.getElementById("video-dropzone");
+      var videoInput = document.getElementById("video-input");
+      var dropzoneStatus = document.getElementById("dropzone-status");
+      var fileInfoCard = document.getElementById("file-info-card");
+      var fileNameEl = document.getElementById("file-name");
+      var fileDetailsEl = document.getElementById("file-details");
+      var btnChangeFile = document.getElementById("btn-change-file");
+      var workspacePanel = document.getElementById("workspace-panel");
+      var engineLabel = document.getElementById("engine-label");
+
+      var formatGroup = document.getElementById("format-group");
+      var bitrateBlock = document.getElementById("bitrate-block");
+      var bitrateGroup = document.getElementById("bitrate-group");
+
+      var progressWrap = document.getElementById("progress-wrap");
+      var progressStatus = document.getElementById("progress-status");
+      var progressPct = document.getElementById("progress-pct");
+      var progressFill = document.getElementById("progress-fill");
+      var errorBox = document.getElementById("error-box");
+
+      var btnStart = document.getElementById("btn-start");
+      var btnDownload = document.getElementById("btn-download");
+      var resultMeta = document.getElementById("result-meta");
+      var playerCard = document.getElementById("player-card");
+      var statOrig = document.getElementById("stat-orig");
+      var statOut = document.getElementById("stat-out");
+      var statFormat = document.getElementById("stat-format");
+      var audioPlayer = document.getElementById("audio-player");
+
+      var currentFile = null;
+      var selectedFormat = "mp3";
+      var selectedBitrate = "192k";
+      var isProcessing = false;
+      var outputBlob = null;
+      var outputUrl = null;
+      var outputName = "";
+      var ffmpegInst = null;
+
+      function showError(msg) {
+        if (!msg) { errorBox.hidden = true; errorBox.textContent = ""; return; }
+        errorBox.hidden = false;
+        errorBox.textContent = msg;
+      }
+
+      function setProgress(pct, text) {
+        progressWrap.hidden = false;
+        progressFill.style.width = pct + "%";
+        progressPct.textContent = pct + "%";
+        if (text) progressStatus.textContent = text;
+      }
+
+      function handleFile(file) {
+        showError("");
+        if (!file) return;
+        currentFile = file;
+        outputBlob = null;
+        if (outputUrl) URL.revokeObjectURL(outputUrl);
+        outputUrl = null;
+        btnDownload.hidden = true;
+        btnDownload.disabled = true;
+        playerCard.hidden = true;
+        resultMeta.textContent = "";
+
+        dropzoneStatus.textContent = file.name + " (" + Core.formatBytes(file.size) + ")";
+        fileNameEl.textContent = file.name;
+        fileDetailsEl.textContent = Core.formatBytes(file.size);
+        fileInfoCard.hidden = false;
+        workspacePanel.hidden = false;
+      }
+
+      /* Fallback Web Audio API: dekode trek audio langsung dari berkas -> encode PCM WAV 16-bit */
+      async function extractViaWebAudio(file) {
+        setProgress(28, "Mendekode trek audio melalui Web Audio API...");
+        var arrayBuf = await file.arrayBuffer();
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error("Browser ini tidak mendukung Web Audio API.");
+        var ctx = new AC();
+        var audioBuf;
+        try {
+          audioBuf = await ctx.decodeAudioData(arrayBuf.slice(0));
+        } finally {
+          try { await ctx.close(); } catch (_) {}
+        }
+        if (!audioBuf || audioBuf.length === 0) {
+          throw new Error("Berkas ini tidak memiliki trek audio yang dapat diekstrak.");
+        }
+        setProgress(78, "Menyusun berkas audio PCM 16-bit...");
+        var channels = [];
+        var chCount = Math.min(2, audioBuf.numberOfChannels);
+        for (var c = 0; c < chCount; c++) {
+          channels.push(audioBuf.getChannelData(c));
+        }
+        var wavBytes = Core.encodePcmWav(channels, audioBuf.sampleRate);
+        return {
+          blob: new Blob([wavBytes], { type: "audio/wav" }),
+          ext: "wav",
+          label: "WAV (Web Audio)",
+          duration: audioBuf.duration
+        };
+      }
+
+      btnStart.addEventListener("click", async function () {
+        if (!currentFile || isProcessing) return;
+        isProcessing = true;
+        showError("");
+        btnStart.disabled = true;
+        btnDownload.hidden = true;
+        btnDownload.disabled = true;
+        playerCard.hidden = true;
+
+        var fmt = FORMATS[selectedFormat] || FORMATS.mp3;
+        var base = currentFile.name.replace(/\.[^/.]+$/, "");
+
+        try {
+          var finalBlob = null;
+          var finalExt = fmt.ext;
+          var finalLabel = fmt.label;
+          var durSec = 0;
+
+          /* 1. Utamakan FFmpeg single-thread lokal (assets/vendor/ffmpeg/ffmpeg-core.js) */
+          try {
+            if (!ffmpegInst && window.AwanFFmpeg) {
+              setProgress(10, "Memuat engine FFmpeg single-thread lokal...");
+              ffmpegInst = await window.AwanFFmpeg.createInstance({});
+              ffmpegInst.on("progress", function (p) {
+                if (typeof p.progress === "number" && p.progress >= 0 && p.progress <= 1) {
+                  var pct = Math.min(96, Math.max(18, Math.round(p.progress * 100)));
+                  setProgress(pct, "Mengekstrak audio (" + pct + "%)...");
+                }
+              });
+            }
+            if (ffmpegInst) {
+              engineLabel.textContent = "FFmpeg Single-Thread Aktif";
+              var inExt = (currentFile.name.split(".").pop() || "mp4").toLowerCase();
+              var inName = "in." + inExt;
+              var outName = "audio." + fmt.ext;
+              setProgress(16, "Membaca stream video ke FFmpeg...");
+              await ffmpegInst.writeFile(inName, new Uint8Array(await currentFile.arrayBuffer()));
+              var args = ["-y", "-i", inName, "-vn", "-c:a", fmt.codec];
+              if (selectedFormat !== "wav") args.push("-b:a", selectedBitrate);
+              args.push(outName);
+              var code = await ffmpegInst.exec(args);
+              if (code !== 0) throw new Error("FFmpeg exit code " + code);
+              var outBytes = await ffmpegInst.readFile(outName);
+              if (!outBytes || outBytes.byteLength < 256) throw new Error("Trek audio tidak ditemukan.");
+              finalBlob = new Blob([outBytes.buffer], { type: fmt.mime });
+              finalExt = fmt.ext;
+              finalLabel = fmt.label + (selectedFormat !== "wav" ? " " + selectedBitrate : "");
+              try { await ffmpegInst.deleteFile(inName); } catch (_) {}
+              try { await ffmpegInst.deleteFile(outName); } catch (_) {}
+            }
+          } catch (_) {
+            finalBlob = null;
+          }
+
+          /* 2. Auto-fallback nyata ke Web Audio API decoder -> PCM WAV 16-bit */
+          if (!finalBlob) {
+            engineLabel.textContent = "Web Audio Decoder Aktif";
+            var res = await extractViaWebAudio(currentFile);
+            finalBlob = res.blob;
+            finalExt = res.ext;
+            finalLabel = res.label;
+            durSec = res.duration || 0;
+          }
+
+          setProgress(100, "Ekstraksi selesai!");
+
+          if (outputUrl) URL.revokeObjectURL(outputUrl);
+          outputBlob = finalBlob;
+          outputUrl = URL.createObjectURL(finalBlob);
+          outputName = base + "." + finalExt;
+
+          audioPlayer.src = outputUrl;
+          statOrig.textContent = Core.formatBytes(currentFile.size);
+          statOut.textContent = Core.formatBytes(finalBlob.size);
+          statFormat.textContent = finalLabel + (durSec > 0 ? " (" + Core.formatDuration(durSec) + ")" : "");
+          playerCard.hidden = false;
+
+          btnDownload.hidden = false;
+          btnDownload.disabled = false;
+          btnDownload.textContent = "Unduh " + finalExt.toUpperCase();
+          resultMeta.textContent = outputName;
+          btnStart.textContent = "Ekstrak Ulang";
+        } catch (err) {
+          showError(err && err.message ? err.message : "Gagal mengekstrak audio dari berkas ini.");
+        } finally {
+          isProcessing = false;
+          btnStart.disabled = false;
+          setTimeout(function () { progressWrap.hidden = true; }, 400);
+        }
+      });
+
+      btnDownload.addEventListener("click", function () {
+        if (!outputBlob || !outputUrl) return;
+        var a = document.createElement("a");
+        a.href = outputUrl;
+        a.download = outputName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      formatGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-format]");
+        if (!btn || isProcessing) return;
+        selectedFormat = btn.getAttribute("data-format");
+        formatGroup.querySelectorAll("[data-format]").forEach(function (el) {
+          el.setAttribute("aria-checked", el === btn ? "true" : "false");
+        });
+        bitrateBlock.hidden = selectedFormat === "wav";
+      });
+
+      bitrateGroup.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-bitrate]");
+        if (!btn || isProcessing) return;
+        selectedBitrate = btn.getAttribute("data-bitrate");
+        bitrateGroup.querySelectorAll("[data-bitrate]").forEach(function (el) {
+          el.setAttribute("aria-checked", el === btn ? "true" : "false");
+        });
+      });
+
+      btnChangeFile.addEventListener("click", function () { videoInput.value = ""; videoInput.click(); });
+      videoInput.addEventListener("change", function () {
+        if (videoInput.files && videoInput.files[0]) handleFile(videoInput.files[0]);
+      });
+      dropzone.addEventListener("dragover", function (e) { e.preventDefault(); dropzone.classList.add("is-dragover"); });
+      dropzone.addEventListener("dragleave", function () { dropzone.classList.remove("is-dragover"); });
+      dropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropzone.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+    })();
+  </script>
+  <script src="../scripts/tools-i18n.js"></script>
+</body>
+</html>

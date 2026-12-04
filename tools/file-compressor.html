@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File Compressor - AWAN Hub</title>
+  <style>
+    :root {
+      --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-display: "Archivo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --ease-spring: cubic-bezier(.34, 1.42, .64, 1);
+
+      --bg: #FCF8FA;
+      --surface: #F4EFF4;
+      --surface-2: #EAE3EC;
+      --surface-elevated: #FFFFFF;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #D9D0DF;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --success: #166534;
+      --success-bg: #DCFCE7;
+      --danger: #B3261E;
+      --danger-bg: #F9DEDC;
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --r-pill: 999px;
+      --shadow-1: 0 2px 10px rgba(24, 18, 32, .06);
+    }
+
+    [data-scheme="dark"] {
+      --bg: #1C1A24;
+      --surface: #272331;
+      --surface-2: #332E3F;
+      --surface-elevated: #2F2A3A;
+      --text: #F2ECF8;
+      --text-2: #C8BFC9;
+      --border: #484155;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --success: #86EFAC;
+      --success-bg: #143624;
+      --danger: #F2B8B5;
+      --danger-bg: #521D1A;
+      --shadow-1: 0 6px 22px rgba(0, 0, 0, .28);
+    }
+
+    [data-theme="brutalist"] {
+      --bg: #FAF7F0;
+      --surface: #FFFFFF;
+      --surface-2: #F0ECE3;
+      --surface-elevated: #FFFFFF;
+      --text: #111111;
+      --text-2: #3A3A3A;
+      --border: #111111;
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 12px;
+      --shadow-1: 4px 4px 0 #111111;
+    }
+
+    [data-theme="brutalist"][data-scheme="dark"] {
+      --bg: #15141A;
+      --surface: #1F1D26;
+      --surface-2: #2B2835;
+      --surface-elevated: #24222D;
+      --text: #F5F5F7;
+      --text-2: #C7C3D0;
+      --border: #F5F5F7;
+      --shadow-1: 4px 4px 0 #F5F5F7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+
+    .tool-shell {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 24px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .tool-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .tool-hero-text h1 {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin: 0 0 4px;
+    }
+    .tool-hero-text p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+    .format-meta {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      white-space: normal;
+      padding-top: 6px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: clamp(14px, 2.5vw, 18px);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+      min-width: 0;
+    }
+    [data-theme="brutalist"] .panel {
+      border: 2.5px solid var(--border);
+      box-shadow: var(--shadow-1);
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Custom File Dropzone */
+    .file-dropzone {
+      position: relative;
+      display: block;
+      width: 100%;
+    }
+    .file-drop-input {
+      position: absolute;
+      inset: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+    .file-drop-surface {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      min-height: 96px;
+      padding: 18px 20px;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
+      border: 1.5px dashed color-mix(in srgb, var(--primary) 50%, var(--border));
+      transition: background-color .22s var(--ease), border-color .22s var(--ease),
+        transform .2s var(--ease-spring), box-shadow .2s var(--ease);
+    }
+    .file-drop-surface:hover,
+    .file-dropzone.is-dragover .file-drop-surface {
+      border-style: solid;
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, var(--surface));
+      transform: translateY(-1px);
+    }
+    .file-drop-input:focus-visible + .file-drop-surface {
+      outline: 3px solid var(--primary);
+      outline-offset: 3px;
+      border-style: solid;
+      border-color: var(--primary);
+    }
+    .file-drop-icon {
+      width: 52px;
+      height: 52px;
+      flex: none;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .file-drop-icon svg { width: 24px; height: 24px; }
+    .file-drop-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .file-drop-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .file-drop-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 7px 16px;
+      border-radius: var(--r-pill);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .file-drop-hint {
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    .file-drop-status {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-dropzone.is-has-file .file-drop-surface {
+      border-style: solid;
+      border-color: color-mix(in srgb, var(--primary) 65%, var(--border));
+      background: color-mix(in srgb, var(--primary-container) 24%, var(--surface));
+    }
+    .file-dropzone.is-has-file .file-drop-status {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    [data-theme="brutalist"] .file-drop-surface {
+      border-radius: 10px;
+      border: 2.5px solid var(--border);
+      background: var(--surface);
+      box-shadow: 4px 4px 0 var(--border);
+    }
+    [data-theme="brutalist"] .file-drop-surface:hover {
+      background: color-mix(in srgb, var(--primary-container) 34%, var(--surface));
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--border);
+    }
+    [data-theme="brutalist"] .file-drop-surface:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+    [data-theme="brutalist"] .file-drop-icon {
+      border-radius: 8px;
+      border: 2px solid var(--border);
+    }
+    [data-theme="brutalist"] .file-drop-cta {
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .file-summary {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    [data-theme="brutalist"] .file-summary {
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+    }
+    .file-summary-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .file-type-tag {
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      flex: none;
+    }
+    [data-theme="brutalist"] .file-type-tag {
+      border-radius: 6px;
+      border: 2px solid var(--border);
+    }
+    .file-summary-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-summary-meta {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-2);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Preset Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 10px;
+    }
+    .preset-btn {
+      text-align: left;
+      min-height: 44px;
+      padding: 13px 14px;
+      border-radius: var(--r-md);
+      border: 1.5px solid color-mix(in srgb, var(--border) 70%, transparent);
+      background: var(--surface-elevated);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .18s var(--ease-spring), box-shadow .18s var(--ease);
+    }
+    .preset-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .preset-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .preset-btn strong {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+    .preset-btn span {
+      font-size: 12px;
+      opacity: .84;
+      line-height: 1.35;
+    }
+    [data-theme="brutalist"] .preset-btn {
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    [data-theme="brutalist"] .preset-btn[aria-pressed="true"] {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    /* Custom Controls */
+    .custom-controls {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 14px 16px;
+    }
+    [data-theme="brutalist"] .custom-controls {
+      border-top: 2px solid var(--border);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .field-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .field input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 32px;
+      cursor: pointer;
+    }
+    .field select,
+    .field input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      font-size: 14px;
+    }
+    [data-theme="brutalist"] .field select,
+    [data-theme="brutalist"] .field input[type="number"] {
+      border: 2px solid var(--border);
+    }
+    .target-row {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 8px;
+    }
+    .hint-line {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    /* Action Buttons */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 22px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: filter .2s var(--ease), transform .18s var(--ease-spring), box-shadow .18s var(--ease);
+    }
+    .btn:hover:not([disabled]) { filter: brightness(1.06); }
+    .btn:active:not([disabled]) { transform: scale(.97); }
+    .btn[disabled] { opacity: .5; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    [data-theme="brutalist"] .btn {
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    [data-theme="brutalist"] .btn:active:not([disabled]) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    /* Progress */
+    .progress-wrap {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--r-pill);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    [data-theme="brutalist"] .progress-track {
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      height: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: inherit;
+      transition: width .22s var(--ease);
+    }
+
+    .status-alert {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Result Comparison */
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      padding: 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-elevated);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+      min-width: 0;
+    }
+    [data-theme="brutalist"] .stat-box {
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-2);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-box--saved {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 35%, transparent);
+    }
+    .stat-box--saved .stat-label { color: inherit; opacity: .85; }
+
+    .result-preview {
+      margin-bottom: 14px;
+      padding: 10px;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .result-preview img,
+    .result-preview video,
+    .result-preview canvas {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(240px, 46vh, 420px);
+      object-fit: contain;
+      display: block;
+    }
+    .result-note {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+
+    @media (max-width: 720px) {
+      .file-drop-surface { padding: 14px; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="tool-shell">
+    <header class="tool-hero">
+      <div class="tool-hero-text">
+        <h1>File Compressor</h1>
+        <p>Kompres foto, video, dan PDF langsung di browser tanpa mengirim berkas ke server luar.</p>
+      </div>
+      <div class="format-meta">JPG · PNG · WebP · MP4 · WebM · MOV · PDF</div>
+    </header>
+
+    <section class="panel" aria-labelledby="upload-heading">
+      <h2 class="panel-title" id="upload-heading">1. Pilih Berkas</h2>
+      <div class="file-dropzone" id="comp-dropzone">
+        <input id="comp-file" type="file" class="file-drop-input" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,application/pdf,.pdf">
+        <label for="comp-file" class="file-drop-surface">
+          <span class="file-drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <span class="file-drop-body">
+            <span class="file-drop-head">
+              <span class="file-drop-cta">Pilih berkas</span>
+              <span class="file-drop-hint">Seret foto, video, atau PDF ke sini atau klik untuk memilih</span>
+            </span>
+            <span class="file-drop-status" id="comp-drop-status">Belum ada berkas dipilih</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="file-summary" id="file-summary" hidden>
+        <div class="file-summary-main">
+          <span class="file-type-tag" id="file-type-tag">Foto</span>
+          <span class="file-summary-name" id="file-summary-name"></span>
+        </div>
+        <span class="file-summary-meta" id="file-summary-meta"></span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="preset-heading">
+      <h2 class="panel-title" id="preset-heading">2. Tingkat Kompresi</h2>
+      <div class="preset-grid" role="group" aria-label="Preset kompresi">
+        <button type="button" class="preset-btn" data-preset="light" aria-pressed="false">
+          <strong>Ringan</strong>
+          <span>Kualitas tinggi, hemat sekitar 20-30%</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="balanced" aria-pressed="true">
+          <strong>Seimbang</strong>
+          <span>Rekomendasi harian, hemat sekitar 50%</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="extreme" aria-pressed="false">
+          <strong>Ekstrem</strong>
+          <span>Ukuran sangat kecil, hemat sekitar 70-80%</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="custom" aria-pressed="false">
+          <strong>Kustom</strong>
+          <span>Atur kualitas, resolusi, dan target ukuran</span>
+        </button>
+      </div>
+
+      <div class="custom-controls" id="custom-controls" hidden>
+        <div class="field full">
+          <div class="field-top">
+            <label for="quality-range">Persentase Kualitas</label>
+            <span class="field-val" id="quality-val">65%</span>
+          </div>
+          <input id="quality-range" type="range" min="10" max="95" step="1" value="65">
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label for="max-res">Batas Resolusi</label></div>
+          <select id="max-res">
+            <option value="0">Asli (tanpa ubah ukuran)</option>
+            <option value="1920">1080p (maks 1920 px)</option>
+            <option value="1280" selected>720p (maks 1280 px)</option>
+            <option value="854">480p (maks 854 px)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label for="target-size">Target Ukuran Maksimal (opsional)</label></div>
+          <div class="target-row">
+            <input id="target-size" type="number" min="10" step="10" placeholder="Mis. 500">
+            <select id="target-unit" aria-label="Satuan target ukuran">
+              <option value="KB">KB</option>
+              <option value="MB">MB</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field full" id="image-format-wrap">
+          <div class="field-top"><label for="img-format">Format Keluaran Foto</label></div>
+          <select id="img-format">
+            <option value="image/webp">WebP (lebih hemat ukuran)</option>
+            <option value="image/jpeg">JPEG (kompatibel di semua perangkat)</option>
+          </select>
+          <p class="hint-line">Jika target ukuran diisi, kualitas akan disesuaikan otomatis mendekati batas maksimal tersebut.</p>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn" id="start-btn" disabled>Mulai Kompresi</button>
+        <button type="button" class="btn btn-secondary" id="cancel-btn" hidden>Batalkan</button>
+        <button type="button" class="btn btn-secondary" id="reset-btn" hidden>Pilih Berkas Lain</button>
+      </div>
+
+      <div class="progress-wrap" id="progress-wrap" hidden>
+        <div class="progress-meta">
+          <span id="progress-label">Memproses berkas...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="status-alert" id="error-box" role="alert" hidden></div>
+    </section>
+
+    <section class="panel" id="result-panel" aria-labelledby="result-heading" hidden>
+      <h2 class="panel-title" id="result-heading">3. Hasil Kompresi</h2>
+      <div class="result-grid">
+        <div class="stat-box">
+          <div class="stat-label">Ukuran Sebelum</div>
+          <div class="stat-value" id="stat-before">0 KB</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ukuran Sesudah</div>
+          <div class="stat-value" id="stat-after">0 KB</div>
+        </div>
+        <div class="stat-box stat-box--saved">
+          <div class="stat-label">Penghematan</div>
+          <div class="stat-value" id="stat-saved">0%</div>
+        </div>
+      </div>
+      <p class="result-note" id="result-note"></p>
+      <div class="result-preview" id="result-preview" hidden></div>
+      <div class="action-row" style="margin-top:0;">
+        <a class="btn" id="download-btn" href="#" download>Unduh Hasil Kompresi</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* ---------- Sinkronisasi Tema, Skema, dan Palet Warna AWAN Hub ---------- */
+    var PALETTES = {
+      coral: { light: ["#8C3128", "#FFFFFF", "#FFDAD5", "#3B0906"], dark: ["#FFB4AB", "#3B0906", "#63241F", "#FFDAD5"] },
+      blue: { light: ["#1B5698", "#FFFFFF", "#D4E4FF", "#001C3A"], dark: ["#A6C8FF", "#003063", "#00468B", "#D4E4FF"] },
+      cyan: { light: ["#006874", "#FFFFFF", "#97F0FF", "#001F24"], dark: ["#4FD8EB", "#00363D", "#004F58", "#97F0FF"] },
+      green: { light: ["#2A683B", "#FFFFFF", "#B7F1C0", "#05210D"], dark: ["#9CD4A5", "#0B3919", "#1D512A", "#B7F1C0"] },
+      purple: { light: ["#644496", "#FFFFFF", "#EADDFF", "#23005B"], dark: ["#D1BCFF", "#371568", "#4D2C7E", "#EADDFF"] },
+      amber: { light: ["#7C5800", "#FFFFFF", "#FFDEA6", "#271900"], dark: ["#F7BD48", "#422C00", "#5E4100", "#FFDEA6"] }
+    };
+
+    function applyHubAppearance(themeArg, schemeArg, paletteArg) {
+      var theme = themeArg || "material";
+      var scheme = schemeArg || "dark";
+      var palette = paletteArg || "coral";
+      try {
+        if (!themeArg) theme = localStorage.getItem("awan-hub-theme") || document.documentElement.getAttribute("data-theme") || "material";
+        if (!schemeArg) scheme = localStorage.getItem("awan-hub-scheme") || "dark";
+        if (!paletteArg) palette = localStorage.getItem("awan-hub-palette") || "coral";
+      } catch (e) {}
+      try {
+        if (window.parent && window.parent !== window && window.parent.document) {
+          var pDoc = window.parent.document.documentElement;
+          theme = pDoc.getAttribute("data-theme") || theme;
+          scheme = pDoc.getAttribute("data-scheme") || scheme;
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme === "brutalist" ? "brutalist" : "material");
+      document.documentElement.setAttribute("data-scheme", scheme === "light" ? "light" : "dark");
+      var pal = PALETTES[palette] || PALETTES.coral;
+      var pair = scheme === "light" ? pal.light : pal.dark;
+      var root = document.documentElement.style;
+      root.setProperty("--primary", pair[0]);
+      root.setProperty("--on-primary", pair[1]);
+      root.setProperty("--primary-container", pair[2]);
+      root.setProperty("--on-primary-container", pair[3]);
+    }
+
+    applyHubAppearance();
+    window.addEventListener("storage", function () { applyHubAppearance(); });
+    window.addEventListener("message", function (ev) {
+      if (ev.origin !== window.location.origin) return;
+      if (ev.data && ev.data.type === "awan-theme-sync") {
+        applyHubAppearance(ev.data.theme, ev.data.scheme, ev.data.palette);
+      }
+    });
+
+    /* ---------- Referensi DOM & State ---------- */
+    var dropzone = document.getElementById("comp-dropzone");
+    var fileInput = document.getElementById("comp-file");
+    var dropStatus = document.getElementById("comp-drop-status");
+    var fileSummary = document.getElementById("file-summary");
+    var fileTypeTag = document.getElementById("file-type-tag");
+    var fileSummaryName = document.getElementById("file-summary-name");
+    var fileSummaryMeta = document.getElementById("file-summary-meta");
+    var presetBtns = Array.from(document.querySelectorAll("[data-preset]"));
+    var customControls = document.getElementById("custom-controls");
+    var qualityRange = document.getElementById("quality-range");
+    var qualityVal = document.getElementById("quality-val");
+    var maxResSelect = document.getElementById("max-res");
+    var targetSizeInput = document.getElementById("target-size");
+    var targetUnitSelect = document.getElementById("target-unit");
+    var imgFormatWrap = document.getElementById("image-format-wrap");
+    var imgFormatSelect = document.getElementById("img-format");
+    var startBtn = document.getElementById("start-btn");
+    var cancelBtn = document.getElementById("cancel-btn");
+    var resetBtn = document.getElementById("reset-btn");
+    var progressWrap = document.getElementById("progress-wrap");
+    var progressLabel = document.getElementById("progress-label");
+    var progressPct = document.getElementById("progress-pct");
+    var progressFill = document.getElementById("progress-fill");
+    var errorBox = document.getElementById("error-box");
+    var resultPanel = document.getElementById("result-panel");
+    var statBefore = document.getElementById("stat-before");
+    var statAfter = document.getElementById("stat-after");
+    var statSaved = document.getElementById("stat-saved");
+    var resultNote = document.getElementById("result-note");
+    var resultPreview = document.getElementById("result-preview");
+    var downloadBtn = document.getElementById("download-btn");
+
+    var activeFile = null;
+    var activeKind = "";
+    var activePreset = "balanced";
+    var resultBlobUrl = "";
+    var cancelFlag = false;
+    var activeRecorder = null;
+
+    var PRESETS = {
+      light: { quality: 0.84, maxEdge: 0, videoBps: 3200000, pdfScale: 1.0 },
+      balanced: { quality: 0.65, maxEdge: 1920, videoBps: 1500000, pdfScale: 0.85 },
+      extreme: { quality: 0.40, maxEdge: 1280, videoBps: 650000, pdfScale: 0.65 }
+    };
+
+    function fmtBytes(bytes) {
+      if (!bytes || bytes < 0) return "0 B";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1).replace(".", ",") + " KB";
+      return (bytes / 1048576).toFixed(2).replace(".", ",") + " MB";
+    }
+
+    function detectKind(file) {
+      if (!file) return "";
+      var type = (file.type || "").toLowerCase();
+      var name = (file.name || "").toLowerCase();
+      if (type.indexOf("image/") === 0 || /\.(jpe?g|png|webp)$/.test(name)) return "image";
+      if (type.indexOf("video/") === 0 || /\.(mp4|webm|mov)$/.test(name)) return "video";
+      if (type === "application/pdf" || /\.pdf$/.test(name)) return "pdf";
+      return "";
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        errorBox.hidden = true;
+        errorBox.textContent = "";
+        return;
+      }
+      errorBox.textContent = msg;
+      errorBox.hidden = false;
+    }
+
+    function setProgress(pct, text) {
+      var clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progressWrap.hidden = false;
+      progressFill.style.width = clamped + "%";
+      progressPct.textContent = clamped + "%";
+      if (text) progressLabel.textContent = text;
+    }
+
+    function revokeResultUrl() {
+      if (resultBlobUrl) {
+        URL.revokeObjectURL(resultBlobUrl);
+        resultBlobUrl = "";
+      }
+    }
+
+    function getActiveConfig() {
+      if (activePreset !== "custom") {
+        var p = PRESETS[activePreset] || PRESETS.balanced;
+        return {
+          quality: p.quality,
+          maxEdge: p.maxEdge,
+          targetBytes: 0,
+          videoBps: p.videoBps,
+          pdfScale: p.pdfScale,
+          imgMime: "image/webp"
+        };
+      }
+      var q = Math.max(10, Math.min(95, Number(qualityRange.value) || 65)) / 100;
+      var maxEdge = Number(maxResSelect.value) || 0;
+      var rawTarget = Number(targetSizeInput.value) || 0;
+      var targetBytes = rawTarget > 0 ? Math.round(rawTarget * (targetUnitSelect.value === "MB" ? 1048576 : 1024)) : 0;
+      var videoBps = Math.round(400000 + q * 3600000);
+      return {
+        quality: q,
+        maxEdge: maxEdge,
+        targetBytes: targetBytes,
+        videoBps: videoBps,
+        pdfScale: Math.max(0.5, Math.min(1, q + 0.15)),
+        imgMime: imgFormatSelect.value || "image/webp"
+      };
+    }
+
+    function setPreset(name) {
+      activePreset = name;
+      presetBtns.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-preset") === name ? "true" : "false");
+      });
+      customControls.hidden = name !== "custom";
+    }
+
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setPreset(btn.getAttribute("data-preset"));
+      });
+    });
+
+    qualityRange.addEventListener("input", function () {
+      qualityVal.textContent = qualityRange.value + "%";
+    });
+
+    /* ---------- Drag & Drop + Seleksi Berkas ---------- */
+    function handleSelectedFile(file) {
+      showError("");
+      revokeResultUrl();
+      resultPanel.hidden = true;
+      progressWrap.hidden = true;
+      if (!file) return;
+
+      var kind = detectKind(file);
+      if (!kind) {
+        showError("Format berkas belum didukung. Pilih Foto (JPG, PNG, WebP), Video (MP4, WebM, MOV), atau PDF.");
+        return;
+      }
+
+      activeFile = file;
+      activeKind = kind;
+      dropzone.classList.add("is-has-file");
+      dropStatus.textContent = file.name + " (" + fmtBytes(file.size) + ")";
+      fileSummary.hidden = false;
+      fileTypeTag.textContent = kind === "image" ? "Foto" : (kind === "video" ? "Video" : "PDF");
+      fileSummaryName.textContent = file.name;
+      fileSummaryMeta.textContent = fmtBytes(file.size);
+      imgFormatWrap.hidden = kind !== "image";
+      startBtn.disabled = false;
+      resetBtn.hidden = false;
+
+      if (kind === "image") {
+        var tmpUrl = URL.createObjectURL(file);
+        var probe = new Image();
+        probe.onload = function () {
+          fileSummaryMeta.textContent = probe.naturalWidth + " x " + probe.naturalHeight + " px · " + fmtBytes(file.size);
+          URL.revokeObjectURL(tmpUrl);
+        };
+        probe.onerror = function () { URL.revokeObjectURL(tmpUrl); };
+        probe.src = tmpUrl;
+      } else if (kind === "video") {
+        var vUrl = URL.createObjectURL(file);
+        var vProbe = document.createElement("video");
+        vProbe.preload = "metadata";
+        vProbe.onloadedmetadata = function () {
+          var dur = isFinite(vProbe.duration) ? Math.round(vProbe.duration) + " dtk · " : "";
+          fileSummaryMeta.textContent = vProbe.videoWidth + "x" + vProbe.videoHeight + " · " + dur + fmtBytes(file.size);
+          URL.revokeObjectURL(vUrl);
+        };
+        vProbe.onerror = function () { URL.revokeObjectURL(vUrl); };
+        vProbe.src = vUrl;
+      }
+    }
+
+    fileInput.addEventListener("change", function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (f) handleSelectedFile(f);
+    });
+
+    ["dragenter", "dragover"].forEach(function (evName) {
+      dropzone.addEventListener(evName, function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        dropzone.classList.add("is-dragover");
+      });
+    });
+    ["dragleave", "dragend"].forEach(function (evName) {
+      dropzone.addEventListener(evName, function (ev) {
+        if (ev.target === dropzone || !dropzone.contains(ev.relatedTarget)) {
+          dropzone.classList.remove("is-dragover");
+        }
+      });
+    });
+    dropzone.addEventListener("drop", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      dropzone.classList.remove("is-dragover");
+      var files = ev.dataTransfer && ev.dataTransfer.files;
+      if (files && files[0]) handleSelectedFile(files[0]);
+    });
+
+    resetBtn.addEventListener("click", function () {
+      activeFile = null;
+      activeKind = "";
+      fileInput.value = "";
+      dropzone.classList.remove("is-has-file");
+      dropStatus.textContent = "Belum ada berkas dipilih";
+      fileSummary.hidden = true;
+      resultPanel.hidden = true;
+      progressWrap.hidden = true;
+      startBtn.disabled = true;
+      resetBtn.hidden = true;
+      showError("");
+      revokeResultUrl();
+    });
+
+    cancelBtn.addEventListener("click", function () {
+      cancelFlag = true;
+      if (activeRecorder && activeRecorder.state === "recording") {
+        try { activeRecorder.stop(); } catch (e) {}
+      }
+    });
+
+    /* ---------- 1. Mesin Kompresi Foto Client-Side ---------- */
+    function loadImageElement(file) {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Gagal membaca gambar.")); };
+        img.src = url;
+      });
+    }
+
+    function encodeCanvasBlob(canvas, mime, quality) {
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error("Browser gagal mengkodekan gambar."));
+        }, mime, quality);
+      });
+    }
+
+    function drawScaledImage(img, maxEdge, fillWhite) {
+      var w = img.naturalWidth || img.width;
+      var h = img.naturalHeight || img.height;
+      if (maxEdge > 0 && (w > maxEdge || h > maxEdge)) {
+        var ratio = Math.min(maxEdge / w, maxEdge / h);
+        w = Math.max(1, Math.round(w * ratio));
+        h = Math.max(1, Math.round(h * ratio));
+      }
+      var canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d");
+      if (fillWhite) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, w, h);
+      return canvas;
+    }
+
+    async function compressImage(file, cfg) {
+      setProgress(18, "Memuat dan membaca piksel foto...");
+      var img = await loadImageElement(file);
+      var mime = cfg.imgMime || "image/webp";
+      var fillWhite = mime === "image/jpeg";
+      var maxEdge = cfg.maxEdge;
+      var canvas = drawScaledImage(img, maxEdge, fillWhite);
+
+      setProgress(52, "Mengompresi gambar di browser...");
+      var blob = await encodeCanvasBlob(canvas, mime, cfg.quality);
+      if (mime === "image/webp" && blob.type !== "image/webp") {
+        mime = "image/jpeg";
+        canvas = drawScaledImage(img, maxEdge, true);
+        blob = await encodeCanvasBlob(canvas, mime, cfg.quality);
+      }
+
+      if (cfg.targetBytes > 0 && blob.size > cfg.targetBytes) {
+        setProgress(68, "Menyesuaikan kualitas menuju target ukuran...");
+        var low = 0.08;
+        var high = cfg.quality;
+        var best = blob;
+        for (var step = 0; step < 6; step++) {
+          var mid = (low + high) / 2;
+          var candidate = await encodeCanvasBlob(canvas, mime, mid);
+          if (candidate.size <= cfg.targetBytes) {
+            best = candidate;
+            low = mid;
+          } else {
+            high = mid;
+            if (candidate.size < best.size) best = candidate;
+          }
+        }
+        if (best.size > cfg.targetBytes) {
+          var shrinkEdge = Math.max(360, Math.round(Math.max(canvas.width, canvas.height) * 0.72));
+          canvas = drawScaledImage(img, shrinkEdge, fillWhite);
+          best = await encodeCanvasBlob(canvas, mime, Math.max(0.18, low));
+        }
+        blob = best;
+      }
+
+      setProgress(100, "Kompresi foto selesai.");
+      var ext = mime === "image/webp" ? "webp" : "jpg";
+      var baseName = file.name.replace(/\.[^.]+$/, "");
+      return {
+        blob: blob,
+        filename: baseName + "-kompres." + ext,
+        note: "Resolusi hasil: " + canvas.width + " x " + canvas.height + " px (" + ext.toUpperCase() + ").",
+        previewKind: "image"
+      };
+    }
+
+    /* ---------- 2. Mesin Kompresi Video Client-Side ---------- */
+    async function compressVideo(file, cfg) {
+      if (typeof MediaRecorder === "undefined") {
+        throw new Error("Browser ini belum mendukung perekaman ulang video (MediaRecorder).");
+      }
+      setProgress(10, "Memuat metadata video...");
+      var vUrl = URL.createObjectURL(file);
+      var video = document.createElement("video");
+      video.src = vUrl;
+      video.muted = true;
+      video.playsInline = true;
+      video.crossOrigin = "anonymous";
+
+      await new Promise(function (resolve, reject) {
+        video.onloadedmetadata = resolve;
+        video.onerror = function () { reject(new Error("Format video tidak bisa diputar di browser ini.")); };
+      });
+
+      var w = video.videoWidth || 1280;
+      var h = video.videoHeight || 720;
+      if (cfg.maxEdge > 0 && (w > cfg.maxEdge || h > cfg.maxEdge)) {
+        var r = Math.min(cfg.maxEdge / w, cfg.maxEdge / h);
+        w = Math.max(2, Math.round((w * r) / 2) * 2);
+        h = Math.max(2, Math.round((h * r) / 2) * 2);
+      }
+
+      var bps = cfg.videoBps;
+      if (cfg.targetBytes > 0 && isFinite(video.duration) && video.duration > 0) {
+        bps = Math.max(180000, Math.min(6000000, Math.round((cfg.targetBytes * 8) / video.duration * 0.85)));
+      }
+
+      var canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d");
+      var stream = canvas.captureStream(30);
+
+      var mimeTypes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+      var chosenMime = "";
+      for (var i = 0; i < mimeTypes.length; i++) {
+        if (MediaRecorder.isTypeSupported(mimeTypes[i])) {
+          chosenMime = mimeTypes[i];
+          break;
+        }
+      }
+
+      var chunks = [];
+      var recorder = new MediaRecorder(stream, chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: bps } : { videoBitsPerSecond: bps });
+      activeRecorder = recorder;
+      recorder.ondataavailable = function (ev) {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+
+      var donePromise = new Promise(function (resolve, reject) {
+        recorder.onstop = function () {
+          URL.revokeObjectURL(vUrl);
+          activeRecorder = null;
+          if (cancelFlag) {
+            reject(new Error("Kompresi video dibatalkan."));
+            return;
+          }
+          resolve(new Blob(chunks, { type: chosenMime || "video/webm" }));
+        };
+        recorder.onerror = function () {
+          URL.revokeObjectURL(vUrl);
+          activeRecorder = null;
+          reject(new Error("Terjadi kendala saat merekam ulang video."));
+        };
+      });
+
+      setProgress(16, "Memproses video langsung di browser...");
+      recorder.start(250);
+      await video.play();
+
+      var rafId = 0;
+      function drawFrame() {
+        if (cancelFlag || video.paused || video.ended) return;
+        ctx.drawImage(video, 0, 0, w, h);
+        if (isFinite(video.duration) && video.duration > 0) {
+          var p = 16 + (video.currentTime / video.duration) * 80;
+          setProgress(p, "Mengompresi video (" + Math.round((video.currentTime / video.duration) * 100) + "%)...");
+        }
+        rafId = requestAnimationFrame(drawFrame);
+      }
+      rafId = requestAnimationFrame(drawFrame);
+
+      await new Promise(function (resolve) {
+        video.onended = resolve;
+      });
+      cancelAnimationFrame(rafId);
+      if (recorder.state === "recording") recorder.stop();
+
+      var outBlob = await donePromise;
+      setProgress(100, "Kompresi video selesai.");
+      var baseName = file.name.replace(/\.[^.]+$/, "");
+      return {
+        blob: outBlob,
+        filename: baseName + "-kompres.webm",
+        note: "Resolusi hasil: " + w + " x " + h + " px · Bitrate target ~" + Math.round(bps / 1000) + " kbps (WebM).",
+        previewKind: "video"
+      };
+    }
+
+    /* ---------- 3. Mesin Kompresi PDF 100% Client-Side ---------- */
+    function bytesToLatin1(u8) {
+      var out = "";
+      var chunk = 0x8000;
+      for (var i = 0; i < u8.length; i += chunk) {
+        out += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+      }
+      return out;
+    }
+
+    function latin1ToBytes(str) {
+      var out = new Uint8Array(str.length);
+      for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+      return out;
+    }
+
+    async function deflateBytes(u8) {
+      if (typeof CompressionStream === "undefined") return null;
+      var cs = new CompressionStream("deflate");
+      var writer = cs.writable.getWriter();
+      writer.write(u8);
+      writer.close();
+      var buf = await new Response(cs.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+
+    async function recompressJpegBytes(jpegU8, quality, maxEdge) {
+      var blob = new Blob([jpegU8], { type: "image/jpeg" });
+      var img = await loadImageElement(blob);
+      var canvas = drawScaledImage(img, maxEdge, true);
+      var outBlob = await encodeCanvasBlob(canvas, "image/jpeg", quality);
+      var outBuf = await outBlob.arrayBuffer();
+      return { bytes: new Uint8Array(outBuf), width: canvas.width, height: canvas.height };
+    }
+
+    function concatUint8(arrays) {
+      var total = 0;
+      arrays.forEach(function (a) { total += a.length; });
+      var out = new Uint8Array(total);
+      var offset = 0;
+      arrays.forEach(function (a) { out.set(a, offset); offset += a.length; });
+      return out;
+    }
+
+    async function compressPdf(file, cfg) {
+      setProgress(15, "Membaca struktur objek PDF...");
+      var rawBuf = await file.arrayBuffer();
+      var rawBytes = new Uint8Array(rawBuf);
+      var text = bytesToLatin1(rawBytes);
+
+      if (text.indexOf("%PDF-") === -1) {
+        throw new Error("Berkas tidak dikenali sebagai dokumen PDF yang valid.");
+      }
+      if (/\/Encrypt\b/.test(text)) {
+        throw new Error("PDF terkunci/terenkripsi. Buka proteksi PDF terlebih dahulu sebelum dikompresi.");
+      }
+
+      var objRegex = /(\d+)\s+(\d+)\s+obj\b([\s\S]*?)endobj/g;
+      var objects = [];
+      var match;
+      while ((match = objRegex.exec(text)) !== null) {
+        objects.push({
+          num: Number(match[1]),
+          gen: Number(match[2]),
+          rawBody: match[3]
+        });
+      }
+
+      if (!objects.length) {
+        throw new Error("Struktur objek PDF tidak dapat diurai secara langsung di browser.");
+      }
+
+      var trailerMatch = text.match(/trailer\s*<<([\s\S]*?)>>/);
+      var rootRefMatch = text.match(/\/Root\s+(\d+\s+\d+\s+R)/);
+      var infoRefMatch = text.match(/\/Info\s+(\d+\s+\d+\s+R)/);
+      var rootRef = rootRefMatch ? rootRefMatch[1] : "";
+      if (!rootRef && trailerMatch) {
+        var rInTrailer = trailerMatch[1].match(/\/Root\s+(\d+\s+\d+\s+R)/);
+        if (rInTrailer) rootRef = rInTrailer[1];
+      }
+      if (!rootRef) {
+        throw new Error("Referensi katalog PDF tidak ditemukan (kemungkinan memakai XRef stream modern terkompresi penuh).");
+      }
+
+      var reencodedImages = 0;
+      var deflatedStreams = 0;
+      var pdfMaxEdge = cfg.maxEdge > 0 ? cfg.maxEdge : Math.round(1600 * cfg.pdfScale);
+      var rebuiltObjects = [];
+
+      for (var i = 0; i < objects.length; i++) {
+        if (cancelFlag) throw new Error("Kompresi PDF dibatalkan.");
+        setProgress(20 + (i / objects.length) * 65, "Mengoptimalkan objek PDF (" + (i + 1) + "/" + objects.length + ")...");
+        var o = objects[i];
+        var body = o.rawBody;
+        var streamIdx = body.indexOf("stream");
+        var endStreamIdx = body.lastIndexOf("endstream");
+
+        if (streamIdx !== -1 && endStreamIdx > streamIdx) {
+          var dictPart = body.slice(0, streamIdx).trim();
+          var dataStart = streamIdx + 6;
+          if (body.charCodeAt(dataStart) === 13 && body.charCodeAt(dataStart + 1) === 10) dataStart += 2;
+          else if (body.charCodeAt(dataStart) === 10 || body.charCodeAt(dataStart) === 13) dataStart += 1;
+          var dataEnd = endStreamIdx;
+          if (dataEnd > dataStart && body.charCodeAt(dataEnd - 1) === 10) dataEnd -= 1;
+          if (dataEnd > dataStart && body.charCodeAt(dataEnd - 1) === 13) dataEnd -= 1;
+
+          var streamBytes = latin1ToBytes(body.slice(dataStart, dataEnd));
+          var isJpeg = /\/Filter\s*(\[\s*)?\/DCTDecode/.test(dictPart) && /\/Subtype\s*\/Image/.test(dictPart);
+          var hasFilter = /\/Filter\b/.test(dictPart);
+
+          if (isJpeg && streamBytes.length > 4096) {
+            try {
+              var reImg = await recompressJpegBytes(streamBytes, Math.min(0.85, cfg.quality), pdfMaxEdge);
+              if (reImg.bytes.length < streamBytes.length) {
+                streamBytes = reImg.bytes;
+                dictPart = dictPart
+                  .replace(/\/Width\s+\d+/, "/Width " + reImg.width)
+                  .replace(/\/Height\s+\d+/, "/Height " + reImg.height)
+                  .replace(/\/Length\s+\d+/, "/Length " + streamBytes.length);
+                reencodedImages += 1;
+              }
+            } catch (e) {}
+          } else if (!hasFilter && streamBytes.length > 160) {
+            try {
+              var compressed = await deflateBytes(streamBytes);
+              if (compressed && compressed.length < streamBytes.length) {
+                streamBytes = compressed;
+                if (/\/Length\s+\d+/.test(dictPart)) {
+                  dictPart = dictPart.replace(/\/Length\s+\d+/, "/Length " + streamBytes.length);
+                } else {
+                  dictPart = dictPart.replace(/>>\s*$/, " /Length " + streamBytes.length + ">>");
+                }
+                dictPart = dictPart.replace(/>>\s*$/, " /Filter /FlateDecode>>");
+                deflatedStreams += 1;
+              }
+            } catch (e) {}
+          }
+
+          rebuiltObjects.push({
+            num: o.num,
+            gen: o.gen,
+            parts: [
+              latin1ToBytes(o.num + " " + o.gen + " obj\n" + dictPart + "\nstream\n"),
+              streamBytes,
+              latin1ToBytes("\nendstream\nendobj\n")
+            ]
+          });
+        } else {
+          var cleanBody = body.replace(/%[^\r\n]*/g, "").replace(/[ \t]{2,}/g, " ").trim();
+          rebuiltObjects.push({
+            num: o.num,
+            gen: o.gen,
+            parts: [latin1ToBytes(o.num + " " + o.gen + " obj\n" + cleanBody + "\nendobj\n")]
+          });
+        }
+      }
+
+      setProgress(90, "Menyusun ulang tabel xref PDF...");
+      var maxObjNum = 0;
+      rebuiltObjects.forEach(function (ro) { if (ro.num > maxObjNum) maxObjNum = ro.num; });
+
+      var outChunks = [latin1ToBytes("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")];
+      var offset = outChunks[0].length;
+      var offsets = {};
+      rebuiltObjects.forEach(function (ro) {
+        offsets[ro.num] = { off: offset, gen: ro.gen };
+        ro.parts.forEach(function (p) {
+          outChunks.push(p);
+          offset += p.length;
+        });
+      });
+
+      var xrefStart = offset;
+      var xrefLines = ["xref\n", "0 " + (maxObjNum + 1) + "\n", "0000000000 65535 f \n"];
+      for (var n = 1; n <= maxObjNum; n++) {
+        if (offsets[n]) {
+          xrefLines.push(String(offsets[n].off).padStart(10, "0") + " " + String(offsets[n].gen).padStart(5, "0") + " n \n");
+        } else {
+          xrefLines.push("0000000000 65535 f \n");
+        }
+      }
+      var trailerStr =
+        "trailer\n<< /Size " + (maxObjNum + 1) + " /Root " + rootRef +
+        (infoRefMatch ? " /Info " + infoRefMatch[1] : "") +
+        " >>\nstartxref\n" + xrefStart + "\n%%EOF\n";
+      outChunks.push(latin1ToBytes(xrefLines.join("") + trailerStr));
+
+      var finalBytes = concatUint8(outChunks);
+      var outBlob = finalBytes.length < rawBytes.length
+        ? new Blob([finalBytes], { type: "application/pdf" })
+        : new Blob([rawBytes], { type: "application/pdf" });
+
+      setProgress(100, "Optimasi PDF selesai.");
+      var baseName = file.name.replace(/\.[^.]+$/, "");
+      var noteMsg = finalBytes.length < rawBytes.length
+        ? ("Berhasil mengoptimalkan " + deflatedStreams + " stream teks/halaman dan " + reencodedImages + " gambar di dalam PDF.")
+        : "Dokumen PDF ini sudah sangat padat dan terkompresi optimal; berkas asli dipertahankan agar kualitas tidak turun.";
+      return {
+        blob: outBlob,
+        filename: baseName + "-kompres.pdf",
+        note: noteMsg,
+        previewKind: "pdf"
+      };
+    }
+
+    /* ---------- Jalankan Kompresi ---------- */
+    startBtn.addEventListener("click", async function () {
+      if (!activeFile) return;
+      showError("");
+      revokeResultUrl();
+      resultPanel.hidden = true;
+      cancelFlag = false;
+      startBtn.disabled = true;
+      cancelBtn.hidden = false;
+
+      try {
+        var cfg = getActiveConfig();
+        var res;
+        if (activeKind === "image") res = await compressImage(activeFile, cfg);
+        else if (activeKind === "video") res = await compressVideo(activeFile, cfg);
+        else res = await compressPdf(activeFile, cfg);
+
+        var beforeSize = activeFile.size;
+        var afterSize = res.blob.size;
+        var diffPct = beforeSize > 0 ? ((beforeSize - afterSize) / beforeSize) * 100 : 0;
+
+        statBefore.textContent = fmtBytes(beforeSize);
+        statAfter.textContent = fmtBytes(afterSize);
+        statSaved.textContent = diffPct > 0.05 ? ("Hemat " + diffPct.toFixed(1).replace(".", ",") + "%") : "Tetap optimal";
+        resultNote.textContent = res.note;
+
+        resultBlobUrl = URL.createObjectURL(res.blob);
+        downloadBtn.href = resultBlobUrl;
+        downloadBtn.download = res.filename;
+
+        resultPreview.innerHTML = "";
+        if (res.previewKind === "image") {
+          var pImg = document.createElement("img");
+          pImg.src = resultBlobUrl;
+          pImg.alt = "Pratinjau hasil kompresi foto";
+          resultPreview.appendChild(pImg);
+          resultPreview.hidden = false;
+        } else if (res.previewKind === "video") {
+          var pVid = document.createElement("video");
+          pVid.src = resultBlobUrl;
+          pVid.controls = true;
+          pVid.playsInline = true;
+          resultPreview.appendChild(pVid);
+          resultPreview.hidden = false;
+        } else {
+          resultPreview.hidden = true;
+        }
+
+        resultPanel.hidden = false;
+        try { resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      } catch (err) {
+        showError((err && err.message) ? err.message : "Gagal mengompresi berkas.");
+      } finally {
+        startBtn.disabled = !activeFile;
+        cancelBtn.hidden = true;
+      }
+    });
+  })();
+  </script>
+  <script src="../scripts/tools-i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pre-Gen - AWAN Hub</title>
+  <style>
+    :root {
+      --bg: #141218;
+      --surface: #1D1B20;
+      --surface-2: #2B2930;
+      --text: #E6E0E9;
+      --text-2: #CAC4D0;
+      --border: #49454F;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --error: #F2B8B5;
+      --error-container: #8C1D18;
+      --on-error-container: #F9DEDC;
+      --r-lg: 24px;
+      --r-md: 16px;
+      --r-sm: 12px;
+      --r-pill: 999px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    html[data-scheme="light"] {
+      --bg: #FBF8FC;
+      --surface: #FFFFFF;
+      --surface-2: #F3EDF7;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #CAC4D0;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --error: #B3261E;
+      --error-container: #F9DEDC;
+      --on-error-container: #410E0B;
+      --shadow: 0 6px 20px rgba(29, 27, 32, 0.08);
+    }
+    html[data-theme="brutalist"] {
+      --r-lg: 10px;
+      --r-md: 8px;
+      --r-sm: 6px;
+      --r-pill: 8px;
+      --shadow: 4px 4px 0 var(--border);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .hero-icon svg { width: 22px; height: 22px; }
+    .hero h1 { margin: 0; font-size: 20px; font-weight: 800; }
+    .hero p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      border-radius: var(--r-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    html[data-theme="brutalist"] .panel {
+      border: 2px solid var(--border);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .field input[type="text"],
+    .field input[type="email"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.15s ease;
+    }
+    .field input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-color: var(--primary);
+    }
+
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .notice svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+    .notice-error {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--on-error-container);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .stat-box-wide {
+      grid-column: span 3;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-2);
+    }
+    .stat-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .stat-value-mono {
+      font-family: var(--font-mono);
+      font-size: 15px;
+    }
+    .stat-highlight {
+      color: var(--primary);
+    }
+
+    @media (max-width: 560px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .stat-box-wide {
+        grid-column: span 1;
+      }
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+    .btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      border: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.92; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    html[data-theme="brutalist"] .btn {
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-tonal {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .lock-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .is-hidden,
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="hub-lock-screen" hidden>
+    <div class="panel" style="max-width:420px;align-items:center;">
+      <h2 style="margin:0;">Terkunci di AWAN Hub</h2>
+      <p style="margin:0;color:var(--text-2);font-size:14px;">Buka alat ini melalui jendela utama AWAN Hub.</p>
+      <a class="btn btn-primary" href="../index.html?autostart=1">Kembali ke AWAN Hub</a>
+    </div>
+  </div>
+
+  <main class="app-wrap" id="app-root">
+    <header class="hero">
+      <span class="hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+          <path d="M8 7h8"/>
+          <path d="M8 11h8"/>
+          <path d="M8 15h5"/>
+        </svg>
+      </span>
+      <div>
+        <h1>Pre-Gen</h1>
+        <p>Aktivasi dan receipt akun Alight Motion Pro Annual.</p>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="input-label">
+      <div class="field" id="field-input">
+        <label for="input" id="input-label">Email Akun Alight Motion</label>
+        <input type="text" id="input" placeholder="Masukkan alamat email..." autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="notice notice-error is-hidden" id="error-banner" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="error-text">-</span>
+      </div>
+
+      <div class="notice is-hidden" id="info-banner" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span id="info-text">-</span>
+      </div>
+
+      <div class="stats-grid is-hidden" id="receipt-grid">
+        <div class="stat-box stat-box-wide">
+          <span class="stat-label">Akun Email</span>
+          <span class="stat-value" id="rcpt-email">-</span>
+        </div>
+        <div class="stat-box stat-box-wide">
+          <span class="stat-label">Order ID</span>
+          <span class="stat-value stat-value-mono stat-highlight" id="rcpt-order-id">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Status</span>
+          <span class="stat-value stat-highlight">AKTIF</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Paket</span>
+          <span class="stat-value">Pro Annual</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Berlaku Sampai</span>
+          <span class="stat-value" id="rcpt-expiry">-</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-submit">
+          <span id="btn-icon" aria-hidden="true" hidden></span>
+          <span id="btn-text">Lanjutkan</span>
+        </button>
+        <button type="button" class="btn btn-tonal is-hidden" id="btn-copy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>Salin Receipt</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* === AWAN Hub Theme Sync & Lock === */
+      var PALETTES = {
+        coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
+        purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
+        rose: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        pink: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        blue: { light: { primary: "#3149A8", onPrimary: "#FFFFFF", container: "#DCE2FF", onContainer: "#141D45" }, dark: { primary: "#C8D0FF", onPrimary: "#161B38", container: "#2C3975", onContainer: "#E2E6FF" } },
+        cyan: { light: { primary: "#006973", onPrimary: "#FFFFFF", container: "#C2EEF2", onContainer: "#002326" }, dark: { primary: "#8FE0E8", onPrimary: "#00262A", container: "#0F4D54", onContainer: "#CBF4F8" } },
+        green: { light: { primary: "#265E32", onPrimary: "#FFFFFF", container: "#CDEED3", onContainer: "#0D2B14" }, dark: { primary: "#A8DFB2", onPrimary: "#0E2914", container: "#214D2B", onContainer: "#D4F2D9" } },
+        amber: { light: { primary: "#7D4700", onPrimary: "#FFFFFF", container: "#FFE0B5", onContainer: "#2E1700" }, dark: { primary: "#F7C986", onPrimary: "#2B1500", container: "#5E3900", onContainer: "#FFE4BE" } },
+        violet: { light: { primary: "#6E3A57", onPrimary: "#FFFFFF", container: "#F4D5E5", onContainer: "#2E1021" }, dark: { primary: "#E5B4CE", onPrimary: "#2D1020", container: "#592D45", onContainer: "#FADCEB" } }
+      };
+
+      function syncTheme(theme, scheme, palette) {
+        var root = document.documentElement;
+        var sc = scheme === "light" ? "light" : "dark";
+        var set = (PALETTES[palette] || PALETTES.coral)[sc];
+        root.setAttribute("data-theme", theme === "brutalist" ? "brutalist" : "material");
+        root.setAttribute("data-scheme", sc);
+        root.style.setProperty("--primary", set.primary);
+        root.style.setProperty("--on-primary", set.onPrimary);
+        root.style.setProperty("--primary-container", set.container);
+        root.style.setProperty("--on-primary-container", set.onContainer);
+      }
+
+      try {
+        syncTheme(
+          localStorage.getItem("awan-theme"),
+          localStorage.getItem("awan-scheme"),
+          localStorage.getItem("awan-palette")
+        );
+      } catch (_) {}
+
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "awan-theme-sync") {
+          syncTheme(e.data.theme, e.data.scheme, e.data.palette);
+        }
+      });
+
+      (function checkHubLock() {
+        var standalone = false;
+        try { standalone = window.self === window.top; } catch (_) {}
+        if (!standalone) return;
+        try {
+          var raw = localStorage.getItem("awan-tools-v4");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var folders = Array.isArray(parsed) ? parsed : (parsed && parsed.folders);
+            (folders || []).forEach(function (f) {
+              (f.tools || []).forEach(function (t) {
+                if ((t.id === "pre-gen" || t.url === "tools/pre-gen.html") && t.allowNewTab === false) {
+                  document.getElementById("app-root").hidden = true;
+                  document.getElementById("hub-lock-screen").hidden = false;
+                }
+              });
+            });
+          }
+        } catch (_) {}
+      })();
+    })();
+  </script>
+  <script src="../scripts/app-utils.js" defer></script>
+  <script src="../scripts/i18n.js" defer></script>
+  <script src="../scripts/pre-gen.js" defer></script>
+</body>
+</html>

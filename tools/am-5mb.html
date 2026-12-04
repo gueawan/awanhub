@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AM 5MB - AWAN Hub</title>
+  <style>
+    :root {
+      --bg: #141218;
+      --surface: #1D1B20;
+      --surface-2: #2B2930;
+      --surface-3: #36343B;
+      --text: #E6E0E9;
+      --text-2: #CAC4D0;
+      --border: #49454F;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --danger: #FFB4AB;
+      --danger-bg: rgba(255, 180, 171, 0.14);
+      --r-lg: 24px;
+      --r-md: 16px;
+      --r-sm: 12px;
+      --r-pill: 999px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-scheme="light"] {
+      --bg: #FBF8FC;
+      --surface: #FFFFFF;
+      --surface-2: #F3EDF7;
+      --surface-3: #E8E0EE;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #CAC4D0;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --danger: #B3261E;
+      --danger-bg: rgba(179, 38, 30, 0.10);
+      --shadow: 0 6px 20px rgba(29, 27, 32, 0.08);
+    }
+
+    html[data-theme="brutalist"] {
+      --r-lg: 10px;
+      --r-md: 8px;
+      --r-sm: 6px;
+      --r-pill: 8px;
+      --shadow: 4px 4px 0 var(--border);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    [hidden] { display: none !important; }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 24px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .hero { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    html[data-theme="brutalist"] .hero-icon { border: 2px solid var(--border); border-radius: 8px; }
+    .hero-icon svg { width: 22px; height: 22px; }
+    .hero h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      border-radius: var(--r-lg);
+      padding: clamp(14px, 2.5vw, 18px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    html[data-theme="brutalist"] .panel { border: 2px solid var(--border); }
+
+    .file-dropzone {
+      border: 2px dashed color-mix(in srgb, var(--primary) 55%, var(--border));
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      padding: 34px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color .2s ease, background-color .2s ease;
+    }
+    .file-dropzone:hover, .file-dropzone.is-dragover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 26%, var(--surface));
+    }
+    .dropzone-icon {
+      width: 54px; height: 54px; border-radius: 18px;
+      background: var(--primary-container); color: var(--on-primary-container);
+      display: grid; place-items: center;
+    }
+    .dropzone-icon svg { width: 26px; height: 26px; }
+    .dropzone-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .dropzone-hint { margin: 0; font-size: 13px; color: var(--text-2); }
+
+    .file-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      flex-wrap: wrap;
+    }
+    .file-info-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .file-badge-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--primary-container); color: var(--on-primary-container);
+      display: grid; place-items: center; flex: none;
+    }
+    .file-badge-icon svg { width: 20px; height: 20px; }
+    .file-meta-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .file-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-specs { font-size: 12px; color: var(--text-2); font-family: var(--font-mono); }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-tab {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-tab.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .layers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      border: 1.5px solid color-mix(in srgb, var(--border) 60%, transparent);
+      cursor: pointer;
+      transition: border-color .15s ease, background-color .15s ease;
+    }
+    .layer-item.is-selected {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 34%, var(--surface-2));
+    }
+
+    .layer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .layer-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex: none;
+      cursor: pointer;
+    }
+    .layer-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .layer-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .layer-sub { font-size: 11.5px; color: var(--text-2); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .layer-badge {
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 11px;
+      font-weight: 800;
+      flex: none;
+    }
+
+    .layer-empty {
+      padding: 16px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-label { font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+    .stat-val { font-size: 14px; font-weight: 800; font-family: var(--font-mono); }
+
+    .error-banner {
+      padding: 11px 14px;
+      border-radius: var(--r-sm);
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      border: 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    html[data-theme="brutalist"] .btn { border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--border); }
+    .btn-primary { background: var(--primary); color: var(--on-primary); flex: 1; min-width: 180px; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid color-mix(in srgb, var(--border) 75%, transparent); }
+    .btn-small { min-height: 44px; padding: 8px 14px; font-size: 12.5px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .logs-card {
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .logs-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    .logs-badge { padding: 2px 9px; border-radius: var(--r-pill); background: var(--primary-container); color: var(--on-primary-container); font-size: 11px; font-weight: 800; }
+    .logs-body {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-2);
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .lock-screen { position: fixed; inset: 0; z-index: 9999; background: var(--bg); overflow: hidden; display: grid; place-items: center; padding: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="hub-lock-screen" hidden>
+    <div class="panel" style="max-width:420px;align-items:center;">
+      <h2 style="margin:0;">Terkunci di AWAN Hub</h2>
+      <p style="margin:0;color:var(--text-2);font-size:14px;">Buka alat ini melalui jendela utama AWAN Hub.</p>
+      <a class="btn btn-primary" href="../index.html?autostart=1">Kembali ke AWAN Hub</a>
+    </div>
+  </div>
+
+  <main class="app-wrap" id="app-root">
+    <header class="hero">
+      <span class="hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+          <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+        </svg>
+      </span>
+      <div>
+        <h1>AM 5MB</h1>
+        <p>Untuk mengganti media proyek XML Alight Motion</p>
+      </div>
+    </header>
+
+    <section class="panel" id="upload-panel">
+      <div class="file-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau seret file XML Alight Motion">
+        <span class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </span>
+        <p class="dropzone-title">Pilih atau seret file XML Alight Motion (.xml)</p>
+        <p class="dropzone-hint">Pindai layer Foto, Video, dan Audio lalu ganti dengan placeholder ringan agar siap impor 5 MB.</p>
+        <input type="file" id="file-input" accept=".xml,text/xml,application/xml" hidden>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-small" id="btn-load-sample">Muat Contoh AM XML</button>
+      </div>
+    </section>
+
+    <section class="panel" id="workspace" hidden>
+      <div class="file-card" id="file-info-card">
+        <div class="file-info-left">
+          <span class="file-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </span>
+          <div class="file-meta-text">
+            <div class="file-name" id="file-name">-</div>
+            <div class="file-specs" id="file-details">-</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-small" id="btn-change-file">Ganti XML</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-tabs" id="filter-tabs" role="radiogroup" aria-label="Filter jenis layer media"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-small" id="btn-select-all">Pilih Semua</button>
+          <button type="button" class="btn btn-secondary btn-small" id="btn-deselect-all">Hapus Pilihan</button>
+        </div>
+      </div>
+
+      <div class="layers-list" id="layers-list"></div>
+
+      <div class="error-banner" id="error-banner" role="alert" hidden></div>
+
+      <div class="stats-grid" id="stats-grid" hidden>
+        <div class="stat-box">
+          <span class="stat-label">Ukuran Awal</span>
+          <span class="stat-val" id="stat-original">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Ukuran Hasil</span>
+          <span class="stat-val" id="stat-output">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Layer Diganti</span>
+          <span class="stat-val" id="stat-replaced">0</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-start" disabled>Buat XML 5MB</button>
+      </div>
+
+      <div class="logs-card" aria-live="polite">
+        <div class="logs-head">
+          <span>Logs Pemrosesan</span>
+          <span class="logs-badge" id="logs-badge">Siap</span>
+        </div>
+        <pre class="logs-body" id="logs-output">Pilih file XML Alight Motion atau klik Muat Contoh AM XML.</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="../scripts/alight-tools-core.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* === Sinkronisasi Tema AWAN Hub & Hub Lock Guard === */
+      var PALETTES = {
+        coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
+        purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
+        rose: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        pink: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        blue: { light: { primary: "#3149A8", onPrimary: "#FFFFFF", container: "#DCE2FF", onContainer: "#141D45" }, dark: { primary: "#C8D0FF", onPrimary: "#161B38", container: "#2C3975", onContainer: "#E2E6FF" } },
+        cyan: { light: { primary: "#006973", onPrimary: "#FFFFFF", container: "#C2EEF2", onContainer: "#002326" }, dark: { primary: "#8FE0E8", onPrimary: "#00262A", container: "#0F4D54", onContainer: "#CBF4F8" } },
+        green: { light: { primary: "#265E32", onPrimary: "#FFFFFF", container: "#CDEED3", onContainer: "#0D2B14" }, dark: { primary: "#A8DFB2", onPrimary: "#0E2914", container: "#214D2B", onContainer: "#D4F2D9" } },
+        amber: { light: { primary: "#7D4700", onPrimary: "#FFFFFF", container: "#FFE0B5", onContainer: "#2E1700" }, dark: { primary: "#F7C986", onPrimary: "#2B1500", container: "#5E3900", onContainer: "#FFE4BE" } },
+        violet: { light: { primary: "#6E3A57", onPrimary: "#FFFFFF", container: "#F4D5E5", onContainer: "#2E1021" }, dark: { primary: "#E5B4CE", onPrimary: "#2D1020", container: "#592D45", onContainer: "#FADCEB" } }
+      };
+
+      function syncTheme(theme, scheme, palette) {
+        var root = document.documentElement;
+        var sc = scheme === "light" ? "light" : "dark";
+        var set = (PALETTES[palette] || PALETTES.coral)[sc];
+        root.setAttribute("data-theme", theme === "brutalist" ? "brutalist" : "material");
+        root.setAttribute("data-scheme", sc);
+        root.style.setProperty("--primary", set.primary);
+        root.style.setProperty("--on-primary", set.onPrimary);
+        root.style.setProperty("--primary-container", set.container);
+        root.style.setProperty("--on-primary-container", set.onContainer);
+      }
+      try { syncTheme(localStorage.getItem("awan-theme"), localStorage.getItem("awan-scheme"), localStorage.getItem("awan-palette")); } catch (_) {}
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "awan-theme-sync") syncTheme(e.data.theme, e.data.scheme, e.data.palette);
+      });
+
+      (function checkHubLock() {
+        var standalone = false;
+        try { standalone = window.self === window.top; } catch (_) {}
+        if (!standalone) return;
+        try {
+          var raw = localStorage.getItem("awan-tools-v4");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var folders = Array.isArray(parsed) ? parsed : (parsed && parsed.folders);
+            (folders || []).forEach(function (f) {
+              (f.tools || []).forEach(function (t) {
+                if ((t.id === "am-5mb" || t.url === "tools/am-5mb.html") && t.allowNewTab === false) {
+                  document.getElementById("app-root").hidden = true;
+                  document.getElementById("hub-lock-screen").hidden = false;
+                }
+              });
+            });
+          }
+        } catch (_) {}
+      })();
+
+      /* === Logika AM 5MB (Adaptasi Penuh XML Media Replacer) === */
+      var Core = window.AwanAlightCore;
+      var uploadPanel = document.getElementById("upload-panel");
+      var dropzone = document.getElementById("dropzone");
+      var fileInput = document.getElementById("file-input");
+      var btnLoadSample = document.getElementById("btn-load-sample");
+      var workspace = document.getElementById("workspace");
+      var fileNameEl = document.getElementById("file-name");
+      var fileDetailsEl = document.getElementById("file-details");
+      var btnChangeFile = document.getElementById("btn-change-file");
+      var filterTabsEl = document.getElementById("filter-tabs");
+      var btnSelectAll = document.getElementById("btn-select-all");
+      var btnDeselectAll = document.getElementById("btn-deselect-all");
+      var layersListEl = document.getElementById("layers-list");
+      var errorBanner = document.getElementById("error-banner");
+      var statsGrid = document.getElementById("stats-grid");
+      var statOriginal = document.getElementById("stat-original");
+      var statOutput = document.getElementById("stat-output");
+      var statReplaced = document.getElementById("stat-replaced");
+      var btnStart = document.getElementById("btn-start");
+      var logsBadge = document.getElementById("logs-badge");
+      var logsOutput = document.getElementById("logs-output");
+
+      var currentFileName = "";
+      var currentFileSize = 0;
+      var loadedXmlText = "";
+      var currentFilter = "all";
+      var logLines = [];
+
+      function appendLog(msg) {
+        var now = new Date();
+        var stamp = String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+        logLines.push("[" + stamp + "] " + msg);
+        if (logLines.length > 50) logLines.shift();
+        logsOutput.textContent = logLines.join("\n");
+        logsOutput.scrollTop = logsOutput.scrollHeight;
+      }
+
+      function setLogBadge(label) { logsBadge.textContent = label; }
+      function showError(msg) { errorBanner.textContent = msg; errorBanner.hidden = false; }
+      function hideError() { errorBanner.hidden = true; }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return "0 B";
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / 1048576).toFixed(2) + " MB";
+      }
+
+      function extractLayers(xmlDoc) {
+        var layers = [];
+        var mediaMap = {};
+
+        var mediaTags = xmlDoc.getElementsByTagName("media");
+        for (var i = 0; i < mediaTags.length; i++) {
+          var m = mediaTags[i];
+          var uri = m.getAttribute("uri") || "";
+          if (uri) {
+            mediaMap[uri] = {
+              filename: m.getAttribute("filename") || m.getAttribute("title") || "",
+              type: m.getAttribute("type") || "",
+              uri: uri
+            };
+          }
+        }
+
+        var shapes = xmlDoc.getElementsByTagName("shape");
+        for (var s = 0; s < shapes.length; s++) {
+          var shape = shapes[s];
+          var id = shape.getAttribute("id");
+          var fillType = shape.getAttribute("fillType");
+          var fillImage = shape.getAttribute("fillImage");
+          var fillVideo = shape.getAttribute("fillVideo");
+          var label = shape.getAttribute("label") || "";
+          var startTime = shape.getAttribute("startTime");
+          var endTime = shape.getAttribute("endTime");
+
+          var isMediaFill = fillType === "media" || fillImage || fillVideo;
+          var hasMediaLabel = Core.isAmMediaFilename(label);
+
+          if (isMediaFill || hasMediaLabel) {
+            var type = "photo";
+            var fileInfo = "";
+            if (fillVideo) {
+              type = "video";
+              fileInfo = mediaMap[fillVideo] ? mediaMap[fillVideo].filename : fillVideo;
+            } else if (fillImage) {
+              type = "photo";
+              fileInfo = mediaMap[fillImage] ? mediaMap[fillImage].filename : fillImage;
+            } else {
+              type = Core.isAmVideoFilename(label) ? "video" : "photo";
+            }
+
+            var durationStr = "";
+            if (startTime !== null && endTime !== null) {
+              var diff = (parseFloat(endTime) || 0) - (parseFloat(startTime) || 0);
+              if (diff > 0) durationStr = (diff / 1000).toFixed(2) + "s";
+            }
+
+            layers.push({
+              id: id,
+              label: label || ("Layer " + id),
+              type: type,
+              fileInfo: fileInfo || label,
+              duration: durationStr
+            });
+          }
+        }
+
+        var audios = xmlDoc.getElementsByTagName("audio");
+        for (var a = 0; a < audios.length; a++) {
+          var audio = audios[a];
+          var aid = audio.getAttribute("id");
+          var alabel = audio.getAttribute("label") || audio.getAttribute("name") || "";
+          var src = audio.getAttribute("src") || audio.getAttribute("audio") || "";
+          var aStart = audio.getAttribute("startTime");
+          var aEnd = audio.getAttribute("endTime");
+
+          var med = mediaMap[src];
+          var aInfo = med ? med.filename : src;
+          var aDur = "";
+          if (aStart !== null && aEnd !== null) {
+            var aDiff = (parseFloat(aEnd) || 0) - (parseFloat(aStart) || 0);
+            if (aDiff > 0) aDur = (aDiff / 1000).toFixed(2) + "s";
+          }
+
+          layers.push({
+            id: aid,
+            label: alabel || ("Audio " + aid),
+            type: "audio",
+            fileInfo: aInfo || alabel,
+            duration: aDur
+          });
+        }
+
+        return layers;
+      }
+
+      function renderFilterTabs(layers) {
+        var counts = { all: layers.length, photo: 0, video: 0, audio: 0 };
+        layers.forEach(function (l) {
+          if (counts[l.type] !== undefined) counts[l.type]++;
+        });
+
+        var tabs = [
+          { key: "all", label: "Semua" },
+          { key: "photo", label: "Foto" },
+          { key: "video", label: "Video" },
+          { key: "audio", label: "Audio" }
+        ];
+
+        filterTabsEl.innerHTML = "";
+        currentFilter = "all";
+
+        tabs.forEach(function (tab) {
+          if (tab.key !== "all" && counts[tab.key] === 0) return;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seg-tab" + (tab.key === "all" ? " is-active" : "");
+          btn.dataset.filter = tab.key;
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", tab.key === "all" ? "true" : "false");
+          btn.textContent = tab.label + " (" + counts[tab.key] + ")";
+
+          btn.addEventListener("click", function () {
+            currentFilter = tab.key;
+            filterTabsEl.querySelectorAll(".seg-tab").forEach(function (b) {
+              var active = b.dataset.filter === currentFilter;
+              b.classList.toggle("is-active", active);
+              b.setAttribute("aria-checked", active ? "true" : "false");
+            });
+            layersListEl.querySelectorAll(".layer-item").forEach(function (item) {
+              var visible = currentFilter === "all" || item.dataset.type === currentFilter;
+              item.hidden = !visible;
+            });
+          });
+
+          filterTabsEl.appendChild(btn);
+        });
+      }
+
+      function createLayerItem(layer) {
+        var badge = layer.type === "video" ? "Video" : (layer.type === "audio" ? "Audio" : "Foto");
+        var subParts = ["ID: " + layer.id];
+        if (layer.duration) subParts.push(layer.duration);
+        if (layer.fileInfo) subParts.push(layer.fileInfo);
+
+        var item = document.createElement("div");
+        item.className = "layer-item is-selected";
+        item.dataset.type = layer.type;
+        item.dataset.id = layer.id;
+
+        var left = document.createElement("div");
+        left.className = "layer-left";
+
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "layer-checkbox";
+        cb.checked = true;
+        cb.dataset.id = layer.id;
+
+        var textBox = document.createElement("div");
+        textBox.className = "layer-text";
+
+        var title = document.createElement("span");
+        title.className = "layer-title";
+        title.textContent = layer.label;
+
+        var sub = document.createElement("span");
+        sub.className = "layer-sub";
+        sub.textContent = subParts.join(" | ");
+
+        textBox.appendChild(title);
+        textBox.appendChild(sub);
+        left.appendChild(cb);
+        left.appendChild(textBox);
+
+        var badgeEl = document.createElement("span");
+        badgeEl.className = "layer-badge";
+        badgeEl.textContent = badge;
+
+        item.appendChild(left);
+        item.appendChild(badgeEl);
+
+        cb.addEventListener("change", function () {
+          item.classList.toggle("is-selected", cb.checked);
+        });
+        item.addEventListener("click", function (e) {
+          if (e.target === cb) return;
+          cb.checked = !cb.checked;
+          item.classList.toggle("is-selected", cb.checked);
+        });
+
+        return item;
+      }
+
+      function loadXmlText(xmlText, fileName, fileSize) {
+        hideError();
+        currentFileName = fileName;
+        currentFileSize = fileSize;
+        fileNameEl.textContent = fileName;
+        fileDetailsEl.textContent = formatBytes(fileSize);
+        uploadPanel.hidden = true;
+        workspace.hidden = false;
+        statsGrid.hidden = true;
+        btnStart.disabled = true;
+
+        try {
+          loadedXmlText = String(xmlText || "");
+          var xmlDoc = new DOMParser().parseFromString(loadedXmlText, "text/xml");
+          if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+            throw new Error("Format XML rusak atau tidak valid.");
+          }
+
+          var layers = extractLayers(xmlDoc);
+          renderFilterTabs(layers);
+          layersListEl.innerHTML = "";
+
+          if (layers.length === 0) {
+            var empty = document.createElement("div");
+            empty.className = "layer-empty";
+            empty.textContent = "Tidak ada layer media ditemukan di XML ini.";
+            layersListEl.appendChild(empty);
+          } else {
+            layers.forEach(function (l) {
+              layersListEl.appendChild(createLayerItem(l));
+            });
+          }
+
+          fileDetailsEl.textContent = formatBytes(fileSize) + " | " + layers.length + " layer media";
+          btnStart.disabled = false;
+          btnStart.textContent = "Buat XML 5MB";
+          setLogBadge("Siap");
+          appendLog("XML dimuat: " + fileName + " (" + layers.length + " layer media).");
+        } catch (err) {
+          loadedXmlText = "";
+          var msg = (err && err.message) ? err.message : String(err);
+          showError(msg);
+          setLogBadge("Error");
+          appendLog("Gagal membaca XML: " + msg);
+        }
+      }
+
+      function handleFile(file) {
+        if (!file || !/\.xml$/i.test(file.name)) {
+          setLogBadge("Error");
+          showError("Pilih file XML Alight Motion (.xml) yang valid.");
+          appendLog("Berkas ditolak: harus .xml.");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          loadXmlText(String(e.target.result || ""), file.name, file.size);
+        };
+        reader.readAsText(file);
+      }
+
+      function generateXml() {
+        hideError();
+        try {
+          setLogBadge("Memproses");
+          var selectedIds = new Set();
+          layersListEl.querySelectorAll(".layer-checkbox:checked").forEach(function (cb) {
+            selectedIds.add(cb.dataset.id);
+          });
+
+          var xmlDoc = new DOMParser().parseFromString(loadedXmlText, "text/xml");
+          var activeMediaUris = new Set();
+          var replacedCount = 0;
+
+          var shapes = xmlDoc.getElementsByTagName("shape");
+          for (var i = 0; i < shapes.length; i++) {
+            var shape = shapes[i];
+            var id = shape.getAttribute("id");
+            var fillType = shape.getAttribute("fillType");
+            var fillImage = shape.getAttribute("fillImage");
+            var fillVideo = shape.getAttribute("fillVideo");
+            var label = shape.getAttribute("label") || "";
+
+            var isMediaFill = fillType === "media" || fillImage || fillVideo;
+            var hasMediaLabel = Core.isAmMediaFilename(label);
+
+            if (isMediaFill || hasMediaLabel) {
+              var isVideo = Boolean(fillVideo || Core.isAmVideoFilename(label));
+              if (selectedIds.has(id)) {
+                var placeholder = Core.getAmPlaceholderFilename(isVideo ? "video" : "photo", label);
+                shape.setAttribute("fillType", "media");
+                if (isVideo) {
+                  shape.setAttribute("fillVideo", placeholder);
+                  shape.removeAttribute("fillImage");
+                } else {
+                  shape.setAttribute("fillImage", placeholder);
+                  shape.removeAttribute("fillVideo");
+                }
+                shape.setAttribute("label", placeholder);
+                var existingColor = shape.getElementsByTagName("fillColor")[0];
+                if (existingColor && existingColor.parentNode) {
+                  existingColor.parentNode.removeChild(existingColor);
+                }
+                replacedCount++;
+              } else {
+                if (fillImage) activeMediaUris.add(fillImage);
+                if (fillVideo) activeMediaUris.add(fillVideo);
+              }
+            }
+          }
+
+          var audios = xmlDoc.getElementsByTagName("audio");
+          for (var j = 0; j < audios.length; j++) {
+            var audio = audios[j];
+            var aid = audio.getAttribute("id");
+            var src = audio.getAttribute("src") || audio.getAttribute("audio") || "";
+            var alabel = audio.getAttribute("label") || audio.getAttribute("name") || "";
+
+            if (selectedIds.has(aid)) {
+              var aPlaceholder = Core.getAmPlaceholderFilename("audio", alabel);
+              audio.setAttribute("name", aPlaceholder);
+              audio.setAttribute("audio", aPlaceholder);
+              audio.setAttribute("audioVideo", aPlaceholder);
+              audio.setAttribute("sound", aPlaceholder);
+              audio.setAttribute("enabled", "false");
+              if (audio.hasAttribute("src")) audio.setAttribute("src", aPlaceholder);
+              replacedCount++;
+            } else if (src) {
+              activeMediaUris.add(src);
+            }
+          }
+
+          var mediaElements = xmlDoc.getElementsByTagName("media");
+          for (var k = mediaElements.length - 1; k >= 0; k--) {
+            var media = mediaElements[k];
+            var uri = media.getAttribute("uri") || "";
+            var type = media.getAttribute("type") || "";
+            if (uri && !activeMediaUris.has(uri)) {
+              if (type.indexOf("video") !== -1 || type.indexOf("image") !== -1) {
+                if (media.parentNode) media.parentNode.removeChild(media);
+              } else if (type.indexOf("audio") !== -1) {
+                media.setAttribute("url", "placeholder.mp3");
+                media.setAttribute("src", "placeholder.mp3");
+                media.setAttribute("path", "placeholder.mp3");
+              }
+            }
+          }
+
+          var modifiedXml = new XMLSerializer().serializeToString(xmlDoc);
+          var blob = new Blob([modifiedXml], { type: "text/xml" });
+          var outName = currentFileName.replace(/\.xml$/i, "") + "_5mb.xml";
+
+          statOriginal.textContent = formatBytes(currentFileSize);
+          statOutput.textContent = formatBytes(blob.size);
+          statReplaced.textContent = String(replacedCount);
+          statsGrid.hidden = false;
+
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = outName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+
+          setLogBadge("Selesai");
+          appendLog("Berhasil mengganti " + replacedCount + " layer (" + formatBytes(blob.size) + "): " + outName);
+          btnStart.textContent = "Buat Ulang";
+        } catch (err) {
+          var msg = (err && err.message) ? err.message : String(err);
+          showError(msg);
+          setLogBadge("Error");
+          appendLog("Gagal membuat XML: " + msg);
+        }
+      }
+
+      dropzone.addEventListener("click", function () { fileInput.click(); });
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+      });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add("is-dragover"); });
+      });
+      ["dragleave", "dragend"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function () { dropzone.classList.remove("is-dragover"); });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropzone.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+      });
+      btnChangeFile.addEventListener("click", function () {
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      btnSelectAll.addEventListener("click", function () {
+        layersListEl.querySelectorAll(".layer-item").forEach(function (item) {
+          if (item.hidden) return;
+          var cb = item.querySelector(".layer-checkbox");
+          if (cb) {
+            cb.checked = true;
+            item.classList.add("is-selected");
+          }
+        });
+      });
+
+      btnDeselectAll.addEventListener("click", function () {
+        layersListEl.querySelectorAll(".layer-item").forEach(function (item) {
+          if (item.hidden) return;
+          var cb = item.querySelector(".layer-checkbox");
+          if (cb) {
+            cb.checked = false;
+            item.classList.remove("is-selected");
+          }
+        });
+      });
+
+      btnLoadSample.addEventListener("click", function () {
+        var sample = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<scene title="AWAN Velocity 5MB" width="1080" height="1920" totalTime="8000" fps="60">',
+          '  <media uri="am://img01" filename="potret_utama.jpg" type="image/jpeg"/>',
+          '  <media uri="am://vid01" filename="klip_velocity.mp4" type="video/mp4"/>',
+          '  <media uri="am://aud01" filename="beat_soundtrack.mp3" type="audio/mpeg"/>',
+          '  <shape id="101" label="potret_utama.jpg" startTime="0" endTime="3500" fillType="media" fillImage="am://img01"><fillColor value="#ffffffff"/></shape>',
+          '  <shape id="102" label="klip_velocity.mp4" startTime="3500" endTime="8000" fillType="media" fillVideo="am://vid01"/>',
+          '  <audio id="103" label="beat_soundtrack.mp3" startTime="0" endTime="8000" src="am://aud01" audio="am://aud01"/>',
+          '</scene>'
+        ].join("\n");
+        loadXmlText(sample, "contoh-am-5mb.xml", sample.length);
+      });
+
+      btnStart.addEventListener("click", function () {
+        if (!loadedXmlText) return;
+        generateXml();
+      });
+    })();
+  </script>
+  <script src="../scripts/tools-i18n.js"></script>
+</body>
+</html>

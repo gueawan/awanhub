@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - AWAN Hub</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      window.addEventListener("error", function (ev) {
+        var src = String((ev && ev.filename) || "");
+        var msg = String((ev && ev.message) || (ev && ev.error && ev.error.message) || "");
+        var stack = String((ev && ev.error && ev.error.stack) || "");
+        var isExt = /^(chrome|moz|safari|safari-web)-extension:\/\//i.test(src) || /(chrome|moz|safari|safari-web)-extension:\/\//i.test(stack);
+        if (isExt && /Cannot set property fetch/i.test(msg)) {
+          ev.preventDefault();
+          if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+        }
+      }, true);
+    })();
+  </script>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body class="admin-body">
+  <!-- Definisi clipPath Material 3 Expressive untuk pratinjau galeri -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="m3-clip-scallop" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0.025 C0.58,0.025 0.63,0.095 0.70,0.075 C0.775,0.055 0.845,0.125 0.875,0.205 C0.905,0.275 0.975,0.325 0.975,0.40 C0.975,0.47 0.935,0.52 0.965,0.59 C0.985,0.665 0.935,0.755 0.865,0.805 C0.805,0.845 0.775,0.925 0.70,0.955 C0.63,0.975 0.57,0.935 0.50,0.975 C0.43,0.935 0.37,0.975 0.30,0.955 C0.225,0.925 0.195,0.845 0.135,0.805 C0.065,0.755 0.015,0.665 0.035,0.59 C0.065,0.52 0.025,0.47 0.025,0.40 C0.025,0.325 0.095,0.275 0.125,0.205 C0.155,0.125 0.225,0.055 0.30,0.075 C0.37,0.095 0.42,0.025 0.50,0.025 Z"/>
+      </clipPath>
+      <clipPath id="m3-clip-clover" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0.03 C0.66,0.03 0.76,0.12 0.77,0.23 C0.88,0.24 0.97,0.34 0.97,0.50 C0.97,0.66 0.88,0.76 0.77,0.77 C0.76,0.88 0.66,0.97 0.50,0.97 C0.34,0.97 0.24,0.88 0.23,0.77 C0.12,0.76 0.03,0.66 0.03,0.50 C0.03,0.34 0.12,0.24 0.23,0.23 C0.24,0.12 0.34,0.03 0.50,0.03 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <!-- Latar lanskap bukit berlapis adaptif -->
+  <div class="bg-landscape" aria-hidden="true">
+    <svg class="bg-landscape-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="bliss-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" class="sky-stop-top"/>
+          <stop offset="56%" class="sky-stop-mid"/>
+          <stop offset="100%" class="sky-stop-horizon"/>
+        </linearGradient>
+        <radialGradient id="bliss-glow" cx="76%" cy="28%" r="48%">
+          <stop offset="0%" class="glow-stop-core"/>
+          <stop offset="100%" class="glow-stop-edge"/>
+        </radialGradient>
+        <radialGradient id="sun-halo-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" class="sun-halo-core"/>
+          <stop offset="55%" class="sun-halo-mid"/>
+          <stop offset="100%" class="sun-halo-edge"/>
+        </radialGradient>
+        <radialGradient id="moon-halo-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" class="moon-halo-core"/>
+          <stop offset="100%" class="moon-halo-edge"/>
+        </radialGradient>
+        <linearGradient id="bliss-hill-1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" class="hill-1-top"/>
+          <stop offset="100%" class="hill-1-bottom"/>
+        </linearGradient>
+        <linearGradient id="bliss-hill-2" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" class="hill-2-top"/>
+          <stop offset="100%" class="hill-2-bottom"/>
+        </linearGradient>
+        <linearGradient id="bliss-hill-3" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" class="hill-3-top"/>
+          <stop offset="100%" class="hill-3-bottom"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="1440" height="900" fill="url(#bliss-sky)"/>
+      <ellipse cx="1180" cy="320" rx="540" ry="290" fill="url(#bliss-glow)"/>
+      <g class="sky-day">
+        <g class="celestial-sun">
+          <circle cx="1275" cy="340" r="136" fill="url(#sun-halo-grad)"/>
+          <circle class="sun-disc" cx="1275" cy="340" r="46"/>
+        </g>
+        <g class="sky-clouds">
+          <g class="cloud-group cloud-1"><path d="M120 432h178a32 32 0 0 0 4-64 46 46 0 0 0-88-12 34 34 0 0 0-56 22 26 26 0 0 0-38 54z"/></g>
+          <g class="cloud-group cloud-2"><path d="M590 124h146a26 26 0 0 0 3-52 39 39 0 0 0-74-9 29 29 0 0 0-48 19 22 22 0 0 0-27 42z"/></g>
+        </g>
+      </g>
+      <g class="sky-night">
+        <g class="night-stars">
+          <circle class="star s-1" cx="110" cy="408" r="2.2"/>
+          <circle class="star s-3" cx="395" cy="422" r="2.3"/>
+          <circle class="star s-5" cx="695" cy="412" r="2.1"/>
+          <circle class="star s-7" cx="985" cy="396" r="2.4"/>
+          <circle class="star s-10" cx="1364" cy="274" r="2.3"/>
+        </g>
+        <g class="celestial-moon">
+          <circle cx="1275" cy="340" r="118" fill="url(#moon-halo-grad)"/>
+          <path class="moon-disc" d="M1292 299a42 42 0 1 0 31 68 35 35 0 1 1-31-68z"/>
+        </g>
+      </g>
+      <path class="hill-layer hill-far" d="M-20 568 C240 498 485 538 790 486 C1065 440 1265 464 1460 518 L1460 920 L-20 920 Z" fill="url(#bliss-hill-1)"/>
+      <path class="hill-layer hill-mid" d="M-20 604 C225 520 455 542 718 616 C975 688 1205 582 1460 558 L1460 920 L-20 920 Z" fill="url(#bliss-hill-2)"/>
+      <path class="hill-layer hill-near" d="M-20 732 C265 668 495 686 812 642 C1092 604 1285 636 1460 688 L1460 920 L-20 920 Z" fill="url(#bliss-hill-3)"/>
+    </svg>
+  </div>
+
+  <!-- Gerbang PIN Admin (selalu tampil di lapisan paling atas saat halaman dimuat) -->
+  <section class="admin-gate" id="admin-gate" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title">
+    <div class="admin-gate-card">
+      <div class="admin-gate-icon" id="admin-gate-icon" aria-hidden="true"></div>
+      <h1 id="admin-gate-title">Akses Admin</h1>
+      <p class="admin-gate-desc">Masukkan PIN 4 sampai 6 digit untuk membuka Kelola AWAN Hub. Sesi akan terkunci otomatis setiap kali halaman dimuat ulang atau ditutup.</p>
+      <form id="admin-gate-form" novalidate>
+        <div class="field">
+          <label for="admin-gate-pin">PIN Admin (4 sampai 6 digit angka)</label>
+          <input id="admin-gate-pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="Masukkan 4 sampai 6 digit PIN...">
+        </div>
+        <p class="tool-error" id="admin-gate-error" role="alert" hidden>PIN tidak cocok. Coba lagi.</p>
+        <div class="btn-row">
+          <button type="submit" class="btn">Buka Panel Admin</button>
+          <a class="btn btn-secondary" href="index.html">Kembali ke Hub</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Konten utama Panel Admin (Tata Letak Sidebar & Tab Modern) -->
+  <div id="admin-app" hidden>
+    <header class="site-header admin-topbar">
+      <div class="header-inner admin-topbar-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>
+            <span class="brand-name">AWAN Hub</span>
+            <span class="brand-sub">Panel Admin</span>
+          </span>
+        </a>
+        <div class="header-actions admin-topbar-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="save-local-btn">Simpan Lokal</button>
+          <button type="button" class="btn btn-small" id="save-preview-btn">Terapkan &amp; Lihat Pratinjau</button>
+          <button type="button" class="btn btn-secondary btn-small" id="admin-lock-btn">Kunci Admin</button>
+          <a class="admin-link" href="index.html?autostart=1">Kembali ke Hub</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="admin-shell">
+      <!-- Navigasi Sidebar (Desktop) / Tab Horizontal (Tablet & HP) -->
+      <aside class="admin-sidebar" aria-label="Menu Panel Admin">
+        <div class="admin-sidebar-head">
+          <h1 class="admin-sidebar-title">Kelola Hub</h1>
+          <p class="admin-sidebar-sub">Pilih kategori pengaturan untuk mengedit dengan rapi tanpa menumpuk.</p>
+        </div>
+
+        <nav class="admin-nav" role="tablist" aria-label="Navigasi Panel Admin">
+          <button type="button" class="admin-nav-btn" id="admin-nav-general" role="tab" data-admin-tab="general" aria-controls="panel-general" aria-selected="true">
+            <span class="admin-nav-icon" data-nav-icon="user" aria-hidden="true"></span>
+            <span class="admin-nav-copy">
+              <strong>Umum &amp; Profil</strong>
+              <small>Avatar, galeri, teks, API, PIN</small>
+            </span>
+          </button>
+
+          <button type="button" class="admin-nav-btn" id="admin-nav-content" role="tab" data-admin-tab="content" aria-controls="panel-content" aria-selected="false">
+            <span class="admin-nav-icon" data-nav-icon="folder" aria-hidden="true"></span>
+            <span class="admin-nav-copy">
+              <strong>Folder &amp; Aplikasi</strong>
+              <small id="nav-content-meta">Kelola folder, proyek &amp; strip</small>
+            </span>
+          </button>
+
+          <button type="button" class="admin-nav-btn" id="admin-nav-about-help" role="tab" data-admin-tab="about-help" aria-controls="panel-about-help" aria-selected="false">
+            <span class="admin-nav-icon" data-nav-icon="globe" aria-hidden="true"></span>
+            <span class="admin-nav-copy">
+              <strong>Tentang &amp; Bantuan</strong>
+              <small id="nav-i18n-meta">Editor &amp; auto-translate 11 bahasa</small>
+            </span>
+          </button>
+
+          <button type="button" class="admin-nav-btn" id="admin-nav-data" role="tab" data-admin-tab="data" aria-controls="panel-data" aria-selected="false">
+            <span class="admin-nav-icon" data-nav-icon="archive" aria-hidden="true"></span>
+            <span class="admin-nav-copy">
+              <strong>Ekspor / Impor Data</strong>
+              <small>Cadangan JSON &amp; deploy</small>
+            </span>
+          </button>
+        </nav>
+
+        <div class="admin-sidebar-summary" aria-label="Ringkasan data">
+          <div class="admin-stat-row">
+            <span>Total Folder</span>
+            <strong id="sidebar-folder-count">0</strong>
+          </div>
+          <div class="admin-stat-row">
+            <span>Total Aplikasi</span>
+            <strong id="sidebar-app-count">0</strong>
+          </div>
+          <div class="admin-stat-row">
+            <span>Bahasa Terjemahan</span>
+            <strong id="sidebar-lang-count">0 / 10</strong>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Area Konten Utama -->
+      <main class="admin-main">
+
+        <!-- =======================================================
+             TAB 1: UMUM & PROFIL
+             ======================================================= -->
+        <div class="admin-tab-panel" id="panel-general" role="tabpanel" aria-labelledby="admin-nav-general">
+          <div class="admin-section-intro">
+            <h2>Umum &amp; Profil</h2>
+            <p>Atur identitas visual layar kunci, bingkai foto desktop, tautan sosial media, label antarmuka, endpoint API, serta PIN keamanan admin.</p>
+          </div>
+
+          <!-- Kartu Profil, Galeri Bingkai & Sosial Media -->
+          <section class="admin-panel" aria-labelledby="section-profile-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-profile-title">Profil, Galeri Bingkai &amp; Sosial Media</h3>
+                <p class="admin-panel-sub">Foto profil layar kunci, koleksi bingkai foto Material 3 di desktop, dan 4 tautan sosial media.</p>
+              </div>
+              <span class="admin-count-pill" id="gallery-total-badge">0 foto</span>
+            </div>
+
+            <div class="admin-subblock">
+              <h4 class="admin-subtitle">Foto Profil Layar Kunci</h4>
+              <div class="avatar-setting avatar-setting--drop">
+                <div class="avatar-preview avatar-preview--lg" id="admin-avatar-preview" aria-hidden="true">
+                  <img id="admin-avatar-img" alt="" hidden>
+                  <span class="avatar-preview-fallback" id="admin-avatar-fallback">A</span>
+                </div>
+                <div class="avatar-drop-col">
+                  <div class="file-dropzone file-dropzone--compact" data-file-dropzone="avatar">
+                    <input id="admin-avatar-input" type="file" accept="image/*" class="file-drop-input">
+                    <label for="admin-avatar-input" class="file-drop-surface">
+                      <span class="file-drop-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      </span>
+                      <span class="file-drop-body">
+                        <span class="file-drop-head">
+                          <span class="file-drop-cta-row">
+                            <span class="file-drop-cta">Pilih foto profil</span>
+                            <span class="file-drop-limit" data-i18n="photoMaxHint">Maks. 3MB</span>
+                          </span>
+                          <span class="file-drop-hint">Seret gambar ke sini atau klik untuk memilih</span>
+                        </span>
+                        <span class="file-drop-status" id="admin-avatar-status" data-empty-text="Belum ada berkas dipilih">Belum ada berkas dipilih</span>
+                      </span>
+                    </label>
+                  </div>
+                  <div class="avatar-setting-actions">
+                    <button type="button" class="btn btn-secondary btn-small" id="admin-avatar-crop-btn" data-i18n="cropEditExisting" hidden>Potong Ulang</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="admin-avatar-reset" hidden>Hapus Foto</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field admin-field-gap">
+                <label for="admin-avatar-path">Atau Jalur File Foto (opsional, mis. assets/avatar.jpg)</label>
+                <input id="admin-avatar-path" type="text" placeholder="assets/avatar.jpg atau https://...">
+              </div>
+            </div>
+
+            <div class="admin-subblock">
+              <h4 class="admin-subtitle">Galeri Bingkai Foto Material 3</h4>
+              <p class="admin-panel-sub">Unggah foto dari perangkat (otomatis dikompres agar ringan) atau tambahkan jalur/URL foto. Urutan foto mengikuti posisi bingkai di desktop.</p>
+              <div class="file-dropzone admin-drop-gap" data-file-dropzone="gallery">
+                <input id="admin-gallery-input" type="file" accept="image/*" multiple class="file-drop-input">
+                <label for="admin-gallery-input" class="file-drop-surface">
+                  <span class="file-drop-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </span>
+                  <span class="file-drop-body">
+                    <span class="file-drop-head">
+                      <span class="file-drop-cta-row">
+                        <span class="file-drop-cta">Pilih foto galeri</span>
+                        <span class="file-drop-limit" data-i18n="photoMaxHint">Maks. 3MB</span>
+                      </span>
+                      <span class="file-drop-hint">Seret beberapa gambar sekaligus ke sini atau klik untuk memilih</span>
+                    </span>
+                    <span class="file-drop-status" id="admin-gallery-status" data-empty-text="Belum ada berkas dipilih">Belum ada berkas dipilih</span>
+                  </span>
+                </label>
+              </div>
+              <form class="form-grid admin-form" id="add-gallery-url-form">
+                <div class="field">
+                  <label for="gallery-url-input">Tambah via Jalur / URL Gambar</label>
+                  <input id="gallery-url-input" type="text" placeholder="assets/gallery-1.jpg atau https://...">
+                </div>
+                <div class="field">
+                  <label for="gallery-alt-input">Keterangan Singkat (Alt)</label>
+                  <input id="gallery-alt-input" type="text" placeholder="Contoh: Setup meja kerja">
+                </div>
+                <div class="full">
+                  <button type="submit" class="btn btn-secondary btn-small">Tambah URL Foto</button>
+                </div>
+              </form>
+              <div class="admin-gallery-grid" id="admin-gallery-list"></div>
+            </div>
+
+            <div class="admin-subblock">
+              <h4 class="admin-subtitle">Tautan Sosial Media</h4>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="social-github">GitHub URL</label>
+                  <input id="social-github" type="url" placeholder="https://github.com/username">
+                </div>
+                <div class="field">
+                  <label for="social-whatsapp">WhatsApp URL</label>
+                  <input id="social-whatsapp" type="url" placeholder="https://wa.me/628...">
+                </div>
+                <div class="field">
+                  <label for="social-instagram">Instagram URL</label>
+                  <input id="social-instagram" type="url" placeholder="https://instagram.com/username">
+                </div>
+                <div class="field">
+                  <label for="social-tiktok">TikTok URL</label>
+                  <input id="social-tiktok" type="url" placeholder="https://tiktok.com/@username">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-card-footer">
+              <span class="admin-panel-sub">Simpan perubahan profil, galeri, dan tautan sosial media ke browser ini.</span>
+              <button type="button" class="btn btn-small" data-quick-save="Profil &amp; Sosial Media">Simpan Pengaturan Profil</button>
+            </div>
+          </section>
+
+          <!-- Kartu Teks Dasar Situs -->
+          <section class="admin-panel" aria-labelledby="section-texts-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-texts-title">Teks Dasar &amp; Label Situs</h3>
+                <p class="admin-panel-sub">Ubah judul tab browser, wordmark layar kunci, petunjuk masuk, dan judul strip utama. Untuk mengedit dialog Tentang &amp; Bantuan beserta terjemahan, buka tab <strong>Tentang &amp; Bantuan</strong>.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="text-site-title">Judul Situs (Tab Browser)</label>
+                <input id="text-site-title" type="text" placeholder="AWAN Hub - Proyek &amp; Tools">
+              </div>
+              <div class="field">
+                <label for="text-wordmark">Nama Wordmark Layar Kunci</label>
+                <input id="text-wordmark" type="text" maxlength="16" placeholder="AWAN">
+              </div>
+              <div class="field">
+                <label for="text-lock-hint">Teks Petunjuk Masuk (Lockscreen)</label>
+                <input id="text-lock-hint" type="text" placeholder="Tekan Enter atau klik Masuk">
+              </div>
+              <div class="field">
+                <label for="text-frequent-title">Judul Strip Sering Dibuka</label>
+                <input id="text-frequent-title" type="text" placeholder="Sering dibuka">
+              </div>
+            </div>
+
+            <div class="admin-card-footer">
+              <span class="admin-panel-sub">Tata letak utama otomatis membungkus teks panjang tanpa merusak kartu.</span>
+              <button type="button" class="btn btn-small" data-quick-save="Teks Dasar Situs">Simpan Teks Dasar</button>
+            </div>
+          </section>
+
+          <!-- Kartu Pengaturan Backend & Endpoint API -->
+          <section class="admin-panel" aria-labelledby="section-backend-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-backend-title">Pengaturan Backend &amp; Endpoint API</h3>
+                <p class="admin-panel-sub">Sesuaikan alamat endpoint serverless atau server cadangan untuk fitur TikTok. Perubahan ikut tersimpan di <code>site.json</code> dan <code>profile.json</code>.</p>
+              </div>
+            </div>
+
+            <div class="admin-two-col">
+              <div class="admin-boxed-card admin-subblock--boxed">
+                <div class="admin-boxed-top">
+                  <h4 class="admin-subtitle">TikTok Downloader &amp; SlowTime</h4>
+                  <p class="admin-panel-sub">Jalur utama mengambil metadata dan tautan video tanpa watermark sebelum fallback client-side.</p>
+                </div>
+                <div class="admin-boxed-bottom">
+                  <div class="field">
+                    <label for="api-tiktok-resolve">URL Endpoint Resolve TikTok</label>
+                    <input id="api-tiktok-resolve" type="text" placeholder="/api/tiktok-resolve" autocomplete="off">
+                  </div>
+                  <div class="btn-row admin-btn-gap">
+                    <button type="button" class="btn btn-secondary btn-small" id="test-api-resolve">Tes Koneksi</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="reset-api-resolve">Reset Default</button>
+                  </div>
+                  <p class="admin-panel-sub admin-status-line" id="status-api-resolve" role="status" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="admin-boxed-card admin-subblock--boxed">
+                <div class="admin-boxed-top">
+                  <h4 class="admin-subtitle">TikTok Analyzer</h4>
+                  <p class="admin-panel-sub">Digunakan untuk membaca header MP4 dan mendeteksi metode 60 FPS dari stream video TikTok.</p>
+                </div>
+                <div class="admin-boxed-bottom">
+                  <div class="field">
+                    <label for="api-tiktok-fps">URL Endpoint Analisis FPS TikTok</label>
+                    <input id="api-tiktok-fps" type="text" placeholder="/api/tiktok-fps" autocomplete="off">
+                  </div>
+                  <div class="btn-row admin-btn-gap">
+                    <button type="button" class="btn btn-secondary btn-small" id="test-api-fps">Tes Koneksi</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="reset-api-fps">Reset Default</button>
+                  </div>
+                  <p class="admin-panel-sub admin-status-line" id="status-api-fps" role="status" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-card-footer">
+              <span class="admin-panel-sub">Simpan perubahan endpoint agar langsung dipakai oleh tool TikTok.</span>
+              <button type="button" class="btn btn-small" data-quick-save="Endpoint API">Simpan Endpoint API</button>
+            </div>
+          </section>
+
+          <!-- Kartu Keamanan & PIN Admin -->
+          <section class="admin-panel" aria-labelledby="section-security-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-security-title">Keamanan &amp; PIN Admin</h3>
+                <p class="admin-panel-sub">PIN Admin diverifikasi menggunakan hash SHA-256 yang tersimpan di penyimpanan browser ini.</p>
+              </div>
+              <span class="admin-count-pill" id="admin-pin-status-badge">PIN Bawaan</span>
+            </div>
+
+            <form class="form-grid" id="admin-change-pin-form" novalidate>
+              <div class="field">
+                <label for="pin-current-input">PIN Saat Ini</label>
+                <input id="pin-current-input" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="Masukkan PIN aktif...">
+              </div>
+              <div class="field">
+                <label for="pin-new-input">PIN Baru (4 sampai 6 digit angka)</label>
+                <input id="pin-new-input" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="Contoh: 482910">
+              </div>
+              <div class="field">
+                <label for="pin-confirm-input">Konfirmasi PIN Baru</label>
+                <input id="pin-confirm-input" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="Ulangi PIN baru...">
+              </div>
+              <div class="field full">
+                <p class="admin-panel-sub" id="pin-change-status" role="status" aria-live="polite"></p>
+              </div>
+              <div class="full btn-row">
+                <button type="submit" class="btn btn-small" id="pin-save-btn">Simpan PIN Baru</button>
+                <button type="button" class="btn btn-secondary btn-small" id="pin-reset-default-btn">Reset ke PIN Bawaan (123456)</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <!-- =======================================================
+             TAB 2: FOLDER & APLIKASI
+             ======================================================= -->
+        <div class="admin-tab-panel" id="panel-content" role="tabpanel" aria-labelledby="admin-nav-content" hidden>
+          <div class="admin-section-intro">
+            <h2>Folder &amp; Aplikasi</h2>
+            <p>Susun folder desktop, tambah atau edit aplikasi maupun proyek HTML lokal, serta atur strip Sering dibuka.</p>
+          </div>
+
+          <!-- Kartu Kelola Folder -->
+          <section class="admin-panel" aria-labelledby="section-folders-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-folders-title">Kelola Folder</h3>
+                <p class="admin-panel-sub">Tambah, edit, hapus, atau atur urutan folder secara manual (Naik/Turun atau seret) maupun urutkan otomatis.</p>
+              </div>
+              <div class="admin-panel-controls">
+                <span class="admin-count-pill" id="folder-total-badge">0 folder</span>
+                <button type="button" class="btn btn-small" id="toggle-add-folder-btn" aria-expanded="false">+ Tambah Folder</button>
+              </div>
+            </div>
+
+            <div class="admin-form-drawer" id="add-folder-drawer" hidden>
+              <div class="admin-drawer-head">
+                <h4>Tambah Folder Baru</h4>
+                <button type="button" class="btn btn-secondary btn-small" id="close-add-folder-btn">Tutup</button>
+              </div>
+              <form class="form-grid" id="add-folder-form">
+                <div class="field">
+                  <label for="folder-name">Nama Folder</label>
+                  <input id="folder-name" type="text" required placeholder="Contoh: Desain &amp; Audio">
+                </div>
+                <div class="field">
+                  <label for="folder-desc">Deskripsi Singkat (opsional)</label>
+                  <input id="folder-desc" type="text" placeholder="Contoh: Kumpulan alat bantu desain">
+                </div>
+                <div class="field full">
+                  <label for="folder-color">Warna Tonal Material 3</label>
+                  <div class="color-swatch-picker" id="folder-color-swatches" role="group" aria-label="Pilih warna tonal folder">
+                    <button type="button" class="color-swatch-opt" data-folder-swatch="green" aria-pressed="false"><span class="color-swatch-dot" data-color="green"></span>Periwinkle</button>
+                    <button type="button" class="color-swatch-opt" data-folder-swatch="pink" aria-pressed="false"><span class="color-swatch-dot" data-color="pink"></span>Rose</button>
+                    <button type="button" class="color-swatch-opt" data-folder-swatch="violet" aria-pressed="true"><span class="color-swatch-dot" data-color="violet"></span>Lavender</button>
+                    <button type="button" class="color-swatch-opt" data-folder-swatch="amber" aria-pressed="false"><span class="color-swatch-dot" data-color="amber"></span>Dusty Plum</button>
+                  </div>
+                  <select id="folder-color" hidden aria-hidden="true">
+                    <option value="green">Periwinkle / Hijau</option>
+                    <option value="pink">Rose / Pink</option>
+                    <option value="violet" selected>Lavender / Ungu</option>
+                    <option value="amber">Dusty Plum / Amber</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <span class="field-label">Logo / Ikon SVG Folder</span>
+                  <input id="folder-icon" type="hidden" value="folder">
+                  <div id="folder-icon-picker" data-svg-picker="folder"></div>
+                </div>
+                <div class="full btn-row">
+                  <button type="submit" class="btn btn-small">Simpan Folder</button>
+                  <button type="button" class="btn btn-secondary btn-small" id="cancel-add-folder-btn">Batal</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-filter-row admin-filter-row--between">
+              <span class="admin-panel-sub">Urutan folder di bawah sesuai tampilan di desktop.</span>
+              <div class="admin-sort-group" role="group" aria-label="Urutkan folder otomatis">
+                <button type="button" class="btn btn-secondary btn-small" id="sort-folders-alpha">Urutkan Otomatis: Abjad (A-Z)</button>
+                <button type="button" class="btn btn-secondary btn-small" id="sort-folders-count">Urutkan Otomatis: Isi Terbanyak</button>
+              </div>
+            </div>
+
+            <div class="admin-list" id="admin-folders"></div>
+          </section>
+
+          <!-- Kartu Kelola Aplikasi & Proyek -->
+          <section class="admin-panel" aria-labelledby="section-apps-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-apps-title">Kelola Aplikasi &amp; Proyek</h3>
+                <p class="admin-panel-sub">Tambahkan aplikasi pakai link web eksternal atau unggah file proyek <code>.html</code>, atur sakelar Segera hadir, serta atur urutan di tiap folder.</p>
+              </div>
+              <div class="admin-panel-controls">
+                <span class="admin-count-pill" id="app-total-badge">0 item</span>
+                <button type="button" class="btn btn-small" id="toggle-add-item-btn" aria-expanded="false">+ Tambah Aplikasi / Proyek</button>
+              </div>
+            </div>
+
+            <div class="admin-form-drawer" id="add-item-drawer" hidden>
+              <div class="admin-drawer-head">
+                <h4 id="item-form-heading">Tambah Aplikasi / Proyek Baru</h4>
+                <button type="button" class="btn btn-secondary btn-small" id="close-add-item-btn">Tutup</button>
+              </div>
+              <form class="form-grid" id="add-item-form">
+                <div class="field">
+                  <label for="item-folder">Masuk ke Folder</label>
+                  <select id="item-folder"></select>
+                </div>
+                <div class="field">
+                  <label for="item-name">Nama Aplikasi / Proyek</label>
+                  <input id="item-name" type="text" required placeholder="Contoh: Fog Mirror atau Audio Cleaner">
+                </div>
+                <div class="field full">
+                  <label for="item-desc">Deskripsi Singkat</label>
+                  <input id="item-desc" type="text" placeholder="Jelaskan fungsi singkat aplikasi atau proyek ini">
+                </div>
+                <div class="field full">
+                  <span class="field-label">Logo / Ikon SVG Aplikasi</span>
+                  <input id="item-icon" type="hidden" value="tool">
+                  <div id="item-icon-picker" data-svg-picker="item"></div>
+                </div>
+                <div class="field" id="item-status-wrap" hidden>
+                  <label for="item-status">Label Status Proyek</label>
+                  <select id="item-status">
+                    <option value="Aktif">Aktif</option>
+                    <option value="Selesai">Selesai</option>
+                    <option value="Prototipe">Prototipe</option>
+                    <option value="Dijeda">Dijeda</option>
+                  </select>
+                </div>
+
+                <!-- Sakelar Status Segera Hadir -->
+                <div class="field full">
+                  <div class="switch-row">
+                    <div class="switch-copy">
+                      <strong>Status "Segera hadir" (Coming Soon)</strong>
+                      <span id="item-coming-soon-hint">Nonaktif: aplikasi langsung aktif dan bisa dibuka pengunjung.</span>
+                    </div>
+                    <label class="awan-switch" aria-label="Aktifkan status Segera hadir">
+                      <input id="item-coming-soon" type="checkbox" role="switch">
+                      <span class="awan-switch-track" aria-hidden="true"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Sakelar Kontrol Buka di Tab Baru -->
+                <div class="field full">
+                  <div class="switch-row">
+                    <div class="switch-copy">
+                      <strong>Izinkan Buka di Tab Baru</strong>
+                      <span id="item-allow-new-tab-hint">Aktif: tombol "Buka di tab baru" tampil di header jendela hub.</span>
+                    </div>
+                    <label class="awan-switch" aria-label="Izinkan Buka di Tab Baru">
+                      <input id="item-allow-new-tab" type="checkbox" role="switch" checked>
+                      <span class="awan-switch-track" aria-hidden="true"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Mode Buka Aplikasi -->
+                <div class="field full">
+                  <span class="field-label" id="item-mode-label">Mode Buka Aplikasi</span>
+                  <div class="mode-picker" role="group" aria-labelledby="item-mode-label">
+                    <button type="button" class="mode-card" id="mode-btn-external" data-open-mode="external" aria-pressed="true">
+                      <strong>1. Pakai Link Web Eksternal</strong>
+                      <span>Buka situs luar via popup blur tipis lalu pindah ke tab baru.</span>
+                    </button>
+                    <button type="button" class="mode-card" id="mode-btn-local" data-open-mode="local" aria-pressed="false">
+                      <strong>2. Upload File Proyek (.html)</strong>
+                      <span>Unggah file .html lokal untuk langsung dibuka di jendela desktop AWAN Hub.</span>
+                    </button>
+                  </div>
+
+                  <div class="mode-panel" id="mode-panel-external">
+                    <div class="form-grid">
+                      <div class="field">
+                        <label for="item-url">URL Web Tujuan</label>
+                        <input id="item-url" type="url" placeholder="https://flowink-studio.vercel.app/">
+                      </div>
+                      <div class="field">
+                        <label for="item-repo">Tautan Repo GitHub (opsional)</label>
+                        <input id="item-repo" type="url" placeholder="https://github.com/...">
+                      </div>
+                    </div>
+                    <p class="mode-panel-note">Saat diklik di beranda, muncul popup blur tipis "Mengarahkan ke web [Nama]..." lalu membuka tab baru.</p>
+                  </div>
+
+                  <div class="mode-panel" id="mode-panel-local" hidden>
+                    <div class="file-dropzone file-dropzone--compact" data-file-dropzone="project-html">
+                      <input id="item-html-input" type="file" accept=".html,.htm,text/html" class="file-drop-input">
+                      <label for="item-html-input" class="file-drop-surface">
+                        <span class="file-drop-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </span>
+                        <span class="file-drop-body">
+                          <span class="file-drop-head">
+                            <span class="file-drop-cta">Pilih file .html</span>
+                            <span class="file-drop-hint">Seret file proyek .html ke sini atau klik untuk mengunggah</span>
+                          </span>
+                          <span class="file-drop-status" id="item-html-status" data-empty-text="Belum ada file .html dipilih">Belum ada file .html dipilih</span>
+                        </span>
+                      </label>
+                    </div>
+                    <div class="field admin-field-gap">
+                      <label for="item-local-path">Jalur File di Folder <code>tools/</code> (otomatis terisi saat upload)</label>
+                      <input id="item-local-path" type="text" placeholder="tools/nama-proyek.html">
+                    </div>
+                    <p class="mode-panel-note">Konten file .html disimpan untuk pratinjau langsung di jendela desktop AWAN Hub dan bisa diunduh kembali saat ekspor agar siap ditaruh di folder <code>tools/</code>.</p>
+                  </div>
+                </div>
+
+                <div class="full btn-row">
+                  <button type="submit" class="btn btn-small" id="item-submit-btn">Simpan ke Folder</button>
+                  <button type="button" class="btn btn-secondary btn-small" id="cancel-add-item-btn">Batal</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-filter-row">
+              <label for="filter-folder">Tampilkan isi folder:</label>
+              <select id="filter-folder"></select>
+            </div>
+
+            <div class="admin-list" id="admin-items"></div>
+          </section>
+
+          <!-- Kartu Urutan Strip Sering Dibuka -->
+          <section class="admin-panel" id="frequent-manager" aria-labelledby="section-frequent-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-frequent-title">Urutan Strip "Sering dibuka"</h3>
+                <p class="admin-panel-sub">Atur hingga 5 aplikasi pilihan yang tampil di strip Sering dibuka pada beranda, atau kembalikan ke mode otomatis berdasarkan klik.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-small" id="frequent-auto-btn">Mode Otomatis</button>
+            </div>
+            <div class="frequent-add-row">
+              <select id="frequent-add-select" aria-label="Pilih aplikasi untuk ditambahkan ke strip Sering dibuka"></select>
+              <button type="button" class="btn btn-secondary btn-small" id="frequent-add-btn">+ Tambah ke Strip</button>
+            </div>
+            <div class="admin-list" id="admin-frequent-list"></div>
+          </section>
+        </div>
+
+        <!-- =======================================================
+             TAB 3: TENTANG & BANTUAN (AUTO-TRANSLATE & OVERRIDE)
+             ======================================================= -->
+        <div class="admin-tab-panel" id="panel-about-help" role="tabpanel" aria-labelledby="admin-nav-about-help" hidden>
+          <div class="admin-section-intro">
+            <h2>Tentang &amp; Bantuan</h2>
+            <p>Ubah isi dialog <strong>Tentang Awan</strong> dan <strong>Bantuan</strong> dalam bahasa utama (Indonesia), lalu terjemahkan otomatis ke 10 bahasa lainnya tanpa API key. Kamu juga bisa mengedit terjemahan secara manual per bahasa.</p>
+          </div>
+
+          <!-- Kartu Editor Konten Utama -->
+          <section class="admin-panel" aria-labelledby="section-primary-content-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-primary-content-title">Konten Utama (Bahasa Indonesia)</h3>
+                <p class="admin-panel-sub">Saat kamu klik <strong>Simpan &amp; Terjemahkan Otomatis</strong>, sistem menyimpan teks utama lalu menerjemahkannya ke bahasa lain via layanan terjemahan publik gratis (pakai teks utama sebagai cadangan bila offline).</p>
+              </div>
+              <span class="admin-count-pill" id="i18n-summary-badge">0 / 10 bahasa</span>
+            </div>
+
+            <div class="admin-subblock">
+              <h4 class="admin-subtitle">Dialog Tentang Awan</h4>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="text-about-title">Judul Dialog Tentang</label>
+                  <input id="text-about-title" type="text" placeholder="Tentang Awan">
+                </div>
+                <div class="field full">
+                  <label for="text-about-body">Isi Dialog Tentang (pisahkan paragraf dengan baris kosong)</label>
+                  <textarea id="text-about-body" rows="5" placeholder="Tulis perkenalan singkat tentang dirimu dan AWAN Hub..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-subblock">
+              <h4 class="admin-subtitle">Dialog Bantuan</h4>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="text-help-title">Judul Dialog Bantuan</label>
+                  <input id="text-help-title" type="text" placeholder="Bantuan">
+                </div>
+                <div class="field">
+                  <label for="text-help-intro">Teks Pembuka Bantuan</label>
+                  <input id="text-help-intro" type="text" placeholder="Cara memakai hub ini:">
+                </div>
+                <div class="field full">
+                  <label for="text-help-items">Daftar Poin Bantuan (1 baris = 1 poin panduan)</label>
+                  <textarea id="text-help-items" rows="5" placeholder="Klik folder untuk melihat isinya..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-translate-options">
+              <label class="admin-checkbox-label">
+                <input type="checkbox" id="force-overwrite-manual">
+                <span>Timpa juga bahasa yang sudah di-override manual saat menerjemahkan otomatis</span>
+              </label>
+            </div>
+
+            <div class="admin-card-footer admin-card-footer--wrap">
+              <div class="btn-row">
+                <button type="button" class="btn btn-small" id="save-translate-content-btn">Simpan &amp; Terjemahkan Otomatis</button>
+                <button type="button" class="btn btn-secondary btn-small" id="save-primary-only-btn">Simpan Teks Utama Saja</button>
+              </div>
+              <p class="admin-panel-sub admin-status-line" id="translate-progress-status" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- Kartu Override Manual per Bahasa -->
+          <section class="admin-panel" aria-labelledby="section-override-lang-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-override-lang-title">Override Manual per Bahasa</h3>
+                <p class="admin-panel-sub">Pilih bahasa untuk meninjau hasil terjemahan otomatis atau menimpanya dengan redaksi manual. Bahasa dengan status <strong>Override Manual</strong> tidak akan ditimpa saat auto-translate biasa.</p>
+              </div>
+              <span class="admin-count-pill" id="override-lang-status-badge">Belum diterjemahkan</span>
+            </div>
+
+            <div class="admin-lang-bar">
+              <div class="field admin-lang-select-field">
+                <label for="override-lang-select">Pilih Bahasa Target</label>
+                <select id="override-lang-select"></select>
+              </div>
+              <div class="admin-lang-actions">
+                <button type="button" class="btn btn-secondary btn-small" id="retranslate-lang-btn">Terjemahkan Ulang Bahasa Ini</button>
+                <button type="button" class="btn btn-secondary btn-small" id="clear-override-btn">Reset ke Otomatis</button>
+              </div>
+            </div>
+
+            <div class="admin-lang-chips" id="override-lang-chips" aria-label="Status bahasa terjemahan"></div>
+
+            <div class="form-grid admin-field-gap">
+              <div class="field full">
+                <label for="override-about-title">Judul Tentang (<span id="override-lang-label-1">English</span>)</label>
+                <input id="override-about-title" type="text" placeholder="Judul dialog Tentang dalam bahasa ini...">
+              </div>
+              <div class="field full">
+                <label for="override-about-body">Isi Tentang (<span id="override-lang-label-2">English</span>)</label>
+                <textarea id="override-about-body" rows="4" placeholder="Isi dialog Tentang dalam bahasa ini..."></textarea>
+              </div>
+              <div class="field">
+                <label for="override-help-title">Judul Bantuan (<span id="override-lang-label-3">English</span>)</label>
+                <input id="override-help-title" type="text" placeholder="Judul dialog Bantuan...">
+              </div>
+              <div class="field">
+                <label for="override-help-intro">Pembuka Bantuan (<span id="override-lang-label-4">English</span>)</label>
+                <input id="override-help-intro" type="text" placeholder="Teks pembuka Bantuan...">
+              </div>
+              <div class="field full">
+                <label for="override-help-items">Poin Bantuan (1 baris = 1 poin)</label>
+                <textarea id="override-help-items" rows="5" placeholder="Daftar poin panduan dalam bahasa ini..."></textarea>
+              </div>
+            </div>
+
+            <div class="admin-card-footer">
+              <span class="admin-panel-sub" id="override-updated-meta">Belum ada terjemahan tersimpan untuk bahasa ini.</span>
+              <button type="button" class="btn btn-small" id="save-override-btn">Simpan Override Bahasa Ini</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- =======================================================
+             TAB 4: EKSPOR / IMPOR DATA
+             ======================================================= -->
+        <div class="admin-tab-panel" id="panel-data" role="tabpanel" aria-labelledby="admin-nav-data" hidden>
+          <div class="admin-section-intro">
+            <h2>Ekspor / Impor Data</h2>
+            <p>Unduh berkas JSON untuk deploy ke GitHub/Vercel, simpan cadangan lengkap dalam satu file, atau pulihkan data dari file JSON sebelumnya.</p>
+          </div>
+
+          <!-- Kartu Ekspor Data -->
+          <section class="admin-panel" aria-labelledby="section-export-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-export-title">Ekspor Berkas JSON &amp; Deploy</h3>
+                <p class="admin-panel-sub">Timpa berkas JSON berikut ke folder <code>data/</code>. Jika kamu mengunggah file proyek <code>.html</code>, unduh juga lalu simpan ke folder <code>tools/</code>.</p>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-small" id="export-json-btn">Ekspor Semua Data (JSON)</button>
+              <button type="button" class="btn btn-secondary btn-small" id="export-backup-bundle-btn">Unduh 1 File Cadangan Lengkap</button>
+            </div>
+
+            <section class="export-tray admin-export-tray-inline" id="export-tray" aria-label="Daftar berkas ekspor">
+              <div class="export-tray-head">
+                <strong>Berkas Individual Siap Deploy</strong>
+                <button type="button" class="btn btn-secondary btn-small" id="export-tray-close" hidden>Tutup</button>
+              </div>
+              <div class="export-tray-chips" id="export-tray-chips"></div>
+            </section>
+          </section>
+
+          <!-- Kartu Impor Data JSON -->
+          <section class="admin-panel" aria-labelledby="section-import-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-import-title">Impor Data JSON</h3>
+                <p class="admin-panel-sub">Unggah file cadangan lengkap (<code>awan-hub-backup.json</code>) atau file satuan seperti <code>profile.json</code>, <code>site.json</code>, <code>folders.json</code>, <code>tools.json</code>, maupun <code>projects.json</code>.</p>
+              </div>
+            </div>
+
+            <div class="file-dropzone file-dropzone--compact" data-file-dropzone="import-json">
+              <input id="import-json-input" type="file" accept=".json,application/json" class="file-drop-input">
+              <label for="import-json-input" class="file-drop-surface">
+                <span class="file-drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </span>
+                <span class="file-drop-body">
+                  <span class="file-drop-head">
+                    <span class="file-drop-cta">Pilih file JSON</span>
+                    <span class="file-drop-hint">Seret file .json ke sini atau klik untuk memulihkan data</span>
+                  </span>
+                  <span class="file-drop-status" id="import-json-status" data-empty-text="Belum ada berkas JSON dipilih">Belum ada berkas JSON dipilih</span>
+                </span>
+              </label>
+            </div>
+            <p class="admin-panel-sub admin-status-line" id="import-json-feedback" role="status" aria-live="polite"></p>
+          </section>
+
+          <!-- Kartu Reset Data Lokal -->
+          <section class="admin-panel admin-panel--danger" aria-labelledby="section-reset-title">
+            <div class="admin-panel-head">
+              <div>
+                <h3 id="section-reset-title">Reset Data Lokal Browser</h3>
+                <p class="admin-panel-sub">Menghapus seluruh perubahan lokal di <code>localStorage</code> browser ini (profil, folder, aplikasi, terjemahan, dan file HTML lokal) lalu memuat ulang data bawaan dari folder <code>data/</code>.</p>
+              </div>
+              <button type="button" class="btn btn-danger btn-small" id="reset-btn">Reset Data Lokal</button>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <dialog class="dialog crop-dialog" id="photo-crop-dialog" aria-labelledby="crop-dialog-title">
+    <div class="dialog-head crop-dialog-head">
+      <div class="crop-head-copy">
+        <h3 id="crop-dialog-title" data-i18n="cropTitleAvatar">Edit &amp; Potong Foto Profil</h3>
+        <span class="crop-queue-meta" id="crop-queue-meta" hidden></span>
+      </div>
+      <button type="button" class="dialog-close" id="crop-close-btn" data-i18n-aria="close" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body crop-dialog-body">
+      <div class="crop-meta-row">
+        <span class="crop-ratio-label" id="crop-ratio-label">1:1</span>
+        <span class="crop-drag-hint" id="crop-drag-hint" data-i18n="cropDragHint">Geser foto dengan mouse atau jari untuk mengatur posisi</span>
+      </div>
+
+      <div class="crop-stage-wrap">
+        <canvas id="photo-crop-canvas" class="crop-canvas" data-testid="photo-crop-canvas" width="360" height="360"></canvas>
+      </div>
+
+      <div class="crop-controls">
+        <div class="crop-zoom-row">
+          <label class="crop-zoom-label" for="crop-zoom-range" data-i18n="cropZoom">Zoom</label>
+          <button type="button" class="btn btn-secondary crop-step-btn" id="crop-zoom-out" aria-label="Perkecil">-</button>
+          <input id="crop-zoom-range" class="crop-zoom-range" type="range" min="1" max="3" step="0.05" value="1">
+          <button type="button" class="btn btn-secondary crop-step-btn" id="crop-zoom-in" aria-label="Perbesar">+</button>
+          <span class="crop-zoom-value" id="crop-zoom-value">1.00x</span>
+        </div>
+
+        <div class="crop-tools-row">
+          <button type="button" class="btn btn-secondary btn-small" id="crop-rotate-btn">
+            <svg class="crop-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+            <span data-i18n="cropRotate">Putar 90°</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-small" id="crop-reset-btn">
+            <svg class="crop-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span data-i18n="cropReset">Reset Posisi</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="crop-actions">
+        <button type="button" class="btn btn-secondary" id="crop-cancel-btn" data-i18n="cropCancel">Batal</button>
+        <button type="button" class="btn" id="crop-apply-btn" data-i18n="cropApply">Terapkan &amp; Simpan Potongan</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+  <script src="scripts/store.js"></script>
+  <script src="scripts/photo-cropper-core.js"></script>
+  <script src="scripts/admin.js"></script>
+</body>
+</html>

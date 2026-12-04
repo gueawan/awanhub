@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All-in-One Downloader - AWAN Hub</title>
+  <style>
+    :root {
+      --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-display: "Archivo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --ease-spring: cubic-bezier(.34, 1.42, .64, 1);
+
+      --bg: #FCF8FA;
+      --surface: #F4EFF4;
+      --surface-2: #EAE3EC;
+      --surface-elevated: #FFFFFF;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #D9D0DF;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --success: #166534;
+      --success-bg: #DCFCE7;
+      --danger: #B3261E;
+      --danger-bg: #F9DEDC;
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --r-pill: 999px;
+      --shadow-1: 0 4px 18px rgba(24, 18, 32, .07);
+    }
+
+    [data-scheme="dark"] {
+      --bg: #1C1A24;
+      --surface: #272331;
+      --surface-2: #332E3F;
+      --surface-elevated: #2F2A3A;
+      --text: #F2ECF8;
+      --text-2: #C8BFC9;
+      --border: #484155;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --success: #86EFAC;
+      --success-bg: #143624;
+      --danger: #F2B8B5;
+      --danger-bg: #521D1A;
+      --shadow-1: 0 8px 26px rgba(0, 0, 0, .28);
+    }
+
+    [data-theme="brutalist"] {
+      --bg: #FAF7F0;
+      --surface: #FFFFFF;
+      --surface-2: #F0ECE3;
+      --surface-elevated: #FFFFFF;
+      --text: #111111;
+      --text-2: #3A3A3A;
+      --border: #111111;
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 12px;
+      --shadow-1: 4px 4px 0 #111111;
+    }
+
+    [data-theme="brutalist"][data-scheme="dark"] {
+      --bg: #15141A;
+      --surface: #1F1D26;
+      --surface-2: #2B2835;
+      --surface-elevated: #24222D;
+      --text: #F5F5F7;
+      --text-2: #C7C3D0;
+      --border: #F5F5F7;
+      --shadow-1: 4px 4px 0 #F5F5F7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+
+    /* Lock screen saat alat dikunci di hub */
+    .hub-lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 20px 16px;
+    }
+    .hub-lock-card {
+      width: min(460px, 100%);
+      padding: 28px 24px;
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      text-align: center;
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+      box-shadow: var(--shadow-1);
+    }
+    [data-theme="brutalist"] .hub-lock-card { border: 3px solid var(--border); box-shadow: 6px 6px 0 var(--border); }
+    .hub-lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .hub-lock-card h1 { font-family: var(--font-display); font-size: 22px; margin: 0; }
+    .hub-lock-card p { margin: 0; color: var(--text-2); font-size: 14.5px; }
+
+    .tool-shell {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 24px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .tool-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .tool-hero-text h1 {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin: 0 0 4px;
+    }
+    .tool-hero-text p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-2);
+      max-width: 62ch;
+    }
+    .platform-summary {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      padding-top: 6px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: clamp(14px, 2.5vw, 18px);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+      min-width: 0;
+    }
+    [data-theme="brutalist"] .panel {
+      border: 2.5px solid var(--border);
+      box-shadow: var(--shadow-1);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    /* Input URL */
+    .url-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+    .url-input-wrap {
+      flex: 1 1 320px;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .url-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: var(--r-md);
+      border: 1.5px solid color-mix(in srgb, var(--border) 80%, transparent);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 14.5px;
+      transition: border-color .18s var(--ease);
+    }
+    .url-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    [data-theme="brutalist"] .url-input {
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .url-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Deteksi Platform */
+    .detect-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 36px;
+    }
+    .platform-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--r-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .platform-badge svg { width: 17px; height: 17px; flex: none; }
+    .platform-badge.is-idle {
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-weight: 600;
+    }
+    [data-theme="brutalist"] .platform-badge {
+      border: 2px solid var(--border);
+      border-radius: 6px;
+    }
+    .detect-host {
+      font-size: 12.5px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    /* Preset Kualitas & Format */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 10px;
+    }
+    .preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-height: 44px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      border: 1.5px solid color-mix(in srgb, var(--border) 75%, transparent);
+      background: var(--surface-elevated);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: background-color .18s var(--ease), border-color .18s var(--ease), transform .16s var(--ease-spring);
+    }
+    .preset-btn strong { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+    .preset-btn span { font-size: 12px; color: var(--text-2); line-height: 1.35; }
+    .preset-btn:hover { border-color: var(--primary); }
+    .preset-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .preset-btn[aria-pressed="true"] span { color: inherit; opacity: .88; }
+    [data-theme="brutalist"] .preset-btn {
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    [data-theme="brutalist"] .preset-btn[aria-pressed="true"] {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    /* Tombol */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      border: 1.5px solid transparent;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform .15s var(--ease-spring), opacity .15s var(--ease), background-color .15s var(--ease);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: color-mix(in srgb, var(--border) 75%, transparent);
+    }
+    .btn-small { min-height: 44px; padding: 8px 14px; font-size: 13px; }
+    .btn svg { width: 17px; height: 17px; flex: none; }
+    [data-theme="brutalist"] .btn {
+      border-radius: var(--r-sm);
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    [data-theme="brutalist"] .btn:hover:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .submit-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Pengaturan Endpoint API (buka/tutup) */
+    .api-drawer {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      display: grid;
+      gap: 10px;
+    }
+    [data-theme="brutalist"] .api-drawer {
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .api-drawer label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .api-drawer-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .api-drawer-row .url-input {
+      flex: 1 1 240px;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+    }
+    .api-note {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    /* Status & Hasil */
+    .status-box {
+      padding: 14px 16px;
+      border-radius: var(--r-md);
+      font-size: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .status-box.is-loading {
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    }
+    .status-box.is-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+    }
+    .status-box.is-success {
+      background: var(--surface-elevated);
+      border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+    [data-theme="brutalist"] .status-box {
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .status-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2.5px solid color-mix(in srgb, var(--primary) 28%, transparent);
+      border-top-color: var(--primary);
+      animation: spin .75s linear infinite;
+      flex: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .picker-card {
+      background: var(--surface);
+      border-radius: var(--r-sm);
+      padding: 8px;
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+    .picker-card img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(240px, 46vh, 420px);
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+
+    /* Riwayat Lokal */
+    .history-list {
+      display: grid;
+      gap: 8px;
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-elevated);
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      flex-wrap: wrap;
+    }
+    [data-theme="brutalist"] .history-item {
+      border: 2px solid var(--border);
+    }
+    .history-meta {
+      min-width: 0;
+      flex: 1 1 220px;
+      display: grid;
+      gap: 2px;
+    }
+    .history-meta strong {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-meta span {
+      font-size: 12px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .empty-history {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+
+    @media (max-width: 600px) {
+      .panel { padding: 14px; }
+      .url-actions { width: 100%; }
+      .url-actions .btn { flex: 1 1 auto; }
+      .submit-row .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <section class="hub-lock-screen" id="hub-lock-screen" aria-labelledby="hub-lock-title" hidden>
+    <div class="hub-lock-card">
+      <span class="hub-lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+      </span>
+      <h1 id="hub-lock-title">Alat Terkunci di Dalam AWAN Hub</h1>
+      <p><strong>All-in-One Downloader</strong> saat ini dikunci agar hanya dijalankan dari dalam jendela desktop AWAN Hub.</p>
+      <a class="btn" href="../index.html">Kembali ke AWAN Hub</a>
+    </div>
+  </section>
+
+  <main class="tool-shell" id="tool-root">
+    <header class="tool-hero">
+      <div class="tool-hero-text">
+        <h1>All-in-One Downloader</h1>
+        <p>Tempel tautan video, audio, atau foto dari media sosial favoritmu. Platform otomatis terdeteksi dan langsung diproses melalui server resolver AWAN Hub tanpa kendala CORS.</p>
+      </div>
+      <div class="platform-summary">TikTok / Instagram / YouTube / X / Facebook / Pinterest</div>
+    </header>
+
+    <section class="panel" aria-labelledby="input-heading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="input-heading">1. Masukkan Tautan Media</h2>
+        <button type="button" class="btn btn-secondary btn-small" id="toggle-api-btn" aria-expanded="false">Pengaturan API</button>
+      </div>
+
+      <form id="download-form" novalidate>
+        <div class="url-bar">
+          <div class="url-input-wrap">
+            <input
+              id="url-input"
+              class="url-input"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Tempel tautan TikTok, Instagram, YouTube, X, Facebook, atau Pinterest..."
+              aria-label="Tautan media yang akan diunduh"
+            >
+          </div>
+          <div class="url-actions">
+            <button type="button" class="btn btn-secondary" id="paste-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="12" height="16" rx="2"/><path d="M16 4V2.8a.8.8 0 0 0-.8-.8H6.8A1.8 1.8 0 0 0 5 3.8v12.4A1.8 1.8 0 0 0 6.8 18H8"/></svg>
+              Tempel
+            </button>
+            <button type="button" class="btn btn-secondary" id="clear-btn">Bersihkan</button>
+          </div>
+        </div>
+
+        <div class="detect-row">
+          <div class="platform-badge is-idle" id="platform-badge" aria-live="polite">
+            <span id="platform-icon" aria-hidden="true"></span>
+            <span id="platform-label">Menunggu tautan media...</span>
+          </div>
+          <span class="detect-host" id="detect-host"></span>
+        </div>
+
+        <div class="api-drawer" id="api-drawer" hidden>
+          <div>
+            <label for="api-endpoint-input">URL Endpoint Resolver (bawaan: Server AWAN Hub /api/universal-resolve)</label>
+            <div class="api-drawer-row">
+              <input id="api-endpoint-input" class="url-input" type="text" placeholder="/api/universal-resolve">
+              <button type="button" class="btn btn-small" id="save-api-btn">Simpan Endpoint</button>
+              <button type="button" class="btn btn-secondary btn-small" id="reset-api-btn">Reset Bawaan</button>
+            </div>
+          </div>
+          <p class="api-note">Secara bawaan, permintaan diproses di sisi server AWAN Hub dengan rotasi otomatis instance Cobalt aktif dan jalur cadangan langsung tanpa blokir CORS. Kamu tetap bisa mengganti ke endpoint pribadi jika diinginkan.</p>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <h2 class="panel-title" style="margin-bottom: 10px;">2. Pilih Kualitas &amp; Format</h2>
+          <div class="preset-grid" id="preset-grid" role="group" aria-label="Opsi kualitas dan format unduhan">
+            <button type="button" class="preset-btn" data-preset="hd-no-wm" aria-pressed="true">
+              <strong>Video HD Tanpa Watermark</strong>
+              <span>Kualitas terbaik tanpa tanda air</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="1080" aria-pressed="false">
+              <strong>Resolusi 1080p</strong>
+              <span>MP4 Full HD tajam dan stabil</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="720" aria-pressed="false">
+              <strong>Resolusi 720p</strong>
+              <span>Ukuran lebih hemat kuota</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="audio" aria-pressed="false">
+              <strong>Audio MP3</strong>
+              <span>Ekstrak suara atau musik saja</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="thumb" aria-pressed="false">
+              <strong>Unduh Thumbnail / Cover</strong>
+              <span>Ambil gambar sampul resolusi tinggi</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <span class="detect-host" id="active-endpoint-label">Endpoint aktif: Server Resolver AWAN Hub (/api/universal-resolve)</span>
+          <button type="submit" class="btn" id="process-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 16.5H6a3.8 3.8 0 0 1-.5-7.6A5.4 5.4 0 0 1 16 7.4a4.1 4.1 0 0 1 1.8 7.9"/><path d="M12 12v8.5"/><path d="M8.8 17.3 12 20.5l3.2-3.2"/></svg>
+            Proses Unduhan
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="result-panel" aria-live="polite" hidden>
+      <div class="panel-head">
+        <h2 class="panel-title">Hasil Pemrosesan</h2>
+      </div>
+      <div id="result-box"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="history-heading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="history-heading">Riwayat Terakhir (5 Tautan)</h2>
+        <button type="button" class="btn btn-secondary btn-small" id="clear-history-btn" hidden>Hapus Riwayat</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <p class="empty-history">Belum ada tautan yang diproses. Tautan yang berhasil atau pernah dicek akan muncul di sini.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var DEFAULT_ENDPOINT = "/api/universal-resolve";
+      var ENDPOINT_KEY = "awan-udl-endpoint-v1";
+      var HISTORY_KEY = "awan-udl-history-v1";
+
+      var PALETTES = {
+        coral: {
+          light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" },
+          dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" }
+        },
+        rose: {
+          light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" },
+          dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" }
+        },
+        blue: {
+          light: { primary: "#3149A8", onPrimary: "#FFFFFF", container: "#DCE2FF", onContainer: "#141D45" },
+          dark: { primary: "#C8D0FF", onPrimary: "#161B38", container: "#2C3975", onContainer: "#E2E6FF" }
+        },
+        cyan: {
+          light: { primary: "#006973", onPrimary: "#FFFFFF", container: "#C2EEF2", onContainer: "#002326" },
+          dark: { primary: "#8FE0E8", onPrimary: "#00262A", container: "#0F4D54", onContainer: "#CBF4F8" }
+        },
+        green: {
+          light: { primary: "#265E32", onPrimary: "#FFFFFF", container: "#CDEED3", onContainer: "#0D2B14" },
+          dark: { primary: "#A8DFB2", onPrimary: "#0E2914", container: "#214D2B", onContainer: "#D4F2D9" }
+        },
+        amber: {
+          light: { primary: "#7D4700", onPrimary: "#FFFFFF", container: "#FFE0B5", onContainer: "#2E1700" },
+          dark: { primary: "#F7C986", onPrimary: "#2B1500", container: "#5E3900", onContainer: "#FFE4BE" }
+        },
+        violet: {
+          light: { primary: "#6E3A57", onPrimary: "#FFFFFF", container: "#F4D5E5", onContainer: "#2E1021" },
+          dark: { primary: "#E5B4CE", onPrimary: "#2D1020", container: "#592D45", onContainer: "#FADCEB" }
+        }
+      };
+
+      function syncTheme(theme, scheme, palette) {
+        var root = document.documentElement;
+        var th = theme === "brutalist" ? "brutalist" : "material";
+        var sc = scheme === "light" ? "light" : "dark";
+        var pal = PALETTES[palette] || PALETTES.coral;
+        var set = pal[sc];
+        root.setAttribute("data-theme", th);
+        root.setAttribute("data-scheme", sc);
+        root.style.setProperty("--primary", set.primary);
+        root.style.setProperty("--on-primary", set.onPrimary);
+        root.style.setProperty("--primary-container", set.container);
+        root.style.setProperty("--on-primary-container", set.onContainer);
+      }
+
+      function loadInitialTheme() {
+        var th = "material", sc = "dark", pal = "coral";
+        try {
+          th = localStorage.getItem("awan-theme") || th;
+          sc = localStorage.getItem("awan-scheme") || sc;
+          pal = localStorage.getItem("awan-palette") || pal;
+        } catch (e) {}
+        syncTheme(th, sc, pal);
+      }
+      loadInitialTheme();
+
+      window.addEventListener("message", function (ev) {
+        if (!ev || !ev.data || ev.data.type !== "awan-theme-sync") return;
+        syncTheme(ev.data.theme, ev.data.scheme, ev.data.palette);
+      });
+
+      /* Proteksi akses langsung jika dikunci via Admin (allowNewTab: false) */
+      function checkHubLock() {
+        var standalone = false;
+        try { standalone = window.self === window.top; } catch (e) { standalone = false; }
+        if (!standalone) return;
+        var locked = false;
+        try {
+          var rawT = localStorage.getItem("awan-tools-v4");
+          if (rawT) {
+            var parsed = JSON.parse(rawT);
+            var list = Array.isArray(parsed) ? parsed : (parsed && parsed.folders);
+            if (Array.isArray(list)) {
+              for (var i = 0; i < list.length; i++) {
+                var tools = (list[i] && list[i].tools) || [];
+                for (var j = 0; j < tools.length; j++) {
+                  if (tools[j] && (tools[j].id === "universal-downloader" || tools[j].url === "tools/universal-downloader.html")) {
+                    if (tools[j].allowNewTab === false) locked = true;
+                  }
+                }
+              }
+            }
+          }
+        } catch (e) {}
+        if (locked) {
+          document.getElementById("tool-root").hidden = true;
+          document.getElementById("hub-lock-screen").hidden = false;
+        }
+      }
+      checkHubLock();
+
+      /* Deteksi Platform */
+      var PLATFORM_ICONS = {
+        tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 6.5a5 5 0 0 1-3.6-3.8V2.2h-3.3v13.1a2.9 2.9 0 1 1-2-2.7V9.2a6.2 6.2 0 1 0 5.3 6.1V8.8a8.2 8.2 0 0 0 4.6 1.4V6.9c-.3 0-.7-.1-1-.4z"/></svg>',
+        instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>',
+        youtube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.8" y="5.5" width="18.4" height="13" rx="3.5"/><polygon points="10 9.2 15.5 12 10 14.8" fill="currentColor" stroke="none"/></svg>',
+        x: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 3.5h2.9l-6.4 7.3L22.3 20.5h-5.9l-4.6-6-5.2 6H3.7l6.8-7.8L3.3 3.5h6l4.1 5.4 4.9-5.4zm-1 15.3h1.6L8.4 5.1H6.7l10.6 13.7z"/></svg>',
+        facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H7.5v3H10v6h3v-6h3l.8-3H13v-2c0-.6.4-1 1-1z"/></svg>',
+        pinterest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 18.5 11.2 12m0 0c-.4-1.5.5-3.2 2.1-3.2 1.6 0 2.5 1.1 2.2 2.7-.3 1.6-1.4 2.5-2.6 2.5-.8 0-1.4-.4-1.7-1"/></svg>',
+        web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>'
+      };
+
+      var PRESET_LABELS = {
+        "hd-no-wm": "Video HD Tanpa Watermark",
+        "1080": "Resolusi 1080p",
+        "720": "Resolusi 720p",
+        "audio": "Audio MP3",
+        "thumb": "Thumbnail / Cover"
+      };
+
+      function detectPlatform(rawUrl) {
+        var text = String(rawUrl || "").trim();
+        if (!text) return null;
+        var parsed;
+        try {
+          parsed = new URL(/^https?:\/\//i.test(text) ? text : ("https://" + text));
+        } catch (e) {
+          return null;
+        }
+        var host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+        if (/(^|\.)(tiktok\.com|tiktokv\.com)$/.test(host)) {
+          return { id: "tiktok", name: "TikTok", host: host, cleanUrl: parsed.href };
+        }
+        if (/(^|\.)(instagram\.com|instagr\.am)$/.test(host)) {
+          return { id: "instagram", name: "Instagram", host: host, cleanUrl: parsed.href };
+        }
+        if (/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host)) {
+          return { id: "youtube", name: "YouTube", host: host, cleanUrl: parsed.href };
+        }
+        if (/(^|\.)(x\.com|twitter\.com|fxtwitter\.com|vxtwitter\.com)$/.test(host)) {
+          return { id: "x", name: "X (Twitter)", host: host, cleanUrl: parsed.href };
+        }
+        if (/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/.test(host)) {
+          return { id: "facebook", name: "Facebook", host: host, cleanUrl: parsed.href };
+        }
+        if (/(^|\.)(pinterest\.com|pin\.it)$/.test(host)) {
+          return { id: "pinterest", name: "Pinterest", host: host, cleanUrl: parsed.href };
+        }
+        return { id: "web", name: "Tautan Web Umum", host: host, cleanUrl: parsed.href };
+      }
+
+      function extractYouTubeId(urlStr) {
+        try {
+          var u = new URL(urlStr);
+          var host = u.hostname.toLowerCase();
+          if (host.indexOf("youtu.be") !== -1) return u.pathname.replace(/^\/+/, "").split("/")[0];
+          if (u.searchParams.get("v")) return u.searchParams.get("v");
+          var m = u.pathname.match(/\/(shorts|embed|live)\/([a-zA-Z0-9_-]{6,})/);
+          if (m) return m[2];
+        } catch (e) {}
+        return "";
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function safeHttpUrl(str) {
+        try {
+          var u = new URL(String(str || "").trim());
+          if (u.protocol === "https:" || u.protocol === "http:") return u.href;
+        } catch (e) {}
+        return "";
+      }
+
+      function safeEndpointUrl(str) {
+        var raw = String(str || "").trim();
+        if (!raw) return "";
+        if (raw.charAt(0) === "/" && raw.charAt(1) !== "/") {
+          return raw;
+        }
+        return safeHttpUrl(raw);
+      }
+
+      function formatEndpointLabel(ep) {
+        if (ep === DEFAULT_ENDPOINT) {
+          return "Endpoint aktif: Server Resolver AWAN Hub (/api/universal-resolve)";
+        }
+        return "Endpoint aktif: " + ep;
+      }
+
+      var urlInput = document.getElementById("url-input");
+      var pasteBtn = document.getElementById("paste-btn");
+      var clearBtn = document.getElementById("clear-btn");
+      var platformBadge = document.getElementById("platform-badge");
+      var platformIcon = document.getElementById("platform-icon");
+      var platformLabel = document.getElementById("platform-label");
+      var detectHost = document.getElementById("detect-host");
+      var presetGrid = document.getElementById("preset-grid");
+      var downloadForm = document.getElementById("download-form");
+      var processBtn = document.getElementById("process-btn");
+      var resultPanel = document.getElementById("result-panel");
+      var resultBox = document.getElementById("result-box");
+      var toggleApiBtn = document.getElementById("toggle-api-btn");
+      var apiDrawer = document.getElementById("api-drawer");
+      var apiEndpointInput = document.getElementById("api-endpoint-input");
+      var saveApiBtn = document.getElementById("save-api-btn");
+      var resetApiBtn = document.getElementById("reset-api-btn");
+      var activeEndpointLabel = document.getElementById("active-endpoint-label");
+      var historyList = document.getElementById("history-list");
+      var clearHistoryBtn = document.getElementById("clear-history-btn");
+
+      var selectedPreset = "hd-no-wm";
+      var apiEndpoint = DEFAULT_ENDPOINT;
+
+      function loadEndpoint() {
+        try {
+          var saved = localStorage.getItem(ENDPOINT_KEY);
+          if (saved) {
+            var trimmed = saved.trim();
+            /* Migrasi otomatis dari endpoint Cobalt langsung yang terblokir CORS ke proxy server AWAN Hub */
+            if (/^https?:\/\/api\.cobalt\.tools\/?$/i.test(trimmed)) {
+              localStorage.removeItem(ENDPOINT_KEY);
+              apiEndpoint = DEFAULT_ENDPOINT;
+            } else {
+              var valid = safeEndpointUrl(trimmed);
+              if (valid) apiEndpoint = valid;
+            }
+          }
+        } catch (e) {}
+        if (apiEndpointInput) apiEndpointInput.value = apiEndpoint;
+        if (activeEndpointLabel) activeEndpointLabel.textContent = formatEndpointLabel(apiEndpoint);
+      }
+      loadEndpoint();
+
+      function updatePlatformUI() {
+        var info = detectPlatform(urlInput.value);
+        if (!info) {
+          platformBadge.classList.add("is-idle");
+          platformIcon.innerHTML = PLATFORM_ICONS.web;
+          platformLabel.textContent = "Menunggu tautan media...";
+          detectHost.textContent = "";
+          return null;
+        }
+        platformBadge.classList.remove("is-idle");
+        platformIcon.innerHTML = PLATFORM_ICONS[info.id] || PLATFORM_ICONS.web;
+        platformLabel.textContent = "Platform terdeteksi: " + info.name;
+        detectHost.textContent = info.host;
+        return info;
+      }
+
+      urlInput.addEventListener("input", updatePlatformUI);
+      updatePlatformUI();
+
+      pasteBtn.addEventListener("click", function () {
+        if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+          navigator.clipboard.readText().then(function (txt) {
+            if (txt && txt.trim()) {
+              urlInput.value = txt.trim();
+              updatePlatformUI();
+            } else {
+              renderError("Clipboard kosong. Salin tautan media terlebih dahulu lalu klik Tempel.");
+            }
+          }).catch(function () {
+            urlInput.focus();
+            renderError("Izin baca clipboard ditolak browser. Tempel tautan secara manual dengan Ctrl+V.");
+          });
+        } else {
+          urlInput.focus();
+          renderError("Browser ini tidak mendukung baca clipboard otomatis. Tempel tautan dengan Ctrl+V.");
+        }
+      });
+
+      clearBtn.addEventListener("click", function () {
+        urlInput.value = "";
+        updatePlatformUI();
+        resultPanel.hidden = true;
+        resultBox.innerHTML = "";
+        urlInput.focus();
+      });
+
+      presetGrid.addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest("[data-preset]") : null;
+        if (!btn) return;
+        selectedPreset = btn.getAttribute("data-preset") || "hd-no-wm";
+        var all = presetGrid.querySelectorAll("[data-preset]");
+        for (var i = 0; i < all.length; i++) {
+          all[i].setAttribute("aria-pressed", all[i] === btn ? "true" : "false");
+        }
+      });
+
+      toggleApiBtn.addEventListener("click", function () {
+        var nextOpen = apiDrawer.hidden;
+        apiDrawer.hidden = !nextOpen;
+        toggleApiBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        if (nextOpen) apiEndpointInput.focus();
+      });
+
+      saveApiBtn.addEventListener("click", function () {
+        var clean = safeEndpointUrl(apiEndpointInput.value);
+        if (!clean) {
+          renderError("Masukkan jalur server (/api/...) atau URL endpoint yang diawali https://.");
+          return;
+        }
+        apiEndpoint = clean;
+        try { localStorage.setItem(ENDPOINT_KEY, apiEndpoint); } catch (e) {}
+        activeEndpointLabel.textContent = formatEndpointLabel(apiEndpoint);
+        apiDrawer.hidden = true;
+        toggleApiBtn.setAttribute("aria-expanded", "false");
+        renderNotice("Endpoint resolver diperbarui ke " + apiEndpoint);
+      });
+
+      resetApiBtn.addEventListener("click", function () {
+        apiEndpoint = DEFAULT_ENDPOINT;
+        apiEndpointInput.value = DEFAULT_ENDPOINT;
+        try { localStorage.removeItem(ENDPOINT_KEY); } catch (e) {}
+        activeEndpointLabel.textContent = formatEndpointLabel(apiEndpoint);
+        renderNotice("Endpoint resolver dikembalikan ke Server AWAN Hub (" + DEFAULT_ENDPOINT + ").");
+      });
+
+      /* Riwayat 5 tautan terakhir */
+      function loadHistory() {
+        try {
+          var raw = localStorage.getItem(HISTORY_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistoryEntry(url, platformName, presetKey) {
+        var list = loadHistory().filter(function (item) { return item && item.url !== url; });
+        var now = new Date();
+        var stamp = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        list.unshift({
+          url: url,
+          platform: platformName,
+          preset: PRESET_LABELS[presetKey] || presetKey,
+          time: stamp
+        });
+        list = list.slice(0, 5);
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+        renderHistory();
+      }
+
+      function renderHistory() {
+        var list = loadHistory();
+        historyList.innerHTML = "";
+        clearHistoryBtn.hidden = !list.length;
+        if (!list.length) {
+          historyList.innerHTML = '<p class="empty-history">Belum ada tautan yang diproses. Tautan yang pernah dicek akan muncul di sini.</p>';
+          return;
+        }
+        list.forEach(function (item) {
+          var row = document.createElement("div");
+          row.className = "history-item";
+          row.innerHTML =
+            '<div class="history-meta">' +
+              "<strong>" + esc(item.url) + "</strong>" +
+              "<span>" + esc(item.platform) + " / " + esc(item.preset) + " / " + esc(item.time) + "</span>" +
+            "</div>";
+          var useBtn = document.createElement("button");
+          useBtn.type = "button";
+          useBtn.className = "btn btn-secondary btn-small";
+          useBtn.textContent = "Muat Ulang";
+          useBtn.addEventListener("click", function () {
+            urlInput.value = item.url;
+            updatePlatformUI();
+            urlInput.focus();
+          });
+          row.appendChild(useBtn);
+          historyList.appendChild(row);
+        });
+      }
+
+      clearHistoryBtn.addEventListener("click", function () {
+        try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+        renderHistory();
+      });
+      renderHistory();
+
+      function renderLoading(platformName) {
+        resultPanel.hidden = false;
+        var sourceLabel = apiEndpoint === DEFAULT_ENDPOINT
+          ? "Server Resolver AWAN Hub (rotasi otomatis instance Cobalt dan jalur cadangan)"
+          : apiEndpoint;
+        resultBox.innerHTML =
+          '<div class="status-box is-loading">' +
+            '<div class="status-head"><span class="spinner" aria-hidden="true"></span><span>Menghubungi resolver untuk ' + esc(platformName) + "...</span></div>" +
+            '<p style="margin:0;font-size:13px;color:var(--text-2);">Meminta tautan unduhan melalui ' + esc(sourceLabel) + "</p>" +
+          "</div>";
+      }
+
+      function renderNotice(message) {
+        resultPanel.hidden = false;
+        resultBox.innerHTML =
+          '<div class="status-box is-success">' +
+            '<div class="status-head"><span>Informasi</span></div>' +
+            '<p style="margin:0;font-size:13.5px;">' + esc(message) + "</p>" +
+          "</div>";
+      }
+
+      function renderError(message, showEndpointHint) {
+        resultPanel.hidden = false;
+        resultBox.innerHTML =
+          '<div class="status-box is-error">' +
+            '<div class="status-head"><span>Gagal Memproses Unduhan</span></div>' +
+            '<p style="margin:0;font-size:13.5px;">' + esc(message) + "</p>" +
+            (showEndpointHint ? '<div class="result-actions"><button type="button" class="btn btn-secondary btn-small" id="open-api-from-err">Ganti URL Endpoint API</button></div>' : "") +
+          "</div>";
+        var errBtn = document.getElementById("open-api-from-err");
+        if (errBtn) {
+          errBtn.addEventListener("click", function () {
+            apiDrawer.hidden = false;
+            toggleApiBtn.setAttribute("aria-expanded", "true");
+            apiEndpointInput.focus();
+          });
+        }
+      }
+
+      function renderSuccessSingle(title, dlUrl, filename, extraThumb, extraMeta) {
+        var safeDl = safeHttpUrl(dlUrl);
+        if (!safeDl) {
+          renderError("Tautan hasil dari server tidak valid.", true);
+          return;
+        }
+        var safeThumb = extraThumb ? safeHttpUrl(extraThumb) : "";
+        var safeAudio = extraMeta && extraMeta.audio ? safeHttpUrl(extraMeta.audio) : "";
+        var providerNote = extraMeta && extraMeta.provider ? String(extraMeta.provider) : "";
+        resultPanel.hidden = false;
+        resultBox.innerHTML =
+          '<div class="status-box is-success">' +
+            '<div class="status-head"><span>' + esc(title) + "</span></div>" +
+            (filename ? '<p style="margin:0;font-size:13px;color:var(--text-2);">Nama berkas: ' + esc(filename) + (providerNote ? " | Jalur: " + esc(providerNote) : "") + "</p>" : (providerNote ? '<p style="margin:0;font-size:13px;color:var(--text-2);">Jalur resolver: ' + esc(providerNote) + "</p>" : "")) +
+            (safeThumb ? '<img src="' + esc(safeThumb) + '" alt="Pratinjau sampul" referrerpolicy="no-referrer" style="width:auto;height:auto;max-width:100%;max-height:clamp(220px,42vh,360px);object-fit:contain;border-radius:12px;margin:4px auto 0;display:block;">' : "") +
+            '<div class="result-actions">' +
+              '<a class="btn" href="' + esc(safeDl) + '" target="_blank" rel="noopener noreferrer" download="' + esc(filename || "awan-media") + '">Unduh Sekarang</a>' +
+              (safeAudio && selectedPreset !== "audio" ? '<a class="btn btn-secondary" href="' + esc(safeAudio) + '" target="_blank" rel="noopener noreferrer" download="audio.mp3">Unduh Audio MP3</a>' : "") +
+              '<button type="button" class="btn btn-secondary" id="copy-result-url">Salin Tautan Hasil</button>' +
+            "</div>" +
+          "</div>";
+        var copyBtn = document.getElementById("copy-result-url");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(safeDl).then(function () {
+                copyBtn.textContent = "Tautan Disalin";
+              }).catch(function () {});
+            }
+          });
+        }
+      }
+
+      function renderPickerResult(items, audioUrl) {
+        resultPanel.hidden = false;
+        var html =
+          '<div class="status-box is-success">' +
+            '<div class="status-head"><span>Ditemukan ' + items.length + " Media Siap Unduh</span></div>" +
+            '<div class="picker-grid">';
+        items.forEach(function (it, idx) {
+          var safeItem = safeHttpUrl(it && it.url);
+          if (!safeItem) return;
+          var safeThumb = safeHttpUrl((it && it.thumb) || (it && it.type === "photo" ? it.url : ""));
+          html +=
+            '<div class="picker-card">' +
+              (safeThumb ? '<img src="' + esc(safeThumb) + '" alt="Media ' + (idx + 1) + '" referrerpolicy="no-referrer">' : "") +
+              '<a class="btn btn-small" href="' + esc(safeItem) + '" target="_blank" rel="noopener noreferrer" download>Unduh #' + (idx + 1) + "</a>" +
+            "</div>";
+        });
+        html += "</div>";
+        if (audioUrl && safeHttpUrl(audioUrl)) {
+          html += '<div class="result-actions"><a class="btn btn-secondary btn-small" href="' + esc(safeHttpUrl(audioUrl)) + '" target="_blank" rel="noopener noreferrer" download>Unduh Audio Terpisah</a></div>';
+        }
+        html += "</div>";
+        resultBox.innerHTML = html;
+      }
+
+      function buildCobaltPayload(cleanUrl, preset) {
+        var payload = {
+          url: cleanUrl,
+          preset: preset || "hd-no-wm",
+          filenameStyle: "pretty"
+        };
+        if (preset === "audio") {
+          payload.downloadMode = "audio";
+          payload.audioFormat = "mp3";
+        } else if (preset === "1080") {
+          payload.downloadMode = "auto";
+          payload.videoQuality = "1080";
+        } else if (preset === "720") {
+          payload.downloadMode = "auto";
+          payload.videoQuality = "720";
+        } else {
+          payload.downloadMode = "auto";
+          payload.videoQuality = "max";
+          payload.tiktokFullAudio = true;
+        }
+        return payload;
+      }
+
+      downloadForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var info = updatePlatformUI();
+        if (!info || !safeHttpUrl(info.cleanUrl)) {
+          renderError("Masukkan tautan URL yang valid terlebih dahulu (contoh: https://www.tiktok.com/... atau https://youtu.be/...).");
+          urlInput.focus();
+          return;
+        }
+
+        saveHistoryEntry(info.cleanUrl, info.name, selectedPreset);
+
+        /* Shortcut thumbnail HD langsung untuk YouTube */
+        if (selectedPreset === "thumb" && info.id === "youtube") {
+          var ytId = extractYouTubeId(info.cleanUrl);
+          if (ytId) {
+            var maxThumb = "https://i.ytimg.com/vi/" + encodeURIComponent(ytId) + "/maxresdefault.jpg";
+            var hqThumb = "https://i.ytimg.com/vi/" + encodeURIComponent(ytId) + "/hqdefault.jpg";
+            resultPanel.hidden = false;
+            resultBox.innerHTML =
+              '<div class="status-box is-success">' +
+                '<div class="status-head"><span>Thumbnail YouTube Siap Diunduh</span></div>' +
+                '<img src="' + esc(maxThumb) + '" onerror="this.src=\'' + esc(hqThumb) + '\'" alt="Thumbnail YouTube" referrerpolicy="no-referrer" style="width:auto;height:auto;max-width:100%;max-height:clamp(220px,42vh,360px);object-fit:contain;border-radius:12px;margin:0 auto;display:block;">' +
+                '<div class="result-actions">' +
+                  '<a class="btn" href="' + esc(maxThumb) + '" target="_blank" rel="noopener noreferrer" download="thumbnail-hd.jpg">Unduh Thumbnail HD</a>' +
+                  '<a class="btn btn-secondary" href="' + esc(hqThumb) + '" target="_blank" rel="noopener noreferrer" download="thumbnail-sd.jpg">Alternatif HQ</a>' +
+                "</div>" +
+              "</div>";
+            return;
+          }
+        }
+
+        processBtn.disabled = true;
+        renderLoading(info.name);
+
+        var bodyData = buildCobaltPayload(info.cleanUrl, selectedPreset);
+
+        fetch(apiEndpoint, {
+          method: "POST",
+          headers: {
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(bodyData)
+        })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              return { ok: res.ok, status: res.status, data: data };
+            });
+          })
+          .then(function (result) {
+            processBtn.disabled = false;
+            var d = result.data || {};
+            if (d.status === "tunnel" || d.status === "redirect") {
+              renderSuccessSingle(
+                "Tautan Siap Diunduh (" + info.name + " - " + (PRESET_LABELS[selectedPreset] || selectedPreset) + ")",
+                d.url,
+                d.filename || "",
+                d.thumb || "",
+                { provider: d.provider || "", audio: d.audio || "" }
+              );
+              return;
+            }
+            if (d.status === "picker" && Array.isArray(d.picker) && d.picker.length) {
+              if (selectedPreset === "thumb") {
+                var firstThumb = d.picker[0].thumb || d.picker[0].url;
+                renderSuccessSingle("Sampul / Thumbnail Ditemukan (" + info.name + ")", firstThumb, "cover.jpg", firstThumb, { provider: d.provider || "" });
+              } else {
+                renderPickerResult(d.picker, d.audio || "");
+              }
+              return;
+            }
+            var errMsg = (d.error && d.error.message) || "";
+            var errCode = (d.error && d.error.code) || "";
+            if (errMsg) {
+              renderError(errMsg, true);
+            } else if (result.status === 429 || errCode.indexOf("rate") !== -1) {
+              renderError("Server resolver sedang sibuk atau membatasi permintaan sementara (429). Coba lagi beberapa saat atau atur endpoint cadangan di Pengaturan API.", true);
+            } else if (errCode.indexOf("auth") !== -1 || errCode.indexOf("jwt") !== -1 || result.status === 401 || result.status === 403) {
+              renderError("Instance API ini memerlukan autentikasi. Pastikan endpoint menggunakan bawaan /api/universal-resolve atau instance Cobalt aktif lainnya.", true);
+            } else {
+              renderError("Server tidak dapat memproses tautan ini saat ini" + (errCode ? " (" + errCode + ")" : "") + ". Pastikan tautan bersifat publik atau coba lagi sesaat.", true);
+            }
+          })
+          .catch(function () {
+            processBtn.disabled = false;
+            renderError("Tidak dapat terhubung ke endpoint resolver (" + apiEndpoint + "). Pastikan koneksi aktif atau tekan Reset Bawaan di Pengaturan API.", true);
+          });
+      });
+
+      /* Ekspos fungsi murni untuk pengujian */
+      window.AwanDownloader = {
+        detectPlatform: detectPlatform,
+        extractYouTubeId: extractYouTubeId,
+        safeEndpointUrl: safeEndpointUrl,
+        DEFAULT_ENDPOINT: DEFAULT_ENDPOINT
+      };
+    })();
+  </script>
+  <script src="../scripts/tools-i18n.js"></script>
+</body>
+</html>

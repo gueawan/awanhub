@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlowTime - AWAN Hub</title>
+  <style>
+    :root {
+      --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-display: "Archivo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --ease-spring: cubic-bezier(.34, 1.42, .64, 1);
+
+      --bg: #FCF8FA;
+      --surface: #F4EFF4;
+      --surface-2: #EAE3EC;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #D9D0DF;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --success: #166534;
+      --success-bg: #DCFCE7;
+      --danger: #B3261E;
+      --danger-bg: #F9DEDC;
+      --warn: #8A5200;
+      --warn-bg: #FEF3C7;
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 26px;
+      --r-pill: 999px;
+      --shadow-1: 0 2px 12px rgba(24, 18, 32, .06);
+    }
+
+    [data-scheme="dark"] {
+      --bg: #1C1A24;
+      --surface: #272331;
+      --surface-2: #332E3F;
+      --text: #F2ECF8;
+      --text-2: #C8BFC9;
+      --border: #484155;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --success: #86EFAC;
+      --success-bg: #143624;
+      --danger: #F2B8B5;
+      --danger-bg: #521D1A;
+      --warn: #FCD34D;
+      --warn-bg: #452F05;
+      --shadow-1: 0 8px 24px rgba(0, 0, 0, .28);
+    }
+
+    [data-theme="brutalist"] {
+      --bg: #FAF7F0;
+      --surface: #FFFFFF;
+      --surface-2: #F0ECE3;
+      --text: #111111;
+      --text-2: #3A3A3A;
+      --border: #111111;
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --shadow-1: 4px 4px 0 #111111;
+    }
+
+    [data-theme="brutalist"][data-scheme="dark"] {
+      --bg: #15141A;
+      --surface: #1F1D26;
+      --surface-2: #2B2835;
+      --text: #F5F5F7;
+      --text-2: #C7C3D0;
+      --border: #F5F5F7;
+      --shadow-1: 4px 4px 0 #F5F5F7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    [hidden] { display: none !important; }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+
+    .hub-lock-screen { position: fixed; inset: 0; z-index: 9999; background: var(--bg); overflow: hidden; display: grid; place-items: center; padding: 20px 16px; }
+    .hub-lock-card {
+      width: min(460px, 100%); padding: 28px 24px; border-radius: var(--r-lg);
+      background: var(--surface); border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      text-align: center; display: grid; gap: 12px; justify-items: center;
+    }
+    [data-theme="brutalist"] .hub-lock-card { border: 3px solid var(--border); box-shadow: 6px 6px 0 var(--border); }
+
+    .tool-shell {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 24px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .tool-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .tool-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin: 0 0 4px;
+    }
+    .tool-hero p { margin: 0; font-size: 14px; color: var(--text-2); }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: clamp(14px, 2.5vw, 18px);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+      min-width: 0;
+    }
+    [data-theme="brutalist"] .panel {
+      border: 2.5px solid var(--border);
+      box-shadow: var(--shadow-1);
+    }
+
+    /* Minimalist Capsule URL Input */
+    .capsule-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 6px 6px 16px;
+      border-radius: var(--r-pill);
+      background: var(--surface-2);
+      border: 1.5px solid color-mix(in srgb, var(--border) 75%, transparent);
+      transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .capsule-form:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+    [data-theme="brutalist"] .capsule-form {
+      border-radius: var(--r-sm);
+      border: 2.5px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+    }
+    .capsule-icon {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      color: var(--text-2);
+    }
+    .capsule-icon svg { width: 20px; height: 20px; }
+    .capsule-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .capsule-input::placeholder { color: var(--text-2); opacity: .78; }
+    .capsule-submit {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: var(--on-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform .18s var(--ease-spring), filter .18s var(--ease);
+    }
+    .capsule-submit:hover:not(:disabled) { transform: scale(1.05); filter: brightness(1.06); }
+    .capsule-submit:disabled { opacity: .5; cursor: not-allowed; }
+    .capsule-submit svg { width: 20px; height: 20px; }
+    [data-theme="brutalist"] .capsule-submit { border-radius: 6px; border: 2px solid var(--border); }
+
+    .source-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .source-divider::before, .source-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: color-mix(in srgb, var(--border) 60%, transparent);
+    }
+
+    /* Compact Custom File Dropzone */
+    .file-dropzone { position: relative; display: block; width: 100%; }
+    .file-drop-input {
+      position: absolute; inset: 0; width: 1px; height: 1px;
+      opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none;
+    }
+    .file-drop-surface {
+      display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 16px;
+      cursor: pointer; user-select: none; border-radius: 20px;
+      background: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
+      border: 1.5px dashed color-mix(in srgb, var(--primary) 50%, var(--border));
+      transition: background-color .22s var(--ease), border-color .22s var(--ease), transform .2s var(--ease-spring);
+    }
+    .file-drop-surface:hover, .file-dropzone.is-dragover .file-drop-surface {
+      border-style: solid; border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, var(--surface));
+      transform: translateY(-1px);
+    }
+    [data-theme="brutalist"] .file-drop-surface {
+      border-radius: var(--r-sm); border: 2.5px dashed var(--border);
+    }
+    .file-drop-icon {
+      width: 44px; height: 44px; flex: none; border-radius: 14px;
+      display: grid; place-items: center;
+      background: var(--primary-container); color: var(--on-primary-container);
+    }
+    .file-drop-icon svg { width: 22px; height: 22px; }
+    .file-drop-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .file-drop-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+    .file-drop-cta {
+      display: inline-flex; align-items: center; min-height: 32px; padding: 4px 13px;
+      border-radius: var(--r-pill); background: var(--primary); color: var(--on-primary);
+      font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    [data-theme="brutalist"] .file-drop-cta { border-radius: 6px; }
+    .file-drop-hint { font-size: 13px; color: var(--text-2); }
+    .file-drop-status {
+      font-size: 12.5px; font-weight: 600; color: var(--text-2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Cinema Video Stage */
+    .stage-box {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #0F0D15;
+      border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
+      padding: 8px;
+    }
+    [data-theme="brutalist"] .stage-box { border-radius: var(--r-sm); border: 2.5px solid var(--border); }
+    .stage-video {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(240px, 46vh, 420px);
+      display: block;
+      object-fit: contain;
+      background: #0B0A10;
+      cursor: pointer;
+    }
+    .stage-loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(12, 10, 18, .72);
+      color: #F4EFF8;
+      font-size: 13.5px;
+      font-weight: 700;
+      gap: 10px;
+    }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid rgba(255, 255, 255, .25);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .transport-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      display: grid;
+      gap: 10px;
+    }
+    .scrubber-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .scrubber-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .transport-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .transport-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid color-mix(in srgb, var(--border) 70%, transparent);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform .15s var(--ease-spring), background .15s var(--ease);
+    }
+    .icon-btn.is-primary {
+      width: 44px; height: 44px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: transparent;
+    }
+    .icon-btn:hover { transform: translateY(-1px); }
+    .icon-btn svg { width: 18px; height: 18px; }
+    [data-theme="brutalist"] .icon-btn { border-radius: 6px; border: 2px solid var(--border); }
+
+    .preview-speed-note {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .control-block { display: grid; gap: 8px; min-width: 0; }
+    .control-label { font-size: 13px; font-weight: 700; color: var(--text-2); }
+
+    .seg-capsule {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      border-radius: var(--r-pill);
+      background: var(--surface-2);
+      border: 1.5px solid color-mix(in srgb, var(--border) 60%, transparent);
+    }
+    [data-theme="brutalist"] .seg-capsule { border-radius: var(--r-sm); border: 2.5px solid var(--border); }
+    .seg-opt {
+      min-height: 44px;
+      border: none;
+      border-radius: var(--r-pill);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      line-height: 1.2;
+      padding: 4px 6px;
+    }
+    .seg-opt small { font-family: var(--font-body); font-size: 11px; font-weight: 600; opacity: .82; }
+    .seg-opt[aria-checked="true"] { background: var(--primary); color: var(--on-primary); }
+    [data-theme="brutalist"] .seg-opt { border-radius: 6px; }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+    }
+    [data-theme="brutalist"] .toggle-card { border-radius: var(--r-sm); border: 2px solid var(--border); }
+    .toggle-copy { display: grid; gap: 2px; }
+    .toggle-copy strong { font-size: 13.5px; font-weight: 800; }
+    .toggle-copy span { font-size: 12px; color: var(--text-2); }
+
+    .m3-switch { position: relative; width: 50px; height: 28px; flex: none; display: inline-block; }
+    .m3-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .m3-switch-track {
+      position: absolute; inset: 0; border-radius: var(--r-pill); cursor: pointer;
+      background: color-mix(in srgb, var(--border) 80%, var(--surface));
+      transition: background .2s var(--ease);
+    }
+    .m3-switch-track::after {
+      content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px;
+      border-radius: 50%; background: var(--surface); transition: transform .2s var(--ease-spring);
+    }
+    .m3-switch input:checked + .m3-switch-track { background: var(--primary); }
+    .m3-switch input:checked + .m3-switch-track::after { transform: translateX(22px); background: var(--on-primary); }
+
+    .format-section { margin-top: 14px; display: grid; gap: 8px; min-width: 0; }
+    .format-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .format-meta { font-size: 12px; font-weight: 700; color: var(--text-2); }
+    .format-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; }
+    .format-card {
+      text-align: left; padding: 11px 13px; min-height: 44px; border-radius: var(--r-md); background: var(--surface-2);
+      border: 2px solid transparent; cursor: pointer; display: grid; gap: 3px; min-width: 0;
+      transition: border-color .18s var(--ease), background-color .18s var(--ease);
+    }
+    .format-card[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--primary-container) 55%, var(--surface-2));
+      border-color: var(--primary);
+    }
+    [data-theme="brutalist"] .format-card { border: 2px solid var(--border); border-radius: var(--r-sm); box-shadow: 2px 2px 0 var(--border); }
+    .format-card strong { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; }
+    .format-card span { font-size: 12px; color: var(--text-2); line-height: 1.35; }
+    .codec-note { font-size: 12px; color: var(--text-2); margin: 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 10px 20px; border-radius: var(--r-pill);
+      border: 1.5px solid transparent; background: var(--primary); color: var(--on-primary);
+      font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+      transition: transform .18s var(--ease-spring), filter .18s var(--ease);
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text);
+      border-color: color-mix(in srgb, var(--border) 75%, transparent);
+    }
+    .btn-small { min-height: 44px; padding: 8px 14px; font-size: 13px; }
+    [data-theme="brutalist"] .btn {
+      border-radius: var(--r-sm); border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+    }
+
+    .progress-wrap { display: grid; gap: 8px; margin-top: 14px; }
+    .progress-meta {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      height: 10px; border-radius: var(--r-pill);
+      background: color-mix(in srgb, var(--border) 45%, transparent);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: var(--r-pill);
+      background: var(--primary); transition: width .16s linear;
+    }
+
+    .callout {
+      margin-top: 12px; padding: 12px 14px; border-radius: var(--r-sm);
+      font-size: 13px; font-weight: 700;
+    }
+    .callout-error { background: var(--danger-bg); color: var(--danger); }
+    .callout-ok { background: var(--success-bg); color: var(--success); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat-card {
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+    .stat-label { font-size: 11.5px; color: var(--text-2); font-weight: 700; }
+    .stat-val { font-family: var(--font-display); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .action-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Logs Panel */
+    .logs-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+    }
+    .logs-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 800; margin: 0; }
+    .logs-badge {
+      padding: 3px 10px; border-radius: var(--r-pill); font-size: 11.5px; font-weight: 800;
+      background: var(--surface-2); color: var(--text-2);
+    }
+    .logs-badge[data-state="Running"] { background: var(--warn-bg); color: var(--warn); }
+    .logs-badge[data-state="Done"] { background: var(--success-bg); color: var(--success); }
+    .logs-badge[data-state="Error"] { background: var(--danger-bg); color: var(--danger); }
+    .logs-output {
+      margin: 0; padding: 12px 14px; border-radius: var(--r-sm);
+      background: var(--surface-2); color: var(--text-2);
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.55;
+      max-height: 150px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-lock-screen" id="hub-lock-screen" hidden>
+    <div class="hub-lock-card">
+      <h1>Akses Melalui AWAN Hub</h1>
+      <p>SlowTime dikonfigurasi agar hanya dibuka dari dalam jendela AWAN Hub.</p>
+      <a class="btn" href="../index.html">Kembali ke AWAN Hub</a>
+    </div>
+  </div>
+
+  <main class="tool-shell" id="app-root">
+    <header class="tool-hero">
+      <div>
+        <h1>SlowTime</h1>
+        <p>Putar pratinjau dan buat video slow motion halus (0.25x, 0.5x, 0.75x) dari tautan video atau file lokal langsung di browser.</p>
+      </div>
+    </header>
+
+    <!-- Sumber Video: Input Kapsul + Unggah Lokal -->
+    <section class="panel" aria-label="Sumber video SlowTime">
+      <form class="capsule-form" id="url-form" autocomplete="off">
+        <span class="capsule-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </span>
+        <input id="url-input" class="capsule-input" type="url" inputmode="url" placeholder="Tempel link video TikTok atau URL MP4..." aria-label="Tautan video">
+        <button type="submit" class="capsule-submit" id="btn-load-url" aria-label="Muat tautan video" title="Muat video">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v14l11-7-11-7z"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="source-divider">atau unggah video dari perangkat</div>
+
+      <div class="file-dropzone" id="video-dropzone">
+        <input id="video-input" class="file-drop-input" type="file" accept="video/*,.mp4,.mov,.webm,.mkv">
+        <label class="file-drop-surface" for="video-input">
+          <span class="file-drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </span>
+          <span class="file-drop-body">
+            <span class="file-drop-head">
+              <span class="file-drop-cta">Pilih File Video</span>
+              <span class="file-drop-hint">Seret MP4, MOV, atau WebM ke sini</span>
+            </span>
+            <span class="file-drop-status" id="dropzone-status">Belum ada video dipilih</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="callout callout-error" id="error-box" hidden role="alert"></div>
+    </section>
+
+    <!-- Pratinjau & Pemrosesan Slow Motion -->
+    <section class="panel" id="workspace-panel" hidden aria-label="Pemutar dan proses SlowTime">
+      <div class="stage-box" id="player-stage">
+        <video id="main-video" class="stage-video" playsinline preload="metadata" crossorigin="anonymous"></video>
+        <div class="stage-loading" id="stage-loading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="stage-loading-text">Memuat stream video...</span>
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="scrubber-row">
+          <span id="time-cur">00:00</span>
+          <input id="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Posisi pemutaran video">
+          <span id="time-dur">00:00</span>
+        </div>
+        <div class="transport-actions">
+          <div class="transport-btns">
+            <button type="button" class="icon-btn" id="btn-rew" title="Mundur 5 detik" aria-label="Mundur 5 detik">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+            </button>
+            <button type="button" class="icon-btn is-primary" id="btn-play" title="Putar atau Jeda" aria-label="Putar atau Jeda">
+              <svg id="play-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-fwd" title="Maju 5 detik" aria-label="Maju 5 detik">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+            </button>
+          </div>
+          <span class="preview-speed-note" id="preview-speed-note">Pratinjau aktif: 0.5x</span>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-block">
+          <span class="control-label">Kecepatan Slow Motion</span>
+          <div class="seg-capsule" id="speed-group" role="radiogroup" aria-label="Pilihan kecepatan slow motion">
+            <button type="button" class="seg-opt" data-speed="0.25" role="radio" aria-checked="false">
+              <span>0.25x</span>
+              <small>4x lebih lambat</small>
+            </button>
+            <button type="button" class="seg-opt" data-speed="0.5" role="radio" aria-checked="true">
+              <span>0.5x</span>
+              <small>Klasik 2x</small>
+            </button>
+            <button type="button" class="seg-opt" data-speed="0.75" role="radio" aria-checked="false">
+              <span>0.75x</span>
+              <small>Sinematik</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <span class="control-label">Mode Penghalusan Frame</span>
+          <div class="toggle-card">
+            <div class="toggle-copy">
+              <strong>Optical Flow / Frame Blending</strong>
+              <span id="blend-desc">Nonaktif: patch timescale MP4 instan tanpa kehilangan kualitas.</span>
+            </div>
+            <label class="m3-switch" aria-label="Aktifkan Optical Flow atau Frame Blending">
+              <input id="toggle-blend" type="checkbox" role="switch">
+              <span class="m3-switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="format-section">
+        <div class="format-head">
+          <span class="control-label">Format &amp; Codec Video</span>
+          <span class="format-meta" id="codec-status-badge">Bawaan: MP4 (H.264)</span>
+        </div>
+        <div class="format-grid" id="export-format-group" role="group" aria-label="Pilihan format dan codec video">
+          <button type="button" class="format-card" data-export-format="mp4-h264" aria-pressed="true">
+            <strong>MP4 (H.264)</strong>
+            <span>Kompatibel universal di HP, WhatsApp, dan desktop</span>
+          </button>
+          <button type="button" class="format-card" data-export-format="mp4-h265" aria-pressed="false">
+            <strong>MP4 (H.265 / HEVC)</strong>
+            <span>Ukuran lebih hemat, otomatis ke H.264 jika perangkat belum mendukung</span>
+          </button>
+          <button type="button" class="format-card" data-export-format="webm-vp9" aria-pressed="false">
+            <strong>WebM (VP9)</strong>
+            <span>Format web modern efisien berbasis VP9</span>
+          </button>
+        </div>
+        <p class="codec-note" id="codec-note">Memeriksa dukungan encoder perangkat...</p>
+      </div>
+
+      <div class="progress-wrap" id="progress-wrap" hidden>
+        <div class="progress-meta">
+          <span id="progress-status">Menyiapkan pemrosesan...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="callout callout-ok" id="status-box" hidden role="status"></div>
+
+      <div class="stats-grid" id="stats-grid" hidden>
+        <div class="stat-card">
+          <span class="stat-label">Durasi Asli -> Hasil</span>
+          <span class="stat-val" id="stat-duration">-</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Ukuran Berkas Hasil</span>
+          <span class="stat-val" id="stat-size">-</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Mesin Pemroses</span>
+          <span class="stat-val" id="stat-engine">-</span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-group">
+          <button type="button" class="btn" id="btn-process">Proses Slow Motion</button>
+          <button type="button" class="btn btn-secondary" id="btn-download" hidden disabled>Unduh Hasil</button>
+        </div>
+        <button type="button" class="btn btn-secondary btn-small" id="btn-reset">Ganti Video</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Log aktivitas SlowTime">
+      <div class="logs-head">
+        <h2 class="logs-title">Logs</h2>
+        <span class="logs-badge" id="logs-badge" data-state="Ready">Ready</span>
+      </div>
+      <pre class="logs-output" id="logs-output">Siap menerima tautan video TikTok atau file video lokal.</pre>
+    </section>
+  </main>
+
+  <script src="../scripts/tiktok-tools-core.js"></script>
+  <script src="../scripts/video-export-core.js"></script>
+  <script src="../assets/vendor/ffmpeg/awan-ffmpeg-client.js"></script>
+  <script src="../assets/vendor/tiktok-method/fps.js"></script>
+  <script src="../assets/vendor/tiktok-method/engine.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* === Tema AWAN Hub & Kunci Hub === */
+      var PALETTES = {
+        coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
+        purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
+        rose: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        pink: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        blue: { light: { primary: "#3149A8", onPrimary: "#FFFFFF", container: "#DCE2FF", onContainer: "#141D45" }, dark: { primary: "#C8D0FF", onPrimary: "#161B38", container: "#2C3975", onContainer: "#E2E6FF" } },
+        cyan: { light: { primary: "#006973", onPrimary: "#FFFFFF", container: "#C2EEF2", onContainer: "#002326" }, dark: { primary: "#8FE0E8", onPrimary: "#00262A", container: "#0F4D54", onContainer: "#CBF4F8" } },
+        green: { light: { primary: "#265E32", onPrimary: "#FFFFFF", container: "#CDEED3", onContainer: "#0D2B14" }, dark: { primary: "#A8DFB2", onPrimary: "#0E2914", container: "#214D2B", onContainer: "#D4F2D9" } },
+        amber: { light: { primary: "#7D4700", onPrimary: "#FFFFFF", container: "#FFE0B5", onContainer: "#2E1700" }, dark: { primary: "#F7C986", onPrimary: "#2B1500", container: "#5E3900", onContainer: "#FFE4BE" } },
+        violet: { light: { primary: "#6E3A57", onPrimary: "#FFFFFF", container: "#F4D5E5", onContainer: "#2E1021" }, dark: { primary: "#E5B4CE", onPrimary: "#2D1020", container: "#592D45", onContainer: "#FADCEB" } }
+      };
+
+      function syncTheme(theme, scheme, palette) {
+        var root = document.documentElement;
+        var th = theme === "brutalist" ? "brutalist" : "material";
+        var sc = scheme === "light" ? "light" : "dark";
+        var pal = PALETTES[palette] ? palette : "coral";
+        var set = PALETTES[pal][sc];
+        root.setAttribute("data-theme", th);
+        root.setAttribute("data-scheme", sc);
+        root.style.setProperty("--primary", set.primary);
+        root.style.setProperty("--on-primary", set.onPrimary);
+        root.style.setProperty("--primary-container", set.container);
+        root.style.setProperty("--on-primary-container", set.onContainer);
+      }
+
+      try {
+        syncTheme(localStorage.getItem("awan-theme"), localStorage.getItem("awan-scheme"), localStorage.getItem("awan-palette"));
+      } catch (_) {
+        syncTheme("material", "dark", "coral");
+      }
+
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "awan-theme-sync") {
+          syncTheme(e.data.theme, e.data.scheme, e.data.palette);
+        }
+      });
+
+      (function checkHubLock() {
+        var standalone = false;
+        try { standalone = window.self === window.top; } catch (_) { standalone = false; }
+        if (!standalone) return;
+        var locked = false;
+        try {
+          var raw = localStorage.getItem("awan-tools-v4");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var folders = Array.isArray(parsed) ? parsed : (parsed && parsed.folders);
+            if (Array.isArray(folders)) {
+              for (var i = 0; i < folders.length; i++) {
+                var list = folders[i] && folders[i].tools;
+                if (!Array.isArray(list)) continue;
+                for (var j = 0; j < list.length; j++) {
+                  if (list[j] && (list[j].id === "slowtime" || list[j].url === "tools/slowtime.html")) {
+                    if (list[j].allowNewTab === false) locked = true;
+                  }
+                }
+              }
+            }
+          }
+        } catch (_) {}
+        if (locked) {
+          document.getElementById("app-root").hidden = true;
+          document.getElementById("hub-lock-screen").hidden = false;
+        }
+      })();
+
+      /* === Logika SlowTime === */
+      var Core = window.AwanTikTokCore;
+      var VideoExport = window.AwanVideoExport;
+      var STREAM_CACHE_KEY = "awan_slowtime_streams_v1";
+      var STREAM_TTL_MS = 25 * 60 * 1000;
+
+      var urlForm = document.getElementById("url-form");
+      var urlInput = document.getElementById("url-input");
+      var btnLoadUrl = document.getElementById("btn-load-url");
+      var dropzone = document.getElementById("video-dropzone");
+      var videoInput = document.getElementById("video-input");
+      var dropzoneStatus = document.getElementById("dropzone-status");
+      var errorBox = document.getElementById("error-box");
+
+      var workspacePanel = document.getElementById("workspace-panel");
+      var mainVideo = document.getElementById("main-video");
+      var stageLoading = document.getElementById("stage-loading");
+      var stageLoadingText = document.getElementById("stage-loading-text");
+      var seekSlider = document.getElementById("seek-slider");
+      var timeCur = document.getElementById("time-cur");
+      var timeDur = document.getElementById("time-dur");
+      var btnRew = document.getElementById("btn-rew");
+      var btnPlay = document.getElementById("btn-play");
+      var playSvg = document.getElementById("play-svg");
+      var btnFwd = document.getElementById("btn-fwd");
+      var previewSpeedNote = document.getElementById("preview-speed-note");
+
+      var speedGroup = document.getElementById("speed-group");
+      var toggleBlend = document.getElementById("toggle-blend");
+      var blendDesc = document.getElementById("blend-desc");
+      var exportFormatGroup = document.getElementById("export-format-group");
+      var codecStatusBadge = document.getElementById("codec-status-badge");
+      var codecNote = document.getElementById("codec-note");
+      var progressWrap = document.getElementById("progress-wrap");
+      var progressStatus = document.getElementById("progress-status");
+      var progressPct = document.getElementById("progress-pct");
+      var progressFill = document.getElementById("progress-fill");
+      var statusBox = document.getElementById("status-box");
+      var statsGrid = document.getElementById("stats-grid");
+      var statDuration = document.getElementById("stat-duration");
+      var statSize = document.getElementById("stat-size");
+      var statEngine = document.getElementById("stat-engine");
+      var btnProcess = document.getElementById("btn-process");
+      var btnDownload = document.getElementById("btn-download");
+      var btnReset = document.getElementById("btn-reset");
+      var logsBadge = document.getElementById("logs-badge");
+      var logsOutput = document.getElementById("logs-output");
+
+      var selectedSpeed = 0.5;
+      var selectedFormat = "mp4-h264";
+      var codecSupport = null;
+      var currentSourceFile = null;
+      var currentStreamUrl = "";
+      var currentSourceName = "video";
+      var currentObjectUrl = "";
+      var resultBlob = null;
+      var resultFilename = "";
+      var isSeeking = false;
+      var isBusy = false;
+      var logLines = [];
+
+      function updateCodecNote() {
+        var meta = VideoExport ? VideoExport.getFormatMeta(selectedFormat) : { label: "MP4 (H.264)" };
+        if (codecStatusBadge) codecStatusBadge.textContent = "Format: " + meta.label;
+        if (!codecNote) return;
+        if (!codecSupport) {
+          codecNote.textContent = "Format keluaran aktif: " + meta.label + ".";
+          return;
+        }
+        if (selectedFormat === "mp4-h265" && !codecSupport["mp4-h265"]) {
+          codecNote.textContent = "Info: Perangkat/browser ini belum mendukung encoder H.265 (HEVC), ekspor akan otomatis beralih dengan aman ke MP4 (H.264).";
+        } else if (codecSupport[selectedFormat]) {
+          codecNote.textContent = "Encoder " + meta.label + " CFR didukung langsung oleh browser perangkat ini.";
+        } else {
+          codecNote.textContent = "Encoder " + meta.label + " akan memakai jalur cadangan browser yang kompatibel.";
+        }
+      }
+
+      if (VideoExport && typeof VideoExport.probeVideoExportSupport === "function") {
+        VideoExport.probeVideoExportSupport(640, 360, 30, 4500000).then(function (sup) {
+          codecSupport = sup;
+          updateCodecNote();
+        }).catch(function () { updateCodecNote(); });
+      } else {
+        updateCodecNote();
+      }
+
+      function appendLog(msg) {
+        var now = new Date();
+        var stamp = String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+        logLines.push("[" + stamp + "] " + msg);
+        if (logLines.length > 60) logLines.shift();
+        logsOutput.textContent = logLines.join("\n");
+        logsOutput.scrollTop = logsOutput.scrollHeight;
+      }
+
+      function setLogBadge(state) {
+        logsBadge.textContent = state;
+        logsBadge.setAttribute("data-state", state);
+      }
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+      }
+      function hideError() {
+        errorBox.hidden = true;
+      }
+      function showStatus(msg) {
+        statusBox.textContent = msg;
+        statusBox.hidden = false;
+      }
+      function hideStatus() {
+        statusBox.hidden = true;
+      }
+      function setProgress(pct, label) {
+        var p = Math.max(0, Math.min(100, Math.round(pct)));
+        progressWrap.hidden = false;
+        progressFill.style.width = p + "%";
+        progressPct.textContent = p + "%";
+        if (label) progressStatus.textContent = label;
+      }
+
+      function setPlayIcon(playing) {
+        playSvg.innerHTML = playing
+          ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+          : '<path d="M8 5.14v14l11-7-11-7z"/>';
+      }
+
+      function revokeCurrentObjectUrl() {
+        if (currentObjectUrl) {
+          try { URL.revokeObjectURL(currentObjectUrl); } catch (_) {}
+          currentObjectUrl = "";
+        }
+      }
+
+      function clearResult() {
+        resultBlob = null;
+        resultFilename = "";
+        btnDownload.hidden = true;
+        btnDownload.disabled = true;
+        statsGrid.hidden = true;
+        hideStatus();
+        progressWrap.hidden = true;
+      }
+
+      function applyPlaybackSpeed() {
+        previewSpeedNote.textContent = "Pratinjau aktif: " + selectedSpeed + "x";
+        if (mainVideo && mainVideo.src) {
+          try { mainVideo.playbackRate = selectedSpeed; } catch (_) {}
+        }
+      }
+
+      /* Cache stream URL lokal */
+      function loadStreamCache() {
+        try {
+          var raw = localStorage.getItem(STREAM_CACHE_KEY);
+          if (!raw) return {};
+          var parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) { return {}; }
+      }
+      function saveStreamCache(key, info) {
+        try {
+          var map = loadStreamCache();
+          var now = Date.now();
+          Object.keys(map).forEach(function (k) {
+            if (!map[k] || (now - map[k].ts) >= STREAM_TTL_MS) delete map[k];
+          });
+          map[key] = { info: info, ts: now };
+          localStorage.setItem(STREAM_CACHE_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      async function resolveTikTokData(url) {
+        return Core.resolveTikTokData(url, {
+          timeoutMs: 8000,
+          onLog: appendLog,
+          onStage: function (_pct, label) {
+            if (label) stageLoadingText.textContent = label;
+          }
+        });
+      }
+
+      async function resolveStreamInfo(url) {
+        var cache = loadStreamCache();
+        var hit = cache[url];
+        if (hit && hit.info && (Date.now() - hit.ts) < STREAM_TTL_MS) {
+          appendLog("Menggunakan stream tersimpan dari cache lokal.");
+          return hit.info;
+        }
+        var isTikTok = Boolean(Core.extractTikTokUrl(url));
+        if (!isTikTok) {
+          appendLog("Memuat tautan video langsung: " + url);
+          return { streamUrl: url, cover: "", title: "video" };
+        }
+        var meta = await resolveTikTokData(url);
+        var streamUrl = meta.hdplay || meta.play;
+        if (!streamUrl) {
+          throw new Error("Stream video tidak ditemukan pada tautan tersebut.");
+        }
+        var info = { streamUrl: streamUrl, cover: meta.cover, title: meta.author_unique_id || "tiktok" };
+        saveStreamCache(url, info);
+        return info;
+      }
+
+      async function loadFromUrl(rawUrl) {
+        hideError();
+        clearResult();
+        var clean = Core.normalizeVideoUrl(rawUrl);
+        if (!clean) {
+          showError("Masukkan tautan TikTok atau URL video MP4/WebM yang valid.");
+          return;
+        }
+
+        revokeCurrentObjectUrl();
+        currentSourceFile = null;
+        currentStreamUrl = "";
+        workspacePanel.hidden = false;
+        stageLoadingText.textContent = "Mengambil stream video...";
+        stageLoading.hidden = false;
+        btnLoadUrl.disabled = true;
+        setLogBadge("Running");
+
+        try {
+          var info = await resolveStreamInfo(clean);
+          currentStreamUrl = info.streamUrl;
+          currentSourceName = (info.title || "video").replace(/[^a-z0-9_-]+/gi, "_");
+          dropzoneStatus.textContent = "Sumber tautan aktif: " + clean;
+          mainVideo.poster = info.cover || "";
+          mainVideo.src = info.streamUrl;
+          mainVideo.loop = true;
+          mainVideo.load();
+          applyPlaybackSpeed();
+          stageLoading.hidden = true;
+          setLogBadge("Done");
+          appendLog("Stream video siap diputar pada kecepatan " + selectedSpeed + "x.");
+          try { await mainVideo.play(); } catch (_) {}
+        } catch (err) {
+          stageLoading.hidden = true;
+          workspacePanel.hidden = true;
+          var msg = (err && err.message) || "Gagal memuat tautan video.";
+          var fullMsg = msg + " Kamu tetap dapat mengunggah file video lokal melalui kotak unggah di atas.";
+          showError(fullMsg);
+          setLogBadge("Error");
+          appendLog("Error: " + fullMsg);
+        } finally {
+          btnLoadUrl.disabled = false;
+        }
+      }
+
+      function loadLocalFile(file) {
+        if (!file) return;
+        hideError();
+        clearResult();
+        revokeCurrentObjectUrl();
+        currentSourceFile = file;
+        currentStreamUrl = "";
+        currentSourceName = (file.name || "video").replace(/\.[^.]+$/, "");
+        dropzoneStatus.textContent = file.name + " (" + Core.formatBytes(file.size) + ")";
+
+        currentObjectUrl = URL.createObjectURL(file);
+        workspacePanel.hidden = false;
+        stageLoading.hidden = true;
+        mainVideo.removeAttribute("poster");
+        mainVideo.src = currentObjectUrl;
+        mainVideo.loop = true;
+        mainVideo.load();
+        applyPlaybackSpeed();
+      }
+
+      /* Optical Flow / Canvas Frame Blending CFR Deterministik */
+      async function renderBlendedSlowMo(videoBlob, speed, onProgress, formatId, blendEnabled) {
+        var tempUrl = URL.createObjectURL(videoBlob);
+        var vid = document.createElement("video");
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.preload = "auto";
+        vid.src = tempUrl;
+
+        try {
+          await new Promise(function (resolve, reject) {
+            vid.onloadedmetadata = resolve;
+            vid.onerror = function () { reject(new Error("Browser tidak dapat mendekode video ini untuk ekspor slow motion.")); };
+          });
+
+          var srcW = Math.min(1280, vid.videoWidth || 640);
+          var ratio = (vid.videoHeight || 360) / (vid.videoWidth || 640);
+          var srcH = Math.max(2, Math.round((srcW * ratio) / 2) * 2);
+          srcW = Math.max(2, Math.round(srcW / 2) * 2);
+          var dur = isFinite(vid.duration) && vid.duration > 0 ? Math.min(vid.duration, 18) : 3;
+
+          /* Jalur utama: WebCodecs CFR (MP4 H.264 / H.265 / WebM VP9 asli) */
+          if (VideoExport && typeof VideoExport.createCfrEncoder === "function" && typeof VideoEncoder !== "undefined") {
+            var targetFps = 30;
+            var schedule = VideoExport.buildCfrFrameSchedule({
+              durationSec: dur,
+              sourceFps: 30,
+              targetFps: targetFps,
+              speedFactor: speed,
+              maxFrames: 720
+            });
+            var encoder = await VideoExport.createCfrEncoder({
+              format: formatId,
+              width: srcW,
+              height: srcH,
+              fps: targetFps,
+              bitrate: 5000000
+            });
+
+            var canvasA = document.createElement("canvas");
+            canvasA.width = srcW;
+            canvasA.height = srcH;
+            var ctxA = canvasA.getContext("2d");
+
+            var canvasB = document.createElement("canvas");
+            canvasB.width = srcW;
+            canvasB.height = srcH;
+            var ctxB = canvasB.getContext("2d");
+
+            var outCanvas = document.createElement("canvas");
+            outCanvas.width = srcW;
+            outCanvas.height = srcH;
+            var outCtx = outCanvas.getContext("2d");
+
+            var cachedA = -1;
+            var cachedB = -1;
+            var totalSrc = Math.max(2, schedule.totalSrcFrames);
+
+            async function grabSourceFrame(idx, ctx) {
+              var t = totalSrc > 1 ? (idx / (totalSrc - 1)) * dur : 0;
+              await VideoExport.seekVideoDeterministic(vid, t, 850);
+              ctx.clearRect(0, 0, srcW, srcH);
+              ctx.drawImage(vid, 0, 0, srcW, srcH);
+            }
+
+            var totalOut = schedule.frames.length;
+            for (var i = 0; i < totalOut; i++) {
+              var f = schedule.frames[i];
+              if (f.srcIndexA !== cachedA) {
+                if (f.srcIndexA === cachedB) {
+                  ctxA.clearRect(0, 0, srcW, srcH);
+                  ctxA.drawImage(canvasB, 0, 0);
+                  cachedA = cachedB;
+                } else {
+                  await grabSourceFrame(f.srcIndexA, ctxA);
+                  cachedA = f.srcIndexA;
+                }
+              }
+              if (blendEnabled && f.srcIndexB !== f.srcIndexA && f.srcIndexB !== cachedB) {
+                await grabSourceFrame(f.srcIndexB, ctxB);
+                cachedB = f.srcIndexB;
+              }
+              outCtx.globalAlpha = 1;
+              outCtx.clearRect(0, 0, srcW, srcH);
+              outCtx.drawImage(canvasA, 0, 0);
+              if (blendEnabled && f.srcIndexB !== f.srcIndexA && f.blendAlpha > 0.001) {
+                outCtx.globalAlpha = f.blendAlpha;
+                outCtx.drawImage(canvasB, 0, 0);
+                outCtx.globalAlpha = 1;
+              }
+              await encoder.encodeCanvasFrame(outCanvas, f.index);
+              if (i % 4 === 0 || i === totalOut - 1) {
+                onProgress(15 + ((i + 1) / totalOut) * 80);
+                await new Promise(function (r) { setTimeout(r, 0); });
+              }
+            }
+
+            var encoded = await encoder.finalize();
+            return {
+              blob: encoded.blob,
+              ext: encoded.ext,
+              codecLabel: encoded.codecLabel,
+              fallbackReason: encoded.fallbackReason,
+              origDur: dur,
+              outDur: schedule.outputDurationSec
+            };
+          }
+
+          /* Jalur cadangan jika browser belum mendukung WebCodecs */
+          var capCanvas = document.createElement("canvas");
+          capCanvas.width = srcW;
+          capCanvas.height = srcH;
+          var capCtx = capCanvas.getContext("2d", { willReadFrequently: true });
+
+          var fbCanvas = document.createElement("canvas");
+          fbCanvas.width = srcW;
+          fbCanvas.height = srcH;
+          var fbCtx = fbCanvas.getContext("2d");
+
+          var mimeCandidates = [
+            "video/mp4;codecs=avc1",
+            "video/webm;codecs=vp9",
+            "video/webm;codecs=vp8",
+            "video/webm"
+          ];
+          var chosenMime = "";
+          if (typeof MediaRecorder !== "undefined") {
+            for (var m = 0; m < mimeCandidates.length; m++) {
+              if (MediaRecorder.isTypeSupported(mimeCandidates[m])) {
+                chosenMime = mimeCandidates[m];
+                break;
+              }
+            }
+          }
+          if (!chosenMime || typeof fbCanvas.captureStream !== "function") {
+            throw new Error("Browser tidak mendukung encoder video untuk mode Frame Blending.");
+          }
+
+          var srcFps = 20;
+          var factor = Math.max(1, Math.round(1 / speed));
+          var totalSrcFrames = Math.max(2, Math.min(240, Math.ceil(dur * srcFps)));
+
+          var stream = fbCanvas.captureStream(30);
+          var recorder = new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 4500000 });
+          var chunks = [];
+          recorder.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          var donePromise = new Promise(function (resolve) {
+            recorder.onstop = function () {
+              resolve(new Blob(chunks, { type: chosenMime.split(";")[0] }));
+            };
+          });
+
+          recorder.start(100);
+          var prevImg = null;
+          for (var fIdx = 0; fIdx < totalSrcFrames; fIdx++) {
+            var tPos = (fIdx / totalSrcFrames) * dur;
+            await VideoExport.seekVideoDeterministic(vid, tPos, 400);
+            capCtx.drawImage(vid, 0, 0, srcW, srcH);
+            var curImg = capCtx.getImageData(0, 0, srcW, srcH);
+
+            if (prevImg && blendEnabled) {
+              for (var s = 1; s < factor; s++) {
+                var alpha = s / factor;
+                var blended = Core.blendRgbaFrames(prevImg.data, curImg.data, alpha);
+                fbCtx.putImageData(new ImageData(blended, srcW, srcH), 0, 0);
+                await new Promise(function (r) { setTimeout(r, 24); });
+              }
+            }
+            fbCtx.putImageData(curImg, 0, 0);
+            prevImg = curImg;
+            await new Promise(function (r) { setTimeout(r, 24); });
+            onProgress(15 + (fIdx / totalSrcFrames) * 80);
+          }
+
+          recorder.stop();
+          var blob = await donePromise;
+          var isMp4Fallback = chosenMime.indexOf("mp4") !== -1;
+          return {
+            blob: blob,
+            ext: isMp4Fallback ? "mp4" : "webm",
+            codecLabel: isMp4Fallback ? "MP4 (H.264)" : "WebM (VP9)",
+            fallbackReason: "",
+            origDur: dur,
+            outDur: dur / speed
+          };
+        } finally {
+          URL.revokeObjectURL(tempUrl);
+        }
+      }
+
+      async function processSlowMotion() {
+        if (isBusy) return;
+        hideError();
+        hideStatus();
+
+        if (!currentSourceFile && !currentStreamUrl) {
+          showError("Muat tautan video atau pilih file video lokal terlebih dahulu.");
+          return;
+        }
+
+        isBusy = true;
+        btnProcess.disabled = true;
+        btnDownload.hidden = true;
+        btnDownload.disabled = true;
+        statsGrid.hidden = true;
+        setProgress(8, "Menyiapkan data video...");
+
+        try {
+          var workingBlob = currentSourceFile;
+          if (!workingBlob && currentStreamUrl) {
+            setProgress(14, "Mengunduh stream video ke memori browser...");
+            setLogBadge("Running");
+            appendLog("Mengambil biner stream video untuk pemrosesan...");
+            try {
+              var res = await Core.fetchWithTimeout(currentStreamUrl, {}, 8000);
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              workingBlob = await res.blob();
+            } catch (directErr) {
+              appendLog("Stream langsung terblokir (" + ((directErr && directErr.message) || "CORS / Timeout") + "). Beralih ke relay CORS...");
+              try {
+                var relayRes = await Core.fetchWithTimeout("https://corsproxy.io/?" + encodeURIComponent(currentStreamUrl), {}, 8000);
+                if (!relayRes.ok) throw new Error("HTTP " + relayRes.status);
+                workingBlob = await relayRes.blob();
+                appendLog("Stream berhasil diambil melalui relay CORS.");
+              } catch (_) {
+                setLogBadge("Error");
+                throw new Error("Server stream membatasi akses biner lintas domain (CORS) atau habis waktu 8 detik. Kamu tetap bisa menonton pratinjau slow-mo di pemutar atas, atau unduh dulu videonya lalu unggah file MP4 lokal di sini.");
+              }
+            }
+          }
+
+          var useBlending = Boolean(toggleBlend.checked);
+          var rawBytes = new Uint8Array(await workingBlob.arrayBuffer());
+          var inspected = Core.inspectMp4Bytes(rawBytes);
+          var isMp4 = inspected.foundMoov;
+          var engineUsed = "";
+          var fallbackNotice = "";
+          var outBlob = null;
+          var outExt = VideoExport ? VideoExport.getFormatMeta(selectedFormat).ext : "mp4";
+          var outCodecLabel = VideoExport ? VideoExport.getFormatMeta(selectedFormat).label : "MP4 (H.264)";
+          var origDur = inspected.duration || mainVideo.duration || 0;
+          var outDur = origDur ? (origDur / selectedSpeed) : 0;
+
+          /* 1. Coba FFmpeg lokal apabila biner ffmpeg-core.wasm tersedia */
+          var ffmpegInst = null;
+          if (window.AwanFFmpeg && typeof window.AwanFFmpeg.checkLocalWasm === "function") {
+            try {
+              var hasWasm = await window.AwanFFmpeg.checkLocalWasm();
+              if (hasWasm) {
+                setProgress(22, "Memuat engine FFmpeg lokal...");
+                ffmpegInst = await window.AwanFFmpeg.createInstance();
+              }
+            } catch (_) {
+              ffmpegInst = null;
+            }
+          }
+
+          if (ffmpegInst && VideoExport) {
+            setProgress(40, useBlending ? "Merender slow motion + Optical Flow via FFmpeg..." : "Memproses slow motion via FFmpeg...");
+            var inName = "slow_in." + (isMp4 ? "mp4" : "webm");
+            var activeFmt = selectedFormat;
+            var ffCfg = VideoExport.buildFfmpegCodecArgs(activeFmt, { fps: 30, preset: "veryfast", keepAudio: true, audioKbps: 128 });
+            var outName = "slow_out." + ffCfg.ext;
+            var ptsFactor = (1 / selectedSpeed).toFixed(4);
+            var vfExpr = useBlending
+              ? "setpts=" + ptsFactor + "*PTS,minterpolate=fps=60:mi_mode=blend"
+              : "setpts=" + ptsFactor + "*PTS";
+            var afExpr = selectedSpeed === 0.25 ? "atempo=0.5,atempo=0.5" : ("atempo=" + selectedSpeed);
+            if (typeof ffmpegInst.on === "function") {
+              ffmpegInst.on("progress", function (ev) {
+                if (ev && typeof ev.progress === "number") {
+                  setProgress(40 + Math.min(1, Math.max(0, ev.progress)) * 55, "Mengkodekan video slow motion (" + ffCfg.formatMeta.shortLabel + ")...");
+                }
+              });
+            }
+            await ffmpegInst.writeFile(inName, rawBytes);
+            var ffArgs = ["-y", "-i", inName, "-vf", vfExpr, "-af", afExpr].concat(ffCfg.videoArgs, ffCfg.audioArgs, ffCfg.tailArgs, [outName]);
+            var ffCode = await ffmpegInst.exec(ffArgs);
+            if (ffCode !== 0 && activeFmt === "mp4-h265") {
+              activeFmt = "mp4-h264";
+              ffCfg = VideoExport.buildFfmpegCodecArgs(activeFmt, { fps: 30, preset: "veryfast", keepAudio: true, audioKbps: 128 });
+              outName = "slow_out." + ffCfg.ext;
+              ffArgs = ["-y", "-i", inName, "-vf", vfExpr, "-af", afExpr].concat(ffCfg.videoArgs, ffCfg.audioArgs, ffCfg.tailArgs, [outName]);
+              ffCode = await ffmpegInst.exec(ffArgs);
+              fallbackNotice = " | H.265 tidak tersedia di FFmpeg lokal, otomatis beralih ke MP4 (H.264).";
+            }
+            var ffBytes = await ffmpegInst.readFile(outName);
+            outBlob = new Blob([ffBytes], { type: ffCfg.mime });
+            outExt = ffCfg.ext;
+            outCodecLabel = ffCfg.formatMeta.label;
+            engineUsed = (useBlending ? "FFmpeg + Frame Blend" : "FFmpeg Native") + " (" + outCodecLabel + ")";
+          } else if (!useBlending && isMp4 && selectedFormat === "mp4-h264") {
+            setProgress(55, "Menerapkan patch timescale MP4 (" + selectedSpeed + "x)...");
+            if (selectedSpeed === 0.5 && typeof window.patchMp4FPSMethod === "function") {
+              try {
+                var patched05 = window.patchMp4FPSMethod(rawBytes);
+                outBlob = new Blob([patched05], { type: "video/mp4" });
+                engineUsed = "MP4 Timescale Patch (H.264)";
+              } catch (_) {
+                var fallback05 = Core.patchMp4SlowMotion(rawBytes, 0.5);
+                if (!fallback05.patched) {
+                  throw new Error("Struktur atom MP4 tidak dapat di-patch langsung.");
+                }
+                outBlob = new Blob([fallback05.bytes], { type: "video/mp4" });
+                if (fallback05.originalDurationSec) origDur = fallback05.originalDurationSec;
+                if (fallback05.targetDurationSec) outDur = fallback05.targetDurationSec;
+                engineUsed = "MP4 ISO BMFF Timescale (H.264)";
+              }
+            } else {
+              var patched = Core.patchMp4SlowMotion(rawBytes, selectedSpeed);
+              if (!patched.patched) {
+                throw new Error("Struktur atom MP4 tidak dapat di-patch langsung. Aktifkan mode Optical Flow / Frame Blending untuk merender ulang.");
+              }
+              outBlob = new Blob([patched.bytes], { type: "video/mp4" });
+              if (patched.originalDurationSec) origDur = patched.originalDurationSec;
+              if (patched.targetDurationSec) outDur = patched.targetDurationSec;
+              engineUsed = "MP4 ISO BMFF Timescale (H.264)";
+            }
+            outExt = "mp4";
+            outCodecLabel = "MP4 (H.264)";
+          } else {
+            setProgress(25, useBlending ? "Menyintesis frame antara CFR..." : "Mengkodekan ulang slow motion CFR (" + outCodecLabel + ")...");
+            var blendedRes = await renderBlendedSlowMo(workingBlob, selectedSpeed, function (pct) {
+              setProgress(pct, "Merender slow motion CFR (" + Math.round(pct) + "%)...");
+            }, selectedFormat, useBlending);
+            outBlob = blendedRes.blob;
+            outExt = blendedRes.ext;
+            outCodecLabel = blendedRes.codecLabel || outCodecLabel;
+            if (blendedRes.fallbackReason) fallbackNotice = " | " + blendedRes.fallbackReason;
+            origDur = blendedRes.origDur;
+            outDur = blendedRes.outDur;
+            engineUsed = (useBlending ? "CFR Frame Blending" : "Encoder CFR") + " (" + outCodecLabel + ")";
+          }
+
+          if (!outBlob || outBlob.size === 0) {
+            throw new Error("Keluaran video kosong. Coba file video lain.");
+          }
+
+          resultBlob = outBlob;
+          resultFilename = currentSourceName + "_slow_" + String(selectedSpeed).replace(".", "_") + "x." + outExt;
+          setProgress(100, "Selesai! Video slow motion siap diunduh.");
+
+          statDuration.textContent = (origDur ? Core.formatDuration(origDur) : "-") + " -> " + (outDur ? Core.formatDuration(outDur) : "-");
+          statSize.textContent = Core.formatBytes(outBlob.size);
+          statEngine.textContent = engineUsed;
+          statsGrid.hidden = false;
+
+          btnDownload.textContent = "Unduh Hasil " + outExt.toUpperCase();
+          btnDownload.hidden = false;
+          btnDownload.disabled = false;
+          showStatus("Berhasil diproses (" + selectedSpeed + "x) menggunakan " + engineUsed + fallbackNotice + ".");
+          setLogBadge("Done");
+          appendLog("Ekspor slow motion selesai (" + selectedSpeed + "x) melalui " + engineUsed + fallbackNotice + ".");
+
+          /* Perbarui pratinjau dengan hasil baru */
+          revokeCurrentObjectUrl();
+          currentObjectUrl = URL.createObjectURL(outBlob);
+          mainVideo.src = currentObjectUrl;
+          mainVideo.playbackRate = 1;
+          previewSpeedNote.textContent = "Menampilkan hasil ekspor (" + selectedSpeed + "x bawaan file, " + outCodecLabel + ")";
+        } catch (err) {
+          progressWrap.hidden = true;
+          var procMsg = (err && err.message) || "Gagal memproses video slow motion.";
+          showError(procMsg);
+          setLogBadge("Error");
+          appendLog("Error: " + procMsg);
+        } finally {
+          isBusy = false;
+          btnProcess.disabled = false;
+        }
+      }
+
+      /* Event bindings */
+      urlForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        loadFromUrl(urlInput.value);
+      });
+
+      videoInput.addEventListener("change", function () {
+        if (videoInput.files && videoInput.files[0]) {
+          loadLocalFile(videoInput.files[0]);
+        }
+      });
+
+      ["dragenter", "dragover"].forEach(function (evName) {
+        dropzone.addEventListener(evName, function (ev) {
+          ev.preventDefault();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (evName) {
+        dropzone.addEventListener(evName, function (ev) {
+          ev.preventDefault();
+          dropzone.classList.remove("is-dragover");
+        });
+      });
+      dropzone.addEventListener("drop", function (ev) {
+        var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) loadLocalFile(f);
+      });
+
+      speedGroup.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-speed]");
+        if (!btn) return;
+        selectedSpeed = Number(btn.getAttribute("data-speed")) || 0.5;
+        speedGroup.querySelectorAll("[data-speed]").forEach(function (el) {
+          el.setAttribute("aria-checked", el === btn ? "true" : "false");
+        });
+        applyPlaybackSpeed();
+      });
+
+      toggleBlend.addEventListener("change", function () {
+        blendDesc.textContent = toggleBlend.checked
+          ? "Aktif: menyintesis frame perantara halus menggunakan Canvas/FFmpeg blending."
+          : "Nonaktif: patch timescale MP4 instan tanpa kehilangan kualitas.";
+      });
+
+      if (exportFormatGroup) {
+        exportFormatGroup.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-export-format]");
+          if (!btn || isBusy) return;
+          selectedFormat = btn.getAttribute("data-export-format") || "mp4-h264";
+          exportFormatGroup.querySelectorAll("[data-export-format]").forEach(function (el) {
+            el.setAttribute("aria-pressed", el === btn ? "true" : "false");
+          });
+          updateCodecNote();
+        });
+      }
+
+      function togglePlay() {
+        if (!mainVideo.src) return;
+        if (mainVideo.paused) mainVideo.play().catch(function () {});
+        else mainVideo.pause();
+      }
+      mainVideo.addEventListener("click", togglePlay);
+      btnPlay.addEventListener("click", togglePlay);
+      mainVideo.addEventListener("play", function () { setPlayIcon(true); });
+      mainVideo.addEventListener("pause", function () { setPlayIcon(false); });
+      mainVideo.addEventListener("loadedmetadata", function () {
+        timeDur.textContent = Core.formatDuration(mainVideo.duration || 0);
+        seekSlider.value = "0";
+      });
+      mainVideo.addEventListener("timeupdate", function () {
+        if (isSeeking || !mainVideo.duration) return;
+        timeCur.textContent = Core.formatDuration(mainVideo.currentTime || 0);
+        seekSlider.value = String(Math.round((mainVideo.currentTime / mainVideo.duration) * 1000));
+      });
+      seekSlider.addEventListener("input", function () {
+        isSeeking = true;
+        if (mainVideo.duration) {
+          timeCur.textContent = Core.formatDuration((Number(seekSlider.value) / 1000) * mainVideo.duration);
+        }
+      });
+      seekSlider.addEventListener("change", function () {
+        if (mainVideo.duration) {
+          mainVideo.currentTime = (Number(seekSlider.value) / 1000) * mainVideo.duration;
+        }
+        isSeeking = false;
+      });
+      btnRew.addEventListener("click", function () {
+        mainVideo.currentTime = Math.max(0, (mainVideo.currentTime || 0) - 5);
+      });
+      btnFwd.addEventListener("click", function () {
+        mainVideo.currentTime = Math.min(mainVideo.duration || 0, (mainVideo.currentTime || 0) + 5);
+      });
+
+      btnProcess.addEventListener("click", processSlowMotion);
+      btnDownload.addEventListener("click", function () {
+        if (!resultBlob) return;
+        var a = document.createElement("a");
+        var url = URL.createObjectURL(resultBlob);
+        a.href = url;
+        a.download = resultFilename || "slowtime_output.mp4";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      });
+
+      btnReset.addEventListener("click", function () {
+        mainVideo.pause();
+        mainVideo.removeAttribute("src");
+        mainVideo.load();
+        revokeCurrentObjectUrl();
+        currentSourceFile = null;
+        currentStreamUrl = "";
+        urlInput.value = "";
+        videoInput.value = "";
+        dropzoneStatus.textContent = "Belum ada video dipilih";
+        clearResult();
+        hideError();
+        workspacePanel.hidden = true;
+      });
+    })();
+  </script>
+  <script src="../scripts/tools-i18n.js"></script>
+</body>
+</html>

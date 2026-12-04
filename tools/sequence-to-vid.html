@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sequence to Vid - AWAN Hub</title>
+  <style>
+    :root {
+      --bg: #141218;
+      --surface: #1D1B20;
+      --surface-2: #2B2930;
+      --surface-3: #36343B;
+      --text: #E6E0E9;
+      --text-2: #CAC4D0;
+      --border: #49454F;
+      --primary: #FFB4AB;
+      --on-primary: #3B0906;
+      --primary-container: #63241F;
+      --on-primary-container: #FFDAD5;
+      --danger: #FFB4AB;
+      --danger-bg: rgba(255, 180, 171, 0.14);
+      --r-lg: 24px;
+      --r-md: 16px;
+      --r-sm: 12px;
+      --r-pill: 999px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-scheme="light"] {
+      --bg: #FBF8FC;
+      --surface: #FFFFFF;
+      --surface-2: #F3EDF7;
+      --surface-3: #E8E0EE;
+      --text: #1D1B20;
+      --text-2: #49454F;
+      --border: #CAC4D0;
+      --primary: #8C3128;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD5;
+      --on-primary-container: #3B0906;
+      --danger: #B3261E;
+      --danger-bg: rgba(179, 38, 30, 0.10);
+      --shadow: 0 6px 20px rgba(29, 27, 32, 0.08);
+    }
+
+    html[data-theme="brutalist"] {
+      --r-lg: 10px;
+      --r-md: 8px;
+      --r-sm: 6px;
+      --r-pill: 8px;
+      --shadow: 4px 4px 0 var(--border);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] { display: none !important; }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 24px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    html[data-theme="brutalist"] .hero-icon {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .hero-icon svg { width: 22px; height: 22px; }
+    .hero h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+      border-radius: var(--r-lg);
+      padding: clamp(14px, 2.5vw, 18px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    html[data-theme="brutalist"] .panel { border: 2px solid var(--border); }
+
+    /* Dropzone */
+    .file-dropzone {
+      border: 2px dashed color-mix(in srgb, var(--primary) 55%, var(--border));
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color .2s ease, background-color .2s ease;
+    }
+
+    .file-dropzone:hover,
+    .file-dropzone.is-dragover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary-container) 26%, var(--surface));
+    }
+
+    .dropzone-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+    }
+
+    .dropzone-icon svg { width: 28px; height: 28px; }
+    .dropzone-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .dropzone-hint { margin: 0; font-size: 13px; color: var(--text-2); }
+
+    /* File Info Card */
+    .file-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      flex-wrap: wrap;
+    }
+
+    html[data-theme="brutalist"] .file-card { border: 2px solid var(--border); }
+
+    .file-info-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .file-badge-icon svg { width: 20px; height: 20px; }
+    .file-meta-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .file-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-specs { font-size: 12px; color: var(--text-2); font-family: var(--font-mono); }
+
+    /* Controls */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+
+    .field input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid color-mix(in srgb, var(--border) 75%, transparent);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .fps-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Optional Audio Bar */
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1.5px dashed color-mix(in srgb, var(--border) 80%, transparent);
+      cursor: pointer;
+      transition: border-color .18s ease;
+    }
+
+    .audio-bar:hover { border-color: var(--primary); }
+
+    .audio-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .audio-bar-left svg { width: 20px; height: 20px; color: var(--primary); flex: none; }
+
+    /* Progress & Stats */
+    .progress-box { display: flex; flex-direction: column; gap: 6px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+    .progress-track { width: 100%; height: 8px; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: var(--r-pill); background: var(--primary); transition: width .2s ease; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label { font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+    .stat-val { font-size: 14px; font-weight: 800; font-family: var(--font-mono); }
+
+    .error-banner {
+      padding: 11px 14px;
+      border-radius: var(--r-sm);
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .format-section { display: grid; gap: 8px; min-width: 0; }
+    .format-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .format-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .format-meta { font-size: 12px; font-weight: 700; color: var(--text-2); }
+    .format-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; }
+    .format-card {
+      text-align: left; padding: 11px 13px; min-height: 44px; border-radius: var(--r-md); background: var(--surface-2);
+      border: 2px solid transparent; cursor: pointer; display: grid; gap: 3px; min-width: 0;
+      transition: border-color .18s ease, background-color .18s ease;
+    }
+    .format-card[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--primary-container) 55%, var(--surface-2));
+      border-color: var(--primary);
+    }
+    html[data-theme="brutalist"] .format-card { border: 2px solid var(--border); border-radius: var(--r-sm); box-shadow: 2px 2px 0 var(--border); }
+    .format-card strong { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; }
+    .format-card span { font-size: 12px; color: var(--text-2); line-height: 1.35; }
+    .codec-note { font-size: 12px; color: var(--text-2); margin: 0; }
+
+    /* Preview Video */
+    .preview-box {
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: #0F0D13;
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .preview-box video {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(240px, 46vh, 420px);
+      border-radius: var(--r-sm);
+      background: #000000;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Buttons */
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      border: 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform .12s ease, opacity .15s ease;
+    }
+
+    html[data-theme="brutalist"] .btn { border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--border); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+
+    .btn-primary { background: var(--primary); color: var(--on-primary); flex: 1; min-width: 180px; }
+    .btn-tonal { background: var(--primary-container); color: var(--on-primary-container); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid color-mix(in srgb, var(--border) 75%, transparent); }
+    .btn-small { min-height: 44px; padding: 8px 14px; font-size: 12.5px; }
+
+    /* Logs */
+    .logs-card {
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .logs-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    .logs-badge { padding: 2px 9px; border-radius: var(--r-pill); background: var(--primary-container); color: var(--on-primary-container); font-size: 11px; font-weight: 800; }
+    .logs-body {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-2);
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .lock-screen { position: fixed; inset: 0; z-index: 9999; background: var(--bg); overflow: hidden; display: grid; place-items: center; padding: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="hub-lock-screen" hidden>
+    <div class="panel" style="max-width:420px;align-items:center;">
+      <h2 style="margin:0;">Terkunci di AWAN Hub</h2>
+      <p style="margin:0;color:var(--text-2);font-size:14px;">Alat ini dikonfigurasi agar hanya dibuka melalui jendela utama AWAN Hub.</p>
+      <a class="btn btn-primary" href="../index.html?autostart=1">Kembali ke AWAN Hub</a>
+    </div>
+  </div>
+
+  <main class="app-wrap" id="app-root">
+    <header class="hero">
+      <span class="hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="15" height="16" rx="2"/>
+          <path d="M17 8l5-3v14l-5-3"/>
+          <line x1="6" y1="9" x2="13" y2="9"/>
+          <line x1="6" y1="13" x2="11" y2="13"/>
+        </svg>
+      </span>
+      <div>
+        <h1>Sequence to Vid</h1>
+        <p>Gabungkan arsip ZIP urutan gambar (PNG, JPG, WebP, BMP) menjadi file video siap pratinjau &amp; unduh.</p>
+      </div>
+    </header>
+
+    <div class="file-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau seret file ZIP urutan gambar">
+      <span class="dropzone-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </span>
+      <p class="dropzone-title">Pilih atau seret arsip .zip berisi urutan gambar</p>
+      <p class="dropzone-hint">Mendukung PNG, JPG, JPEG, WebP, dan BMP. Urutan frame disortir otomatis secara numerik.</p>
+      <input type="file" id="file-input" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+    </div>
+
+    <section class="panel" id="workspace" hidden>
+      <div class="file-card" id="file-info-card">
+        <div class="file-info-left">
+          <span class="file-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+          </span>
+          <div class="file-meta-text">
+            <div class="file-name" id="file-name">-</div>
+            <div class="file-specs" id="file-details">-</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-small" id="btn-change-file">Ganti ZIP</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="fps-input">Target Frame Rate (FPS)</label>
+          <input type="number" id="fps-input" min="1" max="240" value="30">
+          <div class="fps-presets" id="fps-presets" role="group" aria-label="Preset FPS">
+            <button type="button" class="chip-btn" data-fps="24">24 FPS</button>
+            <button type="button" class="chip-btn is-active" data-fps="30">30 FPS</button>
+            <button type="button" class="chip-btn" data-fps="60">60 FPS</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bitrate-input">Bitrate Video (Mbps, 1 sampai 50)</label>
+          <input type="number" id="bitrate-input" min="1" max="50" value="12">
+        </div>
+      </div>
+
+      <div class="format-section">
+        <div class="format-head">
+          <span class="format-title">Format &amp; Codec Video</span>
+          <span class="format-meta" id="codec-status-badge">Bawaan: MP4 (H.264)</span>
+        </div>
+        <div class="format-grid" id="export-format-group" role="group" aria-label="Pilihan format dan codec video">
+          <button type="button" class="format-card" data-export-format="mp4-h264" aria-pressed="true">
+            <strong>MP4 (H.264)</strong>
+            <span>Kompatibel universal di HP, WhatsApp, dan desktop</span>
+          </button>
+          <button type="button" class="format-card" data-export-format="mp4-h265" aria-pressed="false">
+            <strong>MP4 (H.265 / HEVC)</strong>
+            <span>Ukuran lebih hemat, otomatis ke H.264 jika perangkat belum mendukung</span>
+          </button>
+          <button type="button" class="format-card" data-export-format="webm-vp9" aria-pressed="false">
+            <strong>WebM (VP9)</strong>
+            <span>Format web modern efisien berbasis VP9</span>
+          </button>
+        </div>
+        <p class="codec-note" id="codec-note">Memeriksa dukungan encoder perangkat...</p>
+      </div>
+
+      <div class="audio-bar" id="audio-bar" role="button" tabindex="0" aria-label="Tambahkan audio soundtrack opsional">
+        <div class="audio-bar-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+          <div class="file-meta-text">
+            <div class="file-name" id="audio-name">Tambahkan audio / soundtrack (opsional)</div>
+            <div class="file-specs" id="audio-hint">MP3, WAV, M4A, AAC, MP4</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-small" id="btn-remove-audio" hidden>Hapus</button>
+        <input type="file" id="audio-input" accept="audio/*,video/mp4" hidden>
+      </div>
+
+      <div class="progress-box" id="progress-box" hidden>
+        <div class="progress-head">
+          <span id="progress-status">Membaca arsip ZIP...</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="error-banner" id="error-banner" role="alert" hidden></div>
+
+      <div class="stats-grid" id="stats-grid" hidden>
+        <div class="stat-box">
+          <span class="stat-label">Total Frame</span>
+          <span class="stat-val" id="stat-frames">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Frame Rate</span>
+          <span class="stat-val" id="stat-fps">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Ukuran Video</span>
+          <span class="stat-val" id="stat-size">-</span>
+        </div>
+      </div>
+
+      <div class="preview-box" id="preview-panel" hidden>
+        <video id="result-video" controls playsinline></video>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary" id="btn-start">Konversi ke Video</button>
+        <button type="button" class="btn btn-tonal" id="btn-download" hidden>Unduh Video</button>
+      </div>
+
+      <div class="logs-card" aria-live="polite">
+        <div class="logs-head">
+          <span>Logs Pemrosesan</span>
+          <span class="logs-badge" id="logs-badge">Siap</span>
+        </div>
+        <pre class="logs-body" id="logs-output">Pilih arsip .zip berisi urutan gambar lalu klik Konversi ke Video.</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="../scripts/media-tools-core.js"></script>
+  <script src="../scripts/video-export-core.js"></script>
+  <script src="../assets/vendor/ffmpeg/awan-ffmpeg-client.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* === Sinkronisasi Tema AWAN Hub & Hub Lock Guard === */
+      var PALETTES = {
+        coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
+        purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
+        rose: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        pink: { light: { primary: "#8B2D52", onPrimary: "#FFFFFF", container: "#FFD9E5", onContainer: "#39071D" }, dark: { primary: "#FFB0CA", onPrimary: "#3B081D", container: "#63203C", onContainer: "#FFD9E5" } },
+        blue: { light: { primary: "#3149A8", onPrimary: "#FFFFFF", container: "#DCE2FF", onContainer: "#141D45" }, dark: { primary: "#C8D0FF", onPrimary: "#161B38", container: "#2C3975", onContainer: "#E2E6FF" } },
+        cyan: { light: { primary: "#006973", onPrimary: "#FFFFFF", container: "#C2EEF2", onContainer: "#002326" }, dark: { primary: "#8FE0E8", onPrimary: "#00262A", container: "#0F4D54", onContainer: "#CBF4F8" } },
+        green: { light: { primary: "#265E32", onPrimary: "#FFFFFF", container: "#CDEED3", onContainer: "#0D2B14" }, dark: { primary: "#A8DFB2", onPrimary: "#0E2914", container: "#214D2B", onContainer: "#D4F2D9" } },
+        amber: { light: { primary: "#7D4700", onPrimary: "#FFFFFF", container: "#FFE0B5", onContainer: "#2E1700" }, dark: { primary: "#F7C986", onPrimary: "#2B1500", container: "#5E3900", onContainer: "#FFE4BE" } },
+        violet: { light: { primary: "#6E3A57", onPrimary: "#FFFFFF", container: "#F4D5E5", onContainer: "#2E1021" }, dark: { primary: "#E5B4CE", onPrimary: "#2D1020", container: "#592D45", onContainer: "#FADCEB" } }
+      };
+
+      function syncTheme(theme, scheme, palette) {
+        var root = document.documentElement;
+        var sc = scheme === "light" ? "light" : "dark";
+        var set = (PALETTES[palette] || PALETTES.coral)[sc];
+        root.setAttribute("data-theme", theme === "brutalist" ? "brutalist" : "material");
+        root.setAttribute("data-scheme", sc);
+        root.style.setProperty("--primary", set.primary);
+        root.style.setProperty("--on-primary", set.onPrimary);
+        root.style.setProperty("--primary-container", set.container);
+        root.style.setProperty("--on-primary-container", set.onContainer);
+      }
+      try { syncTheme(localStorage.getItem("awan-theme"), localStorage.getItem("awan-scheme"), localStorage.getItem("awan-palette")); } catch (_) {}
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "awan-theme-sync") syncTheme(e.data.theme, e.data.scheme, e.data.palette);
+      });
+
+      (function checkHubLock() {
+        var standalone = false;
+        try { standalone = window.self === window.top; } catch (_) {}
+        if (!standalone) return;
+        try {
+          var raw = localStorage.getItem("awan-tools-v4");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var folders = Array.isArray(parsed) ? parsed : (parsed && parsed.folders);
+            (folders || []).forEach(function (f) {
+              (f.tools || []).forEach(function (t) {
+                if ((t.id === "sequence-to-vid" || t.url === "tools/sequence-to-vid.html") && t.allowNewTab === false) {
+                  document.getElementById("app-root").hidden = true;
+                  document.getElementById("hub-lock-screen").hidden = false;
+                }
+              });
+            });
+          }
+        } catch (_) {}
+      })();
+
+      /* === Logika Sequence to Vid === */
+      var Core = window.AwanMediaCore;
+      var VideoExport = window.AwanVideoExport;
+      var FF = window.AwanFFmpeg;
+
+      var dropzone = document.getElementById("dropzone");
+      var fileInput = document.getElementById("file-input");
+      var workspace = document.getElementById("workspace");
+      var fileNameEl = document.getElementById("file-name");
+      var fileDetailsEl = document.getElementById("file-details");
+      var btnChangeFile = document.getElementById("btn-change-file");
+
+      var fpsInput = document.getElementById("fps-input");
+      var fpsPresets = document.getElementById("fps-presets");
+      var bitrateInput = document.getElementById("bitrate-input");
+      var exportFormatGroup = document.getElementById("export-format-group");
+      var codecStatusBadge = document.getElementById("codec-status-badge");
+      var codecNote = document.getElementById("codec-note");
+
+      var audioBar = document.getElementById("audio-bar");
+      var audioInput = document.getElementById("audio-input");
+      var audioNameEl = document.getElementById("audio-name");
+      var audioHintEl = document.getElementById("audio-hint");
+      var btnRemoveAudio = document.getElementById("btn-remove-audio");
+
+      var progressBox = document.getElementById("progress-box");
+      var progressStatus = document.getElementById("progress-status");
+      var progressPercent = document.getElementById("progress-percent");
+      var progressFill = document.getElementById("progress-fill");
+      var errorBanner = document.getElementById("error-banner");
+
+      var statsGrid = document.getElementById("stats-grid");
+      var statFrames = document.getElementById("stat-frames");
+      var statFps = document.getElementById("stat-fps");
+      var statSize = document.getElementById("stat-size");
+
+      var previewPanel = document.getElementById("preview-panel");
+      var resultVideo = document.getElementById("result-video");
+      var btnStart = document.getElementById("btn-start");
+      var btnDownload = document.getElementById("btn-download");
+
+      var logsBadge = document.getElementById("logs-badge");
+      var logsOutput = document.getElementById("logs-output");
+
+      var currentZip = null;
+      var selectedAudio = null;
+      var selectedFormat = "mp4-h264";
+      var codecSupport = null;
+      var isProcessing = false;
+      var ffmpeg = null;
+      var outputBlob = null;
+      var outputName = "";
+      var outputUrl = "";
+      var logLines = [];
+
+      function updateCodecNote() {
+        var meta = VideoExport ? VideoExport.getFormatMeta(selectedFormat) : { label: "MP4 (H.264)" };
+        if (codecStatusBadge) codecStatusBadge.textContent = "Format: " + meta.label;
+        if (!codecNote) return;
+        if (!codecSupport) {
+          codecNote.textContent = "Format ekspor aktif: " + meta.label + ".";
+          return;
+        }
+        if (selectedFormat === "mp4-h265" && !codecSupport["mp4-h265"]) {
+          codecNote.textContent = "Info: Perangkat/browser ini belum mendukung encoder H.265 (HEVC), konversi akan otomatis beralih dengan aman ke MP4 (H.264).";
+        } else if (codecSupport[selectedFormat]) {
+          codecNote.textContent = "Encoder " + meta.label + " CFR didukung langsung oleh browser perangkat ini.";
+        } else {
+          codecNote.textContent = "Encoder " + meta.label + " akan memakai jalur cadangan browser yang kompatibel.";
+        }
+      }
+
+      if (VideoExport && typeof VideoExport.probeVideoExportSupport === "function") {
+        VideoExport.probeVideoExportSupport(1280, 720, 30, 8000000).then(function (sup) {
+          codecSupport = sup;
+          updateCodecNote();
+        }).catch(function () { updateCodecNote(); });
+      } else {
+        updateCodecNote();
+      }
+
+      if (exportFormatGroup) {
+        exportFormatGroup.addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-export-format]");
+          if (!btn || isProcessing) return;
+          selectedFormat = btn.getAttribute("data-export-format") || "mp4-h264";
+          exportFormatGroup.querySelectorAll("[data-export-format]").forEach(function (el) {
+            el.setAttribute("aria-pressed", el === btn ? "true" : "false");
+          });
+          updateCodecNote();
+        });
+      }
+
+      function appendLog(msg) {
+        var now = new Date();
+        var stamp = String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+        logLines.push("[" + stamp + "] " + msg);
+        if (logLines.length > 60) logLines.shift();
+        logsOutput.textContent = logLines.join("\n");
+        logsOutput.scrollTop = logsOutput.scrollHeight;
+      }
+
+      function setLogBadge(label) { logsBadge.textContent = label; }
+      function showError(msg) { errorBanner.textContent = msg; errorBanner.hidden = false; }
+      function hideError() { errorBanner.hidden = true; }
+
+      function setProgress(pct, status) {
+        progressBox.hidden = false;
+        var clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        progressFill.style.width = clamped + "%";
+        progressPercent.textContent = clamped + "%";
+        if (status) progressStatus.textContent = status;
+      }
+
+      function syncFpsPresetButtons() {
+        var cur = String(parseInt(fpsInput.value, 10) || 30);
+        fpsPresets.querySelectorAll(".chip-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-fps") === cur);
+        });
+      }
+
+      fpsPresets.addEventListener("click", function (e) {
+        var btn = e.target.closest(".chip-btn");
+        if (!btn || isProcessing) return;
+        fpsInput.value = btn.getAttribute("data-fps") || "30";
+        syncFpsPresetButtons();
+      });
+
+      fpsInput.addEventListener("input", syncFpsPresetButtons);
+
+      function triggerDownload(blob, name) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      }
+
+      function handleZipFile(file) {
+        hideError();
+        if (!file || !/\.zip$/i.test(file.name)) {
+          setLogBadge("Error");
+          showError("Pilih berkas arsip .zip yang berisi urutan gambar (PNG/JPG/WebP/BMP).");
+          appendLog("Berkas ditolak: bukan file .zip.");
+          return;
+        }
+        currentZip = file;
+        fileNameEl.textContent = file.name;
+        fileDetailsEl.textContent = Core.formatBytes(file.size);
+        dropzone.hidden = true;
+        workspace.hidden = false;
+        statsGrid.hidden = true;
+        progressBox.hidden = true;
+        previewPanel.hidden = true;
+        btnDownload.hidden = true;
+        btnStart.disabled = false;
+        btnStart.textContent = "Konversi ke Video";
+        setLogBadge("Siap");
+        appendLog("Arsip ZIP dimuat: " + file.name + " (" + Core.formatBytes(file.size) + ")");
+      }
+
+      dropzone.addEventListener("click", function () { fileInput.click(); });
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+      });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add("is-dragover"); });
+      });
+      ["dragleave", "dragend"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function () { dropzone.classList.remove("is-dragover"); });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropzone.classList.remove("is-dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleZipFile(e.dataTransfer.files[0]);
+        }
+      });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) handleZipFile(fileInput.files[0]);
+      });
+
+      btnChangeFile.addEventListener("click", function () {
+        if (isProcessing) return;
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      audioBar.addEventListener("click", function (e) {
+        if (isProcessing || e.target.closest("#btn-remove-audio")) return;
+        audioInput.value = "";
+        audioInput.click();
+      });
+      audioBar.addEventListener("keydown", function (e) {
+        if ((e.key === "Enter" || e.key === " ") && !isProcessing) {
+          e.preventDefault();
+          audioInput.value = "";
+          audioInput.click();
+        }
+      });
+      audioInput.addEventListener("change", function () {
+        if (audioInput.files && audioInput.files[0]) {
+          selectedAudio = audioInput.files[0];
+          audioNameEl.textContent = selectedAudio.name;
+          audioHintEl.textContent = Core.formatBytes(selectedAudio.size);
+          btnRemoveAudio.hidden = false;
+          appendLog("Audio terlampir: " + selectedAudio.name);
+        }
+      });
+      btnRemoveAudio.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (isProcessing) return;
+        selectedAudio = null;
+        audioInput.value = "";
+        audioNameEl.textContent = "Tambahkan audio / soundtrack (opsional)";
+        audioHintEl.textContent = "MP3, WAV, M4A, AAC, MP4";
+        btnRemoveAudio.hidden = true;
+      });
+
+      function mimeFromExt(ext) {
+        if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+        if (ext === "webp") return "image/webp";
+        if (ext === "bmp") return "image/bmp";
+        return "image/png";
+      }
+
+      async function encodeWithCanvasFallback(frameBuffers, firstExt, fps, bitrateMbps, formatId) {
+        var firstMime = mimeFromExt(firstExt);
+        var firstBmp = await createImageBitmap(new Blob([frameBuffers[0]], { type: firstMime }));
+        var w = Math.max(2, firstBmp.width & ~1);
+        var h = Math.max(2, firstBmp.height & ~1);
+        var canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(firstBmp, 0, 0, w, h);
+        firstBmp.close();
+
+        /* Jalur utama browser: WebCodecs CFR deterministik (MP4 H.264 / H.265 atau WebM VP9 asli) */
+        if (VideoExport && typeof VideoExport.createCfrEncoder === "function" && typeof VideoEncoder !== "undefined") {
+          appendLog("Menggunakan encoder CFR WebCodecs (" + VideoExport.getFormatMeta(formatId).label + ")...");
+          var encoder = await VideoExport.createCfrEncoder({
+            format: formatId,
+            width: w,
+            height: h,
+            fps: fps,
+            bitrate: bitrateMbps * 1000000
+          });
+          if (encoder.fallbackUsed && encoder.fallbackReason) {
+            appendLog("Catatan codec: " + encoder.fallbackReason);
+          }
+          for (var idx = 0; idx < frameBuffers.length; idx++) {
+            var bmpCfr = await createImageBitmap(new Blob([frameBuffers[idx]], { type: firstMime }));
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(bmpCfr, 0, 0, w, h);
+            bmpCfr.close();
+            await encoder.encodeCanvasFrame(canvas, idx);
+            if (idx % 5 === 0 || idx === frameBuffers.length - 1) {
+              var pctCfr = Math.round(62 + ((idx + 1) / frameBuffers.length) * 34);
+              setProgress(pctCfr, "Merender frame CFR " + (idx + 1) + "/" + frameBuffers.length + " (" + encoder.formatMeta.shortLabel + ")...");
+              await new Promise(function (r) { setTimeout(r, 0); });
+            }
+          }
+          var resCfr = await encoder.finalize();
+          return {
+            blob: resCfr.blob,
+            ext: resCfr.ext,
+            codecLabel: resCfr.codecLabel,
+            fallbackReason: resCfr.fallbackReason
+          };
+        }
+
+        /* Cadangan MediaRecorder jika browser tidak mendukung WebCodecs */
+        if (typeof MediaRecorder === "undefined") {
+          throw new Error("Browser tidak mendukung WebCodecs/MediaRecorder dan biner FFmpeg lokal belum tersedia.");
+        }
+        appendLog("Menggunakan encoder cadangan browser (Canvas + MediaRecorder)...");
+
+        var mimeCandidates = [
+          "video/mp4;codecs=avc1.42E01E",
+          "video/mp4",
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
+        var chosenMime = mimeCandidates.find(function (m) {
+          return typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(m);
+        }) || "";
+
+        var stream = canvas.captureStream(fps);
+        var recOpts = { videoBitsPerSecond: bitrateMbps * 1000000 };
+        if (chosenMime) recOpts.mimeType = chosenMime;
+        var recorder = new MediaRecorder(stream, recOpts);
+        var chunks = [];
+        recorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        var stopped = new Promise(function (resolve, reject) {
+          recorder.onstop = function () { resolve(); };
+          recorder.onerror = function (ev) { reject((ev && ev.error) || new Error("MediaRecorder gagal.")); };
+        });
+
+        recorder.start(100);
+        var frameDelay = Math.max(12, Math.round(1000 / fps));
+        for (var i = 0; i < frameBuffers.length; i++) {
+          var bmp = await createImageBitmap(new Blob([frameBuffers[i]], { type: firstMime }));
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(bmp, 0, 0, w, h);
+          bmp.close();
+          if (i % 5 === 0 || i === frameBuffers.length - 1) {
+            var pct = Math.round(62 + ((i + 1) / frameBuffers.length) * 34);
+            setProgress(pct, "Merender frame " + (i + 1) + "/" + frameBuffers.length + "...");
+          }
+          await new Promise(function (r) { setTimeout(r, frameDelay); });
+        }
+        recorder.stop();
+        await stopped;
+
+        var finalMime = (recorder.mimeType || chosenMime || "video/webm").split(";")[0];
+        var outExt = finalMime.indexOf("mp4") !== -1 ? "mp4" : "webm";
+        return {
+          blob: new Blob(chunks, { type: finalMime }),
+          ext: outExt,
+          codecLabel: outExt === "mp4" ? "MP4 (H.264)" : "WebM (VP9)",
+          fallbackReason: ""
+        };
+      }
+
+      btnStart.addEventListener("click", async function () {
+        if (!currentZip || isProcessing) return;
+        isProcessing = true;
+        hideError();
+
+        var startedAt = performance.now();
+        var writtenFiles = [];
+        var oomDetected = false;
+        var lastFfmpegOut = "output.mp4";
+
+        var fps = Math.max(1, Math.min(240, parseInt(fpsInput.value, 10) || 30));
+        var bitrate = Math.max(1, Math.min(50, parseInt(bitrateInput.value, 10) || 12));
+        fpsInput.value = fps;
+        bitrateInput.value = bitrate;
+        syncFpsPresetButtons();
+
+        btnStart.disabled = true;
+        btnStart.textContent = "Memproses...";
+        statsGrid.hidden = true;
+        previewPanel.hidden = true;
+        btnDownload.hidden = true;
+        setLogBadge("Memproses");
+        setProgress(5, "Membaca arsip ZIP...");
+
+        var onLog = function (entry) {
+          var msg = String((entry && entry.message) || "");
+          var lc = msg.toLowerCase();
+          if (lc.indexOf("oom") !== -1 || lc.indexOf("out of memory") !== -1) oomDetected = true;
+          if (msg.indexOf("frame=") !== -1 || lc.indexOf("error") !== -1) appendLog(msg);
+        };
+
+        var onProg = function (p) {
+          if (p && typeof p.progress === "number" && p.progress >= 0 && p.progress <= 1) {
+            var pct = Math.max(65, Math.min(96, Math.round(65 + p.progress * 31)));
+            setProgress(pct, "Encoding video (" + pct + "%)...");
+          }
+        };
+
+        try {
+          var zipBuf = await currentZip.arrayBuffer();
+          var allEntries = Core.parseZipEntries(new Uint8Array(zipBuf));
+          var imgEntries = Core.naturalSortNames(allEntries.filter(function (en) {
+            return !en.dir && Core.isSequenceImagePath(en.name);
+          }));
+
+          if (imgEntries.length === 0) {
+            throw new Error("Tidak ditemukan gambar (PNG/JPG/WebP/BMP) di dalam arsip ZIP.");
+          }
+
+          var firstExt = (imgEntries[0].name.split(".").pop() || "png").toLowerCase();
+          if (firstExt === "jpeg") firstExt = "jpg";
+
+          fileDetailsEl.textContent = Core.formatBytes(currentZip.size) + " | " + imgEntries.length + " frame";
+          appendLog("Ditemukan " + imgEntries.length + " frame (." + firstExt + ").");
+
+          var frameBuffers = [];
+          for (var i = 0; i < imgEntries.length; i++) {
+            var bytes = await Core.decompressZipEntry(imgEntries[i]);
+            frameBuffers.push(bytes);
+            if (i % 12 === 0 || i === imgEntries.length - 1) {
+              var exPct = Math.round(10 + ((i + 1) / imgEntries.length) * 38);
+              setProgress(exPct, "Mengekstrak frame " + (i + 1) + "/" + imgEntries.length + "...");
+            }
+          }
+
+          var resultBlob = null;
+          var outExt = VideoExport ? VideoExport.getFormatMeta(selectedFormat).ext : "mp4";
+          var outCodecLabel = VideoExport ? VideoExport.getFormatMeta(selectedFormat).label : "MP4 (H.264)";
+          var hasWasm = FF && typeof FF.checkLocalWasm === "function" ? await FF.checkLocalWasm() : false;
+
+          if (hasWasm && VideoExport) {
+            setProgress(50, "Menyiapkan FFmpeg WASM lokal...");
+            if (!ffmpeg) {
+              ffmpeg = await FF.createInstance({ log: appendLog });
+            }
+            ffmpeg.on("log", onLog);
+            ffmpeg.on("progress", onProg);
+
+            for (var f = 0; f < frameBuffers.length; f++) {
+              var fname = "frame_" + String(f).padStart(6, "0") + "." + firstExt;
+              await ffmpeg.writeFile(fname, frameBuffers[f]);
+              writtenFiles.push(fname);
+            }
+
+            var audioFileName = null;
+            if (selectedAudio) {
+              setProgress(60, "Melampirkan audio...");
+              var aExt = (selectedAudio.name.split(".").pop() || "mp3").toLowerCase();
+              audioFileName = "audio." + aExt;
+              await ffmpeg.writeFile(audioFileName, await FF.fetchFile(selectedAudio));
+              writtenFiles.push(audioFileName);
+            }
+
+            var activeFmt = selectedFormat;
+            var ffCfg = VideoExport.buildFfmpegCodecArgs(activeFmt, {
+              fps: fps,
+              bitrateKbps: bitrate * 1000,
+              preset: "veryfast",
+              keepAudio: Boolean(audioFileName),
+              audioKbps: 192
+            });
+            lastFfmpegOut = "output." + ffCfg.ext;
+            var baseInput = [
+              "-y", "-framerate", String(fps),
+              "-threads", String(Math.min(navigator.hardwareConcurrency || 2, 4)),
+              "-i", "frame_%06d." + firstExt
+            ];
+            if (audioFileName) baseInput.push("-i", audioFileName, "-shortest");
+            var args = baseInput.concat(["-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2"], ffCfg.videoArgs, ffCfg.audioArgs, ffCfg.tailArgs, [lastFfmpegOut]);
+
+            appendLog("Mulai encoding FFmpeg " + frameBuffers.length + " frame @ " + fps + " FPS (" + bitrate + " Mbps, " + ffCfg.formatMeta.label + ")");
+            setProgress(66, "Merender video " + ffCfg.formatMeta.shortLabel + "...");
+            var exitCode = await ffmpeg.exec(args);
+            if (exitCode !== 0 && activeFmt === "mp4-h265") {
+              appendLog("H.265 tidak didukung di FFmpeg lokal, beralih otomatis ke MP4 (H.264)...");
+              activeFmt = "mp4-h264";
+              ffCfg = VideoExport.buildFfmpegCodecArgs(activeFmt, {
+                fps: fps,
+                bitrateKbps: bitrate * 1000,
+                preset: "veryfast",
+                keepAudio: Boolean(audioFileName),
+                audioKbps: 192
+              });
+              lastFfmpegOut = "output." + ffCfg.ext;
+              args = baseInput.concat(["-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2"], ffCfg.videoArgs, ffCfg.audioArgs, ffCfg.tailArgs, [lastFfmpegOut]);
+              exitCode = await ffmpeg.exec(args);
+            }
+            if (exitCode !== 0) throw new Error("FFmpeg keluar dengan kode " + exitCode);
+            if (oomDetected) throw new Error("FFmpeg kehabisan memori. Kurangi jumlah atau resolusi frame.");
+
+            setProgress(97, "Menyimpan " + ffCfg.ext.toUpperCase() + "...");
+            var outBytes = await ffmpeg.readFile(lastFfmpegOut);
+            if (!outBytes || outBytes.byteLength < 512) {
+              throw new Error("Gagal menghasilkan file video output.");
+            }
+            resultBlob = new Blob([outBytes], { type: ffCfg.mime });
+            outExt = ffCfg.ext;
+            outCodecLabel = ffCfg.formatMeta.label;
+          } else {
+            appendLog("Biner ffmpeg-core.wasm belum tersedia di server, menggunakan encoder browser CFR.");
+            if (selectedAudio) {
+              appendLog("Catatan: lampiran audio hanya digabung penuh saat engine FFmpeg WASM aktif.");
+            }
+            var fallbackRes = await encodeWithCanvasFallback(frameBuffers, firstExt, fps, bitrate, selectedFormat);
+            resultBlob = fallbackRes.blob;
+            outExt = fallbackRes.ext;
+            outCodecLabel = fallbackRes.codecLabel || outCodecLabel;
+          }
+
+          outputBlob = resultBlob;
+          outputName = currentZip.name.replace(/\.[^/.]+$/, "") + "_" + fps + "fps." + outExt;
+          if (outputUrl) URL.revokeObjectURL(outputUrl);
+          outputUrl = URL.createObjectURL(outputBlob);
+
+          resultVideo.src = outputUrl;
+          previewPanel.hidden = false;
+          btnDownload.textContent = "Unduh Video " + outExt.toUpperCase();
+          btnDownload.hidden = false;
+
+          var elapsed = ((performance.now() - startedAt) / 1000).toFixed(1);
+          progressBox.hidden = true;
+          statFrames.textContent = String(imgEntries.length);
+          statFps.textContent = fps + " FPS (" + outCodecLabel + ")";
+          statSize.textContent = Core.formatBytes(outputBlob.size);
+          statsGrid.hidden = false;
+
+          setLogBadge("Selesai");
+          appendLog("Selesai dalam " + elapsed + "d (" + Core.formatBytes(outputBlob.size) + ", " + outCodecLabel + "). Siap dipratinjau & diunduh: " + outputName);
+          btnStart.textContent = "Konversi Ulang";
+        } catch (err) {
+          progressBox.hidden = true;
+          setLogBadge("Error");
+          var msg = (err && err.message) ? err.message : String(err);
+          showError(msg);
+          appendLog("Gagal: " + msg);
+          btnStart.textContent = "Coba Lagi";
+        } finally {
+          if (ffmpeg) {
+            if (typeof ffmpeg.off === "function") {
+              try { ffmpeg.off("log", onLog); } catch (_) {}
+              try { ffmpeg.off("progress", onProg); } catch (_) {}
+            }
+            try { await ffmpeg.deleteFile(lastFfmpegOut); } catch (_) {}
+            for (var k = 0; k < writtenFiles.length; k++) {
+              try { await ffmpeg.deleteFile(writtenFiles[k]); } catch (_) {}
+            }
+          }
+          isProcessing = false;
+          btnStart.disabled = false;
+        }
+      });
+
+      btnDownload.addEventListener("click", function () {
+        if (!outputBlob) return;
+        triggerDownload(outputBlob, outputName || "sequence.mp4");
+        appendLog("Mengunduh " + outputName + "...");
+      });
+
+      window.addEventListener("pagehide", function () {
+        if (outputUrl) URL.revokeObjectURL(outputUrl);
+      });
+    })();
+  </script>
+  <script src="../scripts/tools-i18n.js"></script>
+</body>
+</html>
