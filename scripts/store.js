@@ -1391,6 +1391,7 @@
     id: {
       search: "Cari", settings: "Pengaturan", language: "Bahasa", palette: "Warna tema", style: "Gaya", scheme: "Skema",
       back: "Kembali", next: "Lanjut", open: "Buka", close: "Tutup", folders: "Folder", projects: "Proyek", tools: "Tools",
+      photoPreview: "Pratinjau foto", prevPhoto: "Foto sebelumnya", nextPhoto: "Foto berikutnya",
       classesToday: "Kelas hari ini", noClasses: "Tidak ada kelas hari ini", comingSoon: "Segera hadir",
       admin: "Admin", about: "Tentang", contact: "Kontak", allApps: "Semua aplikasi", cover: "Layar kunci",
       darkMode: "Mode gelap", lightMode: "Mode terang", openHub: "Buka Hub", signIn: "Masuk",
@@ -1445,6 +1446,7 @@
     en: {
       search: "Search", settings: "Settings", language: "Language", palette: "Theme color", style: "Style", scheme: "Theme",
       back: "Back", next: "Next", open: "Open", close: "Close", folders: "Folders", projects: "Projects", tools: "Tools",
+      photoPreview: "Photo preview", prevPhoto: "Previous photo", nextPhoto: "Next photo",
       classesToday: "Classes today", noClasses: "No classes today", comingSoon: "Coming soon",
       admin: "Admin", about: "About", contact: "Contact", allApps: "All apps", cover: "Lock screen",
       darkMode: "Dark mode", lightMode: "Light mode", openHub: "Open Hub", signIn: "Sign in",
@@ -1499,6 +1501,7 @@
     jv: {
       search: "Goleki", settings: "Setelan", language: "Basa", palette: "Werna tema", style: "Gaya", scheme: "Skema",
       back: "Bali", next: "Lanjut", open: "Bukak", close: "Tutup", folders: "Folder", projects: "Proyek", tools: "Piranti",
+      photoPreview: "Pratinjau foto", prevPhoto: "Foto sadurunge", nextPhoto: "Foto sabanjure",
       classesToday: "Kelas dina iki", noClasses: "Ora ana kelas dina iki", comingSoon: "Enggal teka",
       admin: "Admin", about: "Babagan", contact: "Kontak", allApps: "Kabeh aplikasi", cover: "Layar kunci",
       darkMode: "Mode peteng", lightMode: "Mode padhang", openHub: "Bukak Hub", signIn: "Mlebu",
@@ -1553,6 +1556,7 @@
     su: {
       search: "Pilari", settings: "Setelan", language: "Basa", palette: "Warna tema", style: "Gaya", scheme: "Skema",
       back: "Balik", next: "Lanjut", open: "Buka", close: "Tutup", folders: "Folder", projects: "Proyek", tools: "Parabot",
+      photoPreview: "Pratinjau poto", prevPhoto: "Poto sateuacanna", nextPhoto: "Poto salajengna",
       classesToday: "Kelas kiwari", noClasses: "Teu aya kelas kiwari", comingSoon: "Engke hadir",
       admin: "Admin", about: "Ngeunaan", contact: "Kontak", allApps: "Sadaya aplikasi", cover: "Layar konci",
       darkMode: "Mode poek", lightMode: "Mode caang", openHub: "Buka Hub", signIn: "Asup",
@@ -1607,6 +1611,7 @@
     ko: {
       search: "검색", settings: "설정", language: "언어", palette: "테마 색상", style: "스타일", scheme: "테마",
       back: "뒤로", next: "다음", open: "열기", close: "닫기", folders: "폴더", projects: "프로젝트", tools: "도구",
+      photoPreview: "사진 미리보기", prevPhoto: "이전 사진", nextPhoto: "다음 사진",
       classesToday: "오늘 수업", noClasses: "오늘 수업 없음", comingSoon: "곧 출시",
       admin: "관리자", about: "정보", contact: "연락처", allApps: "모든 앱", cover: "잠금 화면",
       darkMode: "다크 모드", lightMode: "라이트 모드", openHub: "허브 열기", signIn: "들어가기",
@@ -1661,6 +1666,7 @@
     ja: {
       search: "検索", settings: "設定", language: "言語", palette: "テーマカラー", style: "スタイル", scheme: "テーマ",
       back: "戻る", next: "次へ", open: "開く", close: "閉じる", folders: "フォルダ", projects: "プロジェクト", tools: "ツール",
+      photoPreview: "写真プレビュー", prevPhoto: "前の写真", nextPhoto: "次の写真",
       classesToday: "今日の授業", noClasses: "今日は授業がありません", comingSoon: "近日公開",
       admin: "管理者", about: "概要", contact: "連絡先", allApps: "すべてのアプリ", cover: "ロック画面",
       darkMode: "ダークモード", lightMode: "ライトモード", openHub: "ハブを開く", signIn: "サインイン",
@@ -1715,6 +1721,7 @@
     th: {
       search: "ค้นหา", settings: "ตั้งค่า", language: "ภาษา", palette: "สีธีม", style: "สไตล์", scheme: "ธีม",
       back: "กลับ", next: "ถัดไป", open: "เปิด", close: "ปิด", folders: "โฟลเดอร์", projects: "โปรเจกต์", tools: "เครื่องมือ",
+      photoPreview: "ดูตัวอย่างรูปภาพ", prevPhoto: "รูปก่อนหน้า", nextPhoto: "รูปถัดไป",
       classesToday: "คลาสวันนี้", noClasses: "วันนี้ไม่มีคลาส", comingSoon: "เร็วๆ นี้",
       admin: "แอดมิน", about: "เกี่ยวกับ", contact: "ติดต่อ", allApps: "แอปทั้งหมด", cover: "หน้าจอล็อก",
       darkMode: "โหมดมืด", lightMode: "โหมดสว่าง", openHub: "เปิดฮับ", signIn: "เข้าสู่ระบบ",
@@ -1769,6 +1776,7 @@
     ar: {
       search: "بحث", settings: "الإعدادات", language: "اللغة", palette: "لون السمة", style: "النمط", scheme: "السمة",
       back: "رجوع", next: "التالي", open: "فتح", close: "إغلاق", folders: "المجلدات", projects: "المشاريع", tools: "الأدوات",
+      photoPreview: "معاينة الصورة", prevPhoto: "الصورة السابقة", nextPhoto: "الصورة التالية",
       classesToday: "حصص اليوم", noClasses: "لا حصص اليوم", comingSoon: "قريباً",
       admin: "المسؤول", about: "حول", contact: "اتصل", allApps: "كل التطبيقات", cover: "شاشة القفل",
       darkMode: "الوضع الداكن", lightMode: "الوضع الفاتح", openHub: "فتح المركز", signIn: "دخول",
@@ -1823,6 +1831,7 @@
     zh: {
       search: "搜索", settings: "设置", language: "语言", palette: "主题颜色", style: "样式", scheme: "主题",
       back: "返回", next: "下一步", open: "打开", close: "关闭", folders: "文件夹", projects: "项目", tools: "工具",
+      photoPreview: "照片预览", prevPhoto: "上一张照片", nextPhoto: "下一张照片",
       classesToday: "今日课程", noClasses: "今天没有课", comingSoon: "即将推出",
       admin: "管理", about: "关于", contact: "联系", allApps: "全部应用", cover: "锁屏",
       darkMode: "深色模式", lightMode: "浅色模式", openHub: "打开中心", signIn: "进入",
@@ -1877,6 +1886,7 @@
     es: {
       search: "Buscar", settings: "Ajustes", language: "Idioma", palette: "Color del tema", style: "Estilo", scheme: "Tema",
       back: "Atrás", next: "Siguiente", open: "Abrir", close: "Cerrar", folders: "Carpetas", projects: "Proyectos", tools: "Herramientas",
+      photoPreview: "Vista previa de foto", prevPhoto: "Foto anterior", nextPhoto: "Foto siguiente",
       classesToday: "Clases de hoy", noClasses: "No hay clases hoy", comingSoon: "Próximamente",
       admin: "Admin", about: "Acerca de", contact: "Contacto", allApps: "Todas las apps", cover: "Bloqueo",
       darkMode: "Modo oscuro", lightMode: "Modo claro", openHub: "Abrir Hub", signIn: "Entrar",
@@ -1931,6 +1941,7 @@
     ms: {
       search: "Cari", settings: "Tetapan", language: "Bahasa", palette: "Warna tema", style: "Gaya", scheme: "Skema",
       back: "Kembali", next: "Seterusnya", open: "Buka", close: "Tutup", folders: "Folder", projects: "Projek", tools: "Alatan",
+      photoPreview: "Pratonton foto", prevPhoto: "Foto sebelumnya", nextPhoto: "Foto seterusnya",
       classesToday: "Kelas hari ini", noClasses: "Tiada kelas hari ini", comingSoon: "Akan datang",
       admin: "Admin", about: "Tentang", contact: "Hubungi", allApps: "Semua aplikasi", cover: "Skrin kunci",
       darkMode: "Mod gelap", lightMode: "Mod cerah", openHub: "Buka Hab", signIn: "Masuk",

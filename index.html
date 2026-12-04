@@ -447,7 +447,31 @@
     <div class="resize-grip" data-resize data-resize-dir="se" aria-hidden="true" title="Seret untuk mengubah ukuran"></div>
   </section>
 
-  <!-- Popup pengalihan proyek eksternal (blur tipis) -->
+  <!-- Lightbox pratinjau foto galeri dengan bingkai asli -->
+  <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" data-i18n-aria="photoPreview" aria-label="Pratinjau foto" hidden>
+    <button type="button" class="photo-lightbox-close" id="photo-lightbox-close" data-i18n-aria="close" aria-label="Tutup">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="photo-lightbox-stage" id="photo-lightbox-stage">
+      <button type="button" class="photo-lightbox-nav photo-lightbox-prev" id="photo-lightbox-prev" data-i18n-aria="prevPhoto" aria-label="Foto sebelumnya">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <figure class="photo-lightbox-figure">
+        <div class="photo-lightbox-frame m3-frame--scallop" id="photo-lightbox-frame">
+          <img id="photo-lightbox-img" alt="" width="360" height="360">
+        </div>
+        <figcaption class="photo-lightbox-meta">
+          <span class="photo-lightbox-caption" id="photo-lightbox-caption" hidden></span>
+          <span class="photo-lightbox-counter" id="photo-lightbox-counter"></span>
+        </figcaption>
+      </figure>
+      <button type="button" class="photo-lightbox-nav photo-lightbox-next" id="photo-lightbox-next" data-i18n-aria="nextPhoto" aria-label="Foto berikutnya">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Popup pengalihan proyek eksternal -->
   <div class="redirect-overlay" id="redirect-overlay" role="dialog" aria-modal="true" aria-labelledby="redirect-message" hidden>
     <div class="redirect-card">
       <span class="redirect-icon" id="redirect-icon" aria-hidden="true"></span>
