@@ -9,7 +9,7 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 [![Version](https://img.shields.io/badge/version-1.0.5-22c55e)](./package.json)
 [![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awan-hub.vercel.app)
 [![Category](https://img.shields.io/badge/category-Web%20App-2563eb)](#english)
-[![License](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-64748b)](./LICENSE)
+[![License](https://img.shields.io/badge/License-CC%20BY%204.0-64748b)](./LICENSE)
 
 **[English](#english) | [Bahasa Indonesia](#bahasa-indonesia)**
 
@@ -23,11 +23,14 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 **AWAN Hub** delivers a browser-based desktop interface inspired by **Google Book OS / ChromeOS**, complete with a floating dock, interactive widgets, clean app folders, and floating application windows (supporting **Material 3 Expressive** and **Neo-Brutalism** themes, a minimalist lock screen, a batik clock widget, and a hidden Admin panel) alongside 17 ready-to-use creative browser utilities. The core application and every built-in tool are crafted with pure **Vanilla HTML, CSS, and JavaScript** without heavy UI frameworks, supported by **Vite**, **Tailwind CSS v4**, and **Vercel Serverless Functions**, while heavy media processing runs locally on the client without loading external font or script CDNs.
 
-### Features (`tools/`)
+### Features (`tools/` & `data/`)
+
+#### Projects Folder & Showcase
+- **Projects Folder (`data/projects.json`)**: Curated desktop folder showcasing featured web projects built by Awan (**Awan Method Studio**, **Fog Mirror**, **Flowink**, and **Photo Booth**) with status badges, descriptions, external or in-window launch support, and full management through `admin.html`.
 
 #### Photo & Creative
+- **Photo Studio / Photo Booth (`tools/photo-booth.html`)**: Interactive browser photo strip studio with live webcam or gallery upload, 3 modes (Classic Studio, Vintage Strip Machine, and **Couple Mode** locally or remotely via `/api/photobooth-pair`), 9 slot clipping shapes, 14 frames, 16 vector stickers/decorations, 20 real-time pixel filters, retro envelope cards, HD PNG/JPG export, and tablet/laptop viewport gating.
 - **AI Remove BG (`tools/remove-bg.html`)**: Remove or replace photo and video backgrounds directly in the browser using ONNX Runtime, plus a pure HTML5 Canvas **Manual Brush Editor** (Erase, Restore, Brush Size, Feather/Softness, 12-step Undo/Redo, Zoom/Pan, checkerboard preview, and full-resolution transparent PNG export).
-- **Photo Booth (`tools/photo-booth.html`)**: Interactive photo strip studio with 3 modes (Classic Studio, Vintage Strip Machine, and **Couple Mode** locally or remotely via `/api/photobooth-pair`), 9 slot clipping shapes, 14 frames, 16 vector stickers/decorations, 20 real-time pixel filters, retro envelope cards, and tablet/laptop viewport gating.
 - **Media Upscaler (`tools/media-upscaler.html`)**: Upscale and enhance images or videos locally with selectable AI models (SPAN 4x, ESRGAN Medium 4x, and GPU enhancer) and a Before vs After comparison slider.
 
 #### Video, Audio & Documents
@@ -90,7 +93,7 @@ awan-hub/
 |-- vite.config.ts            # Vite bundler config & local /api/* dev server middleware
 |-- vercel.json               # Vercel COOP/COEP headers & /assets/vendor/* caching rules
 |-- package.json              # Project metadata (v1.0.5), scripts, and dependencies
-|-- LICENSE                   # CC BY-NC-ND 4.0 International legal text
+|-- LICENSE                   # CC BY 4.0 International legal text
 `-- README.md                 # Bilingual project documentation (English & Bahasa Indonesia)
 ```
 
@@ -123,19 +126,16 @@ awan-hub/
 3. Configure Environment Variables in Vercel based on `.env.example` (`GEMINI_API_KEY`, `APP_URL`, and optional comma-separated `COBALT_INSTANCES`).
 4. Click **Deploy** (or run `npx vercel --prod`).
 
-### Usage Rules & License (CC BY-NC-ND 4.0)
+### Usage Rules & License (CC BY 4.0)
 
-**AWAN Hub** is licensed under **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)**, Copyright (c) 2026 **Awan / AWAN Hub**. See [LICENSE](./LICENSE) for the full legal text.
+**AWAN Hub** is licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)**, Copyright (c) 2026 **Awan / AWAN Hub**. This codebase is **100% free** to use, share, remix, and modify by anyone. See [LICENSE](./LICENSE) for the full legal text.
 
-#### Allowed
-- Use all features and tools in AWAN Hub free of charge for personal, educational, or non-commercial creative projects.
-- Share links to AWAN Hub with proper attribution to the original creator (**Awan / AWAN Hub**) and a link to the license.
+#### You Are Free To
+- **Use & Share**: Use all features, code, and tools in AWAN Hub for free and redistribute the project in any medium or format, for personal, educational, creative, or commercial purposes.
+- **Remix & Modify**: Adapt, customize, remix, transform, and build upon the source code and interface for your own projects.
 
-#### Not Allowed
-- Sell, monetize, or commercially exploit this project or any part of it without written permission from the copyright holder.
-- Modify, remix, transform, or publish derivative versions of the source code or assets.
-- Remove, hide, or alter creator attribution, copyright notices, license notices, or **AWAN Hub** branding/watermarks.
-- Redistribute modified re-uploads or public derivative forks of this project.
+#### Required Condition
+- **Attribution (Credit / IB)**: You must give appropriate credit / IB to **Awan / AWAN Hub**, provide a link to the [CC BY 4.0 license](./LICENSE), and indicate if changes were made. Do not claim the original work as solely yours or imply official endorsement without permission.
 
 ---
 
@@ -145,11 +145,14 @@ awan-hub/
 
 **AWAN Hub** menghadirkan antarmuka desktop berbasis browser yang terinspirasi dari desain **Google Book OS / ChromeOS** dengan tampilan dock mengambang, widget interaktif, folder aplikasi yang rapi, dan jendela aplikasi (mendukung tema **Material 3 Expressive** dan **Neo-Brutalism**, layar kunci minimalis, widget jam bermotif batik, serta panel Admin tersembunyi) bersama 17 utilitas kreatif siap pakai langsung di browser. Arsitektur inti aplikasi dan seluruh alat di dalamnya dibangun menggunakan **Vanilla HTML, CSS, dan JavaScript** murni tanpa framework UI berat, dengan dukungan **Vite**, **Tailwind CSS v4**, serta **Vercel Serverless Functions**, sementara pemrosesan media berat berjalan secara lokal di sisi klien tanpa memuat skrip atau font dari CDN eksternal.
 
-### Daftar Fitur (`tools/`)
+### Daftar Fitur (`tools/` & `data/`)
+
+#### Folder Proyek & Portofolio
+- **Folder Proyek (`data/projects.json`)**: Folder khusus di desktop yang menampilkan koleksi proyek web unggulan buatan Awan (**Awan Method Studio**, **Fog Mirror**, **Flowink**, dan **Photo Booth**) lengkap dengan lencana status, deskripsi, dukungan buka di dalam jendela maupun tab eksternal, serta pengelolaan penuh melalui `admin.html`.
 
 #### Foto & Kreatif
+- **Foto Studio / Photo Booth (`tools/photo-booth.html`)**: Studio photo strip interaktif berbasis browser dengan dukungan kamera webcam maupun unggah galeri, 3 mode (Studio Klasik, Mesin Strip Vintage, dan **Bersama Pasangan** lokal maupun jarak jauh via `/api/photobooth-pair`), 9 bentuk potongan slot foto, 14 bingkai, 16 stiker/hiasan vektor, 20 filter piksel real-time, kartu amplop retro, ekspor PNG/JPG HD, serta pembatasan akses khusus layar tablet/laptop.
 - **AI Remove BG (`tools/remove-bg.html`)**: Hapus atau ganti latar belakang foto dan video langsung di browser menggunakan ONNX Runtime, dilengkapi **Editor Kuas Manual** berbasis HTML5 Canvas murni (Erase, Restore, Ukuran Kuas, Kelembutan Pinggiran/Feather, Undo/Redo hingga 12 langkah, Zoom/Pan, latar papan catur, dan unduh PNG transparan resolusi penuh).
-- **Photo Booth (`tools/photo-booth.html`)**: Studio photo strip interaktif dengan 3 mode (Studio Klasik, Mesin Strip Vintage, dan **Bersama Pasangan** lokal maupun jarak jauh via `/api/photobooth-pair`), 9 bentuk potongan slot foto, 14 bingkai, 16 stiker/hiasan vektor, 20 filter piksel real-time, kartu amplop retro, serta pembatasan akses khusus layar tablet/laptop.
 - **Media Upscaler (`tools/media-upscaler.html`)**: Tingkatkan resolusi dan ketajaman gambar maupun video dengan pilihan model AI lokal (SPAN 4x, ESRGAN Medium 4x, serta peningkatan GPU) lengkap dengan pratinjau perbandingan Asli vs Enhanced.
 
 #### Video, Audio & Dokumen
@@ -212,7 +215,7 @@ awan-hub/
 |-- vite.config.ts            # Konfigurasi bundler Vite & middleware API lokal dev server
 |-- vercel.json               # Header COOP/COEP Vercel & aturan caching /assets/vendor/*
 |-- package.json              # Metadata proyek (v1.0.5), skrip, dan daftar dependensi
-|-- LICENSE                   # Teks resmi lisensi CC BY-NC-ND 4.0 International
+|-- LICENSE                   # Teks resmi lisensi CC BY 4.0 International
 `-- README.md                 # Dokumentasi dwibahasa proyek (English & Bahasa Indonesia)
 ```
 
@@ -245,16 +248,13 @@ Berkas `vercel.json` sudah dilengkapi header `Cross-Origin-Opener-Policy: same-o
 3. Tambahkan Environment Variables di Vercel mengacu pada `.env.example` (`GEMINI_API_KEY`, `APP_URL`, serta opsional `COBALT_INSTANCES` yang dipisahkan koma).
 4. Klik **Deploy** (atau jalankan `npx vercel --prod`).
 
-### Aturan Penggunaan & Lisensi (CC BY-NC-ND 4.0)
+### Aturan Penggunaan & Lisensi (CC BY 4.0)
 
-Proyek **AWAN Hub** dilisensikan di bawah **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)**, Hak Cipta (c) 2026 **Awan / AWAN Hub**. Detail lengkap lisensi tersedia di berkas [LICENSE](./LICENSE).
+Proyek **AWAN Hub** dilisensikan di bawah **Creative Commons Attribution 4.0 International (CC BY 4.0)**, Hak Cipta (c) 2026 **Awan / AWAN Hub**. Kode proyek ini **100% gratis**, bebas dipakai, dibagikan, di-remix, dan dimodifikasi oleh siapa saja. Detail lengkap lisensi tersedia di berkas [LICENSE](./LICENSE).
 
-#### Yang Boleh Dilakukan
-- Menggunakan seluruh fitur dan alat di AWAN Hub secara gratis untuk kebutuhan pribadi, edukasi, maupun karya kreatif non-komersial.
-- Membagikan tautan situs atau proyek AWAN Hub kepada orang lain dengan tetap mencantumkan kredit pembuat asli (**Awan / AWAN Hub**) dan tautan lisensi.
+#### Kebebasan Penggunaan
+- **Bebas Dipakai & Dibagikan**: Gunakan seluruh fitur, kode, dan alat di AWAN Hub secara gratis serta bagikan ulang dalam media atau format apa pun, baik untuk kebutuhan pribadi, edukasi, kreatif, maupun komersial.
+- **Bebas Di-remix & Dimodifikasi**: Ubah, sesuaikan, kembangkan, dan bangun versi turunan dari kode sumber maupun tampilannya untuk proyekmu sendiri.
 
-#### Yang Tidak Boleh Dilakukan
-- Memperjualbelikan, memonetisasi, atau mengomersialkan proyek ini maupun sebagian fiturnya dalam bentuk apa pun tanpa izin tertulis dari pemilik hak cipta.
-- Memodifikasi, me-remix, menerjemahkan ulang kode untuk dipublikasikan kembali, atau membuat karya turunan yang didistribusikan ulang ke publik.
-- Menghapus, menyembunyikan, atau mengganti identitas pembuat, kredit hak cipta, lisensi, maupun watermark/atribusi **AWAN Hub**.
-- Mendistribusikan ulang versi hasil ubahan (re-upload atau fork publik yang dimodifikasi) dari proyek ini.
+#### Syarat Wajib
+- **Atribusi (Credit / IB)**: Wajib mencantumkan credit atau IB ke **Awan / AWAN Hub**, menyertakan tautan ke [lisensi CC BY 4.0](./LICENSE), dan memberi keterangan apabila dilakukan perubahan. Jangan mengklaim karya asli sepenuhnya sebagai buatan sendiri atau menyiratkan dukungan resmi tanpa izin.
