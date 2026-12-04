@@ -253,17 +253,15 @@
 
   function setScheme(next) {
     if (!next || next === scheme) return;
-    S.runViewTransition(function () {
-      scheme = next;
-      S.saveScheme(scheme);
-      S.applyTheme(theme, scheme);
-      S.applyPalette(palette, scheme);
-      syncLockSchemeButton();
-      document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
-        btn.setAttribute("aria-pressed", btn.getAttribute("data-scheme-btn") === scheme ? "true" : "false");
-      });
-      syncIframeTheme();
+    scheme = next;
+    S.saveScheme(scheme);
+    S.applyTheme(theme, scheme);
+    S.applyPalette(palette, scheme);
+    syncLockSchemeButton();
+    document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-scheme-btn") === scheme ? "true" : "false");
     });
+    syncIframeTheme();
   }
 
   function setTheme(next) {
