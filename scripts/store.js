@@ -1249,6 +1249,39 @@
     return saved === "dark" || saved === "light" ? saved : "dark";
   }
   function saveScheme(scheme) { try { localStorage.setItem(SCHEME_KEY, scheme); } catch (e) {} }
+  var viewTransitionSeq = 0;
+  function runViewTransition(mutateFn) {
+    if (typeof mutateFn !== "function") return;
+    var reduce = false;
+    try {
+      reduce = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) {}
+    if (reduce || typeof document.startViewTransition !== "function") {
+      mutateFn();
+      return;
+    }
+    var root = document.documentElement;
+    var mySeq = ++viewTransitionSeq;
+    root.classList.add("is-theme-transitioning");
+    var cleanup = function () {
+      if (viewTransitionSeq === mySeq) {
+        root.classList.remove("is-theme-transitioning");
+      }
+    };
+    try {
+      var transition = document.startViewTransition(function () {
+        mutateFn();
+      });
+      if (transition && transition.finished && typeof transition.finished.then === "function") {
+        transition.finished.then(cleanup, cleanup);
+      } else {
+        window.setTimeout(cleanup, 500);
+      }
+    } catch (e) {
+      cleanup();
+      mutateFn();
+    }
+  }
   function applyTheme(theme, scheme) {
     var root = document.documentElement;
     root.setAttribute("data-theme", theme);
@@ -2740,7 +2773,7 @@
     removeLocalHtml: removeLocalHtml, clearLocalHtml: clearLocalHtml,
     moveItem: moveItem, sortFoldersAuto: sortFoldersAuto,
     loadTheme: loadTheme, saveTheme: saveTheme, loadScheme: loadScheme, saveScheme: saveScheme,
-    applyTheme: applyTheme, esc: esc, slugify: slugify, safeUrl: safeUrl, safeMediaUrl: safeMediaUrl,
+    applyTheme: applyTheme, runViewTransition: runViewTransition, esc: esc, slugify: slugify, safeUrl: safeUrl, safeMediaUrl: safeMediaUrl,
     isLocalToolHtmlUrl: isLocalToolHtmlUrl, resolveBuiltinToolUrl: resolveBuiltinToolUrl,
     BUILTIN_LOCAL_TOOLS: BUILTIN_LOCAL_TOOLS,
     statusClass: statusClass, fmtBytes: fmtBytes, fmtDuration: fmtDuration,

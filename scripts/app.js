@@ -252,24 +252,34 @@
   }
 
   function setScheme(next) {
-    scheme = next;
-    S.saveScheme(scheme);
-    S.applyTheme(theme, scheme);
-    S.applyPalette(palette, scheme);
-    syncLockSchemeButton();
-    document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-scheme-btn") === scheme ? "true" : "false");
+    if (!next || next === scheme) return;
+    S.runViewTransition(function () {
+      scheme = next;
+      S.saveScheme(scheme);
+      S.applyTheme(theme, scheme);
+      S.applyPalette(palette, scheme);
+      syncLockSchemeButton();
+      document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-scheme-btn") === scheme ? "true" : "false");
+      });
+      syncIframeTheme();
     });
-    syncIframeTheme();
   }
 
-  document.querySelectorAll("[data-theme-btn]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      theme = btn.getAttribute("data-theme-btn");
+  function setTheme(next) {
+    if (!next || next === theme) return;
+    S.runViewTransition(function () {
+      theme = next;
       S.saveTheme(theme);
       S.applyTheme(theme, scheme);
       S.applyPalette(palette, scheme);
       syncIframeTheme();
+    });
+  }
+
+  document.querySelectorAll("[data-theme-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setTheme(btn.getAttribute("data-theme-btn"));
     });
   });
   document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
@@ -303,11 +313,14 @@
       btn.style.setProperty("--sw", p.swatch || p.light.primary);
       btn.innerHTML = id === palette ? S.iconFor("check") : "";
       btn.addEventListener("click", function () {
-        palette = id;
-        S.savePalette(palette);
-        S.applyPalette(palette, scheme);
-        renderPaletteSwatches();
-        syncIframeTheme();
+        if (id === palette) return;
+        S.runViewTransition(function () {
+          palette = id;
+          S.savePalette(palette);
+          S.applyPalette(palette, scheme);
+          renderPaletteSwatches();
+          syncIframeTheme();
+        });
       });
       paletteGrid.appendChild(btn);
     });
@@ -875,7 +888,7 @@
         if (!desktop.hasAttribute("tabindex")) desktop.setAttribute("tabindex", "-1");
         desktop.focus({ preventScroll: true });
       }
-    }, reducedMotion ? 10 : 480);
+    }, reducedMotion ? 10 : 820);
   }
 
   if (coverOpen) coverOpen.addEventListener("click", enterHub);
