@@ -65,17 +65,20 @@ body{background:
 .proc-bar{display:none;margin-top:12px;height:14px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
 .proc-bar.show{display:block}
 .proc-fill{height:100%;width:40%;background:repeating-linear-gradient(-45deg,#B8E62E 0 12px,#8FC31F 12px 24px);animation:procSlide 1s linear infinite}
+.proc-fill.det{animation:none;transform:none}
+.proc-stage{font-size:13px;font-weight:700;color:var(--ink);margin-top:10px;min-height:18px;line-height:1.4;word-break:break-word}
 @keyframes procSlide{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 .btn-go .spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(58,58,68,.3);border-top-color:#3A3A44;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
-.method-pick{display:flex;gap:8px;margin:0 0 12px}
-.method-ver{flex:1;border:2px solid var(--ink);border-radius:var(--r-md);background:#fff;color:var(--ink);font-family:'Archivo',sans-serif;font-size:13px;font-weight:900;letter-spacing:.5px;padding:10px 8px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
+.method-pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.method-pick .hint{flex:1 1 100%;font-size:12px;color:var(--muted);line-height:1.5}
+.method-ver{flex:1;border:2px solid var(--ink);border-radius:var(--r-md);background:#fff;color:var(--ink);font-family:'Archivo',sans-serif;font-size:13px;font-weight:900;letter-spacing:.5px;padding:12px 8px;min-height:44px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
 .method-ver:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-.method-help{flex:none;width:44px;border:2px solid var(--ink);border-radius:var(--r-md);background:var(--yellow);color:var(--ink);font-family:'Archivo',sans-serif;font-size:18px;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
+.method-help{flex:none;width:44px;min-height:44px;border:2px solid var(--ink);border-radius:var(--r-md);background:var(--yellow);color:var(--ink);font-family:'Archivo',sans-serif;font-size:18px;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
 .method-help:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.btn-lang{width:36px;height:36px;flex:none;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font-family:'Archivo',sans-serif;font-size:12px;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
+.btn-lang{width:44px;height:44px;flex:none;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font-family:'Archivo',sans-serif;font-size:12px;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
 .btn-lang:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-.proc-overlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.45);-webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);padding:20px}
+.proc-overlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:20px}
 .proc-overlay.show{display:flex}
 .proc-card{background:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:6px 6px 0 var(--ink);padding:28px 32px;text-align:center;min-width:280px}
 .proc-spinner{width:44px;height:44px;margin:0 auto 16px;border:5px solid rgba(58,58,68,.2);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
@@ -95,7 +98,7 @@ body{background:
 .btn-penting{background:var(--yellow);color:var(--ink);font-family:'Archivo',sans-serif;font-size:12px;font-weight:900;letter-spacing:1px;display:inline-flex;align-items:center;height:30px;padding:0 12px;border:2px solid var(--ink);border-radius:var(--r-pill);cursor:pointer;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
 .btn-penting:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 .topbar-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
-.modal-overlay{display:flex;position:fixed;inset:0;z-index:55;background:rgba(58,58,68,.45);-webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+.modal-overlay{display:flex;position:fixed;inset:0;z-index:55;background:rgba(58,58,68,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
 .modal-overlay.show{opacity:1;visibility:visible;pointer-events:auto}
 .modal-panel{background:var(--panel);border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:8px 8px 0 var(--ink);max-width:520px;width:100%;padding:22px}
 @keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -103,11 +106,14 @@ body{background:
 .modal-panel--sm{max-width:440px;padding:18px}
 .modal-panel--sm .modal-body{font-size:13.5px;line-height:1.7}
 .modal-panel--sm .modal-head h3{font-size:16px}
+.modal-panel{max-height:calc(100vh - 40px);height:auto;align-self:center;display:flex;flex-direction:column}
+.modal-body{overflow-y:auto;min-height:0}
+.modal-panel .modal-head,.modal-panel .btn{flex:none}
 .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;cursor:grab;user-select:none;touch-action:none}
 .modal-head:active{cursor:grabbing}
 .modal-head h3{font-size:18px;font-weight:900;letter-spacing:1px}
-.modal-close{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:var(--r-sm);width:34px;height:34px;font-size:16px;font-weight:900;cursor:pointer;line-height:1}
-.modal-list{margin:0 0 18px 20px;font-size:14px;line-height:1.8}
+.modal-close{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:var(--r-sm);width:44px;height:44px;font-size:16px;font-weight:900;cursor:pointer;line-height:1}
+.modal-list{margin:0 0 0 20px;font-size:14px;line-height:1.8}
 .modal-body{font-size:14px;line-height:1.8;margin-bottom:18px}
 .modal-list li{margin-bottom:8px}
 .step-panel{background:var(--panel);border:2px solid var(--ink);border-radius:var(--r-lg);padding:20px;margin-bottom:16px;box-shadow:4px 4px 0 var(--ink)}
@@ -230,6 +236,7 @@ body{background:
     <div class="method-pick" id="methodPick">
       <button type="button" class="method-ver" id="btnMethod">VERSI 1 · OBX</button>
       <button type="button" class="method-help" id="btnMethodHelp" title="Penjelasan method">?</button>
+      <p class="hint" data-i18n="methodHint">Ketuk tombol untuk mengganti jenis method</p>
     </div>
     <button class="btn btn-go" id="btnGo" disabled data-i18n="process">PROSES VIDEO</button>
     <div class="proc-bar" id="procBar"><div class="proc-fill"></div></div>
@@ -272,6 +279,7 @@ body{background:
       <button class="modal-close" id="btnPentingClose" type="button">✕</button>
     </div>
     
+    <div class="modal-body">
     <ol class="modal-list">
       <li data-i18n="rule1">semua proses dilakukan secara offline (lokal)</li>
       <li data-i18n="rule2">Method ini free tanpa batasan penggunaan, saya juga tidak meminta bayaran apapun :)</li>
@@ -282,6 +290,7 @@ body{background:
       <li data-i18n="rule5">Tag saya sekali saja kalau memakai method, kalau mau wkwkwk tapi itu terserah</li>
       <li data-i18n="rule6">kalau ada pertanyaan, tanyakan saja ke saya</li>
     </ol>
+    </div>
     <button class="btn btn-go" id="btnPentingOk" type="button" data-i18n="gotIt">MENGERTI</button>
   </div>
 </div>
@@ -289,7 +298,7 @@ body{background:
 <div class="modal-overlay" id="methodModal">
   <div class="modal-panel modal-panel--sm">
     <div class="modal-head">
-      <h3 data-i18n="methodHelpTitle">METHOD: VERSI 1 &amp; VERSI 2</h3>
+      <h3 data-i18n="methodHelpTitle">METHOD: VERSI 1, 2, 3 &amp; 4</h3>
       <button class="modal-close" id="btnMethodClose" type="button">✕</button>
     </div>
     <div class="modal-body" data-i18n-html="methodHelpBody"><b>VERSI 1 — OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through) — 1080p60 + suara.<br><br><b>VERSI 2 — AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1.<br>• Keduanya terbukti 1080p60 + suara terdeteksi, dan keduanya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE — begitu juga sebaliknya.</div>
@@ -360,10 +369,904 @@ async function patchAwanLfe(file, opts){
 
 
 
+// ---- NOVA (method ke-3): patchbox CompressBase, port setia dari patchbox.mjs ----
+// Tahap 1: ffmpeg.wasm menyiapkan audio 44,1 + 48 kHz (encoder diunduh sekali
+// dari CDN saat Nova pertama dipakai; OBX/LFE tetap 100% offline).
+// Tahap 2: container patch murni JS (NovaPatch di bawah) — port dari Xt di
+// patchbox.mjs, terverifikasi menghasilkan output byte-identik dengan
+// out-nova.mp4 bila diberi prepared.mp4 yang sama.
+const NovaPatch = (() => {
+const RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+const TAIL_FRAME = Uint8Array.of(33, 16, 4, 96, 140, 28); // Nova silent tail frame (6 bytes)
+const CONTAINERS = new Set(['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts', 'dinf']);
+const enc = new TextEncoder();
+
+function assert(c, m) { if (!c) throw new Error(m); }
+function boxName(v) {
+  if (v instanceof Uint8Array) return v.subarray(0, 4);
+  const b = new Uint8Array(4); const s = String(v);
+  for (let i = 0; i < 4; i++) b[i] = i < s.length ? s.charCodeAt(i) & 255 : 32;
+  return b;
+}
+function u32(b, o) { return new DataView(b.buffer, b.byteOffset + o, 4).getUint32(0, false); }
+function u64(b, o) { return new DataView(b.buffer, b.byteOffset + o, 8).getBigUint64(0, false); }
+function u32b(v) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0, false); return b; }
+function u64b(v) { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(v), false); return b; }
+function concat(...arrs) {
+  let n = 0; for (const a of arrs) n += a.length;
+  const o = new Uint8Array(n); let p = 0;
+  for (const a of arrs) { o.set(a, p); p += a.length; }
+  return o;
+}
+function u32list(...vs) { return concat(...vs.map(u32b)); }
+function boxType(b, o) { return String.fromCharCode(...b.subarray(o, o + 4)); }
+function makeBox(name, payload) { return concat(u32b(payload.length + 8), boxName(name), payload); }
+function readOff(data, off, w) { return w === 8 ? Number(u64(data, off)) : u32(data, off); }
+
+function parseHeader(b, total) {
+  assert(b.length >= 8, 'Truncated MP4 header');
+  const size = u32(b, 0); const width = size === 1 ? 16 : 8;
+  assert(b.length >= width, 'Truncated extended MP4 header');
+  const real = size === 1 ? Number(u64(b, 8)) : size || total;
+  assert(Number.isSafeInteger(real) && real >= width && real <= total, 'Invalid MP4 box size');
+  return { name: boxType(b, 4), width, size: real, zero: size === 0 };
+}
+function parseBoxes(buf, depth = 0) {
+  assert(depth < 16, 'Excessive MP4 nesting');
+  const out = []; let off = 0;
+  while (off < buf.length) {
+    const h = parseHeader(buf.subarray(off), buf.length - off);
+    const raw = buf.subarray(off, off + h.size);
+    out.push({ name: h.name, data: raw.subarray(h.width), raw, children: CONTAINERS.has(h.name) ? parseBoxes(raw.subarray(h.width), depth + 1) : null });
+    off += h.size;
+  }
+  return out;
+}
+function topBoxes(file) {
+  const out = []; let off = 0;
+  while (off < file.length) {
+    const h = parseHeader(file.subarray(off), file.length - off);
+    out.push({ ...h, at: off });
+    off += h.size;
+  }
+  return out;
+}
+function serBox(b) { return b.children ? makeBox(b.name, concat(...b.children.map(serBox))) : (b.raw || makeBox(b.name, b.data)); }
+function setData(b, d) { b.data = d; b.raw = null; }
+function child(b, n) { return b.children ? b.children.find(x => x.name === n) : undefined; }
+function reqChild(b, n) { const c = child(b, n); assert(c, 'Missing MP4 box: ' + n); return c; }
+function tableCount(box, entrySize) {
+  const d = box.data;
+  assert(d.length >= 8 && u32(d, 0) === 0, 'Invalid ' + box.name + ' table');
+  const n = u32(d, 4);
+  assert(d.length === 8 + n * entrySize && n <= 5e6, 'Invalid ' + box.name + ' count');
+  return n;
+}
+
+// ---- AAC descriptor helpers ----
+function descParse(buf, off) {
+  assert(off < buf.length, 'Missing AAC descriptor');
+  const tag = buf[off++]; let len = 0;
+  for (let i = 0; i < 4; i++) {
+    assert(off < buf.length, 'Truncated AAC descriptor');
+    const b = buf[off++];
+    len = len * 128 + (b & 127);
+    if (!(b & 128)) { assert(off + len <= buf.length, 'Invalid AAC descriptor length'); return { tag, start: off, end: off + len }; }
+  }
+  throw new Error('Invalid AAC descriptor');
+}
+function descBuild(tag, payload) {
+  const len = payload.length;
+  return concat(Uint8Array.of(tag, 128 | (len >>> 21), 128 | ((len >>> 14) & 127), 128 | ((len >>> 7) & 127), len & 127), payload);
+}
+
+
+// ---- NOVA: AAC config rewrite (ae in patchbox.mjs) ----
+// Returns {rate, patched} where patched = new stsd payload with 2 entries:
+// entry 1 = original mp4a, entry 2 = same mp4a but ASC rewritten to
+// channelConfiguration=0 + embedded PCE (1 side SCE, 0 LFE, comment 16).
+function novaRewriteStsd(stsdBox) {
+  const n = stsdBox.data;
+  assert(n.length >= 44 && u32(n, 0) === 0 && u32(n, 4) === 1, 'Expected one AAC sample description');
+  const r = n.subarray(8);
+  assert(boxType(r, 4) === 'mp4a' && u32(r, 0) === r.length && r[16] === 0 && r[17] === 0 && r[24] === 0 && r[25] === 2, 'Use an unencrypted AAC-LC stereo MP4');
+  const o = parseBoxes(r.subarray(36));
+  const i = o.find(p => p.name === 'esds');
+  assert(i && !o.some(p => ['sinf', 'wave'].includes(p.name)), 'Expected a direct AAC configuration');
+  const f = i.data;
+  assert(f.length >= 4 && u32(f, 0) === 0, 'Unsupported AAC descriptor version');
+  const u = descParse(f, 4);
+  assert(u.tag === 3 && u.end - u.start >= 3 && f[u.start + 2] === 0, 'Unsupported AAC descriptor flags');
+  let y = -1; const A = [];
+  for (let p = u.start + 3; p < u.end;) {
+    const h = descParse(f.subarray(0, u.end), p);
+    if (h.tag !== 4) { A.push(f.subarray(p, h.end)); }
+    else {
+      assert(h.end - h.start >= 13 && f[h.start] === 64, 'Unsupported MPEG-4 audio descriptor');
+      const P = [];
+      for (let S = h.start + 13; S < h.end;) {
+        const I = descParse(f.subarray(0, h.end), S);
+        if (I.tag !== 5) { P.push(f.subarray(S, I.end)); }
+        else {
+          const C = f.subarray(I.start, I.end);
+          assert(y < 0 && C.length >= 2 && C[0] >>> 3 === 2 && (C[1] & 127) === 16, 'Use ordinary AAC-LC stereo with 1024-sample frames');
+          y = ((C[0] & 7) << 1) | (C[1] >>> 7);
+          const v = Array.from(C.subarray(2), K => K.toString(2).padStart(8, '0')).join('');
+          assert(RATES[y] && (!v.includes('1') || /^01010110111001010*$/.test(v)), 'Unsupported AAC sample rate or extension');
+          const R = y.toString(2).padStart(4, '0');
+          const _ = '00010' + R + '0000000000001' + R + '00000001000000000000000010000';
+          const N = _.padEnd(Math.ceil(_.length / 8) * 8, '0') + '00000000';
+          P.push(descBuild(5, Uint8Array.from(N.match(/.{8}/g), K => parseInt(K, 2))));
+        }
+        S = I.end;
+      }
+      A.push(descBuild(4, concat(f.subarray(h.start, h.start + 13), ...P)));
+    }
+    p = h.end;
+  }
+  assert(y >= 0, 'Missing AAC configuration');
+  setData(i, concat(f.subarray(0, 4), descBuild(3, concat(f.subarray(u.start, u.start + 3), ...A)), f.subarray(u.end)));
+  const U = makeBox('mp4a', concat(r.subarray(8, 36), ...o.map(serBox)));
+  return { rate: RATES[y], patched: concat(u32list(0, 2), r, U) };
+}
+
+// ---- NOVA: mvhd/tkhd/mdhd header info (ht) + in-place write (q) ----
+function headerInfo(box) {
+  assert(box.data[0] === 0 || box.data[0] === 1, 'Unsupported MP4 header version');
+  const v1 = box.data[0] === 1, isTkhd = box.name === 'tkhd';
+  const offset = isTkhd ? (v1 ? 28 : 20) : (v1 ? 24 : 16);
+  const width = v1 ? 8 : 4;
+  return { offset, width, duration: readOff(box.data, offset, width), scale: isTkhd ? 0 : u32(box.data, offset - 4) };
+}
+function q(box, offset, width, value) {
+  const d = box.data.slice();
+  d.set(width === 8 ? u64b(value) : u32b(value), offset);
+  setData(box, d);
+}
+
+// ---- NOVA: edit-list handling (re) ----
+function fixAudioEdit(trak, totalAudioDur, audioScale, movieScale, sampleRate, tkhdDur, tailMovieDur) {
+  const edts = child(trak, 'edts');
+  if (!edts) {
+    assert(Math.abs(tkhdDur - Math.round(totalAudioDur * movieScale / audioScale)) <= 1, 'Inconsistent audio duration');
+    return tailMovieDur;
+  }
+  const elst = reqChild(edts, 'elst'), U = elst.data;
+  assert(U[0] === 0 || U[0] === 1, 'Unsupported MP4 edit list');
+  const p = U[0] === 1 ? 8 : 4, h = u32(U, 4), P = 2 * p + 4;
+  assert((h === 1 || h === 2) && U.length === 8 + h * P, 'Unsupported audio edits');
+  const S = 8 + (h - 1) * P, I = readOff(U, S, p), C = readOff(U, S + p, p);
+  assert(Number.isSafeInteger(C) && u32(U, S + 2 * p) === 65536, 'Unsupported audio edit rate');
+  if (h === 2) {
+    const _ = U.subarray(8 + p, 8 + 2 * p);
+    assert(_.every(v => v === 255) && u32(U, 8 + 2 * p) === 65536, 'Unsupported leading audio edit');
+  }
+  assert(Math.abs(tkhdDur - I - (h === 2 ? readOff(U, 8, p) : 0)) <= 1, 'Inconsistent edit duration');
+  const v = (totalAudioDur - C) * movieScale - I * audioScale;
+  assert(Math.abs(v) <= Math.ceil(2048 * audioScale / sampleRate) * movieScale, 'Audio edit does not reach the end');
+  const R = tailMovieDur + Math.max(0, Math.ceil(v / audioScale));
+  q(elst, S, p, I + R);
+  return R;
+}
+
+// ---- NOVA: container patch (Xt in patchbox.mjs) ----
+function patchNovaContainer(file, { audioTrack = 1, front = true, stripTime = true } = {}) {
+  const boxes = topBoxes(file);
+  assert(boxes.length < 1e4 && !boxes.some(b => ['moof', 'sidx', 'mfra', 'ssix'].includes(b.name)), 'Fragmented or indexed MP4 is unsupported');
+  const moovs = boxes.filter(b => b.name === 'moov'), mdats = boxes.filter(b => b.name === 'mdat');
+  assert(moovs.length === 1 && mdats.length && moovs[0].width === 8 && moovs[0].size <= 32 * 1024 * 1024, 'Expected one conventional MP4 movie box');
+  const y = moovs[0];
+  const [A] = parseBoxes(file.subarray(y.at, y.at + y.size));
+  const traks = A.children.filter(t => t.name === 'trak');
+  const sounds = traks.filter(t => boxType(reqChild(reqChild(t, 'mdia'), 'hdlr').data, 8) === 'soun');
+  assert(sounds.length > audioTrack && (audioTrack !== 0 || sounds.length === 1), 'Missing prepared AAC audio track');
+  const h = sounds[audioTrack];
+  const P = reqChild(h, 'mdia'), S = reqChild(P, 'minf');
+  const drefData = reqChild(reqChild(S, 'dinf'), 'dref').data;
+  const refs = parseBoxes(drefData.subarray(8));
+  assert(u32(drefData, 0) === 0 && u32(drefData, 4) === refs.length && refs.length && refs.every(t => t.name === 'url ' && u32(t.data, 0) === 1), 'External audio references are unsupported');
+  const v = reqChild(S, 'stbl');
+  const allowed = new Set(['stsd', 'stsz', 'stsc', 'stts', 'stco', 'co64', 'sbgp', 'sgpd', 'subs', 'free', 'skip', 'ctts', 'stss', 'stps', 'sdtp', 'stdp']);
+  assert(v.children.every(t => allowed.has(t.name)), 'Unsupported audio sample table');
+  const _ = reqChild(v, 'stsd');
+  const { rate: N, patched: K } = novaRewriteStsd(_);
+  const j = reqChild(v, 'stsz');
+  assert(j.data.length >= 12 && u32(j.data, 0) === 0, 'Invalid audio sample sizes');
+  const xt = u32(j.data, 4), z = u32(j.data, 8);
+  assert(z > 0 && z <= 5e6 && j.data.length === 12 + (xt ? 0 : 4 * z), 'Invalid audio sample count');
+  const St = t => xt || u32(j.data, 12 + 4 * t);
+  const T = reqChild(v, 'stsc'), ot = tableCount(T, 12);
+  const $ = child(v, 'stco') || reqChild(v, 'co64');
+  assert(!(child(v, 'stco') && child(v, 'co64')), 'Duplicate chunk offset tables');
+  const G = $.name === 'stco' ? 4 : 8, D = tableCount($, G);
+  assert(ot > 0 && D > 0, 'Missing audio chunks');
+  const Q = t => u32(T.data, 8 + 12 * t);
+  assert(Q(0) === 1, 'Invalid first chunk run');
+  for (let t = 0; t < ot; t++) assert(Q(t) <= D && (t === 0 || Q(t) > Q(t - 1)) && u32(T.data, 12 + 12 * t) > 0 && u32(T.data, 16 + 12 * t) === 1, 'Invalid audio chunk run');
+  let it = 0, mt = 0;
+  for (let t = 0; t < D; t++) {
+    if (it + 1 < ot && Q(it + 1) === t + 1) it++;
+    const s = u32(T.data, 12 + 12 * it);
+    assert(mt + s <= z, 'Audio chunk exceeds sample count');
+    let d = 0;
+    for (let m = 0; m < s; m++) { const l = St(mt++); assert(l > 0, 'Empty AAC sample'); d += l; }
+    const g = readOff($.data, 8 + t * G, G);
+    assert(mdats.some(m => g >= m.at + m.width && g + d <= m.at + m.size), 'Audio chunk outside media data');
+  }
+  assert(mt === z, 'Audio chunks omit samples');
+  const ct = reqChild(v, 'stts'), Yt = tableCount(ct, 8);
+  let dt = 0, Et = 0; const O = [];
+  for (let t = 0; t < Yt; t++) {
+    const s = u32(ct.data, 8 + 8 * t), d = u32(ct.data, 12 + 8 * t);
+    assert(s > 0 && d > 0, 'Invalid audio timing');
+    O.push([s, d]); Et += s; dt += s * d;
+  }
+  assert(Et === z && Number.isSafeInteger(dt), 'Audio timing does not match samples');
+  const Bt = reqChild(P, 'mdhd'), X = reqChild(A, 'mvhd'), gt = reqChild(h, 'tkhd');
+  const E = headerInfo(Bt), V = headerInfo(X), Y = headerInfo(gt);
+  assert(E.scale && V.scale && E.duration > 0 && Math.abs(E.duration - dt) <= Math.ceil(2048 * E.scale / N) && gt.data[3] & 1 && Y.duration > 0, 'Unsupported audio duration or track flags');
+  const x = Math.max(10, Math.ceil(.35 * N / 1024));
+    for (const t of v.children) {
+    const s = t.data;
+    if (t.name === 'sbgp') {
+      const d = s[0] === 1 ? 12 : 8;
+      assert((s[0] === 0 || s[0] === 1) && s.length >= d + 4, 'Invalid audio sample group');
+      const g = u32(s, d);
+      assert(s.length === d + 4 + g * 8, 'Invalid audio group count');
+      let m = 0; for (let M = 0; M < g; M++) m += u32(s, d + 4 + M * 8);
+      assert(m <= z, 'Audio groups exceed sample count');
+      const l = z - m + x;
+      if (g && u32(s, s.length - 4) === 0) { const M = s.length - 8; q(t, M, 4, u32(s, M) + l); }
+      else setData(t, concat(s.subarray(0, d), u32list(g + 1), s.subarray(d + 4), u32list(l, 0)));
+    } else if (t.name === 'ctts') {
+      const d = tableCount(t, 8); let g = 0;
+      for (let m = 0; m < d; m++) { g += u32(s, 8 + m * 8); assert(u32(s, 12 + m * 8) === 0, 'Nonzero audio composition offsets are unsupported'); }
+      assert(g === z, 'Audio composition counts differ');
+      setData(t, concat(u32list(0, d + 1), s.subarray(8), u32list(x, 0)));
+    } else if (t.name === 'stss' || t.name === 'stps') {
+      const d = tableCount(t, 4); let g = 0;
+      for (let m = 0; m < d; m++) { const l = u32(s, 8 + m * 4); assert(l > g && l <= z, 'Invalid audio sync sample'); g = l; }
+      setData(t, concat(u32list(0, d + x), s.subarray(8), u32list(...Array.from({ length: x }, (_, l) => z + l + 1))));
+    } else if (t.name === 'sdtp' || t.name === 'stdp') {
+      const d = t.name === 'sdtp' ? 1 : 2;
+      assert(s.length === 4 + d * z, 'Invalid audio dependency or priority table');
+      setData(t, concat(s, new Uint8Array(d * x)));
+    }
+  }
+  const Pt = x - 8, Nt = Math.floor(x * 1024 * E.scale / N), Dt = Math.round(Nt * V.scale / E.scale);
+  assert(Dt > 0, 'Movie timescale cannot represent the silent tail');
+  const Zt = fixAudioEdit(h, dt, E.scale, V.scale, N, Y.duration, Dt);
+  q(gt, Y.offset, Y.width, Y.duration + Zt);
+  q(Bt, E.offset, E.width, E.duration + Nt);
+  for (let t = 0; t < x; t++) {
+    const s = Math.floor((t + 1) * 1024 * E.scale / N) - Math.floor(t * 1024 * E.scale / N);
+    assert(s > 0 && s <= 4294967295, 'Audio timescale cannot represent AAC frames');
+    if (O.at(-1)?.[1] === s) O.at(-1)[0]++; else O.push([1, s]);
+  }
+  const Vt = new Uint8Array(8 + O.length * 8), wt = new DataView(Vt.buffer);
+  wt.setUint32(4, O.length);
+  O.forEach(([t, s], d) => { wt.setUint32(8 + d * 8, t); wt.setUint32(12 + d * 8, s); });
+  setData(ct, Vt);
+  const Lt = new Uint8Array(12 + 4 * (z + x)), Tt = new DataView(Lt.buffer);
+  Tt.setUint32(8, z + x);
+  for (let t = 0; t < z + x; t++) Tt.setUint32(12 + t * 4, t < z ? St(t) : TAIL_FRAME.length);
+  setData(j, Lt);
+  const ft = file.length + 8, Rt = ft + Pt * TAIL_FRAME.length;
+  const Z = G === 8 || Rt > 4294967295 ? 8 : 4;
+  const _t = new Uint8Array(8 + (D + 2) * Z), yt = new DataView(_t.buffer);
+  yt.setUint32(4, D + 2);
+  for (let t = 0; t < D + 2; t++) {
+    const s = t < D ? readOff($.data, 8 + t * G, G) : t === D ? ft : Rt;
+    if (Z === 8) yt.setBigUint64(8 + t * Z, BigInt(s)); else yt.setUint32(8 + t * Z, s);
+  }
+  $.name = Z === 8 ? 'co64' : 'stco';
+  setData($, _t);
+  const te = T.data.subarray(8);
+  const jt = t => concat(u32list(0, ot + 2), te, u32list(D + 1, Pt, 1, D + 2, 8, t));
+  setData(T, jt(1));
+  const Ot = structuredClone(h);
+  setData(T, jt(2));
+  setData(_, K);
+  const trackIdOf = t => { const s = reqChild(t, 'tkhd'); return u32(s.data, s.data[0] === 1 ? 20 : 12); };
+  const lt = traks.map(trackIdOf);
+  assert(lt.every(Boolean) && new Set(lt).size === lt.length, 'Invalid track IDs');
+  const Ht = lt.reduce((a, b) => Math.max(a, b), 0) + 1;
+  const qt = reqChild(Ot, 'tkhd');
+  q(qt, qt.data[0] === 1 ? 20 : 12, 4, Ht);
+  const Wt = X.data[0] === 1 ? 108 : 96, $t = u32(X.data, Wt);
+  q(X, Wt, 4, Math.max(Ht + 1, $t === 4294967295 ? 0 : $t));
+  if (V.duration > 0 && Number.isSafeInteger(V.duration) && !(V.width === 4 && V.duration === 4294967295)) {
+    const t = traks.reduce((s, d) => {
+      const g = headerInfo(reqChild(d, 'tkhd'));
+      return Number.isSafeInteger(g.duration) && !(g.width === 4 && g.duration === 4294967295) ? Math.max(s, g.duration) : s;
+    }, V.duration);
+    q(X, V.offset, V.width, t);
+  }
+  A.children.splice(A.children.indexOf(h) + 1, 0, Ot);
+  const At = new Uint8Array(x * TAIL_FRAME.length);
+  for (let t = 0; t < x; t++) At.set(TAIL_FRAME, t * TAIL_FRAME.length);
+  if (stripTime) {
+    const strip = s => {
+      if (['mvhd', 'tkhd', 'mdhd'].includes(s.name)) { const d = s.data.slice(); d.fill(0, 4, d[0] === 1 ? 20 : 12); setData(s, d); }
+      s.children?.forEach(strip);
+    };
+    strip(A);
+  }
+  if (front) {
+    const t = boxes.find(l => l.name === 'ftyp');
+    const s = boxes.filter(l => l !== y && l !== t && l.name !== 'free');
+    const d = [];
+    const g = l => {
+      if (l.name === 'stco' || l.name === 'co64') {
+        const M = l.name === 'stco' ? 4 : 8, Ut = tableCount(l, M);
+        d.push({ box: l, values: Array.from({ length: Ut }, (_, tt) => readOff(l.data, 8 + tt * M, M)), width: M });
+      }
+      l.children?.forEach(g);
+    };
+    g(A);
+    let m = serBox(A).length;
+    for (let l = 0; l < 4; l++) {
+      let M = (t?.size || 0) + m;
+      const Ut = s.map(B => { const et = { box: B, start: M }; M += B.size; return et; });
+      const Gt = M + 8;
+      for (const B of d) {
+        const et = B.values.map(F => {
+          if (F >= ft) return Gt + F - ft;
+          const vt = Ut.find(({ box: ut }) => F >= ut.at + ut.width && F < ut.at + ut.size);
+          assert(vt, 'Chunk offset outside retained media');
+          return vt.start + F - vt.box.at;
+        });
+        const Jt = B.width === 8 || et.some(F => F > 4294967295);
+        B.box.name = Jt ? 'co64' : 'stco';
+        setData(B.box, concat(u32list(0, et.length), ...et.map(Jt ? u64b : u32b)));
+      }
+      const tt = serBox(A);
+      if (tt.length === m) return concat(...(t ? [file.subarray(t.at, t.at + t.size)] : []), tt, ...s.map(B => { assert(!B.zero, 'Prepare explicit MP4 box sizes before front layout'); return file.subarray(B.at, B.at + B.size); }), makeBox('mdat', At));
+      m = tt.length;
+    }
+    throw new Error('MP4 front layout did not converge');
+  }
+  const ee = boxes.flatMap(t => t === y
+    ? [u32b(t.size), boxName('free'), file.subarray(t.at + 8, t.at + t.size)]
+    : t.zero ? (assert(t.size <= 4294967295, 'Size-zero box exceeds the supported range'), [u32b(t.size), file.subarray(t.at + 4, t.at + t.size)])
+    : [file.subarray(t.at, t.at + t.size)]);
+  return concat(...ee, makeBox('mdat', At), serBox(A));
+}
+
+
+  return { patchNovaContainer };
+})();
+
+// SHA-256 murni JS (fallback kalau crypto.subtle tidak tersedia, mis. http biasa)
+function sha256HexJS(data){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function rotr(x,n){ return (x>>>n)|(x<<(32-n)); }
+  var h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  var l=data.length,bitLen=l*8;
+  var paddedLen=(((l+9+63)>>6)<<6);
+  var m=new Uint8Array(paddedLen);
+  m.set(data); m[l]=0x80;
+  var dv=new DataView(m.buffer);
+  dv.setUint32(paddedLen-8,Math.floor(bitLen/4294967296),false);
+  dv.setUint32(paddedLen-4,(bitLen%4294967296)>>>0,false);
+  var w=new Array(64);
+  for(var off=0;off<paddedLen;off+=64){
+    for(var i=0;i<16;i++) w[i]=dv.getUint32(off+i*4,false);
+    for(var i2=16;i2<64;i2++){
+      var s0=rotr(w[i2-15],7)^rotr(w[i2-15],18)^(w[i2-15]>>>3);
+      var s1=rotr(w[i2-2],17)^rotr(w[i2-2],19)^(w[i2-2]>>>10);
+      w[i2]=(w[i2-16]+s0+w[i2-7]+s1)|0;
+    }
+    var a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for(var j=0;j<64;j++){
+      var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      var ch=(e&f)^(~e&g);
+      var t1=(h+S1+ch+K[j]+w[j])|0;
+      var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      var mj=(a&b)^(a&c)^(b&c);
+      var t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    h0=(h0+a)|0;h1=(h1+b)|0;h2=(h2+c)|0;h3=(h3+d)|0;h4=(h4+e)|0;h5=(h5+f)|0;h6=(h6+g)|0;h7=(h7+h)|0;
+  }
+  function hex(x){ return ('00000000'+(x>>>0).toString(16)).slice(-8); }
+  return hex(h0)+hex(h1)+hex(h2)+hex(h3)+hex(h4)+hex(h5)+hex(h6)+hex(h7);
+}
+async function novaSha256Hex(u8){
+  if(window.crypto && crypto.subtle){
+    const d = await crypto.subtle.digest('SHA-256', u8);
+    return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  return sha256HexJS(u8);
+}
+
+// Encoder ffmpeg.wasm untuk Nova. Diunduh sekali dari CDN saat Nova pertama
+// dipakai (total ~32 MB), lalu dipakai ulang selama halaman masih dibuka.
+// unpkg dulu karena terukur jauh lebih cepat (wasm 32 MB: ~2,6 dtk vs
+// ~14 dtk dari compressbase.com), kalau gagal baru coba CompressBase
+// (build yang dipakai method Nova-nya sendiri). Versi library TIDAK diubah.
+const NOVA_FFMPEG_BASES = [
+  { label:'unpkg',
+    esm:'https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js',
+    worker:'https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/esm/worker.js',
+    constJs:'https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/esm/const.js',
+    errorsJs:'https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/esm/errors.js',
+    core:'https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.js',
+    wasm:'https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.wasm' },
+  { label:'CompressBase',
+    esm:'https://compressbase.com/ffmpeg-esm/index.js',
+    worker:'https://compressbase.com/ffmpeg-esm/worker.js',
+    constJs:'https://compressbase.com/ffmpeg-esm/const.js',
+    errorsJs:'https://compressbase.com/ffmpeg-esm/errors.js',
+    core:'https://compressbase.com/ffmpeg-core/ffmpeg-core.js',
+    wasm:'https://compressbase.com/ffmpeg-core/ffmpeg-core.wasm' },
+];
+let novaEncoderBlobs = null;
+async function novaFetchText(url){
+  const r = await fetch(url);
+  if(!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+  return await r.text();
+}
+async function novaFetchBlobUrl(url, type, onProgress){
+  const r = await fetch(url);
+  if(!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+  // Kalau body bisa dibaca sebagai stream, baca per potongan supaya progres
+  // unduhan yang NYATA bisa dilaporkan (loaded/total dari Content-Length).
+  // Kalau tidak bisa (mis. browser lama / tanpa Content-Length), kembali ke
+  // cara lama (r.blob) tanpa progres — jangan mengarang angka.
+  if(onProgress && r.body && typeof r.body.getReader === 'function'){
+    const total = Number(r.headers.get('Content-Length')) || 0;
+    const reader = r.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+    for(;;){
+      const {done, value} = await reader.read();
+      if(done) break;
+      if(value){ chunks.push(value); loaded += value.byteLength; onProgress(loaded, total); }
+    }
+    return URL.createObjectURL(new Blob(chunks, {type}));
+  }
+  return URL.createObjectURL(new Blob([await r.blob()], {type}));
+}
+async function novaLoadEncoder(onStatus, keys, onProgress){
+  if(novaEncoderBlobs) return novaEncoderBlobs;
+  let lastErr = null;
+  for(const base of NOVA_FFMPEG_BASES){
+    try{
+      const loadMsg = t((keys && keys.load) || 'novaLoadEncoder', {src: base.label});
+      onStatus(loadMsg);
+      // Worker script harus same-origin dengan halaman (aturan browser),
+      // jadi worker.js + 2 modul kecilnya (const.js, errors.js) digabung
+      // jadi satu script lalu dijalankan sebagai blob worker. Core + wasm
+      // juga di-blob-kan supaya tidak kena CORS.
+      const [workerSrc, constSrc, errorsSrc] = await Promise.all([
+        novaFetchText(base.worker), novaFetchText(base.constJs), novaFetchText(base.errorsJs),
+      ]);
+      const stripExport = s => s.replace(/^export\s+/gm, '');
+      const bundled = stripExport(constSrc) + '\n' + stripExport(errorsSrc) + '\n' +
+        workerSrc.replace(/^import\s+\{[^}]*\}\s+from\s+["']\.\/(const|errors)\.js["'];?\s*$/gm, '');
+      const workerUrl = URL.createObjectURL(new Blob([bundled], {type:'text/javascript'}));
+      const coreUrl = await novaFetchBlobUrl(base.core, 'text/javascript');
+      // wasm ~32 MB: laporkan progres unduhan nyata (loaded/total byte).
+      const wasmUrl = await novaFetchBlobUrl(base.wasm, 'application/wasm',
+        onProgress ? (loaded, total)=> onProgress(loaded, total, loadMsg) : null);
+      const { FFmpeg } = await import(base.esm);
+      novaEncoderBlobs = { FFmpeg, workerUrl, coreUrl, wasmUrl, label: base.label };
+      return novaEncoderBlobs;
+    }catch(e){ lastErr = e; }
+  }
+  throw new Error(t((keys && keys.fail) || 'novaEncoderFail') + ' (' + (lastErr && lastErr.message ? lastErr.message : lastErr) + ')');
+}
+// Tahap 1 Nova (persis perintah di patchbox.mjs): video disalin, audio
+// di-encode ulang 2x (44,1 kHz 128k + 48 kHz 239k) + metadata CompressBase.
+// Track tambahan (mis. tmcd) otomatis hilang karena hanya 0:v:0 + 0:a:0
+// yang di-map.
+async function novaPrepareAudio(file, opts){
+  const onStatus = (opts && opts.onStatus) || (()=>{});
+  const enc = await novaLoadEncoder(onStatus, null, opts && opts.onProgress);
+  const ff = new enc.FFmpeg();
+  try{
+    onStatus(t('novaPrepAudio'));
+    await ff.load({ classWorkerURL: enc.workerUrl, coreURL: enc.coreUrl, wasmURL: enc.wasmUrl });
+    const src = new Uint8Array(await file.arrayBuffer());
+    const srcSha = await novaSha256Hex(src);
+    await ff.writeFile('source.mp4', src);
+    const code = await ff.exec(['-i','source.mp4','-map','0:v:0','-map','0:a:0','-map','0:a:0',
+      '-c:v','copy','-c:a','aac','-b:a','239k',
+      '-ar:a:0','44100','-b:a:0','128k','-ac:a:0','2',
+      '-ar:a:1','48000','-ac:a:1','2',
+      '-metadata','artist=Vague-infinity x EditingNews',
+      '-metadata','comment=Patched by Compressbase',
+      '-metadata','copyright='+srcSha,
+      '-metadata','te_is_reencode=1',
+      '-metadata','encoder=Lavf60.16.100',
+      '-movflags','use_metadata_tags','-f','mp4','prepared.mp4']);
+    if(code !== 0) throw new Error('Audio preparation failed (ffmpeg code ' + code + ')');
+    const prep = await ff.readFile('prepared.mp4');
+    return new Blob([prep instanceof Uint8Array ? prep : new Uint8Array(prep)], {type:'video/mp4'});
+  } finally { try{ ff.terminate(); }catch(e){} }
+}
+// Nova lengkap: tahap 1 (ffmpeg.wasm) + tahap 2 (container patch murni JS).
+async function patchNova(file, opts){
+  const onStatus = (opts && opts.onStatus) || (()=>{});
+  const prepared = await novaPrepareAudio(file, {onStatus, onProgress: opts && opts.onProgress});
+  onStatus(t('novaPatch'));
+  const out = NovaPatch.patchNovaContainer(new Uint8Array(await prepared.arrayBuffer()), {audioTrack:1, front:true, stripTime:true});
+  return new Blob([out], {type:'video/mp4'});
+}
+
+// ---- AWAN LFE V2 (method ke-4): ekor LFE di track 48 kHz, pola Nova ----
+// Tahap 1: ffmpeg.wasm (pakai ulang pemuat Nova) — video disalin, audio-1
+// disalin bit-exact, audio-2 di-encode ulang AAC 48 kHz 239k, tanpa metadata.
+// Tahap 2: container patch murni JS (Lfe2Patch di bawah) — port dari
+// patch_awan_lfe_v2_48k.mjs. mvhd TIDAK disentuh (durasi tetap normal).
+// ---- AWAN LFE V2 (method ke-4): ekor LFE di track 48 kHz, pola Nova ----
+// Tahap 1: ffmpeg.wasm (pakai ulang pemuat Nova) — video disalin, audio-1
+// disalin bit-exact, audio-2 di-encode ulang AAC 48 kHz 239k.
+// Tahap 2: container patch murni JS (Lfe2Patch di bawah) — port dari
+// patch_awan_lfe_v2_48k.mjs. mvhd TIDAK disentuh (durasi tetap normal).
+const Lfe2Patch = (() => {
+  const TAIL = new Uint8Array([
+    0xa0, 0x98, 0x00, 0x40, 0x01, 0x28, 0x00, 0x64,
+    0x00, 0x00, 0x03, 0x50, 0x00, 0x00, 0x38,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  ]); // PCE 2-LFE SFI 48 kHz (15 byte) + 32 byte nol = 1 sampel AAC
+  const TAG = 'Awan Method https://tiktok.com/@gueawan_';
+  const CONTAINERS = new Set(['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts', 'dinf']);
+  const enc = new TextEncoder();
+
+  function u32(b, o) {
+    return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+  }
+  function wU32(b, o, v) {
+    b[o] = (v >>> 24) & 0xff;
+    b[o + 1] = (v >>> 16) & 0xff;
+    b[o + 2] = (v >>> 8) & 0xff;
+    b[o + 3] = v & 0xff;
+  }
+  function u64(b, o) {
+    return Number((BigInt(u32(b, o)) << 32n) | BigInt(u32(b, o + 4)));
+  }
+  function wU64(b, o, v) {
+    const big = BigInt(v);
+    wU32(b, o, Number(big >> 32n));
+    wU32(b, o + 4, Number(big & 0xffffffffn));
+  }
+  function fourcc(b, o) {
+    return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  }
+  function concatU8(list) {
+    let total = 0;
+    for (const c of list) total += c.length;
+    const out = new Uint8Array(total);
+    let off = 0;
+    for (const c of list) {
+      out.set(c, off);
+      off += c.length;
+    }
+    return out;
+  }
+  function readBoxes(b, start, end) {
+    const out = [];
+    let pos = start;
+    while (pos + 8 <= end) {
+      let sz = u32(b, pos);
+      const typ = fourcc(b, pos + 4);
+      let hdr = 8;
+      if (sz === 1) {
+        if (pos + 16 > end) break;
+        sz = u64(b, pos + 8);
+        hdr = 16;
+      } else if (sz === 0) {
+        sz = end - pos;
+      }
+      if (sz < hdr || pos + sz > end) break;
+      out.push({ typ, pos, sz, hdr, end: pos + sz });
+      pos += sz;
+    }
+    return out;
+  }
+  function parseTree(b, start, end) {
+    return readBoxes(b, start, end).map((box) => {
+      if (CONTAINERS.has(box.typ)) {
+        return { typ: box.typ, children: parseTree(b, box.pos + box.hdr, box.end) };
+      }
+      return { typ: box.typ, data: new Uint8Array(b.subarray(box.pos + box.hdr, box.end)) };
+    });
+  }
+  function mkBox(typ, payload) {
+    const out = new Uint8Array(8 + payload.length);
+    wU32(out, 0, out.length);
+    for (let i = 0; i < 4; i++) out[4 + i] = typ.charCodeAt(i) & 0xff;
+    out.set(payload, 8);
+    return out;
+  }
+  function serializeNode(node) {
+    if (node.children) {
+      return mkBox(node.typ, concatU8(node.children.map(serializeNode)));
+    }
+    return mkBox(node.typ, node.data);
+  }
+  function findChild(node, typ) {
+    return node && node.children ? node.children.find((c) => c.typ === typ) || null : null;
+  }
+  function hdlrType(trak) {
+    const h = findChild(findChild(trak, 'mdia'), 'hdlr');
+    return h ? fourcc(h.data, 8) : '?';
+  }
+  function buildCmtItem(text) {
+    const t = enc.encode(text);
+    const dataPayload = new Uint8Array(8 + t.length);
+    wU32(dataPayload, 0, 1);
+    dataPayload.set(t, 8);
+    const dataBox = mkBox('data', dataPayload);
+    const cmtBox = new Uint8Array(8 + dataBox.length);
+    wU32(cmtBox, 0, cmtBox.length);
+    cmtBox[4] = 0xa9; cmtBox[5] = 0x63; cmtBox[6] = 0x6d; cmtBox[7] = 0x74;
+    cmtBox.set(dataBox, 8);
+    return cmtBox;
+  }
+  function buildCmtMeta(text) {
+    const ilstBox = mkBox('ilst', buildCmtItem(text));
+    const hdlrPayload = new Uint8Array(25);
+    hdlrPayload[8] = 0x6d; hdlrPayload[9] = 0x64; hdlrPayload[10] = 0x69; hdlrPayload[11] = 0x72;
+    hdlrPayload[12] = 0x61; hdlrPayload[13] = 0x70; hdlrPayload[14] = 0x70; hdlrPayload[15] = 0x6c;
+    const hdlrBox = mkBox('hdlr', hdlrPayload);
+    const metaPayload = new Uint8Array(4 + hdlrBox.length + ilstBox.length);
+    metaPayload.set(hdlrBox, 4);
+    metaPayload.set(ilstBox, 4 + hdlrBox.length);
+    return mkBox('meta', metaPayload);
+  }
+  function injectCmtIntoUdtaData(udtaData, text) {
+    const cmtItem = buildCmtItem(text);
+    const topBoxes = readBoxes(udtaData, 0, udtaData.length);
+    let injected = false;
+    const outChunks = [];
+    for (const b of topBoxes) {
+      if (!injected && b.typ === 'meta' && b.end - b.pos >= 12) {
+        const metaBodyStart = b.pos + 12;
+        const metaChildren = readBoxes(udtaData, metaBodyStart, b.end);
+        let ilstReplaced = false;
+        const metaChunks = [udtaData.subarray(b.pos + 8, metaBodyStart)];
+        for (const mc of metaChildren) {
+          if (!ilstReplaced && mc.typ === 'ilst') {
+            const ilstItems = readBoxes(udtaData, mc.pos + 8, mc.end);
+            const kept = [];
+            for (const it of ilstItems) {
+              const isCmt = udtaData[it.pos + 4] === 0xa9 && udtaData[it.pos + 5] === 0x63 && udtaData[it.pos + 6] === 0x6d && udtaData[it.pos + 7] === 0x74;
+              if (!isCmt) kept.push(udtaData.subarray(it.pos, it.end));
+            }
+            kept.push(cmtItem);
+            metaChunks.push(mkBox('ilst', concatU8(kept)));
+            ilstReplaced = true;
+          } else {
+            metaChunks.push(udtaData.subarray(mc.pos, mc.end));
+          }
+        }
+        if (!ilstReplaced) {
+          metaChunks.push(mkBox('ilst', cmtItem));
+        }
+        outChunks.push(mkBox('meta', concatU8(metaChunks)));
+        injected = true;
+      } else {
+        outChunks.push(udtaData.subarray(b.pos, b.end));
+      }
+    }
+    if (!injected) {
+      return concatU8([udtaData, buildCmtMeta(text)]);
+    }
+    return concatU8(outChunks);
+  }
+
+  function patchLfe2Container(inputU8) {
+    const top = readBoxes(inputU8, 0, inputU8.length);
+    if (top.some((b) => b.typ === 'moof')) throw new Error('Fragmented MP4 tidak didukung.');
+    const moovBox = top.find((b) => b.typ === 'moov');
+    if (!moovBox) throw new Error('Box moov tidak ditemukan.');
+    const moovNode = parseTree(inputU8, moovBox.pos, moovBox.end)[0];
+    const mvhd = findChild(moovNode, 'mvhd');
+    if (!mvhd) throw new Error('Box mvhd tidak ditemukan.');
+    const mvhdVer = mvhd.data[0];
+    const mvhdTs = u32(mvhd.data, mvhdVer === 1 ? 20 : 12);
+
+    // Buang track selain video/audio (perlindungan tmcd, seperti OBX/LFE/NOVA).
+    const removed = [];
+    moovNode.children = moovNode.children.filter((c) => {
+      if (c.typ !== 'trak') return true;
+      const ty = hdlrType(c);
+      if (ty === 'vide' || ty === 'soun') return true;
+      removed.push(ty);
+      return false;
+    });
+    const traks = moovNode.children.filter((c) => c.typ === 'trak');
+    if (!traks.some((t) => hdlrType(t) === 'vide')) throw new Error('Track video tidak ditemukan.');
+    const audios = traks.filter((t) => hdlrType(t) === 'soun');
+    if (audios.length !== 2) throw new Error('AWAN LFE V2 butuh tepat 2 track audio (ditemukan ' + audios.length + ').');
+    const mdhdTsOf = (t) => {
+      const m = findChild(findChild(t, 'mdia'), 'mdhd');
+      return u32(m.data, m.data[0] === 1 ? 20 : 12);
+    };
+    const ts1 = mdhdTsOf(audios[0]);
+    const ts2 = mdhdTsOf(audios[1]);
+    if (ts2 !== 48000) throw new Error('Track audio ke-2 harus 48 kHz.');
+    if (ts1 === 48000) throw new Error('Track audio ke-1 harus audio asli (bukan 48 kHz).');
+    const trigger = audios[1];
+
+    // Perpanjang durasi: mdhd +1024 sampel, tkhd +delta (skala mvhd), elst terakhir +delta.
+    const mdia = findChild(trigger, 'mdia');
+    const mdhd = findChild(mdia, 'mdhd');
+    const mdhdVer = mdhd.data[0];
+    const mdhdTs = u32(mdhd.data, mdhdVer === 1 ? 20 : 12);
+    const mdhdDurOff = mdhdVer === 1 ? 24 : 16;
+    const mdhdDur = mdhdVer === 1 ? u64(mdhd.data, mdhdDurOff) : u32(mdhd.data, mdhdDurOff);
+    if (mdhdVer === 1) wU64(mdhd.data, mdhdDurOff, mdhdDur + 1024);
+    else wU32(mdhd.data, mdhdDurOff, mdhdDur + 1024);
+    const deltaMvhd = Math.round((1024 / mdhdTs) * mvhdTs);
+    const tkhd = findChild(trigger, 'tkhd');
+    const tkhdVer = tkhd.data[0];
+    const tkhdDurOff = tkhdVer === 1 ? 28 : 20;
+    const tkhdDur = tkhdVer === 1 ? u64(tkhd.data, tkhdDurOff) : u32(tkhd.data, tkhdDurOff);
+    if (tkhdVer === 1) wU64(tkhd.data, tkhdDurOff, tkhdDur + deltaMvhd);
+    else wU32(tkhd.data, tkhdDurOff, tkhdDur + deltaMvhd);
+    const edts = findChild(trigger, 'edts');
+    if (edts) {
+      const elst = findChild(edts, 'elst');
+      if (elst) {
+        const ev = elst.data[0];
+        const cnt = u32(elst.data, 4);
+        const lastOff = 8 + (cnt - 1) * (ev === 1 ? 20 : 12);
+        const curSd = ev === 1 ? u64(elst.data, lastOff) : u32(elst.data, lastOff);
+        if (ev === 1) wU64(elst.data, lastOff, curSd + deltaMvhd);
+        else wU32(elst.data, lastOff, curSd + deltaMvhd);
+      }
+    }
+
+    const stbl = findChild(findChild(mdia, 'minf'), 'stbl');
+    const stts = findChild(stbl, 'stts');
+    const sttsCnt = u32(stts.data, 4);
+    const lastSampleDur = u32(stts.data, 8 + (sttsCnt - 1) * 8 + 4);
+    if (lastSampleDur === 1024) {
+      const lastCountOff = 8 + (sttsCnt - 1) * 8;
+      wU32(stts.data, lastCountOff, u32(stts.data, lastCountOff) + 1);
+    } else {
+      const ext = new Uint8Array(8);
+      wU32(ext, 0, 1);
+      wU32(ext, 4, 1024);
+      stts.data = concatU8([stts.data, ext]);
+      wU32(stts.data, 4, sttsCnt + 1);
+    }
+
+    const stsz = findChild(stbl, 'stsz');
+    const constSz = u32(stsz.data, 4);
+    const sampleCnt = u32(stsz.data, 8);
+    if (constSz !== 0) {
+      const table = new Uint8Array(12 + (sampleCnt + 1) * 4);
+      table.set(stsz.data.subarray(0, 12), 0);
+      wU32(table, 4, 0);
+      wU32(table, 8, sampleCnt + 1);
+      for (let i = 0; i < sampleCnt; i++) wU32(table, 12 + i * 4, constSz);
+      wU32(table, 12 + sampleCnt * 4, TAIL.length);
+      stsz.data = table;
+    } else {
+      const ext = new Uint8Array(4);
+      wU32(ext, 0, TAIL.length);
+      stsz.data = concatU8([stsz.data, ext]);
+      wU32(stsz.data, 8, sampleCnt + 1);
+    }
+
+    const newChunkOffset = inputU8.length + 8;
+    const stco = findChild(stbl, 'stco');
+    const co64 = findChild(stbl, 'co64');
+    let newChunkIdx1Based = 1;
+    if (stco) {
+      const cnt = u32(stco.data, 4);
+      newChunkIdx1Based = cnt + 1;
+      const ext = new Uint8Array(4);
+      wU32(ext, 0, newChunkOffset);
+      stco.data = concatU8([stco.data, ext]);
+      wU32(stco.data, 4, cnt + 1);
+    } else if (co64) {
+      const cnt = u32(co64.data, 4);
+      newChunkIdx1Based = cnt + 1;
+      const ext = new Uint8Array(8);
+      wU64(ext, 0, newChunkOffset);
+      co64.data = concatU8([co64.data, ext]);
+      wU32(co64.data, 4, cnt + 1);
+    } else {
+      throw new Error('Tidak ada stco/co64 di track 48k.');
+    }
+
+    const stsc = findChild(stbl, 'stsc');
+    const stscCnt = u32(stsc.data, 4);
+    const extSc = new Uint8Array(12);
+    wU32(extSc, 0, newChunkIdx1Based);
+    wU32(extSc, 4, 1);
+    wU32(extSc, 8, 1);
+    stsc.data = concatU8([stsc.data, extSc]);
+    wU32(stsc.data, 4, stscCnt + 1);
+
+    // sbgp: kalau entri terakhir group 0, tambah hitungannya; kalau bukan,
+    // tambah entri baru [1, 0] (aturan yang sama seperti patcher Node v2).
+    const sbgp = findChild(stbl, 'sbgp');
+    if (sbgp) {
+      const d = sbgp.data;
+      const off = d[0] === 1 ? 12 : 8;
+      const g = u32(d, off);
+      const lastIdx = u32(d, d.length - 4);
+      if (lastIdx === 0) {
+        wU32(d, d.length - 8, u32(d, d.length - 8) + 1);
+      } else {
+        const head = d.subarray(0, off);
+        const cntB = new Uint8Array(4);
+        wU32(cntB, 0, g + 1);
+        const tailEntry = new Uint8Array(8);
+        wU32(tailEntry, 0, 1);
+        wU32(tailEntry, 4, 0);
+        sbgp.data = concatU8([head, cntB, d.subarray(off + 4), tailEntry]);
+      }
+    }
+
+    // Tag ©cmt Awan (mvhd TIDAK disentuh — durasi tetap normal).
+    const existingUdta = findChild(moovNode, 'udta');
+    if (existingUdta) {
+      existingUdta.data = injectCmtIntoUdtaData(existingUdta.data, TAG);
+    } else {
+      moovNode.children.push({ typ: 'udta', data: buildCmtMeta(TAG) });
+    }
+
+    const outPrefix = new Uint8Array(inputU8.length);
+    outPrefix.set(inputU8);
+    outPrefix[moovBox.pos + 4] = 0x66;
+    outPrefix[moovBox.pos + 5] = 0x72;
+    outPrefix[moovBox.pos + 6] = 0x65;
+    outPrefix[moovBox.pos + 7] = 0x65;
+
+    const mdatBox = mkBox('mdat', TAIL);
+    const newMoov = serializeNode(moovNode);
+    return { bytes: concatU8([outPrefix, mdatBox, newMoov]), removed };
+  }
+
+  return { patchLfe2Container };
+})();
+
+// Tahap 1 AWAN LFE V2: video disalin, audio pertama disalin bit-exact,
+// audio kedua di-encode ulang AAC 48 kHz stereo 239k. Tanpa metadata
+// CompressBase. Track tambahan otomatis hilang (hanya 0:v:0 + 0:a:0 yang di-map).
+async function lfe2PrepareAudio(file, opts){
+  const onStatus = (opts && opts.onStatus) || (()=>{});
+  const enc = await novaLoadEncoder(onStatus, {load:'lfe2LoadEncoder', fail:'lfe2EncoderFail'}, opts && opts.onProgress);
+  const ff = new enc.FFmpeg();
+  try{
+    onStatus(t('lfe2PrepAudio'));
+    await ff.load({ classWorkerURL: enc.workerUrl, coreURL: enc.coreUrl, wasmURL: enc.wasmUrl });
+    const src = new Uint8Array(await file.arrayBuffer());
+    await ff.writeFile('source.mp4', src);
+    const code = await ff.exec(['-i','source.mp4','-map','0:v:0','-map','0:a:0','-map','0:a:0',
+      '-c:v','copy','-c:a:0','copy',
+      '-c:a:1','aac','-b:a:1','239k','-ar:a:1','48000','-ac:a:1','2',
+      '-f','mp4','prepared.mp4']);
+    if(code !== 0) throw new Error('Audio preparation failed (ffmpeg code ' + code + ')');
+    const prep = await ff.readFile('prepared.mp4');
+    return new Blob([prep instanceof Uint8Array ? prep : new Uint8Array(prep)], {type:'video/mp4'});
+  } finally { try{ ff.terminate(); }catch(e){} }
+}
+// AWAN LFE V2 lengkap: tahap 1 (ffmpeg.wasm) + tahap 2 (container patch murni JS).
+async function patchLfe2(file, opts){
+  const onStatus = (opts && opts.onStatus) || (()=>{});
+  const prepared = await lfe2PrepareAudio(file, {onStatus, onProgress: opts && opts.onProgress});
+  onStatus(t('lfe2Patch'));
+  const res = Lfe2Patch.patchLfe2Container(new Uint8Array(await prepared.arrayBuffer()));
+  if(res.removed && res.removed.length) onStatus('Track tambahan dibuang: ' + res.removed.join(', '));
+  return new Blob([res.bytes], {type:'video/mp4'});
+}
+
+
 const $ = id => document.getElementById(id);
 const logBody = $('logBody');
 const statusLine = $('statusLine');
 let selectedFile = null;
+let lastBlockedFile = null;
 let outputUrl = null;
 let audioSamples = null;
 
@@ -382,6 +1285,20 @@ function renderStatus(){
 }
 function setStatusT(key, params){ currentStatus = { key, params: params || null }; renderStatus(); }
 function setStatusRaw(text){ currentStatus = { raw: text }; renderStatus(); }
+// Tahap proses di overlay: teks + (kalau ada) persentase NYATA unduhan.
+// Dipakai saat mengunduh encoder (~32 MB) supaya kelihatan lagi ngunduh
+// atau stuck. Persentase hanya dari byte yang benar-benar masuk; kalau
+// total tidak diketahui, tampilkan tahap tanpa angka (jangan mengarang).
+// pct==null = bar kembali ke mode geser (indeterminate) seperti semula.
+function setProcStage(text, pct){
+  const st = $('procStage'); if(st) st.textContent = text || '';
+  const fill = $('procFill');
+  if(fill){
+    if(pct != null){ fill.classList.add('det'); fill.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
+    else { fill.classList.remove('det'); fill.style.width = ''; }
+  }
+}
+function resetProcStage(){ setProcStage('', null); }
 function setStatus(t){ setStatusRaw(t); }
 
 window.addEventListener('error', e=>{ log('Error: ' + (e.message || 'tidak diketahui'), '[Error]'); });
@@ -402,10 +1319,34 @@ const I18N = {
     step2desc: 'Pasang PCE di 4 sampel audio terakhir — video tidak disentuh',
     step2descObx: 'Pasang PCE di 4 sampel audio terakhir — video tidak disentuh',
     step2descLfe: 'Tempel ekor audio LFE+LFE2 (PCE 2-LFE) di ujung — video tidak disentuh',
+      methodHint: 'Ketuk tombol untuk mengganti jenis method',
     methodVer1: 'VERSI 1 · OBX',
     methodVer2: 'VERSI 2 · AWAN LFE',
-    methodHelpTitle: 'METHOD: VERSI 1 & VERSI 2',
-    methodHelpBody: '<b>VERSI 1 — OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through) — 1080p60 + suara.<br><br><b>VERSI 2 — AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1.<br>• Keduanya terbukti 1080p60 + suara terdeteksi, dan keduanya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE — begitu juga sebaliknya.',
+    methodVer3: 'VERSI 3 · NOVA',
+    methodVer4: 'VERSI 4 · AWAN LFE V2',
+    step2descLfe2: 'Siapkan audio 48 kHz, lalu tempel ekor LFE — butuh internet sekali untuk encoder',
+    howtoLfe2: 'Cara pakai: download file hasil → buka <b>TikTok Studio</b> → upload file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — audio asli disalin, lalu di-encode ulang jadi track 48 kHz dan ekor LFE ditempel di ujung. Butuh internet sekali untuk mengunduh encoder audio.',
+    lfe2NeedNet: 'AWAN LFE V2 butuh internet sekali untuk mengunduh encoder audio (~32 MB). OBX dan AWAN LFE tetap offline.',
+    lfe2LoadEncoder: 'Mengunduh encoder audio AWAN LFE V2 ({src})…',
+    lfe2PrepAudio: 'Menyiapkan audio 48 kHz…',
+    lfe2Patch: 'Menempel ekor LFE di track 48 kHz…',
+    lfe2EncoderFail: 'Gagal mengunduh encoder AWAN LFE V2 — cek internet lalu coba lagi',
+    noteNotAacLfe2: 'bukan AAC — AWAN LFE V2 akan encode ulang audio ke AAC 48 kHz',
+    noteNoAudioLfe2: 'AWAN LFE V2 butuh track audio — tidak bisa diproses',
+    logStartLfe2: 'Mulai proses AWAN LFE V2…',
+    step2descNova: 'Siapkan audio 44,1 + 48 kHz, lalu patch container — butuh internet sekali untuk encoder',
+    howtoNova: 'Cara pakai: download file hasil → buka <b>TikTok Studio</b> → upload file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — audio di-encode ulang jadi 2 track (44,1 + 48 kHz), lalu container di-patch dan 17 frame senyap ditempel di ujung. Butuh internet sekali untuk mengunduh encoder audio.',
+    novaNeedNet: 'Nova butuh internet sekali untuk mengunduh encoder audio (~32 MB). OBX dan AWAN LFE tetap offline.',
+    novaLoadEncoder: 'Mengunduh encoder audio Nova ({src})…',
+    novaPrepAudio: 'Menyiapkan audio 44,1 + 48 kHz…',
+    novaPatch: 'Menerapkan patch Nova (3 track audio)…',
+    novaEncoderFail: 'Gagal mengunduh encoder Nova — cek internet lalu coba lagi',
+    noteNotAacNova: 'bukan AAC — Nova akan encode ulang audio ke AAC (44,1 + 48 kHz)',
+    noteNoAudioNova: 'Nova butuh track audio — tidak bisa diproses',
+    logStartLfe: 'Mulai proses AWAN LFE…',
+    logStartNova: 'Mulai proses NOVA…',
+    methodHelpTitle: 'METHOD: VERSI 1, 2, 3 & 4',
+    methodHelpBody: '<b>VERSI 1 — OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through) — 1080p60 + suara.<br><br><b>VERSI 2 — AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>VERSI 3 — NOVA</b><br>Menyalin video apa adanya, meng-encode ulang audio jadi 2 track (44,1 + 48 kHz), lalu patch container di track 48 kHz: config audio jadi chCfg=0 + PCE 1 side, track 48 kHz di-clone, dan 17 frame senyap ditempel di ujung. Pemicunya beda keluarga dengan OBX/AWAN LFE (chCfg=0, bukan 2-LFE) — tapi sama-sama terbukti 1080p + suara terdeteksi.<br><br><b>VERSI 4 — AWAN LFE V2</b><br>Menyalin video apa adanya dan audio asli apa adanya, lalu meng-encode ulang audio jadi track 48 kHz dan menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, SFI 48 kHz) sebagai 1 sampel audio EKSTRA di ujung track 48 kHz. Pemicunya keluarga 2-LFE seperti OBX/AWAN LFE — tapi di track 48 kHz, seperti NOVA. Terbukti 1080p + suara terdeteksi.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar); NOVA menambah 2 track audio + ekor 17 frame (file jadi ~330 KB lebih besar); AWAN LFE V2 menambah 1 track 48 kHz + ekor 1 sampel (file jadi ~470 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1; NOVA: SAMPEL PALSU = 17; AWAN LFE V2: SAMPEL PALSU = 1.<br>• Keempatnya terbukti 1080p60 + suara terdeteksi, dan keempatnya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE, NOVA, atau AWAN LFE V2 — begitu juga sebaliknya.<br><br><b>Catatan NOVA:</b> tahap persiapan audio memakai encoder (ffmpeg.wasm, ~32 MB) yang diunduh dari internet sekali saat pertama dipakai; OBX dan AWAN LFE tetap 100% offline. Output NOVA dari Studio ini strukturnya sama persis dengan file NOVA yang terbukti, tapi byte audionya beda sedikit (encoder browser beda versi dengan yang dipakai saat tes) — jadi tetap butuh satu tes upload untuk konfirmasi.<br><br><b>Catatan AWAN LFE V2:</b> sama seperti NOVA, tahap persiapan audionya memakai encoder yang diunduh dari internet sekali saat pertama dipakai; OBX dan AWAN LFE tetap 100% offline. Output AWAN LFE V2 dari Studio ini strukturnya sama persis dengan file yang terbukti, tapi byte audionya beda sedikit (encoder browser beda versi dengan yang dipakai saat tes) — jadi tetap butuh satu tes upload untuk konfirmasi.',
     process: 'PROSES VIDEO',
     processing: 'MEMPROSES…',
     waitMoment: 'Tunggu sebentar ya.',
@@ -495,10 +1436,34 @@ const I18N = {
     step2desc: 'Installs a PCE on the last 4 audio samples — the video is untouched',
     step2descObx: 'Installs a PCE on the last 4 audio samples — the video is untouched',
     step2descLfe: 'Appends an LFE+LFE2 audio tail (2-LFE PCE) at the end — the video is untouched',
+      methodHint: 'Tap the button to change the method type',
     methodVer1: 'VERSION 1 · OBX',
     methodVer2: 'VERSION 2 · AWAN LFE',
-    methodHelpTitle: 'METHODS: VERSION 1 & VERSION 2',
-    methodHelpBody: '<b>VERSION 1 — OBX</b><br>Replaces the LAST 4 audio samples with a PCE declaring exactly 2 LFE (no other channels). The video is not touched at all. TikTok reads this file as already professionally compressed, so it passes through without transcoding — 1080p60 + sound.<br><br><b>VERSION 2 — AWAN LFE</b><br>Appends an LFE+LFE2 audio tail (a PCE declaring exactly 2 LFE, using the file\'s own sample rate) as 1 EXTRA audio sample at the end of the file. The video is also untouched. Same trigger as OBX, different way of applying it.<br><br><b>What\'s the difference?</b><br>• OBX replaces the last 4 samples (file size almost unchanged); AWAN LFE adds 1 sample at the end (file becomes ~25 KB bigger).<br>• OBX: FAKE SAMPLES = 4; AWAN LFE: FAKE SAMPLES = 1.<br>• Both are proven to give 1080p60 + detected sound, and both automatically drop extra tracks (e.g. tmcd).<br>• Use OBX first. If one day OBX stops giving 1080p, try AWAN LFE — and vice versa.',
+    methodVer3: 'VERSION 3 · NOVA',
+    methodVer4: 'VERSION 4 · AWAN LFE V2',
+    step2descLfe2: 'Prepare 48 kHz audio, then append the LFE tail — needs internet once for the encoder',
+    howtoLfe2: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all — the original audio is copied, then re-encoded as a 48 kHz track and the LFE tail is appended at the end. Needs internet once to download the audio encoder.',
+    lfe2NeedNet: 'AWAN LFE V2 needs internet once to download the audio encoder (~32 MB). OBX and AWAN LFE stay offline.',
+    lfe2LoadEncoder: 'Downloading AWAN LFE V2 audio encoder ({src})…',
+    lfe2PrepAudio: 'Preparing 48 kHz audio…',
+    lfe2Patch: 'Appending the LFE tail to the 48 kHz track…',
+    lfe2EncoderFail: 'Failed to download the AWAN LFE V2 encoder — check your internet and try again',
+    noteNotAacLfe2: 'not AAC — AWAN LFE V2 will re-encode the audio to AAC 48 kHz',
+    noteNoAudioLfe2: 'AWAN LFE V2 needs an audio track — cannot process',
+    logStartLfe2: 'Starting AWAN LFE V2 process…',
+    step2descNova: 'Prepare 44.1 + 48 kHz audio, then patch the container — needs internet once for the encoder',
+    howtoNova: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all — audio is re-encoded into 2 tracks (44.1 + 48 kHz), then the container is patched and 17 silent frames are appended at the end. Needs internet once to download the audio encoder.',
+    novaNeedNet: 'Nova needs internet once to download the audio encoder (~32 MB). OBX and AWAN LFE stay offline.',
+    novaLoadEncoder: 'Downloading Nova audio encoder ({src})…',
+    novaPrepAudio: 'Preparing 44.1 + 48 kHz audio…',
+    novaPatch: 'Applying Nova patch (3 audio tracks)…',
+    novaEncoderFail: 'Failed to download the Nova encoder — check your internet and try again',
+    noteNotAacNova: 'not AAC — Nova will re-encode the audio to AAC (44.1 + 48 kHz)',
+    noteNoAudioNova: 'Nova needs an audio track — cannot process',
+    logStartLfe: 'Starting AWAN LFE process…',
+    logStartNova: 'Starting NOVA process…',
+    methodHelpTitle: 'METHODS: VERSION 1, 2, 3 & 4',
+    methodHelpBody: '<b>VERSION 1 — OBX</b><br>Replaces the LAST 4 audio samples with a PCE declaring exactly 2 LFE (no other channels). The video is not touched at all. TikTok reads this file as already professionally compressed, so it passes through without transcoding — 1080p60 + sound.<br><br><b>VERSION 2 — AWAN LFE</b><br>Appends an LFE+LFE2 audio tail (a PCE declaring exactly 2 LFE, using the file\'s own sample rate) as 1 EXTRA audio sample at the end of the file. The video is also untouched. Same trigger as OBX, different way of applying it.<br><br><b>VERSION 3 — NOVA</b><br>Copies the video untouched, re-encodes the audio into 2 tracks (44.1 + 48 kHz), then patches the container on the 48 kHz track: audio config becomes chCfg=0 + PCE 1 side, the 48 kHz track is cloned, and 17 silent frames are appended at the end. The trigger is a different family from OBX/AWAN LFE (chCfg=0, not 2-LFE) — but equally proven 1080p + detected sound.<br><br><b>VERSION 4 — AWAN LFE V2</b><br>Copies the video and the original audio untouched, then re-encodes the audio as a 48 kHz track and appends an LFE+LFE2 audio tail (a PCE declaring exactly 2 LFE, 48 kHz SFI) as 1 EXTRA audio sample at the end of the 48 kHz track. The trigger is the 2-LFE family like OBX/AWAN LFE — but on the 48 kHz track, like NOVA. Proven 1080p + detected sound.<br><br><b>What\'s the difference?</b><br>• OBX replaces the last 4 samples (file size almost unchanged); AWAN LFE adds 1 sample at the end (file becomes ~25 KB bigger); NOVA adds 2 audio tracks + a 17-frame tail (file becomes ~330 KB bigger); AWAN LFE V2 adds one 48 kHz track + a 1-sample tail (file becomes ~470 KB bigger).<br>• OBX: FAKE SAMPLES = 4; AWAN LFE: FAKE SAMPLES = 1; NOVA: FAKE SAMPLES = 17; AWAN LFE V2: FAKE SAMPLES = 1.<br>• All four are proven to give 1080p60 + detected sound, and all four automatically drop extra tracks (e.g. tmcd).<br>• Use OBX first. If one day OBX stops giving 1080p, try AWAN LFE, NOVA, or AWAN LFE V2 — and vice versa.<br><br><b>NOVA note:</b> the audio preparation step uses an encoder (ffmpeg.wasm, ~32 MB) downloaded from the internet once on first use; OBX and AWAN LFE stay 100% offline. The NOVA output from this Studio is structurally identical to the proven NOVA file, but the audio bytes differ slightly (the browser encoder is a different version from the one used in the test) — so it still needs one upload test to confirm.<br><br><b>AWAN LFE V2 note:</b> like NOVA, the audio preparation step uses an encoder downloaded from the internet once on first use; OBX and AWAN LFE stay 100% offline. The AWAN LFE V2 output from this Studio is structurally identical to the proven file, but the audio bytes differ slightly (the browser encoder is a different version from the one used in the test) — so it still needs one upload test to confirm.',
     process: 'PROCESS VIDEO',
     processing: 'PROCESSING…',
     waitMoment: 'Please wait a moment.',
@@ -595,14 +1560,33 @@ let isProcessing = false;
 let currentMethod = 'obx';
 function updateMethodUI(){
   const btn = $('btnMethod');
-  if(btn) btn.textContent = t(currentMethod === 'lfe' ? 'methodVer2' : 'methodVer1');
+  if(btn) btn.textContent = t(currentMethod === 'lfe' ? 'methodVer2' : currentMethod === 'nova' ? 'methodVer3' : currentMethod === 'lfe2' ? 'methodVer4' : 'methodVer1');
   const desc = document.querySelector('[data-i18n="step2desc"]');
-  if(desc) desc.textContent = t(currentMethod === 'lfe' ? 'step2descLfe' : 'step2descObx');
+  if(desc) desc.textContent = t(currentMethod === 'lfe' ? 'step2descLfe' : currentMethod === 'nova' ? 'step2descNova' : currentMethod === 'lfe2' ? 'step2descLfe2' : 'step2descObx');
   const howto = document.querySelector('[data-i18n-html="howto"]');
-  if(howto) howto.innerHTML = t(currentMethod === 'lfe' ? 'howtoLfe' : 'howto');
+  if(howto) howto.innerHTML = t(currentMethod === 'lfe' ? 'howtoLfe' : currentMethod === 'nova' ? 'howtoNova' : currentMethod === 'lfe2' ? 'howtoLfe2' : 'howto');
+  if(lastCheck){
+    const v = renderCheck(lastCheck.info, lastCheck.file);
+    // Kalau method diganti, vonis ikut berubah: file yang tadi tidak bisa
+    // dipatch (mis. bukan AAC) bisa jadi bisa dipatch di method lain.
+    if(v && !v.blockers.length && lastBlockedFile && !selectedFile){
+      selectedFile = lastBlockedFile; lastBlockedFile = null;
+      fileChip.textContent = selectedFile.name + ' • ' + fmtSize(selectedFile.size);
+      fileChip.classList.add('show');
+      $('btnGo').disabled = false;
+      setStatusT('statusReady');
+    } else if(v && v.blockers.length && selectedFile){
+      lastBlockedFile = selectedFile; selectedFile = null;
+      fileChip.classList.remove('show');
+      $('btnGo').disabled = true;
+      setStatusT('statusCantPatch');
+    }
+  }
 }
 $('btnMethod').addEventListener('click', ()=>{
-  currentMethod = currentMethod === 'lfe' ? 'obx' : 'lfe';
+  currentMethod = currentMethod === 'obx' ? 'lfe' : currentMethod === 'lfe' ? 'nova' : currentMethod === 'nova' ? 'lfe2' : 'obx';
+  if(currentMethod === 'nova') log(t('novaNeedNet'), '[NOVA]');
+  if(currentMethod === 'lfe2') log(t('lfe2NeedNet'), '[LFE2]');
   updateMethodUI();
 });
 const methodModal = $('methodModal');
@@ -802,14 +1786,17 @@ function renderCheck(info, file){
   if(info.videoBitrate && info.videoBitrate < 4e6){ rows.push(checkRow(t('checkBitrate'), fmtBitrate(info.videoBitrate), 'warn', t('noteThin'))); hasWarn = true; }
   else rows.push(checkRow(t('checkBitrate'), fmtBitrate(info.videoBitrate), 'ok', ''));
   if(!a){
-    rows.push(checkRow(t('checkAudio'), t('valNone'), 'bad', t('noteNoAudio')));
+    rows.push(checkRow(t('checkAudio'), t('valNone'), 'bad', currentMethod === 'nova' ? t('noteNoAudioNova') : currentMethod === 'lfe2' ? t('noteNoAudioLfe2') : t('noteNoAudio')));
     blockers.push(t('blockNoAudio'));
   }else{
     const aac = a.codec === 'mp4a';
     const aVal = (a.codec || '?') + ' \u2022 ' + (a.sr ? (a.sr/1000) + ' kHz' : '?') + ' \u2022 ' + (a.ch ? a.ch + ' ch' : '?');
-    if(!aac){ rows.push(checkRow(t('checkAudio'), aVal, 'bad', t('noteNotAac'))); blockers.push(t('blockNotAac')); }
+    if(!aac){
+      if(currentMethod === 'nova' || currentMethod === 'lfe2'){ rows.push(checkRow(t('checkAudio'), aVal, 'warn', t(currentMethod === 'lfe2' ? 'noteNotAacLfe2' : 'noteNotAacNova'))); }
+      else { rows.push(checkRow(t('checkAudio'), aVal, 'bad', t('noteNotAac'))); blockers.push(t('blockNotAac')); }
+    }
     else rows.push(checkRow(t('checkAudio'), aVal, 'ok', ''));
-    if(a.sampleCount != null && a.sampleCount <= 4) blockers.push(t('blockFewSamples'));
+    if(currentMethod !== 'nova' && currentMethod !== 'lfe2' && a.sampleCount != null && a.sampleCount <= 4) blockers.push(t('blockFewSamples'));
   }
   if(info.extra.length){ rows.push(checkRow(t('checkExtra'), info.extra.join(', '), 'info', t('noteExtra'))); hasWarn = true; }
   else rows.push(checkRow(t('checkTracks'), t('valTracksOk'), 'ok', ''));
@@ -872,6 +1859,7 @@ async function pickFile(f){
     lastCheck = { info, file: f };
     const verdict = renderCheck(info, f);
     if(verdict && verdict.blockers.length){
+      lastBlockedFile = f;
       selectedFile = null;
       fileChip.classList.remove('show');
       btnGo.disabled = true;
@@ -911,21 +1899,34 @@ btnGo.addEventListener('click', async ()=>{
   btnGo.innerHTML = '<span class="spin"></span>' + t('processing');
   $('procBar').classList.add('show');
   $('procOverlay').classList.add('show');
+  resetProcStage();
   const t0 = Date.now();
   
   const waitMin = async ()=>{ const el = Date.now() - t0; if(el < 5000) await new Promise(r => setTimeout(r, 5000 - el)); };
   setStatusT('statusProcessing');
-  log(t('logStart'));
+  log(t(currentMethod === 'lfe' ? 'logStartLfe' : currentMethod === 'nova' ? 'logStartNova' : currentMethod === 'lfe2' ? 'logStartLfe2' : 'logStart'));
   try{
     let result, fakeCount, outSuffix;
-    if(currentMethod === 'lfe'){
+    if(currentMethod === 'lfe2'){
+      result = await patchLfe2(selectedFile, {
+        onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); setProcStage(tm, null); log(tm, '[LFE2]'); },
+        onProgress: (loaded, total, msg)=>{ const pct = total > 0 ? Math.round(loaded / total * 100) : null; setProcStage(msg + (pct != null ? ' ' + pct + '%' : ''), pct); }
+      });
+      fakeCount = '1'; outSuffix = '_awan-lfe-v2.mp4';
+    } else if(currentMethod === 'nova'){
+      result = await patchNova(selectedFile, {
+        onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); setProcStage(tm, null); log(tm, '[NOVA]'); },
+        onProgress: (loaded, total, msg)=>{ const pct = total > 0 ? Math.round(loaded / total * 100) : null; setProcStage(msg + (pct != null ? ' ' + pct + '%' : ''), pct); }
+      });
+      fakeCount = '17'; outSuffix = '_awan-nova.mp4';
+    } else if(currentMethod === 'lfe'){
       result = await patchAwanLfe(selectedFile, {
-        onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); log(tm, '[LFE]'); }
+        onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); setProcStage(tm, null); log(tm, '[LFE]'); }
       });
       fakeCount = '1'; outSuffix = '_awan-lfe.mp4';
     } else {
       result = await patchObx(selectedFile, {
-        onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); log(tm, '[OBX]'); }
+        onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); setProcStage(tm, null); log(tm, '[OBX]'); }
       });
       fakeCount = '4'; outSuffix = '_patch_awan.mp4';
     }
@@ -958,6 +1959,7 @@ btnGo.addEventListener('click', async ()=>{
     btnGo.innerHTML = t('process');
     $('procBar').classList.remove('show');
     $('procOverlay').classList.remove('show');
+    resetProcStage();
     btnGo.disabled = false;
   }
 });
@@ -1066,7 +2068,8 @@ applyLang(lang);
     <div class="proc-spinner"></div>
     <div class="proc-title" data-i18n="processing">MEMPROSES…</div>
     <div class="proc-sub" data-i18n="waitMoment">Tunggu sebentar ya.</div>
-    <div class="proc-bar"><div class="proc-fill"></div></div>
+    <div class="proc-stage" id="procStage"></div>
+    <div class="proc-bar"><div class="proc-fill" id="procFill"></div></div>
   </div>
 </div>
 </body>
