@@ -67,7 +67,7 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 - **TikTok Analyzer (`tools/tiktok-analyzer.html`)**: Inspect engagement rate, resolution, duration, bitrate, true MP4 atom FPS (`/api/tiktok-fps`), and patch method detection.
 
 #### Alight Motion & Patching
-- **Awan Method Studio (`tools/awan-method-studio.html`)**: Offline 1080p60 TikTok video patcher (OBX and Awan LFE methods) running inside the AWAN Hub desktop window.
+- **Awan Method Studio (`tools/awan-method-studio.html`)**: is a TikTok 1080p60 video patcher that runs inside the AWAN Hub desktop window. Pick a video, pick a method, process it, then download the result and upload it manually through TikTok Studio. Available methods: OBX, Awan LFE, Nova, and Awan LFE V2. OBX and Awan LFE work fully offline in the browser. Nova and Awan LFE V2 need an audio encoder (about 32 MB) downloaded once from the internet on first use, then cached by the browser. Everything runs locally in the browser; the video is never sent to any server. Limits: max file size 100 MB, max resolution 1080p. Note: opening the HTML file directly from your computer may block the Nova and Awan LFE V2 audio encoder in some browsers. Open it through the deployed site or a local server instead.
 - **AM 5MB (`tools/am-5mb.html`)**: Swap media layers in Alight Motion XML projects with lightweight placeholders for 5 MB import readiness.
 - **Beat Mark (`tools/beat-mark.html`)**: Convert After Effects beat markers (`.xml` / `.aepx`) into Alight Motion XML projects.
 - **Pre-Gen (`tools/pre-gen.html`)**: **AM (Alight Motion) Premium Generator** *(Coming Soon)*.
@@ -306,7 +306,9 @@ awan-hub/
 - **TikTok Analyzer (`tools/tiktok-analyzer.html`)**: Inspeksi statistik video, engagement rate, resolusi, durasi, bitrate, FPS asli atom MP4 (`/api/tiktok-fps`), dan deteksi metode patch.
 
 #### Alight Motion & Patching
-- **Awan Method Studio (`tools/awan-method-studio.html`)**: Patcher video TikTok 1080p60 offline (metode OBX dan Awan LFE) yang berjalan di dalam jendela desktop AWAN Hub.
+- **Awan Method Studio (`tools/awan-method-studio.html`)**:  patcher video TikTok 1080p60 yang berjalan di dalam jendela desktop AWAN Hub. Pilih video, pilih method, proses, lalu unduh hasilnya dan upload manual lewat TikTok Studio. Method yang tersedia: OBX, Awan LFE, Nova, dan Awan LFE V2. OBX dan Awan LFE bekerja sepenuhnya offline di browser. Nova dan Awan LFE V2 membutuhkan encoder audio (sekitar 32 MB) yang diunduh sekali dari internet saat pertama dipakai, lalu disimpan browser. Semua proses berjalan lokal di browser, video tidak dikirim ke server mana pun. Batas: ukuran file maksimal 100 MB, resolusi maksimal 1080p. Catatan: Jika file HTML-nya dibuka langsung dari komputer atau handphone, browser bisa memblokir encoder audio Nova dan Awan LFE V2. Buka lewat situs yang sudah di-deploy atau server lokal.
+
+Catatan: kalau file HTML-nya dibuka langsung dari laptop, browser bisa memblokir encoder audio Nova dan Awan LFE V2. Buka lewat situs yang sudah di-deploy atau server lokal..
 - **AM 5MB (`tools/am-5mb.html`)**: Ganti aset media proyek XML Alight Motion dengan placeholder ringan agar siap impor 5 MB.
 - **Beat Mark (`tools/beat-mark.html`)**: Konversi marker beat dari After Effects (`.xml` / `.aepx`) ke format proyek XML Alight Motion.
 - **Pre-Gen (`tools/pre-gen.html`)**: **Generator AM (Alight Motion) Premium** *(Segera Hadir)*.
