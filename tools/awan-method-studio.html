@@ -85,6 +85,16 @@ body{background:
 .proc-title{font-family:'Archivo',sans-serif;font-weight:900;font-size:18px;letter-spacing:1px}
 .proc-sub{font-size:13px;color:var(--muted);margin-top:6px;font-weight:700}
 .proc-card .proc-bar{display:block;margin-top:18px}
+.proc-card.err{max-width:520px;width:100%}
+.proc-card.err .proc-spinner,.proc-card.err .proc-title,.proc-card.err .proc-sub,.proc-card.err .proc-stage,.proc-card.err .proc-bar{display:none}
+.proc-error{display:none;text-align:left}
+.proc-card.err .proc-error{display:block}
+.proc-error-title{font-family:'Archivo',sans-serif;font-weight:900;font-size:17px;letter-spacing:.5px;margin-bottom:10px}
+.proc-error-body{font-size:13px;line-height:1.55;word-break:break-word}
+.proc-error-body code{background:#F1F1F4;border:1px solid #D9D9DE;border-radius:6px;padding:1px 6px;font-family:'Space Mono',monospace;font-size:12px;word-break:break-all}
+.proc-error-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.proc-error-actions .btn{padding:13px 15px}
+.proc-error-actions .btn-ghost{background:#fff}
 .studio-wrap{max-width:760px;margin:0 auto;position:relative;z-index:1}
 .topbar{background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);padding:16px 20px;display:flex;align-items:center;gap:14px;box-shadow:4px 4px 0 rgba(58,58,68,.35);margin-bottom:18px}
 .brand-logo{width:44px;height:44px;background:var(--accent);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:var(--ink);flex:none;overflow:hidden}
@@ -865,9 +875,15 @@ async function novaPrepareAudio(file, opts){
   const onStatus = (opts && opts.onStatus) || (()=>{});
   const enc = await novaLoadEncoder(onStatus, null, opts && opts.onProgress);
   const ff = new enc.FFmpeg();
+  // Progres NYATA tahap 1: ffmpeg.wasm mengirim event progress (waktu yang
+  // sudah diproses / durasi total video). Dipakai overlay supaya ada angkanya.
+  if(opts && opts.onProcProgress) ff.on('progress', ({progress})=>{
+    const p = (progress == null || isNaN(progress)) ? null : Math.max(0, Math.min(1, progress));
+    if(p != null) opts.onProcProgress(Math.round(p * 100));
+  });
   try{
     onStatus(t('novaPrepAudio'));
-    await ff.load({ classWorkerURL: enc.workerUrl, coreURL: enc.coreUrl, wasmURL: enc.wasmUrl });
+    await ffLoadWithTimeout(ff, { classWorkerURL: enc.workerUrl, coreURL: enc.coreUrl, wasmURL: enc.wasmUrl });
     const src = new Uint8Array(await file.arrayBuffer());
     const srcSha = await novaSha256Hex(src);
     await ff.writeFile('source.mp4', src);
@@ -882,6 +898,7 @@ async function novaPrepareAudio(file, opts){
       '-metadata','encoder=Lavf60.16.100',
       '-movflags','use_metadata_tags','-f','mp4','prepared.mp4']);
     if(code !== 0) throw new Error('Audio preparation failed (ffmpeg code ' + code + ')');
+    if(opts && opts.onProcProgress) opts.onProcProgress(100);
     const prep = await ff.readFile('prepared.mp4');
     return new Blob([prep instanceof Uint8Array ? prep : new Uint8Array(prep)], {type:'video/mp4'});
   } finally { try{ ff.terminate(); }catch(e){} }
@@ -889,7 +906,7 @@ async function novaPrepareAudio(file, opts){
 // Nova lengkap: tahap 1 (ffmpeg.wasm) + tahap 2 (container patch murni JS).
 async function patchNova(file, opts){
   const onStatus = (opts && opts.onStatus) || (()=>{});
-  const prepared = await novaPrepareAudio(file, {onStatus, onProgress: opts && opts.onProgress});
+  const prepared = await novaPrepareAudio(file, {onStatus, onProgress: opts && opts.onProgress, onProcProgress: opts && opts.onProcProgress});
   onStatus(t('novaPatch'));
   const out = NovaPatch.patchNovaContainer(new Uint8Array(await prepared.arrayBuffer()), {audioTrack:1, front:true, stripTime:true});
   return new Blob([out], {type:'video/mp4'});
@@ -1237,9 +1254,14 @@ async function lfe2PrepareAudio(file, opts){
   const onStatus = (opts && opts.onStatus) || (()=>{});
   const enc = await novaLoadEncoder(onStatus, {load:'lfe2LoadEncoder', fail:'lfe2EncoderFail'}, opts && opts.onProgress);
   const ff = new enc.FFmpeg();
+  // Progres NYATA tahap 1 (sama seperti NOVA): event progress ffmpeg.wasm.
+  if(opts && opts.onProcProgress) ff.on('progress', ({progress})=>{
+    const p = (progress == null || isNaN(progress)) ? null : Math.max(0, Math.min(1, progress));
+    if(p != null) opts.onProcProgress(Math.round(p * 100));
+  });
   try{
     onStatus(t('lfe2PrepAudio'));
-    await ff.load({ classWorkerURL: enc.workerUrl, coreURL: enc.coreUrl, wasmURL: enc.wasmUrl });
+    await ffLoadWithTimeout(ff, { classWorkerURL: enc.workerUrl, coreURL: enc.coreUrl, wasmURL: enc.wasmUrl });
     const src = new Uint8Array(await file.arrayBuffer());
     await ff.writeFile('source.mp4', src);
     const code = await ff.exec(['-i','source.mp4','-map','0:v:0','-map','0:a:0','-map','0:a:0',
@@ -1247,6 +1269,7 @@ async function lfe2PrepareAudio(file, opts){
       '-c:a:1','aac','-b:a:1','239k','-ar:a:1','48000','-ac:a:1','2',
       '-f','mp4','prepared.mp4']);
     if(code !== 0) throw new Error('Audio preparation failed (ffmpeg code ' + code + ')');
+    if(opts && opts.onProcProgress) opts.onProcProgress(100);
     const prep = await ff.readFile('prepared.mp4');
     return new Blob([prep instanceof Uint8Array ? prep : new Uint8Array(prep)], {type:'video/mp4'});
   } finally { try{ ff.terminate(); }catch(e){} }
@@ -1254,7 +1277,7 @@ async function lfe2PrepareAudio(file, opts){
 // AWAN LFE V2 lengkap: tahap 1 (ffmpeg.wasm) + tahap 2 (container patch murni JS).
 async function patchLfe2(file, opts){
   const onStatus = (opts && opts.onStatus) || (()=>{});
-  const prepared = await lfe2PrepareAudio(file, {onStatus, onProgress: opts && opts.onProgress});
+  const prepared = await lfe2PrepareAudio(file, {onStatus, onProgress: opts && opts.onProgress, onProcProgress: opts && opts.onProcProgress});
   onStatus(t('lfe2Patch'));
   const res = Lfe2Patch.patchLfe2Container(new Uint8Array(await prepared.arrayBuffer()));
   if(res.removed && res.removed.length) onStatus('Track tambahan dibuang: ' + res.removed.join(', '));
@@ -1299,6 +1322,30 @@ function setProcStage(text, pct){
   }
 }
 function resetProcStage(){ setProcStage('', null); }
+// Panel error worker di overlay proses. Tombol dipasang di sini (onclick,
+// sekali saja) karena HTML overlay berada SETELAH tag script penutup.
+let procErrorShown = false;
+let procErrorWired = false;
+function showProcError(){
+  $('procErrorTitle').textContent = t('workerStartTitle');
+  $('procErrorBody').innerHTML = t('workerStartBody');
+  $('procErrUseObx').textContent = t('workerStartUseObx');
+  $('procErrUseLfe').textContent = t('workerStartUseLfe');
+  $('procErrClose').textContent = t('workerStartClose');
+  if(!procErrorWired){
+    procErrorWired = true;
+    $('procErrClose').onclick = ()=>{ hideProcError(); $('procOverlay').classList.remove('show'); resetProcStage(); };
+    $('procErrUseObx').onclick = ()=>{ currentMethod = 'obx'; updateMethodUI(); log('Method diganti ke OBX (offline).', '[Info]'); hideProcError(); $('procOverlay').classList.remove('show'); resetProcStage(); setStatusT('statusReady'); };
+    $('procErrUseLfe').onclick = ()=>{ currentMethod = 'lfe'; updateMethodUI(); log('Method diganti ke AWAN LFE (offline).', '[Info]'); hideProcError(); $('procOverlay').classList.remove('show'); resetProcStage(); setStatusT('statusReady'); };
+  }
+  document.querySelector('#procOverlay .proc-card').classList.add('err');
+  procErrorShown = true;
+}
+function hideProcError(){
+  const card = document.querySelector('#procOverlay .proc-card');
+  if(card) card.classList.remove('err');
+  procErrorShown = false;
+}
 function setStatus(t){ setStatusRaw(t); }
 
 window.addEventListener('error', e=>{ log('Error: ' + (e.message || 'tidak diketahui'), '[Error]'); });
@@ -1306,6 +1353,31 @@ window.addEventListener('unhandledrejection', e=>{ log('Error: ' + (e.reason && 
 // Batasi waktu tunggu sebuah cek (ms) — kalau macet, lanjut dengan nilai fallback
 function withTimeout(p, ms, fallback){
   return Promise.race([p, new Promise(r => setTimeout(()=>r(fallback), ms))]);
+}
+// Batas waktu START worker ffmpeg (ms). Hanya untuk ff.load() — proses
+// video (ff.exec) tetap tanpa batas, supaya video panjang tetap selesai.
+// Kalau halaman dibuka sebagai file:// (dobel-klik), Chrome memblokir blob
+// worker dan ff.load() tidak pernah selesai maupun gagal — tanpa batas ini
+// overlay diam selamanya di "Menyiapkan audio…".
+// 15 dtk (bukan 18) supaya pesan error muncul ~17 dtk setelah klik —
+// unduhan encoder ~2 dtk + timeout — tetap di bawah 20 dtk.
+const FFMPEG_LOAD_TIMEOUT_MS = 15000;
+function ffLoadWithTimeout(ff, opts){
+  let timer = null;
+  const timeoutP = new Promise((_, rej)=>{
+    timer = setTimeout(()=>{
+      const e = new Error('WORKER_START_TIMEOUT');
+      e.code = 'FFMPEG_WORKER_START';
+      rej(e);
+    }, FFMPEG_LOAD_TIMEOUT_MS);
+  });
+  return Promise.race([ff.load(opts), timeoutP]).catch(e=>{
+    if(e && e.code === 'FFMPEG_WORKER_START') throw e;
+    const w = new Error('WORKER_START_FAILED');
+    w.code = 'FFMPEG_WORKER_START';
+    w.cause = e;
+    throw w;
+  }).finally(()=>{ if(timer) clearTimeout(timer); });
 }
 
 
@@ -1331,6 +1403,11 @@ const I18N = {
     lfe2PrepAudio: 'Menyiapkan audio 48 kHz…',
     lfe2Patch: 'Menempel ekor LFE di track 48 kHz…',
     lfe2EncoderFail: 'Gagal mengunduh encoder AWAN LFE V2 — cek internet lalu coba lagi',
+    workerStartTitle: 'Encoder audio tidak bisa jalan',
+    workerStartBody: 'File Studio ini dibuka langsung dari laptop (file://) dan browser memblokir worker audio — encoder tidak bisa jalan.<br><br><b>Solusi:</b> buka terminal di folder file Studio ini, jalankan <code>python -m http.server</code>, lalu buka Studio lewat <code>http://localhost:8000/</code>.<br><br>Atau pakai OBX / AWAN LFE di bawah ini — keduanya 100% offline, tanpa worker.',
+    workerStartUseObx: 'Pakai OBX (offline)',
+    workerStartUseLfe: 'Pakai AWAN LFE (offline)',
+    workerStartClose: 'Tutup',
     noteNotAacLfe2: 'bukan AAC — AWAN LFE V2 akan encode ulang audio ke AAC 48 kHz',
     noteNoAudioLfe2: 'AWAN LFE V2 butuh track audio — tidak bisa diproses',
     logStartLfe2: 'Mulai proses AWAN LFE V2…',
@@ -1448,6 +1525,11 @@ const I18N = {
     lfe2PrepAudio: 'Preparing 48 kHz audio…',
     lfe2Patch: 'Appending the LFE tail to the 48 kHz track…',
     lfe2EncoderFail: 'Failed to download the AWAN LFE V2 encoder — check your internet and try again',
+    workerStartTitle: 'Audio encoder could not start',
+    workerStartBody: 'This Studio file was opened directly from your computer (file://) and the browser blocks the audio worker — the encoder cannot start.<br><br><b>Fix:</b> open a terminal in this file\'s folder, run <code>python -m http.server</code>, then open the Studio via <code>http://localhost:8000/</code>.<br><br>Or use OBX / AWAN LFE below — both are 100% offline, no worker needed.',
+    workerStartUseObx: 'Use OBX (offline)',
+    workerStartUseLfe: 'Use AWAN LFE (offline)',
+    workerStartClose: 'Close',
     noteNotAacLfe2: 'not AAC — AWAN LFE V2 will re-encode the audio to AAC 48 kHz',
     noteNoAudioLfe2: 'AWAN LFE V2 needs an audio track — cannot process',
     logStartLfe2: 'Starting AWAN LFE V2 process…',
@@ -1613,6 +1695,7 @@ function applyLang(l){
   if(lastCheck) renderCheck(lastCheck.info, lastCheck.file);
   if(lastResultSize != null){ const dl = $('dlLabel'); if(dl) dl.textContent = t('saveResult') + ' (' + fmtSize(lastResultSize) + ')'; }
   if(isProcessing) btnGo.innerHTML = '<span class="spin"></span>' + t('processing');
+  if(procErrorShown) showProcError();
   updateMethodUI();
 }
 $('btnLang').addEventListener('click', ()=>{ applyLang(lang === 'id' ? 'en' : 'id'); });
@@ -1910,13 +1993,15 @@ btnGo.addEventListener('click', async ()=>{
     if(currentMethod === 'lfe2'){
       result = await patchLfe2(selectedFile, {
         onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); setProcStage(tm, null); log(tm, '[LFE2]'); },
-        onProgress: (loaded, total, msg)=>{ const pct = total > 0 ? Math.round(loaded / total * 100) : null; setProcStage(msg + (pct != null ? ' ' + pct + '%' : ''), pct); }
+        onProgress: (loaded, total, msg)=>{ const pct = total > 0 ? Math.round(loaded / total * 100) : null; setProcStage(msg + (pct != null ? ' ' + pct + '%' : ''), pct); },
+        onProcProgress: pct=>{ setProcStage(t('lfe2PrepAudio') + ' ' + pct + '%', pct); }
       });
       fakeCount = '1'; outSuffix = '_awan-lfe-v2.mp4';
     } else if(currentMethod === 'nova'){
       result = await patchNova(selectedFile, {
         onStatus: m => { const tm = trStatus(m); setStatusRaw(tm); setProcStage(tm, null); log(tm, '[NOVA]'); },
-        onProgress: (loaded, total, msg)=>{ const pct = total > 0 ? Math.round(loaded / total * 100) : null; setProcStage(msg + (pct != null ? ' ' + pct + '%' : ''), pct); }
+        onProgress: (loaded, total, msg)=>{ const pct = total > 0 ? Math.round(loaded / total * 100) : null; setProcStage(msg + (pct != null ? ' ' + pct + '%' : ''), pct); },
+        onProcProgress: pct=>{ setProcStage(t('novaPrepAudio') + ' ' + pct + '%', pct); }
       });
       fakeCount = '17'; outSuffix = '_awan-nova.mp4';
     } else if(currentMethod === 'lfe'){
@@ -1950,16 +2035,23 @@ btnGo.addEventListener('click', async ()=>{
   }catch(err){
     await waitMin();
     const msg = err.message || String(err);
-    let extra = '';
-    if(msg.includes('Invalid MP4 box size')) extra = t('logFailExtra');
-    setStatusT('statusFail', { msg: msg });
-    log(t('logFail', { msg: msg, extra: extra }), '[Error]');
+    if(err && err.code === 'FFMPEG_WORKER_START'){
+      log(t('logFail', { msg: msg, extra: '' }), '[Error]');
+      setStatusT('statusFail', { msg: t('workerStartTitle') });
+      showProcError();
+    }else{
+      let extra = '';
+      if(msg.includes('Invalid MP4 box size')) extra = t('logFailExtra');
+      setStatusT('statusFail', { msg: msg });
+      log(t('logFail', { msg: msg, extra: extra }), '[Error]');
+    }
   }finally{
     isProcessing = false;
     btnGo.innerHTML = t('process');
     $('procBar').classList.remove('show');
-    $('procOverlay').classList.remove('show');
-    resetProcStage();
+    // Kalau panel error worker tampil, overlay JANGAN ditutup — biarkan
+    // pengguna membaca petunjuk / memilih method offline / menutup sendiri.
+    if(!procErrorShown){ $('procOverlay').classList.remove('show'); resetProcStage(); }
     btnGo.disabled = false;
   }
 });
@@ -2070,6 +2162,15 @@ applyLang(lang);
     <div class="proc-sub" data-i18n="waitMoment">Tunggu sebentar ya.</div>
     <div class="proc-stage" id="procStage"></div>
     <div class="proc-bar"><div class="proc-fill" id="procFill"></div></div>
+    <div class="proc-error" id="procError">
+      <div class="proc-error-title" id="procErrorTitle"></div>
+      <div class="proc-error-body" id="procErrorBody"></div>
+      <div class="proc-error-actions">
+        <button type="button" class="btn btn-go" id="procErrUseObx"></button>
+        <button type="button" class="btn btn-dl" id="procErrUseLfe"></button>
+        <button type="button" class="btn btn-ghost" id="procErrClose"></button>
+      </div>
+    </div>
   </div>
 </div>
 </body>
