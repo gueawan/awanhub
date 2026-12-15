@@ -448,6 +448,50 @@
       margin: 0;
       font-size: 12.5px;
       color: var(--text-2);
+      line-height: 1.45;
+    }
+    .toggle-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      cursor: pointer;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+    .toggle-card:hover {
+      border-color: var(--primary);
+    }
+    .toggle-card input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .toggle-card-body {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+    .toggle-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .toggle-card-desc {
+      font-size: 12.5px;
+      color: var(--text-2);
+      line-height: 1.4;
+    }
+    [data-theme="brutalist"] .toggle-card {
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
     }
 
     /* Action Buttons */
@@ -668,19 +712,21 @@
         <button type="button" class="preset-btn" data-preset="light" aria-pressed="false">
           <strong>Ringan</strong>
           <span>Kualitas tinggi, hemat sekitar 20-30%</span>
+          <small class="preset-subnote">PDF: teks utuh & gambar tajam</small>
         </button>
         <button type="button" class="preset-btn" data-preset="balanced" aria-pressed="true">
           <strong>Seimbang</strong>
-          <span>Rekomendasi harian, hemat sekitar 50%</span>
+          <span>Rekomendasi harian, hemat sekitar 45-60%</span>
+          <small class="preset-subnote">PDF: gambar ketat / High-DPI 150 otomatis</small>
         </button>
         <button type="button" class="preset-btn" data-preset="extreme" aria-pressed="false">
           <strong>Ekstrem</strong>
-          <span>Ukuran sangat kecil, hemat sekitar 70-80%</span>
-          <small class="preset-subnote">PDF: meratakan halaman jadi gambar demi ukuran terkecil</small>
+          <span>Ukuran sangat kecil, hemat sekitar 70-85%</span>
+          <small class="preset-subnote">PDF: rasterize 100 DPI demi ukuran terkecil</small>
         </button>
         <button type="button" class="preset-btn" data-preset="custom" aria-pressed="false">
           <strong>Kustom</strong>
-          <span>Atur kualitas, resolusi, dan target ukuran</span>
+          <span>Patuh slider kualitas, resolusi & target ukuran</span>
         </button>
       </div>
 
@@ -723,8 +769,19 @@
             <option value="image/jpeg">JPEG (kompatibel di semua perangkat)</option>
             <option value="image/png">PNG-8 Terkuantisasi (pertahankan .png)</option>
           </select>
-          <p class="hint-line" id="custom-hint">Jika target ukuran diisi, kualitas/bitrate akan disesuaikan otomatis mendekati batas maksimal tersebut.</p>
         </div>
+
+        <div class="field full" id="pdf-keep-text-wrap" hidden>
+          <label class="toggle-card" for="pdf-keep-text">
+            <input id="pdf-keep-text" type="checkbox" checked>
+            <span class="toggle-card-body">
+              <span class="toggle-card-title">Pertahankan teks bisa diseleksi</span>
+              <span class="toggle-card-desc">Kompres gambar internal PDF tanpa meratakan teks. Jika Target Ukuran diisi dan tidak muat, sistem otomatis beralih ke rasterize DPI tertinggi yang pas di bawah target.</span>
+            </span>
+          </label>
+        </div>
+
+        <p class="hint-line field full" id="custom-hint">Jika Target Ukuran kosong, slider kualitas & resolusi dipakai persis. Jika diisi, sistem mencari kualitas tertinggi yang pas di bawah target.</p>
       </div>
 
       <div class="action-row">
@@ -842,6 +899,8 @@
     var targetUnitSelect = document.getElementById("target-unit");
     var imgFormatWrap = document.getElementById("image-format-wrap");
     var imgFormatSelect = document.getElementById("img-format");
+    var pdfKeepTextWrap = document.getElementById("pdf-keep-text-wrap");
+    var pdfKeepTextInput = document.getElementById("pdf-keep-text");
     var startBtn = document.getElementById("start-btn");
     var cancelBtn = document.getElementById("cancel-btn");
     var resetBtn = document.getElementById("reset-btn");
@@ -926,7 +985,8 @@
         quality: q,
         maxEdge: maxEdge,
         targetBytes: targetBytes,
-        imgFormat: imgFormatSelect.value || "auto"
+        imgFormat: imgFormatSelect.value || "auto",
+        pdfKeepText: pdfKeepTextInput ? pdfKeepTextInput.checked : true
       };
     }
 
@@ -934,15 +994,15 @@
       if (kind === "video") {
         targetUnitSelect.value = "MB";
         targetSizeInput.placeholder = "Mis. 10";
-        if (customHint) customHint.textContent = "Target ukuran video (MB) akan menghitung bitrate FFmpeg secara otomatis dari durasi video.";
+        if (customHint) customHint.textContent = "Kosongkan Target Ukuran untuk mengikuti slider kualitas (CRF) persis. Jika diisi (MB), bitrate tertinggi dihitung otomatis agar pas di bawah target.";
       } else if (kind === "pdf") {
         targetUnitSelect.value = "MB";
-        targetSizeInput.placeholder = "Mis. 5";
-        if (customHint) customHint.textContent = "Mode Ringan/Seimbang mempertahankan teks bisa diseleksi; bila target belum tercapai akan beralih ke Rasterize.";
+        targetSizeInput.placeholder = "Mis. 10";
+        if (customHint) customHint.textContent = "Kosongkan Target Ukuran untuk mengikuti slider kualitas & resolusi persis. Jika diisi (MB), sistem mencari kualitas/DPI tertinggi yang mendarat tepat di bawah target.";
       } else {
         targetUnitSelect.value = "KB";
         targetSizeInput.placeholder = "Mis. 500";
-        if (customHint) customHint.textContent = "Jika target ukuran diisi, sistem menjalankan binary search (5-6 iterasi) pada kualitas dan skala secara otomatis.";
+        if (customHint) customHint.textContent = "Kosongkan Target Ukuran untuk mengikuti slider kualitas & resolusi persis. Jika diisi, binary search mencari kualitas tertinggi yang pas di bawah target.";
       }
     }
 
@@ -987,6 +1047,7 @@
       fileSummaryName.textContent = file.name;
       fileSummaryMeta.textContent = fmtBytes(file.size);
       imgFormatWrap.hidden = kind !== "image";
+      if (pdfKeepTextWrap) pdfKeepTextWrap.hidden = kind !== "pdf";
       updateKindHints(kind);
       startBtn.disabled = false;
       resetBtn.hidden = false;
@@ -1050,6 +1111,8 @@
       fileSummary.hidden = true;
       resultPanel.hidden = true;
       progressWrap.hidden = true;
+      imgFormatWrap.hidden = false;
+      if (pdfKeepTextWrap) pdfKeepTextWrap.hidden = true;
       startBtn.disabled = true;
       resetBtn.hidden = true;
       showError("");
