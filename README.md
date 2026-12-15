@@ -6,7 +6,7 @@
 
 All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing and Supabase cloud sync.
 
-[![Version](https://img.shields.io/badge/version-1.5.5-22c55e)](./package.json)
+[![Version](https://img.shields.io/badge/version-1.7.0-22c55e)](./package.json)
 [![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awanhub.vercel.app/)
 [![Category](https://img.shields.io/badge/category-Web%20App-2563eb)](#english)
 [![License](https://img.shields.io/badge/License-CC%20BY%204.0-64748b)](./LICENSE)
@@ -23,7 +23,20 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 **AWAN Hub** delivers a browser-based desktop interface inspired by **Google Book OS / ChromeOS**, complete with a floating dock, interactive widgets, clean app folders, and floating application windows (supporting **Material 3 Expressive** and **Neo-Brutalism** themes, a minimalist lock screen, a batik clock widget, and an authenticated Admin CMS panel) alongside 17 ready-to-use creative browser utilities. The core application and every built-in tool are crafted with pure **Vanilla HTML, CSS, and JavaScript**, bundled with **Vite 8**, synced globally through **Supabase (PostgreSQL, Auth, Storage)**, and deployed on **Vercel** with Serverless Functions, while heavy media processing runs locally on the client without loading external font or script CDNs.
 
-### Changelog & Performance Optimizations (v1.5.5)
+### Changelog & What's New (v1.7.0)
+
+- **Media / File Compressor Engine Overhaul (`tools/file-compressor.html`, `scripts/file-compressor-core.js`)**: Rebuilt the entire compression pipeline to run 100% locally in the browser using self-hosted vendor libraries (`UPNG.js`, `pako`, `pdf-lib`, `pdf.js`, and `FFmpeg.wasm 0.12.6`) with real, distinct savings across **Light (20-30%)**, **Balanced (~45-60%)**, **Extreme (70-85%)**, and **Custom / Target Size**:
+  - **Photo Engine (JPG, PNG, WebP)**: Combines smart downscaling and quality profiles, adds lossy **PNG-8 palette quantization** (`UPNG.js`) plus automatic WebP/JPG conversion when no transparency is present, and runs a 6-iteration binary search from the user's quality slider upper bound to land right below any Target Size (KB/MB).
+  - **Video Engine (MP4, WebM, MOV)**: Local `FFmpeg.wasm` profiles (`Light`: CRF 24 original res / 128k audio; `Balanced`: CRF 28 max 1080p / 96k; `Extreme`: CRF 33 max 720p / 64k), live FFmpeg progress bar, a **Cancel** button to abort long jobs, and automatic duration-based bitrate calculation for Target Size (MB) without over-crushing quality.
+  - **PDF Smart Hybrid Engine (Safe for 80-100+ MB Documents)**:
+    - **Recursive XObject & Predictor Decoder**: Scans `/XObject` streams recursively (including nested `/Subtype /Form` objects) and decodes `/FlateDecode` images with **PNG Predictors (10-15)**, **TIFF Predictor (2)**, `/ICCBased`, `/CalRGB`, `/CalGray`, and `/Indexed` palettes while preserving `/SMask` transparency.
+    - **Smart Tiering**: **Light** (`1800px`, `q 0.82`) preserves selectable text at high sharpness; **Balanced** (`1100px`, `q 0.58`) automatically triggers a **High-DPI Rasterize Fallback (`150 DPI`, `q 0.72`)** when internal image compression saves under `30%`; **Extreme** rasterizes at `100 DPI` (`q 0.45`) for 70-85% reduction.
+    - **Custom Mode & Target Calibration**: Strictly obeys user quality/resolution sliders when Target Size is empty, adds a **"Keep selectable text"** toggle for PDFs, and runs 3-page sample binary-search calibration when Target Size is filled so output lands just under the requested MB limit (displaying exact DPI, quality, or bitrate used).
+    - **Sequential Memory Management & Output Safeguard**: Processes pages one by one while clearing canvas buffers (`width = 0; height = 0`) after each page, and preserves the original file with actionable guidance if output would not shrink.
+- **Framed Photo Lightbox & High-Contrast Hub Cards**: Added a responsive 60fps Photo Lightbox for the 4 gallery slots preserving each slot's exact Material 3 / Neo-Brutalism frame shape with swipe/keyboard navigation, plus improved tonal contrast on the greeting and gallery cards.
+- **All-in-One Downloader Reliability & GPU Hover Polish**: Upgraded `/api/universal-resolve` with active multi-provider fallbacks and real HTTP status diagnostics, refined `280ms` GPU-only hover transitions across folders/modals/dock, and added `AGENTS.md`.
+
+### Previous Release Highlights (v1.5.5)
 
 - **60fps Rendering & Zero Heavy Repaints**: Removed GPU-intensive `backdrop-filter: blur` and global `* { transition: all ... }` / mass `box-shadow`, `border-radius`, and color transitions that caused frame drops during theme switching. Interactive hover/press feedback is limited strictly to lightweight GPU-composited properties (`transform`, `opacity`).
 - **Crisp, High-Readability Floating Surfaces**: Updated the floating dock (`.shelf`), sticky header, and modal/folder popup containers (`.sheet`, `.launcher-panel`, `.dialog`, `.method-window`) to near-solid surfaces (`rgba(255, 255, 255, 0.96–0.98)` in Light Mode, `rgba(28, 25, 32, 0.96–0.98)` in Dark Mode) with a rich `rgba(0, 0, 0, 0.65)` modal backdrop so text never clashes with background cards.
@@ -40,7 +53,7 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 - **Bundler & Dev Tooling**: **Vite 8**, **Tailwind CSS v4**, TypeScript (`src/supabase-bridge.ts`, plus local `/api/*` middleware in `vite.config.ts`)
 - **Cloud Database, Auth & Storage**: **Supabase** (`@supabase/supabase-js` for PostgreSQL `site_config`, Email/Password Auth, and `media` public bucket)
 - **Hosting & Serverless API**: **Vercel** (COOP/COEP headers, immutable `/assets/vendor/*` cache, and Serverless Functions in `api/`)
-- **Local AI & Media Engines**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), Local FFmpeg WASM (`assets/vendor/ffmpeg/`)
+- **Local AI & Media Engines**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), Local FFmpeg WASM (`assets/vendor/ffmpeg/`), `pdf-lib` + `pdf.js` (`assets/vendor/pdf/`), and `UPNG.js` + `pako` (`assets/vendor/upng/`)
 
 ### Features (`tools/` & `data/`)
 
@@ -54,7 +67,7 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 #### Video, Audio & Documents
 - **Video Compressor (`tools/video-compressor.html`)**: HandBrake-style video compression with 4 CRF presets (High, Light, Extreme, and Custom) powered by local FFmpeg WASM.
-- **File Compressor (`tools/file-compressor.html`)**: Compress photos, videos, and PDF documents directly in the browser with quality presets or a custom target size.
+- **File Compressor (`tools/file-compressor.html`)**: 100% local in-browser compressor for **Photos** (JPG, PNG-8 UPNG quantization, WebP), **Videos** (MP4, WebM, MOV via local FFmpeg WASM with real-time progress & cancel), and **PDFs** (Smart Hybrid recursive XObject + High-DPI/Extreme rasterize engine safe for 80-100+ MB files), featuring distinct Light/Balanced/Extreme presets, accurate Custom slider & Target Size calibration, a selectable-text toggle for PDFs, and an output bloat safeguard.
 - **Interpolation (`tools/interpolation.html`)**: Multiply video frame rates (2x, 4x, 8x) smoothly with optional MP4 timescale patching for TikTok uploads.
 - **SlowTime (`tools/slowtime.html`)**: Preview and export smooth slow-motion videos (0.25x, 0.5x, 0.75x) from local files or video links.
 - **MP4 to MP3 (`tools/mp4-to-mp3.html`)**: Extract MP3, M4A, or WAV audio tracks from video files with a built-in audio preview player.
@@ -199,7 +212,9 @@ awan-hub/
 |-- assets/                   # Self-hosted vendor libraries & WASM binaries (no external CDNs)
 |   `-- vendor/
 |       |-- ort/              # ONNX Runtime Web & SIMD WASM for AI Remove BG
-|       |-- ffmpeg/           # Local FFmpeg WASM core & client wrapper
+|       |-- ffmpeg/           # Local FFmpeg WASM core (0.12.6) & client wrapper
+|       |-- pdf/              # Local pdf-lib & pdf.js + worker for Smart Hybrid PDF compression
+|       |-- upng/             # Local UPNG.js & pako for PNG-8 quantization & PDF FlateDecode
 |       |-- upscale/          # TensorFlow.js & GPU upscaler enhancer modules
 |       `-- tiktok-method/    # Offline 1080p60 TikTok patcher engine modules
 |-- data/                     # Fallback JSON configuration & default app datasets
@@ -217,7 +232,7 @@ awan-hub/
 |-- admin.html                # Supabase-authenticated Admin CMS panel
 |-- vite.config.ts            # Vite 8 bundler config & local /api/* dev server middleware
 |-- vercel.json               # Vercel COOP/COEP headers & /assets/vendor/* caching rules
-|-- package.json              # Project metadata (v1.5.5), scripts, overrides, and dependencies
+|-- package.json              # Project metadata (v1.7.0), scripts, overrides, and dependencies
 |-- .env.example              # Environment variable template (Supabase, APP_URL, GEMINI_API_KEY)
 |-- AGENTS.md                 # Official guide for AI coding agents
 |-- LICENSE                   # CC BY 4.0 International legal text
@@ -262,7 +277,20 @@ awan-hub/
 
 **AWAN Hub** menghadirkan antarmuka desktop berbasis browser yang terinspirasi dari **Google Book OS / ChromeOS**, lengkap dengan floating dock, widget interaktif, folder aplikasi yang rapi, dan jendela aplikasi mengambang (mendukung gaya desain **Material 3 Expressive** dan **Neo-Brutalism**, layar kunci minimalis, widget jam bermotif batik, serta panel Admin CMS terautentikasi) bersama 17 utilitas kreatif siap pakai langsung di browser. Inti aplikasi dan seluruh utilitas dibangun dengan **Vanilla HTML, CSS, dan JavaScript**, di-bundle memakai **Vite 8**, disinkronkan secara cloud melalui **Supabase (PostgreSQL, Auth, Storage)**, dan di-deploy di **Vercel** dengan Serverless Functions, sementara pemrosesan media berat tetap berjalan lokal di sisi klien tanpa CDN eksternal.
 
-### Changelog & Optimasi Performa (v1.5.5)
+### Changelog & Pembaruan Utama (v1.7.0)
+
+- **Upgrade Total Mesin Media / File Compressor (`tools/file-compressor.html`, `scripts/file-compressor-core.js`)**: Memperbarui seluruh mesin kompresi agar berjalan 100% lokal di browser memakai aset vendor mandiri (`UPNG.js`, `pako`, `pdf-lib`, `pdf.js`, dan `FFmpeg.wasm 0.12.6`) dengan hasil yang benar-benar berbeda nyata di preset **Ringan (20-30%)**, **Seimbang (~45-60%)**, **Ekstrem (70-85%)**, dan **Kustom / Target Ukuran**:
+  - **Engine Foto (JPG, PNG, WebP)**: Menggabungkan profil kualitas + smart downscaling, menambahkan **kuantisasi palet PNG-8 lossy** (`UPNG.js`) serta konversi otomatis ke WebP/JPG bila foto tidak transparan, dan binary search 6 iterasi dari batas atas slider pengguna agar ukuran akhir mendarat tepat di bawah Target Ukuran (KB/MB).
+  - **Engine Video (MP4, WebM, MOV)**: Profil `FFmpeg.wasm` lokal (`Ringan`: CRF 24 resolusi asli / audio 128k; `Seimbang`: CRF 28 maks 1080p / 96k; `Ekstrem`: CRF 33 maks 720p / 64k), progress bar real-time, tombol **Batalkan** untuk menghentikan proses panjang, serta perhitungan bitrate otomatis dari durasi video untuk Target Ukuran (MB) tanpa over-compress.
+  - **Engine PDF Smart Hybrid (Aman untuk Berkas 80-100+ MB)**:
+    - **Pemindai XObject Rekursif & Dekoder Predictor**: Memindai gambar internal secara rekursif hingga ke dalam **Form XObject bersarang** (`/Subtype /Form`), mendekode stream `/FlateDecode` dengan **PNG Predictor (10-15)**, **TIFF Predictor (2)**, `/ICCBased`, `/CalRGB`, `/CalGray`, dan `/Indexed` sambil mempertahankan transparansi `/SMask`.
+    - **Smart Tiering Preset**: **Ringan** (`1800px`, `q 0.82`) mempertahankan teks bisa diseleksi dengan ketajaman tinggi; **Seimbang** (`1100px`, `q 0.58`) otomatis menjalankan **High-DPI Rasterize Fallback (`150 DPI`, `q 0.72`)** jika penghematan gambar internal di bawah `30%`; **Ekstrem** melakukan rasterize agresif (`100 DPI`, `q 0.45`) untuk hemat 70-85%.
+    - **Mode Kustom & Kalibrasi Target Ukuran**: Patuh penuh terhadap slider kualitas & resolusi saat Target Ukuran kosong, dilengkapi toggle **"Pertahankan teks bisa diseleksi"** khusus PDF, dan menjalankan kalibrasi binary search sampel 3 halaman saat Target Ukuran diisi agar hasil pas di bawah batas MB yang diminta (menampilkan parameter DPI, kualitas, atau bitrate aktual pada ringkasan hasil).
+    - **Manajemen Memori Sekuensial & Pengaman Hasil**: Memproses halaman satu per satu dengan pembersihan buffer canvas (`width = 0; height = 0`) tiap halaman, serta menjaga agar hasil tidak pernah membengkak melebihi berkas asli.
+- **Photo Lightbox Berbingkai Asli & Kontras Kartu Hub**: Menambahkan modal pratinjau foto 60fps untuk 4 slot galeri yang mempertahankan bentuk bingkai asli Material 3 maupun Neo-Brutalism (dukungan swipe/keyboard), serta peningkatan kontras permukaan kartu ucapan dan kartu galeri.
+- **Keandalan All-in-One Downloader & Hover GPU Halus**: Memperbarui `/api/universal-resolve` dengan fallback multi-provider aktif dan tampilan status error HTTP asli, memperhalus transisi hover GPU `280ms` pada folder/modal/dock, serta menambahkan panduan resmi `AGENTS.md`.
+
+### Ringkasan Rilis Sebelumnya (v1.5.5)
 
 - **Performa 60fps & Bebas Repaint Berat**: Menghapus properti `backdrop-filter: blur` dan transisi global `* { transition: all ... }` maupun transisi massal `box-shadow`, `border-radius`, dan warna yang membebani CPU saat ganti tema. Transisi interaksi hover/klik dibatasi khusus pada properti ringan GPU (`transform`, `opacity`).
 - **Surface Floating Solid & Mudah Dibaca**: Mengubah background floating dock (`.shelf`), header, dan modal/popup folder (`.sheet`, `.launcher-panel`, `.dialog`, `.method-window`) menjadi hampir solid (`rgba(255, 255, 255, 0.96–0.98)` di Light Mode, `rgba(28, 25, 32, 0.96–0.98)` di Dark Mode) lengkap dengan backdrop modal `rgba(0, 0, 0, 0.65)` agar tulisan tidak pernah bertabrakan dengan kartu di belakangnya.
@@ -279,7 +307,7 @@ awan-hub/
 - **Bundler & Dev Server**: **Vite 8**, **Tailwind CSS v4**, TypeScript (`src/supabase-bridge.ts`, lengkap dengan middleware `/api/*` lokal di `vite.config.ts`)
 - **Database, Auth & Storage Cloud**: **Supabase** (`@supabase/supabase-js` untuk PostgreSQL `site_config`, Auth Email & Password, serta bucket publik `media`)
 - **Hosting & Backend Serverless**: **Vercel** (header COOP/COEP, caching `/assets/vendor/*`, dan Vercel Serverless Functions di folder `api/`)
-- **AI & Media Engine Lokal**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), FFmpeg WASM lokal (`assets/vendor/ffmpeg/`)
+- **AI & Media Engine Lokal**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), FFmpeg WASM lokal (`assets/vendor/ffmpeg/`), `pdf-lib` + `pdf.js` (`assets/vendor/pdf/`), serta `UPNG.js` + `pako` (`assets/vendor/upng/`)
 
 ### Daftar Fitur (`tools/` & `data/`)
 
@@ -293,7 +321,7 @@ awan-hub/
 
 #### Video, Audio & Dokumen
 - **Video Compressor (`tools/video-compressor.html`)**: Kompres ukuran video dengan 4 preset bergaya HandBrake (CRF 22 High, Ringan, Ekstrem, dan Kustom) menggunakan FFmpeg WASM lokal.
-- **File Compressor (`tools/file-compressor.html`)**: Kompres ukuran foto, video, dan dokumen PDF langsung di browser dengan preset kualitas maupun target ukuran file kustom.
+- **File Compressor (`tools/file-compressor.html`)**: Kompresor 100% lokal di browser untuk **Foto** (JPG, kuantisasi PNG-8 UPNG, WebP), **Video** (MP4, WebM, MOV via FFmpeg WASM lokal dengan progres real-time & tombol batalkan), dan **PDF** (mesin Smart Hybrid rekursif XObject + High-DPI/Ekstrem rasterize aman untuk berkas 80-100+ MB), dilengkapi preset Ringan/Seimbang/Ekstrem yang beda nyata, mode Kustom patuh slider & kalibrasi Target Ukuran, toggle pertahankan teks PDF, serta pengaman hasil agar ukuran tidak membengkak.
 - **Interpolation (`tools/interpolation.html`)**: Gandakan FPS video (2x, 4x, 8x) agar lebih mulus lengkap dengan opsi trik timescale MP4 untuk unggahan TikTok.
 - **SlowTime (`tools/slowtime.html`)**: Putar pratinjau dan buat video slow motion halus (0.25x, 0.5x, 0.75x) dari berkas lokal atau tautan video.
 - **MP4 to MP3 (`tools/mp4-to-mp3.html`)**: Ekstrak audio MP3, M4A, atau WAV dari berkas video lengkap dengan pemutar pratinjau bawaan.
@@ -439,7 +467,9 @@ awan-hub/
 |-- assets/                   # Pustaka vendor lokal & binary WASM (tanpa CDN eksternal)
 |   `-- vendor/
 |       |-- ort/              # ONNX Runtime Web & SIMD WASM untuk AI Remove BG
-|       |-- ffmpeg/           # Inti FFmpeg WASM lokal & wrapper klien
+|       |-- ffmpeg/           # Inti FFmpeg WASM lokal (0.12.6) & wrapper klien
+|       |-- pdf/              # Pustaka pdf-lib & pdf.js + worker lokal untuk kompresor PDF Smart Hybrid
+|       |-- upng/             # Pustaka UPNG.js & pako lokal untuk kuantisasi PNG-8 & dekode FlateDecode PDF
 |       |-- upscale/          # Modul TensorFlow.js & enhancer GPU upscaler
 |       `-- tiktok-method/    # Modul engine patcher TikTok 1080p60 offline
 |-- data/                     # Konfigurasi & data bawaan fallback dalam format JSON
@@ -457,7 +487,7 @@ awan-hub/
 |-- admin.html                # Panel CMS Admin dengan login Supabase Auth
 |-- vite.config.ts            # Konfigurasi bundler Vite 8 & middleware API lokal dev server
 |-- vercel.json               # Header COOP/COEP Vercel & aturan caching /assets/vendor/*
-|-- package.json              # Metadata proyek (v1.5.5), skrip, overrides, dan daftar dependensi
+|-- package.json              # Metadata proyek (v1.7.0), skrip, overrides, dan daftar dependensi
 |-- .env.example              # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
 |-- AGENTS.md                 # Panduan resmi AI coding agent
 |-- LICENSE                   # Teks resmi lisensi CC BY 4.0 International

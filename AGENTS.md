@@ -1,6 +1,6 @@
 # AGENTS.md - Panduan Resmi AI Coding Agent AWAN Hub
 
-Dokumen ini adalah panduan arsitektur, standar performa, aturan desain, integrasi Supabase/Vercel, dan keamanan bagi setiap AI coding agent (maupun kontributor) yang mengerjakan repositori **AWAN Hub** (saat ini **v1.5.5**, lisensi **CC BY 4.0**).
+Dokumen ini adalah panduan arsitektur, standar performa, aturan desain, integrasi Supabase/Vercel, dan keamanan bagi setiap AI coding agent (maupun kontributor) yang mengerjakan repositori **AWAN Hub** (saat ini **v1.7.0**, lisensi **CC BY 4.0**).
 
 ---
 
@@ -82,9 +82,11 @@ awan-hub/
 |   `-- photobooth-pair.js         # Sinkronisasi sesi jarak jauh Mode Pasangan Photo Booth
 |-- assets/
 |   `-- vendor/                    # Pustaka lokal tanpa CDN eksternal (cached immutable)
-|       |-- ffmpeg/                # Core & wrapper FFmpeg WASM lokal
+|       |-- ffmpeg/                # Core & wrapper FFmpeg WASM lokal (0.12.6)
 |       |-- ort/                   # ONNX Runtime Web & binary WASM untuk AI Remove BG
+|       |-- pdf/                   # pdf-lib & pdf.js lokal (worker offline) untuk File Compressor PDF
 |       |-- tiktok-method/         # Modul engine patcher TikTok 1080p60 offline
+|       |-- upng/                  # UPNG.js & pako lokal untuk kuantisasi PNG-8 & dekode FlateDecode PDF
 |       `-- upscale/               # Modul TensorFlow.js & GPU enhancer Media Upscaler
 |-- data/                          # Dataset fallback JSON bawaan (dipakai jika Supabase kosong/offline)
 |   |-- folders.json               # Daftar folder desktop bawaan
@@ -105,6 +107,7 @@ awan-hub/
 |   |-- photo-cropper-core.js      # Editor crop & zoom avatar/galeri di admin.html
 |   |-- photobooth-core.js         # Mesin kamera, filter, bingkai, stiker, & ekspor Photo Booth
 |   |-- ffmpeg-engine.js           # Wrapper worker FFmpeg WASM lokal
+|   |-- file-compressor-core.js    # Mesin kompresi lokal Foto (UPNG/WebP), Video (FFmpeg), & PDF Smart Hybrid
 |   |-- media-tools-core.js        # Helper pengolahan media umum
 |   |-- video-export-core.js       # Encoder/muxer ekspor video MP4/WebM di browser
 |   |-- alight-tools-core.js       # Utilitas XML Alight Motion (AM 5MB, Beat Mark)
@@ -135,7 +138,7 @@ awan-hub/
 |-- favicon.svg                    # Ikon vektor situs AWAN Hub
 |-- vite.config.ts                 # Konfigurasi Vite 8, middleware /api/* lokal, & salin aset vanilla ke dist/
 |-- vercel.json                    # Konfigurasi fungsi serverless, header COOP/COEP, & cache vendor
-|-- package.json                   # Metadata v1.5.5, skrip, dependensi, & overrides esbuild
+|-- package.json                   # Metadata v1.7.0, skrip, dependensi, & overrides esbuild
 |-- .npmrc                         # Konfigurasi legacy-peer-deps=true agar install bersih di Vercel
 |-- .env.example                   # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
 |-- .gitignore                     # Aturan pengabaian Git (.env*, node_modules, dist, .vercel)
