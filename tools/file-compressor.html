@@ -183,8 +183,7 @@
       border-radius: 22px;
       background: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
       border: 1.5px dashed color-mix(in srgb, var(--primary) 50%, var(--border));
-      transition: background-color .22s var(--ease), border-color .22s var(--ease),
-        transform .2s var(--ease-spring), box-shadow .2s var(--ease);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
     }
     .file-drop-surface:hover,
     .file-dropzone.is-dragover .file-drop-surface {
@@ -350,7 +349,7 @@
       flex-direction: column;
       gap: 3px;
       min-width: 0;
-      transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .18s var(--ease-spring), box-shadow .18s var(--ease);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
     }
     .preset-btn:hover {
       border-color: var(--primary);
@@ -370,6 +369,14 @@
       font-size: 12px;
       opacity: .84;
       line-height: 1.35;
+    }
+    .preset-subnote {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: .76;
+      line-height: 1.3;
     }
     [data-theme="brutalist"] .preset-btn {
       border: 2px solid var(--border);
@@ -466,7 +473,7 @@
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
-      transition: filter .2s var(--ease), transform .18s var(--ease-spring), box-shadow .18s var(--ease);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
     }
     .btn:hover:not([disabled]) { filter: brightness(1.06); }
     .btn:active:not([disabled]) { transform: scale(.97); }
@@ -564,6 +571,27 @@
       border-color: color-mix(in srgb, var(--success) 35%, transparent);
     }
     .stat-box--saved .stat-label { color: inherit; opacity: .85; }
+    .stat-box--warn {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .stat-box--warn .stat-label { color: inherit; opacity: .85; }
+    .result-safeguard {
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--primary) 42%, var(--border));
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    [data-theme="brutalist"] .result-safeguard {
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+    }
 
     .result-preview {
       margin-bottom: 14px;
@@ -648,6 +676,7 @@
         <button type="button" class="preset-btn" data-preset="extreme" aria-pressed="false">
           <strong>Ekstrem</strong>
           <span>Ukuran sangat kecil, hemat sekitar 70-80%</span>
+          <small class="preset-subnote">PDF: meratakan halaman jadi gambar demi ukuran terkecil</small>
         </button>
         <button type="button" class="preset-btn" data-preset="custom" aria-pressed="false">
           <strong>Kustom</strong>
@@ -668,6 +697,7 @@
           <div class="field-top"><label for="max-res">Batas Resolusi</label></div>
           <select id="max-res">
             <option value="0">Asli (tanpa ubah ukuran)</option>
+            <option value="2560">QHD (maks 2560 px)</option>
             <option value="1920">1080p (maks 1920 px)</option>
             <option value="1280" selected>720p (maks 1280 px)</option>
             <option value="854">480p (maks 854 px)</option>
@@ -677,7 +707,7 @@
         <div class="field">
           <div class="field-top"><label for="target-size">Target Ukuran Maksimal (opsional)</label></div>
           <div class="target-row">
-            <input id="target-size" type="number" min="10" step="10" placeholder="Mis. 500">
+            <input id="target-size" type="number" min="1" step="any" placeholder="Mis. 500">
             <select id="target-unit" aria-label="Satuan target ukuran">
               <option value="KB">KB</option>
               <option value="MB">MB</option>
@@ -688,10 +718,12 @@
         <div class="field full" id="image-format-wrap">
           <div class="field-top"><label for="img-format">Format Keluaran Foto</label></div>
           <select id="img-format">
+            <option value="auto" selected>Otomatis (PNG-8 / WebP / JPG - hemat maksimal)</option>
             <option value="image/webp">WebP (lebih hemat ukuran)</option>
             <option value="image/jpeg">JPEG (kompatibel di semua perangkat)</option>
+            <option value="image/png">PNG-8 Terkuantisasi (pertahankan .png)</option>
           </select>
-          <p class="hint-line">Jika target ukuran diisi, kualitas akan disesuaikan otomatis mendekati batas maksimal tersebut.</p>
+          <p class="hint-line" id="custom-hint">Jika target ukuran diisi, kualitas/bitrate akan disesuaikan otomatis mendekati batas maksimal tersebut.</p>
         </div>
       </div>
 
@@ -725,11 +757,12 @@
           <div class="stat-label">Ukuran Sesudah</div>
           <div class="stat-value" id="stat-after">0 KB</div>
         </div>
-        <div class="stat-box stat-box--saved">
+        <div class="stat-box stat-box--saved" id="stat-saved-box">
           <div class="stat-label">Penghematan</div>
           <div class="stat-value" id="stat-saved">0%</div>
         </div>
       </div>
+      <div class="result-safeguard" id="result-safeguard" role="status" hidden></div>
       <p class="result-note" id="result-note"></p>
       <div class="result-preview" id="result-preview" hidden></div>
       <div class="action-row" style="margin-top:0;">
@@ -738,9 +771,13 @@
     </section>
   </main>
 
+  <script src="../assets/vendor/ffmpeg/awan-ffmpeg-client.js"></script>
+  <script src="../scripts/file-compressor-core.js"></script>
   <script>
   (function () {
     "use strict";
+
+    var Engine = window.AwanFileCompressor;
 
     /* ---------- Sinkronisasi Tema, Skema, dan Palet Warna AWAN Hub ---------- */
     var PALETTES = {
@@ -816,10 +853,13 @@
     var resultPanel = document.getElementById("result-panel");
     var statBefore = document.getElementById("stat-before");
     var statAfter = document.getElementById("stat-after");
+    var statSavedBox = document.getElementById("stat-saved-box");
     var statSaved = document.getElementById("stat-saved");
+    var resultSafeguard = document.getElementById("result-safeguard");
     var resultNote = document.getElementById("result-note");
     var resultPreview = document.getElementById("result-preview");
     var downloadBtn = document.getElementById("download-btn");
+    var customHint = document.getElementById("custom-hint");
 
     var activeFile = null;
     var activeKind = "";
@@ -828,17 +868,8 @@
     var cancelFlag = false;
     var activeRecorder = null;
 
-    var PRESETS = {
-      light: { quality: 0.84, maxEdge: 0, videoBps: 3200000, pdfScale: 1.0 },
-      balanced: { quality: 0.65, maxEdge: 1920, videoBps: 1500000, pdfScale: 0.85 },
-      extreme: { quality: 0.40, maxEdge: 1280, videoBps: 650000, pdfScale: 0.65 }
-    };
-
     function fmtBytes(bytes) {
-      if (!bytes || bytes < 0) return "0 B";
-      if (bytes < 1024) return bytes + " B";
-      if (bytes < 1048576) return (bytes / 1024).toFixed(1).replace(".", ",") + " KB";
-      return (bytes / 1048576).toFixed(2).replace(".", ",") + " MB";
+      return Engine ? Engine.fmtBytes(bytes) : (bytes + " B");
     }
 
     function detectKind(file) {
@@ -878,29 +909,41 @@
 
     function getActiveConfig() {
       if (activePreset !== "custom") {
-        var p = PRESETS[activePreset] || PRESETS.balanced;
         return {
-          quality: p.quality,
-          maxEdge: p.maxEdge,
+          preset: activePreset,
+          quality: 0.72,
+          maxEdge: 1920,
           targetBytes: 0,
-          videoBps: p.videoBps,
-          pdfScale: p.pdfScale,
-          imgMime: "image/webp"
+          imgFormat: "auto"
         };
       }
       var q = Math.max(10, Math.min(95, Number(qualityRange.value) || 65)) / 100;
       var maxEdge = Number(maxResSelect.value) || 0;
       var rawTarget = Number(targetSizeInput.value) || 0;
       var targetBytes = rawTarget > 0 ? Math.round(rawTarget * (targetUnitSelect.value === "MB" ? 1048576 : 1024)) : 0;
-      var videoBps = Math.round(400000 + q * 3600000);
       return {
+        preset: "custom",
         quality: q,
         maxEdge: maxEdge,
         targetBytes: targetBytes,
-        videoBps: videoBps,
-        pdfScale: Math.max(0.5, Math.min(1, q + 0.15)),
-        imgMime: imgFormatSelect.value || "image/webp"
+        imgFormat: imgFormatSelect.value || "auto"
       };
+    }
+
+    function updateKindHints(kind) {
+      if (kind === "video") {
+        targetUnitSelect.value = "MB";
+        targetSizeInput.placeholder = "Mis. 10";
+        if (customHint) customHint.textContent = "Target ukuran video (MB) akan menghitung bitrate FFmpeg secara otomatis dari durasi video.";
+      } else if (kind === "pdf") {
+        targetUnitSelect.value = "MB";
+        targetSizeInput.placeholder = "Mis. 5";
+        if (customHint) customHint.textContent = "Mode Ringan/Seimbang mempertahankan teks bisa diseleksi; bila target belum tercapai akan beralih ke Rasterize.";
+      } else {
+        targetUnitSelect.value = "KB";
+        targetSizeInput.placeholder = "Mis. 500";
+        if (customHint) customHint.textContent = "Jika target ukuran diisi, sistem menjalankan binary search (5-6 iterasi) pada kualitas dan skala secara otomatis.";
+      }
     }
 
     function setPreset(name) {
@@ -944,6 +987,7 @@
       fileSummaryName.textContent = file.name;
       fileSummaryMeta.textContent = fmtBytes(file.size);
       imgFormatWrap.hidden = kind !== "image";
+      updateKindHints(kind);
       startBtn.disabled = false;
       resetBtn.hidden = false;
 
@@ -1014,428 +1058,46 @@
 
     cancelBtn.addEventListener("click", function () {
       cancelFlag = true;
+      setProgress(0, "Membatalkan proses...");
+      if (Engine && typeof Engine.terminateActiveVideoJob === "function") {
+        Engine.terminateActiveVideoJob();
+      }
       if (activeRecorder && activeRecorder.state === "recording") {
         try { activeRecorder.stop(); } catch (e) {}
       }
     });
 
-    /* ---------- 1. Mesin Kompresi Foto Client-Side ---------- */
-    function loadImageElement(file) {
-      return new Promise(function (resolve, reject) {
-        var url = URL.createObjectURL(file);
-        var img = new Image();
-        img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Gagal membaca gambar.")); };
-        img.src = url;
-      });
-    }
-
-    function encodeCanvasBlob(canvas, mime, quality) {
-      return new Promise(function (resolve, reject) {
-        canvas.toBlob(function (blob) {
-          if (blob) resolve(blob);
-          else reject(new Error("Browser gagal mengkodekan gambar."));
-        }, mime, quality);
-      });
-    }
-
-    function drawScaledImage(img, maxEdge, fillWhite) {
-      var w = img.naturalWidth || img.width;
-      var h = img.naturalHeight || img.height;
-      if (maxEdge > 0 && (w > maxEdge || h > maxEdge)) {
-        var ratio = Math.min(maxEdge / w, maxEdge / h);
-        w = Math.max(1, Math.round(w * ratio));
-        h = Math.max(1, Math.round(h * ratio));
-      }
-      var canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      var ctx = canvas.getContext("2d");
-      if (fillWhite) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, w, h);
-      }
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(img, 0, 0, w, h);
-      return canvas;
-    }
-
-    async function compressImage(file, cfg) {
-      setProgress(18, "Memuat dan membaca piksel foto...");
-      var img = await loadImageElement(file);
-      var mime = cfg.imgMime || "image/webp";
-      var fillWhite = mime === "image/jpeg";
-      var maxEdge = cfg.maxEdge;
-      var canvas = drawScaledImage(img, maxEdge, fillWhite);
-
-      setProgress(52, "Mengompresi gambar di browser...");
-      var blob = await encodeCanvasBlob(canvas, mime, cfg.quality);
-      if (mime === "image/webp" && blob.type !== "image/webp") {
-        mime = "image/jpeg";
-        canvas = drawScaledImage(img, maxEdge, true);
-        blob = await encodeCanvasBlob(canvas, mime, cfg.quality);
-      }
-
-      if (cfg.targetBytes > 0 && blob.size > cfg.targetBytes) {
-        setProgress(68, "Menyesuaikan kualitas menuju target ukuran...");
-        var low = 0.08;
-        var high = cfg.quality;
-        var best = blob;
-        for (var step = 0; step < 6; step++) {
-          var mid = (low + high) / 2;
-          var candidate = await encodeCanvasBlob(canvas, mime, mid);
-          if (candidate.size <= cfg.targetBytes) {
-            best = candidate;
-            low = mid;
-          } else {
-            high = mid;
-            if (candidate.size < best.size) best = candidate;
-          }
-        }
-        if (best.size > cfg.targetBytes) {
-          var shrinkEdge = Math.max(360, Math.round(Math.max(canvas.width, canvas.height) * 0.72));
-          canvas = drawScaledImage(img, shrinkEdge, fillWhite);
-          best = await encodeCanvasBlob(canvas, mime, Math.max(0.18, low));
-        }
-        blob = best;
-      }
-
-      setProgress(100, "Kompresi foto selesai.");
-      var ext = mime === "image/webp" ? "webp" : "jpg";
-      var baseName = file.name.replace(/\.[^.]+$/, "");
-      return {
-        blob: blob,
-        filename: baseName + "-kompres." + ext,
-        note: "Resolusi hasil: " + canvas.width + " x " + canvas.height + " px (" + ext.toUpperCase() + ").",
-        previewKind: "image"
-      };
-    }
-
-    /* ---------- 2. Mesin Kompresi Video Client-Side ---------- */
-    async function compressVideo(file, cfg) {
-      if (typeof MediaRecorder === "undefined") {
-        throw new Error("Browser ini belum mendukung perekaman ulang video (MediaRecorder).");
-      }
-      setProgress(10, "Memuat metadata video...");
-      var vUrl = URL.createObjectURL(file);
-      var video = document.createElement("video");
-      video.src = vUrl;
-      video.muted = true;
-      video.playsInline = true;
-      video.crossOrigin = "anonymous";
-
-      await new Promise(function (resolve, reject) {
-        video.onloadedmetadata = resolve;
-        video.onerror = function () { reject(new Error("Format video tidak bisa diputar di browser ini.")); };
-      });
-
-      var w = video.videoWidth || 1280;
-      var h = video.videoHeight || 720;
-      if (cfg.maxEdge > 0 && (w > cfg.maxEdge || h > cfg.maxEdge)) {
-        var r = Math.min(cfg.maxEdge / w, cfg.maxEdge / h);
-        w = Math.max(2, Math.round((w * r) / 2) * 2);
-        h = Math.max(2, Math.round((h * r) / 2) * 2);
-      }
-
-      var bps = cfg.videoBps;
-      if (cfg.targetBytes > 0 && isFinite(video.duration) && video.duration > 0) {
-        bps = Math.max(180000, Math.min(6000000, Math.round((cfg.targetBytes * 8) / video.duration * 0.85)));
-      }
-
-      var canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      var ctx = canvas.getContext("2d");
-      var stream = canvas.captureStream(30);
-
-      var mimeTypes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-      var chosenMime = "";
-      for (var i = 0; i < mimeTypes.length; i++) {
-        if (MediaRecorder.isTypeSupported(mimeTypes[i])) {
-          chosenMime = mimeTypes[i];
-          break;
-        }
-      }
-
-      var chunks = [];
-      var recorder = new MediaRecorder(stream, chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: bps } : { videoBitsPerSecond: bps });
-      activeRecorder = recorder;
-      recorder.ondataavailable = function (ev) {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      };
-
-      var donePromise = new Promise(function (resolve, reject) {
-        recorder.onstop = function () {
-          URL.revokeObjectURL(vUrl);
-          activeRecorder = null;
-          if (cancelFlag) {
-            reject(new Error("Kompresi video dibatalkan."));
-            return;
-          }
-          resolve(new Blob(chunks, { type: chosenMime || "video/webm" }));
-        };
-        recorder.onerror = function () {
-          URL.revokeObjectURL(vUrl);
-          activeRecorder = null;
-          reject(new Error("Terjadi kendala saat merekam ulang video."));
-        };
-      });
-
-      setProgress(16, "Memproses video langsung di browser...");
-      recorder.start(250);
-      await video.play();
-
-      var rafId = 0;
-      function drawFrame() {
-        if (cancelFlag || video.paused || video.ended) return;
-        ctx.drawImage(video, 0, 0, w, h);
-        if (isFinite(video.duration) && video.duration > 0) {
-          var p = 16 + (video.currentTime / video.duration) * 80;
-          setProgress(p, "Mengompresi video (" + Math.round((video.currentTime / video.duration) * 100) + "%)...");
-        }
-        rafId = requestAnimationFrame(drawFrame);
-      }
-      rafId = requestAnimationFrame(drawFrame);
-
-      await new Promise(function (resolve) {
-        video.onended = resolve;
-      });
-      cancelAnimationFrame(rafId);
-      if (recorder.state === "recording") recorder.stop();
-
-      var outBlob = await donePromise;
-      setProgress(100, "Kompresi video selesai.");
-      var baseName = file.name.replace(/\.[^.]+$/, "");
-      return {
-        blob: outBlob,
-        filename: baseName + "-kompres.webm",
-        note: "Resolusi hasil: " + w + " x " + h + " px · Bitrate target ~" + Math.round(bps / 1000) + " kbps (WebM).",
-        previewKind: "video"
-      };
-    }
-
-    /* ---------- 3. Mesin Kompresi PDF 100% Client-Side ---------- */
-    function bytesToLatin1(u8) {
-      var out = "";
-      var chunk = 0x8000;
-      for (var i = 0; i < u8.length; i += chunk) {
-        out += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
-      }
-      return out;
-    }
-
-    function latin1ToBytes(str) {
-      var out = new Uint8Array(str.length);
-      for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
-      return out;
-    }
-
-    async function deflateBytes(u8) {
-      if (typeof CompressionStream === "undefined") return null;
-      var cs = new CompressionStream("deflate");
-      var writer = cs.writable.getWriter();
-      writer.write(u8);
-      writer.close();
-      var buf = await new Response(cs.readable).arrayBuffer();
-      return new Uint8Array(buf);
-    }
-
-    async function recompressJpegBytes(jpegU8, quality, maxEdge) {
-      var blob = new Blob([jpegU8], { type: "image/jpeg" });
-      var img = await loadImageElement(blob);
-      var canvas = drawScaledImage(img, maxEdge, true);
-      var outBlob = await encodeCanvasBlob(canvas, "image/jpeg", quality);
-      var outBuf = await outBlob.arrayBuffer();
-      return { bytes: new Uint8Array(outBuf), width: canvas.width, height: canvas.height };
-    }
-
-    function concatUint8(arrays) {
-      var total = 0;
-      arrays.forEach(function (a) { total += a.length; });
-      var out = new Uint8Array(total);
-      var offset = 0;
-      arrays.forEach(function (a) { out.set(a, offset); offset += a.length; });
-      return out;
-    }
-
-    async function compressPdf(file, cfg) {
-      setProgress(15, "Membaca struktur objek PDF...");
-      var rawBuf = await file.arrayBuffer();
-      var rawBytes = new Uint8Array(rawBuf);
-      var text = bytesToLatin1(rawBytes);
-
-      if (text.indexOf("%PDF-") === -1) {
-        throw new Error("Berkas tidak dikenali sebagai dokumen PDF yang valid.");
-      }
-      if (/\/Encrypt\b/.test(text)) {
-        throw new Error("PDF terkunci/terenkripsi. Buka proteksi PDF terlebih dahulu sebelum dikompresi.");
-      }
-
-      var objRegex = /(\d+)\s+(\d+)\s+obj\b([\s\S]*?)endobj/g;
-      var objects = [];
-      var match;
-      while ((match = objRegex.exec(text)) !== null) {
-        objects.push({
-          num: Number(match[1]),
-          gen: Number(match[2]),
-          rawBody: match[3]
-        });
-      }
-
-      if (!objects.length) {
-        throw new Error("Struktur objek PDF tidak dapat diurai secara langsung di browser.");
-      }
-
-      var trailerMatch = text.match(/trailer\s*<<([\s\S]*?)>>/);
-      var rootRefMatch = text.match(/\/Root\s+(\d+\s+\d+\s+R)/);
-      var infoRefMatch = text.match(/\/Info\s+(\d+\s+\d+\s+R)/);
-      var rootRef = rootRefMatch ? rootRefMatch[1] : "";
-      if (!rootRef && trailerMatch) {
-        var rInTrailer = trailerMatch[1].match(/\/Root\s+(\d+\s+\d+\s+R)/);
-        if (rInTrailer) rootRef = rInTrailer[1];
-      }
-      if (!rootRef) {
-        throw new Error("Referensi katalog PDF tidak ditemukan (kemungkinan memakai XRef stream modern terkompresi penuh).");
-      }
-
-      var reencodedImages = 0;
-      var deflatedStreams = 0;
-      var pdfMaxEdge = cfg.maxEdge > 0 ? cfg.maxEdge : Math.round(1600 * cfg.pdfScale);
-      var rebuiltObjects = [];
-
-      for (var i = 0; i < objects.length; i++) {
-        if (cancelFlag) throw new Error("Kompresi PDF dibatalkan.");
-        setProgress(20 + (i / objects.length) * 65, "Mengoptimalkan objek PDF (" + (i + 1) + "/" + objects.length + ")...");
-        var o = objects[i];
-        var body = o.rawBody;
-        var streamIdx = body.indexOf("stream");
-        var endStreamIdx = body.lastIndexOf("endstream");
-
-        if (streamIdx !== -1 && endStreamIdx > streamIdx) {
-          var dictPart = body.slice(0, streamIdx).trim();
-          var dataStart = streamIdx + 6;
-          if (body.charCodeAt(dataStart) === 13 && body.charCodeAt(dataStart + 1) === 10) dataStart += 2;
-          else if (body.charCodeAt(dataStart) === 10 || body.charCodeAt(dataStart) === 13) dataStart += 1;
-          var dataEnd = endStreamIdx;
-          if (dataEnd > dataStart && body.charCodeAt(dataEnd - 1) === 10) dataEnd -= 1;
-          if (dataEnd > dataStart && body.charCodeAt(dataEnd - 1) === 13) dataEnd -= 1;
-
-          var streamBytes = latin1ToBytes(body.slice(dataStart, dataEnd));
-          var isJpeg = /\/Filter\s*(\[\s*)?\/DCTDecode/.test(dictPart) && /\/Subtype\s*\/Image/.test(dictPart);
-          var hasFilter = /\/Filter\b/.test(dictPart);
-
-          if (isJpeg && streamBytes.length > 4096) {
-            try {
-              var reImg = await recompressJpegBytes(streamBytes, Math.min(0.85, cfg.quality), pdfMaxEdge);
-              if (reImg.bytes.length < streamBytes.length) {
-                streamBytes = reImg.bytes;
-                dictPart = dictPart
-                  .replace(/\/Width\s+\d+/, "/Width " + reImg.width)
-                  .replace(/\/Height\s+\d+/, "/Height " + reImg.height)
-                  .replace(/\/Length\s+\d+/, "/Length " + streamBytes.length);
-                reencodedImages += 1;
-              }
-            } catch (e) {}
-          } else if (!hasFilter && streamBytes.length > 160) {
-            try {
-              var compressed = await deflateBytes(streamBytes);
-              if (compressed && compressed.length < streamBytes.length) {
-                streamBytes = compressed;
-                if (/\/Length\s+\d+/.test(dictPart)) {
-                  dictPart = dictPart.replace(/\/Length\s+\d+/, "/Length " + streamBytes.length);
-                } else {
-                  dictPart = dictPart.replace(/>>\s*$/, " /Length " + streamBytes.length + ">>");
-                }
-                dictPart = dictPart.replace(/>>\s*$/, " /Filter /FlateDecode>>");
-                deflatedStreams += 1;
-              }
-            } catch (e) {}
-          }
-
-          rebuiltObjects.push({
-            num: o.num,
-            gen: o.gen,
-            parts: [
-              latin1ToBytes(o.num + " " + o.gen + " obj\n" + dictPart + "\nstream\n"),
-              streamBytes,
-              latin1ToBytes("\nendstream\nendobj\n")
-            ]
-          });
-        } else {
-          var cleanBody = body.replace(/%[^\r\n]*/g, "").replace(/[ \t]{2,}/g, " ").trim();
-          rebuiltObjects.push({
-            num: o.num,
-            gen: o.gen,
-            parts: [latin1ToBytes(o.num + " " + o.gen + " obj\n" + cleanBody + "\nendobj\n")]
-          });
-        }
-      }
-
-      setProgress(90, "Menyusun ulang tabel xref PDF...");
-      var maxObjNum = 0;
-      rebuiltObjects.forEach(function (ro) { if (ro.num > maxObjNum) maxObjNum = ro.num; });
-
-      var outChunks = [latin1ToBytes("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")];
-      var offset = outChunks[0].length;
-      var offsets = {};
-      rebuiltObjects.forEach(function (ro) {
-        offsets[ro.num] = { off: offset, gen: ro.gen };
-        ro.parts.forEach(function (p) {
-          outChunks.push(p);
-          offset += p.length;
-        });
-      });
-
-      var xrefStart = offset;
-      var xrefLines = ["xref\n", "0 " + (maxObjNum + 1) + "\n", "0000000000 65535 f \n"];
-      for (var n = 1; n <= maxObjNum; n++) {
-        if (offsets[n]) {
-          xrefLines.push(String(offsets[n].off).padStart(10, "0") + " " + String(offsets[n].gen).padStart(5, "0") + " n \n");
-        } else {
-          xrefLines.push("0000000000 65535 f \n");
-        }
-      }
-      var trailerStr =
-        "trailer\n<< /Size " + (maxObjNum + 1) + " /Root " + rootRef +
-        (infoRefMatch ? " /Info " + infoRefMatch[1] : "") +
-        " >>\nstartxref\n" + xrefStart + "\n%%EOF\n";
-      outChunks.push(latin1ToBytes(xrefLines.join("") + trailerStr));
-
-      var finalBytes = concatUint8(outChunks);
-      var outBlob = finalBytes.length < rawBytes.length
-        ? new Blob([finalBytes], { type: "application/pdf" })
-        : new Blob([rawBytes], { type: "application/pdf" });
-
-      setProgress(100, "Optimasi PDF selesai.");
-      var baseName = file.name.replace(/\.[^.]+$/, "");
-      var noteMsg = finalBytes.length < rawBytes.length
-        ? ("Berhasil mengoptimalkan " + deflatedStreams + " stream teks/halaman dan " + reencodedImages + " gambar di dalam PDF.")
-        : "Dokumen PDF ini sudah sangat padat dan terkompresi optimal; berkas asli dipertahankan agar kualitas tidak turun.";
-      return {
-        blob: outBlob,
-        filename: baseName + "-kompres.pdf",
-        note: noteMsg,
-        previewKind: "pdf"
-      };
-    }
-
-    /* ---------- Jalankan Kompresi ---------- */
+    /* ---------- Jalankan Kompresi via AwanFileCompressor ---------- */
     startBtn.addEventListener("click", async function () {
       if (!activeFile) return;
+      if (!Engine) {
+        showError("Mesin kompresi lokal gagal dimuat. Muat ulang halaman dan coba lagi.");
+        return;
+      }
       showError("");
       revokeResultUrl();
       resultPanel.hidden = true;
+      if (resultSafeguard) {
+        resultSafeguard.hidden = true;
+        resultSafeguard.textContent = "";
+      }
       cancelFlag = false;
+      activeRecorder = null;
       startBtn.disabled = true;
       cancelBtn.hidden = false;
+
+      var hooks = {
+        setProgress: setProgress,
+        isCancelled: function () { return cancelFlag; },
+        onRecorderCreated: function (rec) { activeRecorder = rec; }
+      };
 
       try {
         var cfg = getActiveConfig();
         var res;
-        if (activeKind === "image") res = await compressImage(activeFile, cfg);
-        else if (activeKind === "video") res = await compressVideo(activeFile, cfg);
-        else res = await compressPdf(activeFile, cfg);
+        if (activeKind === "image") res = await Engine.compressImage(activeFile, cfg, hooks);
+        else if (activeKind === "video") res = await Engine.compressVideo(activeFile, cfg, hooks);
+        else res = await Engine.compressPdf(activeFile, cfg, hooks);
 
         var beforeSize = activeFile.size;
         var afterSize = res.blob.size;
@@ -1443,12 +1105,40 @@
 
         statBefore.textContent = fmtBytes(beforeSize);
         statAfter.textContent = fmtBytes(afterSize);
-        statSaved.textContent = diffPct > 0.05 ? ("Hemat " + diffPct.toFixed(1).replace(".", ",") + "%") : "Tetap optimal";
-        resultNote.textContent = res.note;
+
+        if (statSavedBox) {
+          statSavedBox.classList.toggle("stat-box--saved", !res.keptOriginal && diffPct >= 1.5);
+          statSavedBox.classList.toggle("stat-box--warn", Boolean(res.keptOriginal || diffPct < 1.5));
+        }
+
+        if (res.keptOriginal) {
+          statSaved.textContent = "Tetap (Asli)";
+          if (resultSafeguard) {
+            resultSafeguard.textContent = "Pengaman Hasil: Berkas tidak diperbesar. " + res.note;
+            resultSafeguard.hidden = false;
+          }
+          resultNote.textContent = "Berkas asli dipertahankan karena hasil kompresi tidak lebih kecil dari ukuran awal.";
+        } else if (diffPct < 1.5) {
+          statSaved.textContent = "Hemat " + Math.max(0, diffPct).toFixed(1).replace(".", ",") + "%";
+          if (resultSafeguard) {
+            resultSafeguard.textContent = "Pengaman Hasil: Penghematan sangat kecil. " +
+              (activeKind === "image"
+                ? "Coba pilih preset lebih agresif (Seimbang/Ekstrem) atau konversi format ke WebP di mode Kustom."
+                : (activeKind === "pdf"
+                  ? "Coba pilih preset Ekstrem (Rasterize) untuk penghematan 70-85% pada PDF berbasis gambar/scan."
+                  : "Coba pilih preset lebih agresif (Seimbang/Ekstrem) atau atur Target Ukuran (MB) lebih rendah."));
+            resultSafeguard.hidden = false;
+          }
+          resultNote.textContent = res.note;
+        } else {
+          statSaved.textContent = "Hemat " + diffPct.toFixed(1).replace(".", ",") + "%";
+          resultNote.textContent = res.note;
+        }
 
         resultBlobUrl = URL.createObjectURL(res.blob);
         downloadBtn.href = resultBlobUrl;
         downloadBtn.download = res.filename;
+        downloadBtn.textContent = res.keptOriginal ? "Unduh Berkas Asli" : "Unduh Hasil Kompresi";
 
         resultPreview.innerHTML = "";
         if (res.previewKind === "image") {
@@ -1471,8 +1161,14 @@
         resultPanel.hidden = false;
         try { resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
       } catch (err) {
-        showError((err && err.message) ? err.message : "Gagal mengompresi berkas.");
+        if (err && err.isCancelled) {
+          progressWrap.hidden = true;
+          showError("Proses kompresi dibatalkan.");
+        } else {
+          showError((err && err.message) ? err.message : "Gagal mengompresi berkas.");
+        }
       } finally {
+        activeRecorder = null;
         startBtn.disabled = !activeFile;
         cancelBtn.hidden = true;
       }
