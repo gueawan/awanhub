@@ -90,6 +90,13 @@
     }
     [hidden] { display: none !important; }
     button, input, select, textarea { font: inherit; color: inherit; }
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
     :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
 
     .tool-shell {
@@ -320,8 +327,11 @@
     }
     .field select { min-height: 44px; }
     .field textarea {
+      width: 100%;
+      max-width: 100%;
       min-height: 170px;
       resize: vertical;
+      box-sizing: border-box;
       line-height: 1.55;
     }
     [data-theme="brutalist"] .field select,

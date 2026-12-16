@@ -1,6 +1,6 @@
 # AGENTS.md - Panduan Resmi AI Coding Agent AWAN Hub
 
-Dokumen ini adalah panduan arsitektur, standar performa, aturan desain, integrasi Supabase/Vercel, dan keamanan bagi setiap AI coding agent (maupun kontributor) yang mengerjakan repositori **AWAN Hub** (saat ini **v2.0.5**, lisensi **CC BY 4.0**).
+Dokumen ini adalah panduan arsitektur, standar performa, aturan desain, integrasi Supabase/Vercel, dan keamanan bagi setiap AI coding agent (maupun kontributor) yang mengerjakan repositori **AWAN Hub** (saat ini **v2.1.0**, lisensi **CC BY 4.0**).
 
 ---
 
@@ -143,7 +143,7 @@ awan-hub/
 |-- favicon.svg                    # Ikon vektor situs AWAN Hub
 |-- vite.config.ts                 # Konfigurasi Vite 8, middleware /api/* lokal, & salin aset vanilla ke dist/
 |-- vercel.json                    # Konfigurasi fungsi serverless, header COOP/COEP, & cache vendor
-|-- package.json                   # Metadata v2.0.5, skrip, dependensi, & overrides esbuild
+|-- package.json                   # Metadata v2.1.0, skrip, dependensi, & overrides esbuild
 |-- .npmrc                         # Konfigurasi legacy-peer-deps=true agar install bersih di Vercel
 |-- .env.example                   # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
 |-- .gitignore                     # Aturan pengabaian Git (.env*, node_modules, dist, .vercel)

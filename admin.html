@@ -172,7 +172,7 @@
           <button type="button" class="admin-nav-btn" id="admin-nav-about-help" role="tab" data-admin-tab="about-help" aria-controls="panel-about-help" aria-selected="false">
             <span class="admin-nav-icon" data-nav-icon="globe" aria-hidden="true"></span>
             <span class="admin-nav-copy">
-              <strong>Tentang &amp; Bantuan</strong>
+              <strong>Tentang Awan</strong>
               <small id="nav-i18n-meta">Editor &amp; auto-translate 11 bahasa</small>
             </span>
           </button>
@@ -332,7 +332,7 @@
             <div class="admin-panel-head">
               <div>
                 <h3 id="section-texts-title">Teks Dasar &amp; Label Situs</h3>
-                <p class="admin-panel-sub">Ubah judul tab browser, wordmark layar kunci, petunjuk masuk, dan judul strip utama. Untuk mengedit dialog Tentang &amp; Bantuan beserta terjemahan, buka tab <strong>Tentang &amp; Bantuan</strong>.</p>
+                <p class="admin-panel-sub">Ubah judul tab browser, wordmark layar kunci, petunjuk masuk, dan judul strip utama. Untuk mengedit dialog Tentang Awan beserta terjemahannya, buka tab <strong>Tentang Awan</strong>.</p>
               </div>
             </div>
 
@@ -669,12 +669,12 @@
         </div>
 
         <!-- =======================================================
-             TAB 3: TENTANG & BANTUAN (AUTO-TRANSLATE & OVERRIDE)
+             TAB 3: TENTANG AWAN (AUTO-TRANSLATE & OVERRIDE)
              ======================================================= -->
         <div class="admin-tab-panel" id="panel-about-help" role="tabpanel" aria-labelledby="admin-nav-about-help" hidden>
           <div class="admin-section-intro">
-            <h2>Tentang &amp; Bantuan</h2>
-            <p>Ubah isi dialog <strong>Tentang Awan</strong> dan <strong>Bantuan</strong> dalam bahasa utama (Indonesia), lalu terjemahkan otomatis ke 10 bahasa lainnya tanpa API key. Kamu juga bisa mengedit terjemahan secara manual per bahasa.</p>
+            <h2>Tentang Awan</h2>
+            <p>Ubah isi dialog <strong>Tentang Awan</strong> dalam bahasa utama (Indonesia), lalu terjemahkan otomatis ke 10 bahasa lainnya tanpa API key. Kamu juga bisa mengedit terjemahan secara manual per bahasa.</p>
           </div>
 
           <!-- Kartu Editor Konten Utama -->
@@ -687,35 +687,14 @@
               <span class="admin-count-pill" id="i18n-summary-badge">0 / 10 bahasa</span>
             </div>
 
-            <div class="admin-subblock">
-              <h4 class="admin-subtitle">Dialog Tentang Awan</h4>
-              <div class="form-grid">
-                <div class="field full">
-                  <label for="text-about-title">Judul Dialog Tentang</label>
-                  <input id="text-about-title" type="text" placeholder="Tentang Awan">
-                </div>
-                <div class="field full">
-                  <label for="text-about-body">Isi Dialog Tentang (pisahkan paragraf dengan baris kosong)</label>
-                  <textarea id="text-about-body" rows="5" placeholder="Tulis perkenalan singkat tentang dirimu dan AWAN Hub..."></textarea>
-                </div>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="text-about-title">Judul Dialog Tentang</label>
+                <input id="text-about-title" type="text" placeholder="Tentang Awan">
               </div>
-            </div>
-
-            <div class="admin-subblock">
-              <h4 class="admin-subtitle">Dialog Bantuan</h4>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="text-help-title">Judul Dialog Bantuan</label>
-                  <input id="text-help-title" type="text" placeholder="Bantuan">
-                </div>
-                <div class="field">
-                  <label for="text-help-intro">Teks Pembuka Bantuan</label>
-                  <input id="text-help-intro" type="text" placeholder="Cara memakai hub ini:">
-                </div>
-                <div class="field full">
-                  <label for="text-help-items">Daftar Poin Bantuan (1 baris = 1 poin panduan)</label>
-                  <textarea id="text-help-items" rows="5" placeholder="Klik folder untuk melihat isinya..."></textarea>
-                </div>
+              <div class="field full">
+                <label for="text-about-body">Isi Dialog Tentang (pisahkan paragraf dengan baris kosong)</label>
+                <textarea id="text-about-body" rows="5" placeholder="Tulis perkenalan singkat tentang dirimu dan AWAN Hub..."></textarea>
               </div>
             </div>
 
@@ -766,18 +745,6 @@
               <div class="field full">
                 <label for="override-about-body">Isi Tentang (<span id="override-lang-label-2">English</span>)</label>
                 <textarea id="override-about-body" rows="4" placeholder="Isi dialog Tentang dalam bahasa ini..."></textarea>
-              </div>
-              <div class="field">
-                <label for="override-help-title">Judul Bantuan (<span id="override-lang-label-3">English</span>)</label>
-                <input id="override-help-title" type="text" placeholder="Judul dialog Bantuan...">
-              </div>
-              <div class="field">
-                <label for="override-help-intro">Pembuka Bantuan (<span id="override-lang-label-4">English</span>)</label>
-                <input id="override-help-intro" type="text" placeholder="Teks pembuka Bantuan...">
-              </div>
-              <div class="field full">
-                <label for="override-help-items">Poin Bantuan (1 baris = 1 poin)</label>
-                <textarea id="override-help-items" rows="5" placeholder="Daftar poin panduan dalam bahasa ini..."></textarea>
               </div>
             </div>
 

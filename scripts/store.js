@@ -35,10 +35,7 @@
       lockHint: "Tekan Enter atau klik Masuk",
       frequentTitle: "Sering dibuka",
       aboutTitle: "Tentang Awan",
-      aboutBody: "Halo, aku Awan! Salam kenal. Aku suka ngedit video sama ngoding, makanya aku bikin web ini buat nyimpen berbagai hasil proyekku. Sekalian, di sini juga aku isi banyak tools praktis biar urusan editing dan kerjaan kreatif sehari-hari jadi jauh lebih gampang. Semua tools di sini kubikin gratis buat dipakai siapa aja, dan kalau mau lihat kode sumber proyek web ini, langsung mampir ke GitHub-ku aja. Kalau ada kendala atau saran, hubungi sosial mediaku ya!",
-      helpTitle: "Bantuan",
-      helpIntro: "Cara memakai hub ini:",
-      helpItems: "Klik folder untuk melihat isinya, lalu klik aplikasi untuk membukanya.\nTombol launcher di shelf bawah membuka semua aplikasi dan kolom cari.\nAplikasi yang sering kamu buka muncul di strip Sering dibuka.\nAwan Method membuka Studio patch 1080p langsung di jendela ini.\nMode Admin tersembunyi untuk menambah folder, proyek, dan tool baru."
+      aboutBody: "Halo, aku Awan! Salam kenal. Aku suka ngedit video sama ngoding, makanya aku bikin web ini buat nyimpen berbagai hasil proyekku. Sekalian, di sini juga aku isi banyak tools praktis biar urusan editing dan kerjaan kreatif sehari-hari jadi jauh lebih gampang. Semua tools di sini kubikin gratis buat dipakai siapa aja, dan kalau mau lihat kode sumber proyek web ini, langsung mampir ke GitHub-ku aja. Kalau ada kendala atau saran, hubungi sosial mediaku ya!"
     },
     translations: {},
     apiEndpoints: {
@@ -277,9 +274,6 @@
           return true;
         }).slice(0, 5)
       : [];
-    var rawHelpItems = Array.isArray(txt.helpItems)
-      ? txt.helpItems.map(function (line) { return String(line == null ? "" : line).trim(); }).filter(Boolean).join("\n")
-      : (typeof txt.helpItems === "string" ? txt.helpItems.trim() : "");
     var translations = normalizeTranslations(s.translations);
     return {
       avatar: avatar,
@@ -297,10 +291,7 @@
         lockHint: typeof txt.lockHint === "string" && txt.lockHint.trim() ? txt.lockHint.trim() : FALLBACK_SITE.texts.lockHint,
         frequentTitle: typeof txt.frequentTitle === "string" && txt.frequentTitle.trim() ? txt.frequentTitle.trim() : FALLBACK_SITE.texts.frequentTitle,
         aboutTitle: typeof txt.aboutTitle === "string" && txt.aboutTitle.trim() ? txt.aboutTitle.trim() : FALLBACK_SITE.texts.aboutTitle,
-        aboutBody: sanitizeAboutBody(txt.aboutBody, FALLBACK_SITE.texts.aboutBody),
-        helpTitle: typeof txt.helpTitle === "string" && txt.helpTitle.trim() ? txt.helpTitle.trim() : FALLBACK_SITE.texts.helpTitle,
-        helpIntro: typeof txt.helpIntro === "string" && txt.helpIntro.trim() ? txt.helpIntro.trim() : FALLBACK_SITE.texts.helpIntro,
-        helpItems: rawHelpItems || FALLBACK_SITE.texts.helpItems
+        aboutBody: sanitizeAboutBody(txt.aboutBody, FALLBACK_SITE.texts.aboutBody)
       },
       translations: translations,
       apiEndpoints: {
@@ -318,36 +309,16 @@
     TRANSLATION_LANG_CODES.forEach(function (code) {
       var entry = raw[code];
       if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
-      var helpItemsStr = Array.isArray(entry.helpItems)
-        ? entry.helpItems.map(function (l) { return String(l == null ? "" : l).trim(); }).filter(Boolean).join("\n")
-        : (typeof entry.helpItems === "string" ? entry.helpItems.trim() : "");
       var cleaned = {
         aboutTitle: typeof entry.aboutTitle === "string" ? entry.aboutTitle.trim() : "",
         aboutBody: sanitizeAboutBody(entry.aboutBody, ""),
-        helpTitle: typeof entry.helpTitle === "string" ? entry.helpTitle.trim() : "",
-        helpIntro: typeof entry.helpIntro === "string" ? entry.helpIntro.trim() : "",
-        helpItems: helpItemsStr,
         manualAbout: Boolean(entry.manualAbout),
-        manualHelp: Boolean(entry.manualHelp),
         updatedAt: typeof entry.updatedAt === "string" ? entry.updatedAt.trim() : ""
       };
-      var hasAnyContent = Boolean(
-        cleaned.aboutTitle || cleaned.aboutBody || cleaned.helpTitle ||
-        cleaned.helpIntro || cleaned.helpItems || cleaned.manualAbout || cleaned.manualHelp
-      );
+      var hasAnyContent = Boolean(cleaned.aboutTitle || cleaned.aboutBody || cleaned.manualAbout);
       if (hasAnyContent) out[code] = cleaned;
     });
     return out;
-  }
-
-  function parseHelpItemsText(raw) {
-    var src = Array.isArray(raw) ? raw.join("\n") : String(raw == null ? "" : raw);
-    return src
-      .split(/\r?\n/)
-      .map(function (line) {
-        return line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim();
-      })
-      .filter(Boolean);
   }
 
   function normalizeCompareText(str) {
@@ -378,27 +349,6 @@
     var titleOk = !normTitle || normTitle === defTitle;
     var bodyOk = !normBody || normBody === defBody;
     return titleOk && bodyOk;
-  }
-
-  function isDefaultHelp(title, intro, itemsText) {
-    if (title && typeof title === "object") {
-      intro = title.helpIntro;
-      itemsText = title.helpItems;
-      title = title.helpTitle;
-    }
-    var normTitle = normalizeCompareText(title);
-    var normIntro = normalizeCompareText(intro);
-    var normItems = normalizeCompareText(itemsText);
-    var defTitle = normalizeCompareText(FALLBACK_SITE.texts.helpTitle);
-    var defIntro = normalizeCompareText(FALLBACK_SITE.texts.helpIntro);
-    var defItems = normalizeCompareText(FALLBACK_SITE.texts.helpItems);
-    var legacyItems = normalizeCompareText(
-      "Klik folder untuk melihat isinya, lalu klik aplikasi untuk membukanya.\nTombol launcher di shelf bawah membuka semua aplikasi dan kolom cari.\nAplikasi yang sering kamu buka muncul di strip Sering dibuka.\nAwan Method membuka Studio patch 1080p langsung di jendela ini.\nHalaman Admin untuk menambah proyek dan tool baru."
-    );
-    var titleOk = !normTitle || normTitle === defTitle;
-    var introOk = !normIntro || normIntro === defIntro;
-    var itemsOk = !normItems || normItems === defItems || normItems === legacyItems;
-    return titleOk && introOk && itemsOk;
   }
 
   function getLocalizedFolderName(folder, langCode) {
@@ -473,78 +423,6 @@
       };
     }
     return { title: primaryTitle, body: primaryBody, lang: lang, source: "primary" };
-  }
-
-  function getLocalizedHelp(siteConfig, langCode) {
-    var lang = resolveLang(langCode || loadLang());
-    var norm = normalizeSite(siteConfig || FALLBACK_SITE);
-    var txt = norm.texts;
-    var entry = norm.translations && norm.translations[lang];
-    var primaryTitle = txt.helpTitle || FALLBACK_SITE.texts.helpTitle;
-    var primaryIntro = txt.helpIntro || FALLBACK_SITE.texts.helpIntro;
-    var primaryItemsText = txt.helpItems || FALLBACK_SITE.texts.helpItems;
-
-    if (lang === "id") {
-      if (entry && entry.manualHelp) {
-        var manualItemsText = entry.helpItems || primaryItemsText;
-        return {
-          title: entry.helpTitle || primaryTitle,
-          intro: entry.helpIntro || primaryIntro,
-          itemsText: manualItemsText,
-          items: parseHelpItemsText(manualItemsText),
-          lang: lang,
-          source: "manual"
-        };
-      }
-      return {
-        title: primaryTitle,
-        intro: primaryIntro,
-        itemsText: primaryItemsText,
-        items: parseHelpItemsText(primaryItemsText),
-        lang: lang,
-        source: "primary"
-      };
-    }
-
-    if (entry && (entry.helpTitle || entry.helpIntro || entry.helpItems)) {
-      var trItemsText = entry.helpItems || primaryItemsText;
-      return {
-        title: entry.helpTitle || primaryTitle,
-        intro: entry.helpIntro || primaryIntro,
-        itemsText: trItemsText,
-        items: parseHelpItemsText(trItemsText),
-        lang: lang,
-        source: entry.manualHelp ? "manual" : "auto"
-      };
-    }
-
-    var dict = I18N[lang];
-    if (isDefaultHelp(primaryTitle, primaryIntro, primaryItemsText) && dict && dict.helpIntro && dict.helpFolders) {
-      var builtInItems = [
-        dict.helpFolders,
-        dict.helpLauncher,
-        dict.helpFrequent,
-        dict.helpMethod,
-        dict.helpAdmin
-      ].filter(Boolean);
-      return {
-        title: dict.help || primaryTitle,
-        intro: dict.helpIntro,
-        itemsText: builtInItems.join("\n"),
-        items: builtInItems,
-        lang: lang,
-        source: "builtin"
-      };
-    }
-
-    return {
-      title: primaryTitle,
-      intro: primaryIntro,
-      itemsText: primaryItemsText,
-      items: parseHelpItemsText(primaryItemsText),
-      lang: lang,
-      source: "primary"
-    };
   }
 
   /* ---------- Wrapper Fetch Aman (Tanpa Menimpa window.fetch) ---------- */
@@ -755,9 +633,6 @@
     var src = primaryData && typeof primaryData === "object" ? primaryData : {};
     var pAboutTitle = typeof src.aboutTitle === "string" ? src.aboutTitle.trim() : "";
     var pAboutBody = typeof src.aboutBody === "string" ? src.aboutBody.trim() : "";
-    var pHelpTitle = typeof src.helpTitle === "string" ? src.helpTitle.trim() : "";
-    var pHelpIntro = typeof src.helpIntro === "string" ? src.helpIntro.trim() : "";
-    var pHelpItems = typeof src.helpItems === "string" ? src.helpItems.trim() : "";
 
     var total = targetLangs.length;
     var completed = 0;
@@ -769,8 +644,8 @@
 
     async function processOneLang(lang) {
       var prev = baseTranslations[lang] ? Object.assign({}, baseTranslations[lang]) : {
-        aboutTitle: "", aboutBody: "", helpTitle: "", helpIntro: "", helpItems: "",
-        manualAbout: false, manualHelp: false, updatedAt: ""
+        aboutTitle: "", aboutBody: "",
+        manualAbout: false, updatedAt: ""
       };
       var langHadTranslation = false;
       var langHadFallback = false;
@@ -787,22 +662,6 @@
           prev.manualAbout = false;
           if (rAboutTitle.fallback || rAboutBody.fallback) langHadFallback = true;
           if (!rAboutTitle.fallback || !rAboutBody.fallback) langHadTranslation = true;
-        }
-      }
-
-      if (scope === "all" || scope === "help") {
-        if (prev.manualHelp && !forceOverwrite) {
-          langSkipped = true;
-        } else {
-          var rHelpTitle = await translateTextClient(pHelpTitle, sourceLang, lang, fetchImpl, { providerState: providerState });
-          var rHelpIntro = await translateTextClient(pHelpIntro, sourceLang, lang, fetchImpl, { providerState: providerState });
-          var rHelpItems = await translateTextClient(pHelpItems, sourceLang, lang, fetchImpl, { preserveLines: true, providerState: providerState });
-          prev.helpTitle = rHelpTitle.text || pHelpTitle;
-          prev.helpIntro = rHelpIntro.text || pHelpIntro;
-          prev.helpItems = rHelpItems.text || pHelpItems;
-          prev.manualHelp = false;
-          if (rHelpTitle.fallback || rHelpIntro.fallback || rHelpItems.fallback) langHadFallback = true;
-          if (!rHelpTitle.fallback || !rHelpIntro.fallback || !rHelpItems.fallback) langHadTranslation = true;
         }
       }
 
@@ -3055,10 +2914,10 @@
     t: t, applyI18n: applyI18n,
     safeFetch: safeFetch,
     isDefaultLockHint: isDefaultLockHint, isDefaultFrequentTitle: isDefaultFrequentTitle,
-    isDefaultAbout: isDefaultAbout, isDefaultHelp: isDefaultHelp,
+    isDefaultAbout: isDefaultAbout,
     getLocalizedFolderName: getLocalizedFolderName, getLocalizedFolderDesc: getLocalizedFolderDesc,
-    normalizeTranslations: normalizeTranslations, parseHelpItemsText: parseHelpItemsText,
-    getLocalizedAbout: getLocalizedAbout, getLocalizedHelp: getLocalizedHelp,
+    normalizeTranslations: normalizeTranslations,
+    getLocalizedAbout: getLocalizedAbout,
     mapLangForGtx: mapLangForGtx, mapLangForMyMemory: mapLangForMyMemory,
     translateTextClient: translateTextClient, autoTranslateContentBatch: autoTranslateContentBatch,
     PALETTES: PALETTES, PALETTE_KEY: PALETTE_KEY, loadPalette: loadPalette, savePalette: savePalette,

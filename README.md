@@ -6,7 +6,7 @@
 
 All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing and Supabase cloud sync.
 
-[![Version](https://img.shields.io/badge/version-2.0.5-22c55e)](./package.json)
+[![Version](https://img.shields.io/badge/version-2.1.0-22c55e)](./package.json)
 [![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awanhub.vercel.app/)
 [![Category](https://img.shields.io/badge/category-Web%20App-2563eb)](#english)
 [![License](https://img.shields.io/badge/License-CC%20BY%204.0-64748b)](./LICENSE)
@@ -23,7 +23,20 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 **AWAN Hub** delivers a browser-based desktop interface inspired by **Google Book OS / ChromeOS**, complete with a floating dock, interactive widgets, clean app folders, and floating application windows (supporting **Material 3 Expressive** and **Neo-Brutalism** themes, a minimalist lock screen, a batik clock widget, and an authenticated Admin CMS panel) alongside 17 ready-to-use creative browser utilities. The core application and every built-in tool are crafted with pure **Vanilla HTML, CSS, and JavaScript**, bundled with **Vite 8**, synced globally through **Supabase (PostgreSQL, Auth, Storage)**, and deployed on **Vercel** with Serverless Functions, while heavy media processing runs locally on the client without loading external font or script CDNs.
 
-### Changelog & What's New (v2.0.5)
+### Changelog & What's New (v2.1.0)
+
+- **Interactive Spotlight Tour (Replaces Static Help Modal)**: Clicking the Help (`?`) button on the bottom shelf now starts a step-by-step interactive walkthrough that highlights each core part of the hub directly on screen, with keyboard navigation (`Escape`, left/right arrows) and full 11-language i18n synchronization.
+- **Material 3 Rendering & Animation Optimizations**:
+  - Replaced the oversized `box-shadow` spotlight cutout technique with an SVG `<mask>` overlay and GPU-composited ring movement (`transform: translate3d`).
+  - Deferred setting `src` on modal `<iframe>` elements until the modal open animation finishes so initial frame drops do not collide with tool parsing.
+  - Removed the fullscreen procedural SVG `feTurbulence` noise filter in Material 3 and heavy blur animations in modal tools (`tools/awan-method-studio.html`, `tools/photo-booth.html`), and paused background sky animations, typing caret blink, and the gallery auto-scroll timer whenever a modal, folder, or tour is active or the tab is hidden.
+  - Standardized modal, dialog, and folder sheet transitions to Material 3 Emphasized easing curves, replaced forced layout reflow (`offsetWidth`) on folder open with double `requestAnimationFrame`, kept Material 3 folder hover strictly GPU-only (`transform` and `opacity`), and throttled window drag/resize handlers with `requestAnimationFrame` (`translate3d` during drag).
+- **Interface Fixes & Code Cleanup**:
+  - Fixed the double vertical scrollbar on the right edge of tool modals when opening utilities inside the hub.
+  - Removed unused legacy static Help text settings from the Admin panel and main hub (`help-dialog`, `helpTitle`, `helpIntro`, `helpItems`) after migrating to the i18n Spotlight Tour, while keeping legacy `localStorage` data safely ignored.
+  - Locked `<textarea>` resizing (`resize: vertical; max-width: 100%; box-sizing: border-box;`) across the project so text areas cannot be dragged horizontally past their card containers.
+
+### Previous Release Highlights (v2.0.5)
 
 - **Cloud GPU Mode (Google Colab) on 3 Media Tools**: Added a `Local` and `Cloud (Recommended)` mode switcher to **Media Upscaler**, **Interpolation**, and **Remove BG** (`scripts/cloud-mode-ui.js`), complete with a privacy and 24-hour history notice dialog plus direct links to each Google Colab notebook without manual import.
 - **AWAN Cloud Studio (3 Dedicated Colab Notebooks)**:
@@ -243,7 +256,7 @@ awan-hub/
 |-- scripts/                       # Core Vanilla JS modules (hub UI, CMS, i18n, and tool engines)
 |   |-- admin.js                   # Admin CMS logic (Supabase Auth, Storage uploads, content editor)
 |   |-- alight-tools-core.js       # Alight Motion XML utilities (AM 5MB, Beat Mark)
-|   |-- app.js                     # Desktop shell, lock screen, folders, dock, lightbox, & tool modals
+|   |-- app.js                     # Desktop shell, lock screen, folders, dock, Spotlight Tour, & tool modals
 |   |-- cloud-mode-ui.js           # Local/Cloud GPU mode switcher & privacy/24h Drive history dialog
 |   |-- ffmpeg-engine.js           # Local FFmpeg WASM worker wrapper
 |   |-- file-compressor-core.js    # Local Photo (UPNG/WebP), Video (FFmpeg), & Smart Hybrid PDF engine
@@ -288,7 +301,7 @@ awan-hub/
 |-- favicon.svg                    # AWAN Hub vector icon
 |-- index.html                     # Main AWAN Hub desktop & lock screen entry page
 |-- LICENSE                        # CC BY 4.0 International legal text
-|-- package.json                   # Project metadata (v2.0.5), scripts, overrides, and dependencies
+|-- package.json                   # Project metadata (v2.1.0), scripts, overrides, and dependencies
 |-- package-lock.json              # Locked npm dependency tree
 |-- README.md                      # Bilingual project documentation (English & Bahasa Indonesia)
 |-- tsconfig.json                  # TypeScript compiler configuration
@@ -334,7 +347,20 @@ awan-hub/
 
 **AWAN Hub** menghadirkan antarmuka desktop berbasis browser yang terinspirasi dari **Google Book OS / ChromeOS**, lengkap dengan floating dock, widget interaktif, folder aplikasi yang rapi, dan jendela aplikasi mengambang (mendukung gaya desain **Material 3 Expressive** dan **Neo-Brutalism**, layar kunci minimalis, widget jam bermotif batik, serta panel Admin CMS terautentikasi) bersama 17 utilitas kreatif siap pakai langsung di browser. Inti aplikasi dan seluruh utilitas dibangun dengan **Vanilla HTML, CSS, dan JavaScript**, di-bundle memakai **Vite 8**, disinkronkan secara cloud melalui **Supabase (PostgreSQL, Auth, Storage)**, dan di-deploy di **Vercel** dengan Serverless Functions, sementara pemrosesan media berat tetap berjalan lokal di sisi klien tanpa CDN eksternal.
 
-### Changelog & Pembaruan Utama (v2.0.5)
+### Changelog & Pembaruan Utama (v2.1.0)
+
+- **Interactive Spotlight Tour (Pengganti Modal Bantuan)**: Tombol bantuan (`?`) di shelf bawah kini menjalankan panduan interaktif langkah demi langkah yang menyorot langsung tiap bagian utama hub, lengkap dengan navigasi keyboard (`Escape`, panah kiri/kanan) dan sinkronisasi multi-bahasa.
+- **Optimasi Performa Rendering & Animasi Material 3**:
+  - Mengganti teknik cutout `box-shadow` besar di Spotlight Tour menjadi overlay SVG `<mask>` dan pergerakan sorotan berbasis compositor GPU (`transform: translate3d`).
+  - Menunda pemuatan `src` pada `<iframe>` hingga animasi buka modal selesai agar tidak terjadi frame drop di awal.
+  - Menghilangkan filter SVG `feTurbulence` prosedural fullscreen dan efek blur berat di alat modal (`tools/awan-method-studio.html`, `tools/photo-booth.html`), serta menjeda animasi langit, kursor ketik, dan timer galeri saat modal, folder, atau tur sedang aktif maupun saat tab tersembunyi.
+  - Menstandarkan kurva animasi modal, dialog, dan folder ke Material 3 Emphasized, menghapus forced reflow saat buka folder dengan double `requestAnimationFrame`, menjaga hover folder Material 3 tetap murni GPU (`transform` dan `opacity`), serta membungkus drag/resize jendela dengan `requestAnimationFrame` (`translate3d` selama drag).
+- **Perbaikan Antarmuka & Pembersihan Kode**:
+  - Memperbaiki bug double scrollbar di sisi kanan modal saat membuka alat.
+  - Menghapus form pengaturan teks bantuan lama yang sudah tidak terpakai setelah migrasi ke Spotlight Tour, sambil tetap mengabaikan data lama di `localStorage` dengan aman.
+  - Mengunci perilaku resize elemen `<textarea>` (`resize: vertical; max-width: 100%; box-sizing: border-box;`) agar tidak bisa ditarik melebar keluar dari kontainer kartu.
+
+### Ringkasan Rilis Sebelumnya (v2.0.5)
 
 - **Mode Cloud GPU (Google Colab) di 3 Alat Media**: Menambahkan pilihan mode `Lokal` dan `Cloud (Rekomendasi)` pada **Media Upscaler**, **Interpolation**, dan **Remove BG** (`scripts/cloud-mode-ui.js`), lengkap dengan dialog informasi privasi serta tautan langsung ke notebook Google Colab tanpa perlu impor manual.
 - **AWAN Cloud Studio (3 Notebook Colab Terpisah)**:
@@ -555,7 +581,7 @@ awan-hub/
 |-- scripts/                       # Modul inti Vanilla JavaScript (hub, CMS, i18n, & mesin alat)
 |   |-- admin.js                   # Logika CMS admin.html (Auth Supabase, Storage, editor konten)
 |   |-- alight-tools-core.js       # Utilitas XML Alight Motion (AM 5MB, Beat Mark)
-|   |-- app.js                     # Antarmuka desktop, layar kunci, folder, dock, lightbox, & modal alat
+|   |-- app.js                     # Antarmuka desktop, layar kunci, folder, dock, Spotlight Tour, & modal alat
 |   |-- cloud-mode-ui.js           # Switcher Lokal/Cloud GPU (Colab) & modal info privasi/riwayat 24 jam
 |   |-- ffmpeg-engine.js           # Wrapper worker FFmpeg WASM lokal
 |   |-- file-compressor-core.js    # Mesin kompresor lokal Foto (UPNG/WebP), Video (FFmpeg), & PDF
@@ -600,7 +626,7 @@ awan-hub/
 |-- favicon.svg                    # Ikon vektor situs AWAN Hub
 |-- index.html                     # Halaman utama antarmuka desktop & layar kunci AWAN Hub
 |-- LICENSE                        # Teks resmi lisensi CC BY 4.0 International
-|-- package.json                   # Metadata proyek (v2.0.5), skrip, overrides, & daftar dependensi
+|-- package.json                   # Metadata proyek (v2.1.0), skrip, overrides, & daftar dependensi
 |-- package-lock.json              # Lockfile dependensi npm
 |-- README.md                      # Dokumentasi dwibahasa proyek (English & Bahasa Indonesia)
 |-- tsconfig.json                  # Konfigurasi kompiler TypeScript

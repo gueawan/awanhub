@@ -82,8 +82,6 @@
   var coverOpenBtn = document.getElementById("cover-open-btn");
   var aboutOpenBtn = document.getElementById("about-open");
   var helpOpenBtn = document.getElementById("help-open");
-  var helpDialog = document.getElementById("help-dialog");
-  var helpClose = document.getElementById("help-close");
   var tourLayer = document.getElementById("tour-layer");
   var tourBlocker = document.getElementById("tour-blocker");
   var tourCutoutRect = document.getElementById("tour-cutout-rect");
@@ -169,7 +167,6 @@
     if (photoLightbox && !photoLightbox.hidden) return photoLightbox;
     if (redirectOverlay && !redirectOverlay.hidden) return redirectOverlay;
     if (cover && !cover.hidden) return cover;
-    if (helpDialog && helpDialog.open) return helpDialog;
     if (settingsDialog && settingsDialog.open) return settingsDialog;
     if (dialog && dialog.open) return dialog;
     if (methodWindow && !methodWindow.hidden) return methodWindow;
@@ -189,7 +186,6 @@
     var anyDialogOpen =
       (dialog && dialog.open) ||
       (settingsDialog && settingsDialog.open) ||
-      (helpDialog && helpDialog.open) ||
       (adminPinDialog && adminPinDialog.open);
     var modalDialogOpen =
       (adminPinDialog && adminPinDialog.open) ||
@@ -252,7 +248,7 @@
     var isLauncherOpen = !!(launcher && !launcher.hidden);
     var isMethodOpen = !!(methodWindow && !methodWindow.hidden);
     var isSettingsOpen = !!(settingsDialog && settingsDialog.open);
-    var isHelpOpen = !!(tourLayer && !tourLayer.hidden) || !!(helpDialog && helpDialog.open);
+    var isHelpOpen = !!(tourLayer && !tourLayer.hidden);
     var isAboutOpen = !!(dialog && dialog.open && dialogMode === "about");
     var isCoverOpen = !!(cover && !cover.hidden);
 
@@ -409,7 +405,6 @@
       var useCustomFreq = tx.frequentTitle && (activeLang === "id" || (typeof S.isDefaultFrequentTitle === "function" && !S.isDefaultFrequentTitle(tx.frequentTitle)));
       frequentTitleEl.textContent = useCustomFreq ? tx.frequentTitle : S.t("frequent");
     }
-    renderHelpDialogContent();
     if (dialog && dialog.open && dialogMode === "about") {
       renderAboutDialogContent();
     }
@@ -874,8 +869,7 @@
           (tourLayer && !tourLayer.hidden) ||
           (photoLightbox && !photoLightbox.hidden) ||
           (dialog && dialog.open) ||
-          (settingsDialog && settingsDialog.open) ||
-          (helpDialog && helpDialog.open)
+          (settingsDialog && settingsDialog.open)
         ) return;
         var maxScroll = framesTrack.scrollWidth - framesTrack.clientWidth;
         if (maxScroll <= 4) return;
@@ -1980,26 +1974,6 @@
     if (dialogClose) dialogClose.focus();
   }
 
-  function renderHelpDialogContent() {
-    var activeLang = S.resolveLang(S.loadLang());
-    var localized = typeof S.getLocalizedHelp === "function"
-      ? S.getLocalizedHelp(siteConfig, activeLang)
-      : null;
-    if (!localized) return;
-    var titleEl = document.getElementById("help-title");
-    var introEl = document.getElementById("help-intro");
-    var listEl = document.getElementById("help-list");
-    var bodyEl = document.getElementById("help-body");
-    if (titleEl && localized.title) titleEl.textContent = localized.title;
-    if (introEl && localized.intro) introEl.textContent = localized.intro;
-    if (bodyEl) bodyEl.setAttribute("dir", activeLang === "ar" ? "rtl" : "ltr");
-    if (listEl && Array.isArray(localized.items) && localized.items.length) {
-      listEl.innerHTML = localized.items.map(function (item) {
-        return "<li>" + S.esc(item) + "</li>";
-      }).join("");
-    }
-  }
-
   if (dialogClose) dialogClose.addEventListener("click", function () { closeDialogAnimated(dialog, "dialog"); });
   if (dialog) {
     dialog.addEventListener("click", function (ev) {
@@ -2565,7 +2539,6 @@
     closeLauncher(true);
     if (dialog && dialog.open) dialog.close();
     if (settingsDialog && settingsDialog.open) settingsDialog.close();
-    if (helpDialog && helpDialog.open) helpDialog.close();
     if (methodWindow && !methodWindow.hidden) closeMethodWindow();
 
     tourActiveSteps = [];
@@ -2630,16 +2603,6 @@
         return;
       }
       startSpotlightTour();
-    });
-  }
-  if (helpClose) helpClose.addEventListener("click", function () { closeDialogAnimated(helpDialog, "help"); });
-  if (helpDialog) {
-    helpDialog.addEventListener("click", function (ev) {
-      if (!isDesktop() && ev.target === helpDialog) closeDialogAnimated(helpDialog, "help");
-    });
-    helpDialog.addEventListener("close", function () {
-      syncBackgroundInert();
-      syncShelfActive();
     });
   }
 
@@ -3018,7 +2981,6 @@
     if (redirectOverlay && !redirectOverlay.hidden) { closeRedirectOverlay(false); return; }
     if (dialog.open) { closeDialogAnimated(dialog, "dialog"); return; }
     if (settingsDialog.open) { closeDialogAnimated(settingsDialog, "settings"); return; }
-    if (helpDialog.open) { closeDialogAnimated(helpDialog, "help"); return; }
     if (!methodWindow.hidden) {
       if (tryCloseIframeInnerModal()) { ev.preventDefault(); return; }
       closeMethodWindow();

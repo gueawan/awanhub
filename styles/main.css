@@ -505,6 +505,13 @@ img, svg { display: block; }
 button { font: inherit; cursor: pointer; }
 button[disabled] { cursor: not-allowed; opacity: .55; }
 input, select, textarea { font: inherit; color: var(--text); }
+textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  box-sizing: border-box;
+}
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
 
 /* Batasi transisi interaksi hanya pada properti ringan GPU (transform, opacity) */
@@ -615,6 +622,14 @@ input, select, textarea { font: inherit; color: var(--text); }
   width: 100%; padding: 12px 14px; min-height: 48px;
   border: 1px solid var(--border); border-radius: var(--r-sm);
   background: var(--surface);
+  box-sizing: border-box;
+}
+.field textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.55;
 }
 [data-theme="brutalist"] .field input, [data-theme="brutalist"] .field select, [data-theme="brutalist"] .field textarea { border-width: 2px; }
 .field .hint { font-size: 13px; color: var(--text-2); margin-top: 6px; }
@@ -2582,8 +2597,6 @@ body.is-locked .shelf {
   transform: scale(.93);
 }
 [data-theme="brutalist"] .dialog-close { border: 2px solid var(--border); }
-.help-list { margin: 0; padding-left: 20px; }
-.help-list li { margin-bottom: 10px; color: var(--text-2); }
 .dialog-links { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
 .empty-state { text-align: center; padding: 28px 12px; color: var(--text-2); }
 .empty-state h3 { color: var(--text); margin-bottom: 6px; }
@@ -3567,7 +3580,7 @@ body.admin-body .toast {
 .admin-status-line { margin-top: 8px; min-height: 20px; }
 .admin-filter-row--between { justify-content: space-between; }
 
-/* Editor Tentang & Bantuan: Auto-Translate & Override Bahasa */
+/* Editor Tentang Awan: Auto-Translate & Override Bahasa */
 .admin-translate-options {
   margin-top: 14px;
   padding: 12px 14px;

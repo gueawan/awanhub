@@ -135,18 +135,15 @@
   var frequentAddBtn = document.getElementById("frequent-add-btn");
   var frequentListEl = document.getElementById("admin-frequent-list");
 
-  /* Bagian 4: Editor Teks Dasar & Tentang/Bantuan */
+  /* Bagian 4: Editor Teks Dasar & Tentang Awan */
   var textSiteTitle = document.getElementById("text-site-title");
   var textWordmark = document.getElementById("text-wordmark");
   var textLockHint = document.getElementById("text-lock-hint");
   var textFrequentTitle = document.getElementById("text-frequent-title");
   var textAboutTitle = document.getElementById("text-about-title");
   var textAboutBody = document.getElementById("text-about-body");
-  var textHelpTitle = document.getElementById("text-help-title");
-  var textHelpIntro = document.getElementById("text-help-intro");
-  var textHelpItems = document.getElementById("text-help-items");
 
-  /* Tab Tentang & Bantuan: Auto-Translate & Override Manual */
+  /* Tab Tentang Awan: Auto-Translate & Override Manual */
   var saveTranslateContentBtn = document.getElementById("save-translate-content-btn");
   var savePrimaryOnlyBtn = document.getElementById("save-primary-only-btn");
   var forceOverwriteManualInput = document.getElementById("force-overwrite-manual");
@@ -157,18 +154,13 @@
   var overrideLangStatusBadge = document.getElementById("override-lang-status-badge");
   var overrideAboutTitle = document.getElementById("override-about-title");
   var overrideAboutBody = document.getElementById("override-about-body");
-  var overrideHelpTitle = document.getElementById("override-help-title");
-  var overrideHelpIntro = document.getElementById("override-help-intro");
-  var overrideHelpItems = document.getElementById("override-help-items");
   var overrideUpdatedMeta = document.getElementById("override-updated-meta");
   var saveOverrideBtn = document.getElementById("save-override-btn");
   var retranslateLangBtn = document.getElementById("retranslate-lang-btn");
   var clearOverrideBtn = document.getElementById("clear-override-btn");
   var overrideLangLabels = [
     document.getElementById("override-lang-label-1"),
-    document.getElementById("override-lang-label-2"),
-    document.getElementById("override-lang-label-3"),
-    document.getElementById("override-lang-label-4")
+    document.getElementById("override-lang-label-2")
   ];
 
   /* Navigasi Tab Sidebar & Ringkasan */
@@ -1238,9 +1230,6 @@
     if (textFrequentTitle && document.activeElement !== textFrequentTitle) textFrequentTitle.value = tx.frequentTitle || "";
     if (textAboutTitle && document.activeElement !== textAboutTitle) textAboutTitle.value = tx.aboutTitle || "";
     if (textAboutBody && document.activeElement !== textAboutBody) textAboutBody.value = tx.aboutBody || "";
-    if (textHelpTitle && document.activeElement !== textHelpTitle) textHelpTitle.value = tx.helpTitle || "";
-    if (textHelpIntro && document.activeElement !== textHelpIntro) textHelpIntro.value = tx.helpIntro || "";
-    if (textHelpItems && document.activeElement !== textHelpItems) textHelpItems.value = tx.helpItems || "";
   }
 
   function langLabelByCode(code) {
@@ -1255,7 +1244,7 @@
     var count = 0;
     TARGET_LANG_LIST.forEach(function (l) {
       var e = tr[l.code];
-      if (e && (e.aboutTitle || e.aboutBody || e.helpTitle || e.helpIntro || e.helpItems)) {
+      if (e && (e.aboutTitle || e.aboutBody)) {
         count++;
       }
     });
@@ -1285,7 +1274,6 @@
     var tr = (siteConfig && siteConfig.translations) || {};
     var entry = tr[code] || null;
     var aboutPreview = S.getLocalizedAbout(siteConfig, code);
-    var helpPreview = S.getLocalizedHelp(siteConfig, code);
 
     if (overrideAboutTitle && document.activeElement !== overrideAboutTitle) {
       overrideAboutTitle.value = (entry && entry.aboutTitle) || aboutPreview.title || "";
@@ -1293,18 +1281,9 @@
     if (overrideAboutBody && document.activeElement !== overrideAboutBody) {
       overrideAboutBody.value = (entry && entry.aboutBody) || aboutPreview.body || "";
     }
-    if (overrideHelpTitle && document.activeElement !== overrideHelpTitle) {
-      overrideHelpTitle.value = (entry && entry.helpTitle) || helpPreview.title || "";
-    }
-    if (overrideHelpIntro && document.activeElement !== overrideHelpIntro) {
-      overrideHelpIntro.value = (entry && entry.helpIntro) || helpPreview.intro || "";
-    }
-    if (overrideHelpItems && document.activeElement !== overrideHelpItems) {
-      overrideHelpItems.value = (entry && entry.helpItems) || helpPreview.itemsText || "";
-    }
 
-    var isManual = !!(entry && (entry.manualAbout || entry.manualHelp));
-    var hasAuto = !!(entry && (entry.aboutTitle || entry.aboutBody || entry.helpTitle || entry.helpIntro || entry.helpItems));
+    var isManual = !!(entry && entry.manualAbout);
+    var hasAuto = !!(entry && (entry.aboutTitle || entry.aboutBody));
     if (overrideLangStatusBadge) {
       if (isManual) overrideLangStatusBadge.textContent = "Override Manual";
       else if (hasAuto) overrideLangStatusBadge.textContent = "Terjemahan Otomatis";
@@ -1327,8 +1306,8 @@
       TARGET_LANG_LIST.forEach(function (l) {
         var entry = tr[l.code];
         var tag = "";
-        if (entry && (entry.manualAbout || entry.manualHelp)) tag = " [Manual]";
-        else if (entry && (entry.aboutTitle || entry.aboutBody || entry.helpTitle)) tag = " [Otomatis]";
+        if (entry && entry.manualAbout) tag = " [Manual]";
+        else if (entry && (entry.aboutTitle || entry.aboutBody)) tag = " [Otomatis]";
         var opt = document.createElement("option");
         opt.value = l.code;
         opt.textContent = l.label + " (" + l.code.toUpperCase() + ")" + tag;
@@ -1341,8 +1320,8 @@
       overrideLangChips.innerHTML = "";
       TARGET_LANG_LIST.forEach(function (l) {
         var entry = tr[l.code];
-        var isManual = !!(entry && (entry.manualAbout || entry.manualHelp));
-        var isAuto = !isManual && !!(entry && (entry.aboutTitle || entry.aboutBody || entry.helpTitle));
+        var isManual = !!(entry && entry.manualAbout);
+        var isAuto = !isManual && !!(entry && (entry.aboutTitle || entry.aboutBody));
         var chip = document.createElement("button");
         chip.type = "button";
         chip.className = "admin-lang-chip" +
@@ -1364,13 +1343,10 @@
     renderSidebarSummary();
   }
 
-  function syncPrimaryAboutHelpFromInputs() {
+  function syncPrimaryAboutFromInputs() {
     siteConfig.texts = siteConfig.texts || {};
     if (textAboutTitle) siteConfig.texts.aboutTitle = textAboutTitle.value.trim() || S.FALLBACK_SITE.texts.aboutTitle;
     if (textAboutBody) siteConfig.texts.aboutBody = textAboutBody.value.trim() || S.FALLBACK_SITE.texts.aboutBody;
-    if (textHelpTitle) siteConfig.texts.helpTitle = textHelpTitle.value.trim() || S.FALLBACK_SITE.texts.helpTitle;
-    if (textHelpIntro) siteConfig.texts.helpIntro = textHelpIntro.value.trim() || S.FALLBACK_SITE.texts.helpIntro;
-    if (textHelpItems) siteConfig.texts.helpItems = textHelpItems.value.trim() || S.FALLBACK_SITE.texts.helpItems;
   }
 
   function setTranslateBusy(busy) {
@@ -1385,7 +1361,7 @@
 
   async function runAutoTranslate(targetLangs, forceOverwrite) {
     if (isAutoTranslating) return;
-    syncPrimaryAboutHelpFromInputs();
+    syncPrimaryAboutFromInputs();
     saveLocalChanges(true);
     setTranslateBusy(true);
 
@@ -1397,10 +1373,7 @@
     try {
       var primaryData = {
         aboutTitle: siteConfig.texts.aboutTitle,
-        aboutBody: siteConfig.texts.aboutBody,
-        helpTitle: siteConfig.texts.helpTitle,
-        helpIntro: siteConfig.texts.helpIntro,
-        helpItems: siteConfig.texts.helpItems
+        aboutBody: siteConfig.texts.aboutBody
       };
       var result = await S.autoTranslateContentBatch(
         primaryData,
@@ -1449,8 +1422,8 @@
 
   if (savePrimaryOnlyBtn) {
     savePrimaryOnlyBtn.addEventListener("click", async function () {
-      syncPrimaryAboutHelpFromInputs();
-      await saveAllChanges(false, "Teks utama Tentang & Bantuan");
+      syncPrimaryAboutFromInputs();
+      await saveAllChanges(false, "Teks utama Tentang Awan");
       renderTranslationsSection();
       if (translateProgressStatus) {
         translateProgressStatus.textContent = "Teks utama Bahasa Indonesia tersimpan tanpa mengubah terjemahan bahasa lain.";
@@ -1473,11 +1446,7 @@
       siteConfig.translations[code] = {
         aboutTitle: overrideAboutTitle ? overrideAboutTitle.value.trim() : (prev.aboutTitle || ""),
         aboutBody: overrideAboutBody ? overrideAboutBody.value.trim() : (prev.aboutBody || ""),
-        helpTitle: overrideHelpTitle ? overrideHelpTitle.value.trim() : (prev.helpTitle || ""),
-        helpIntro: overrideHelpIntro ? overrideHelpIntro.value.trim() : (prev.helpIntro || ""),
-        helpItems: overrideHelpItems ? overrideHelpItems.value.trim() : (prev.helpItems || ""),
         manualAbout: true,
-        manualHelp: true,
         updatedAt: new Date().toISOString()
       };
       await saveAllChanges(false, "Override manual " + langLabelByCode(code));
@@ -1497,7 +1466,6 @@
       var code = selectedOverrideLang || "en";
       if (siteConfig.translations && siteConfig.translations[code]) {
         siteConfig.translations[code].manualAbout = false;
-        siteConfig.translations[code].manualHelp = false;
       }
       runAutoTranslate([code], true);
     });
@@ -1618,9 +1586,6 @@
   bindTextInput(textFrequentTitle, "frequentTitle");
   bindTextInput(textAboutTitle, "aboutTitle");
   bindTextInput(textAboutBody, "aboutBody");
-  bindTextInput(textHelpTitle, "helpTitle");
-  bindTextInput(textHelpIntro, "helpIntro");
-  bindTextInput(textHelpItems, "helpItems");
 
   /* ---------- Bagian 5: Pengaturan Backend & Endpoint API ---------- */
   function bindApiEndpointInput(elNode, key, defaultVal) {
