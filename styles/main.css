@@ -2616,33 +2616,41 @@ body.is-locked .shelf {
   width: 44px; height: 44px; border-radius: var(--r-pill);
   border: 0; background: var(--surface-2); color: var(--text);
   display: grid; place-items: center; flex: none;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms var(--ease-emphasized);
 }
 .dialog-close svg,
 #sheet-close svg,
 #launcher-close svg,
 #method-close svg {
   width: 20px; height: 20px;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
 }
-.dialog-close:hover,
-#sheet-close:hover,
-#launcher-close:hover,
-#method-close:hover {
-  transform: scale(1.08);
-  opacity: .94;
-}
-.dialog-close:hover svg,
-#sheet-close:hover svg,
-#launcher-close:hover svg,
-#method-close:hover svg {
-  transform: rotate(90deg);
+@media (hover: hover) and (pointer: fine) {
+  .dialog-close:hover,
+  #sheet-close:hover,
+  #launcher-close:hover,
+  #method-close:hover {
+    transform: scale(1.08);
+    opacity: .94;
+  }
+  .dialog-close:hover svg,
+  #sheet-close:hover svg,
+  #launcher-close:hover svg,
+  #method-close:hover svg {
+    transform: rotate(90deg);
+  }
 }
 .dialog-close:active,
 #sheet-close:active,
 #launcher-close:active,
 #method-close:active {
-  transform: scale(.93);
+  transform: scale(.94);
+}
+.dialog-close:active svg,
+#sheet-close:active svg,
+#launcher-close:active svg,
+#method-close:active svg {
+  transform: rotate(90deg) scale(0.92);
 }
 [data-theme="brutalist"] .dialog-close { border: 2px solid var(--border); }
 .dialog-links { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
@@ -2982,20 +2990,25 @@ body.is-locked .shelf {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms var(--ease-emphasized);
 }
 .photo-lightbox-close svg {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
 }
-.photo-lightbox-close:hover {
-  transform: scale(1.08);
-  opacity: .95;
-}
-.photo-lightbox-close:hover svg {
-  transform: rotate(90deg);
+@media (hover: hover) and (pointer: fine) {
+  .photo-lightbox-close:hover {
+    transform: scale(1.08);
+    opacity: .95;
+  }
+  .photo-lightbox-close:hover svg {
+    transform: rotate(90deg);
+  }
 }
 .photo-lightbox-close:active {
-  transform: scale(.93);
+  transform: scale(.94);
+}
+.photo-lightbox-close:active svg {
+  transform: rotate(90deg) scale(0.92);
 }
 .photo-lightbox-stage {
   display: flex;
@@ -5032,11 +5045,25 @@ body.admin-body .crop-dialog .dialog-head {
   display: inline-grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms var(--ease-emphasized);
 }
-.tour-close-btn:hover {
-  background: var(--surface-2);
-  transform: scale(1.04);
+.tour-close-btn svg {
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tour-close-btn:hover {
+    background: var(--surface-2);
+    transform: scale(1.06);
+  }
+  .tour-close-btn:hover svg {
+    transform: rotate(90deg);
+  }
+}
+.tour-close-btn:active {
+  transform: scale(0.94);
+}
+.tour-close-btn:active svg {
+  transform: rotate(90deg) scale(0.92);
 }
 .tour-close-btn:focus-visible {
   outline: 2.5px solid var(--primary);
@@ -5153,8 +5180,28 @@ body.admin-body .crop-dialog .dialog-head {
 
 @media (prefers-reduced-motion: reduce) {
   .tour-spotlight,
-  .tour-card {
+  .tour-card,
+  .tour-close-btn svg,
+  .dialog-close svg,
+  #sheet-close svg,
+  #launcher-close svg,
+  #method-close svg,
+  .photo-lightbox-close svg {
     transition: none !important;
+  }
+  .tour-close-btn:hover svg,
+  .tour-close-btn:active svg,
+  .dialog-close:hover svg,
+  .dialog-close:active svg,
+  #sheet-close:hover svg,
+  #sheet-close:active svg,
+  #launcher-close:hover svg,
+  #launcher-close:active svg,
+  #method-close:hover svg,
+  #method-close:active svg,
+  .photo-lightbox-close:hover svg,
+  .photo-lightbox-close:active svg {
+    transform: none !important;
   }
   *, *::before, *::after {
     animation-duration: .01ms !important;
