@@ -74,13 +74,25 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; overflow-x: clip; }
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: clip;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--border) 80%, transparent) transparent;
+    }
     body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow: visible;
       font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
     [hidden] { display: none !important; }

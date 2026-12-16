@@ -85,17 +85,24 @@
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       width: 100%;
       overflow-x: clip;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--border) 80%, transparent) transparent;
     }
     body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow: visible;
       font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }

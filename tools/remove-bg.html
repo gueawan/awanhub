@@ -54,13 +54,25 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; min-height: 100%; }
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: clip;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--border) 80%, transparent) transparent;
+    }
     body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow: visible;
       font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 

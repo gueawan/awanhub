@@ -246,7 +246,12 @@
       ".awan-cloud-info-link:hover { opacity: 0.85; }",
       ".awan-cloud-info-link:focus-visible { outline: 2.5px solid var(--primary); outline-offset: 2px; }",
 
-      /* Modal Informasi Mode Cloud (Solid Surface, Zero backdrop-filter) */
+      /* Kunci scroll halaman belakang saat popup info Cloud aktif */
+      "html.awan-cloud-modal-open, body.awan-cloud-modal-open {",
+      "  overflow: hidden !important;",
+      "}",
+
+      /* Modal Informasi Mode Cloud (Solid Surface, Zero blur) */
       ".awan-cloud-modal-backdrop {",
       "  position: fixed;",
       "  inset: 0;",
@@ -255,10 +260,13 @@
       "  display: grid;",
       "  place-items: center;",
       "  padding: 16px;",
-      "  overflow-y: auto;",
+      "  overflow: hidden;",
       "}",
       ".awan-cloud-modal {",
       "  width: min(490px, 100%);",
+      "  max-height: calc(100dvh - 32px);",
+      "  overflow-y: auto;",
+      "  overscroll-behavior: contain;",
       "  background: var(--surface, #1C1A21);",
       "  color: var(--text, #F2EDF5);",
       "  border: 1.5px solid var(--border, #484252);",
@@ -642,10 +650,20 @@
       } catch (_) {}
     }
 
+    function lockPageScroll(locked) {
+      if (document.documentElement) {
+        document.documentElement.classList.toggle("awan-cloud-modal-open", Boolean(locked));
+      }
+      if (document.body) {
+        document.body.classList.toggle("awan-cloud-modal-open", Boolean(locked));
+      }
+    }
+
     function openInfoModal(triggerEl) {
       lastTriggerEl = triggerEl || document.activeElement;
       checkInput.checked = readHidePref();
       modalBackdrop.hidden = false;
+      lockPageScroll(true);
       notifyParentModalState(true);
       syncI18nNow();
       setTimeout(function () {
@@ -658,6 +676,7 @@
         writeHidePref(Boolean(checkInput.checked));
       }
       modalBackdrop.hidden = true;
+      lockPageScroll(false);
       notifyParentModalState(false);
       var targetFocus = (activeMode === "cloud" && lastTriggerEl === btnCloud) ? ctaLink : lastTriggerEl;
       if (targetFocus && typeof targetFocus.focus === "function") {
