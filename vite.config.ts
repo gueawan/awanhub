@@ -239,12 +239,34 @@ export default defineConfig(() => {
               fs.cpSync(srcPath, destPath, {recursive: true, force: true});
             }
           }
-          const filesToCopy = ['favicon.svg', 'robots.txt', 'sitemap.xml', 'googlefefed728b30e036c.html'];
+          const filesToCopy = [
+            'favicon.svg',
+            'favicon.ico',
+            'favicon-96x96.png',
+            'favicon-192x192.png',
+            'apple-touch-icon.png',
+            'robots.txt',
+            'sitemap.xml',
+            'googlefefed728b30e036c.html',
+          ];
           for (const file of filesToCopy) {
             const srcFile = path.resolve(__dirname, file);
             const destFile = path.resolve(distDir, file);
             if (fs.existsSync(distDir) && fs.existsSync(srcFile)) {
               fs.copyFileSync(srcFile, destFile);
+            }
+          }
+          for (const htmlFile of ['index.html', 'admin.html']) {
+            const htmlPath = path.resolve(distDir, htmlFile);
+            if (fs.existsSync(htmlPath)) {
+              const raw = fs.readFileSync(htmlPath, 'utf8');
+              const fixed = raw
+                .replace(/href="\/assets\/favicon-[A-Za-z0-9_-]+\.ico"/g, 'href="/favicon.ico"')
+                .replace(/href="\/assets\/favicon-[A-Za-z0-9_-]+\.svg"/g, 'href="/favicon.svg"')
+                .replace(/href="\/assets\/favicon-96x96-[A-Za-z0-9_-]+\.png"/g, 'href="/favicon-96x96.png"')
+                .replace(/href="\/assets\/favicon-192x192-[A-Za-z0-9_-]+\.png"/g, 'href="/favicon-192x192.png"')
+                .replace(/href="\/assets\/apple-touch-icon-[A-Za-z0-9_-]+\.png"/g, 'href="/apple-touch-icon.png"');
+              fs.writeFileSync(htmlPath, fixed, 'utf8');
             }
           }
         },
