@@ -239,7 +239,7 @@ export default defineConfig(() => {
               fs.cpSync(srcPath, destPath, {recursive: true, force: true});
             }
           }
-          const filesToCopy = ['favicon.svg'];
+          const filesToCopy = ['favicon.svg', 'robots.txt', 'sitemap.xml'];
           for (const file of filesToCopy) {
             const srcFile = path.resolve(__dirname, file);
             const destFile = path.resolve(distDir, file);

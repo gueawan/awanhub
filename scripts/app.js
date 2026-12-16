@@ -378,7 +378,12 @@
   function applySiteTexts() {
     var tx = (siteConfig && siteConfig.texts) || S.FALLBACK_SITE.texts;
     var activeLang = S.resolveLang(S.loadLang());
-    if (tx.siteTitle) document.title = tx.siteTitle;
+    if (tx.siteTitle) {
+      var trimmedTitle = tx.siteTitle.trim();
+      document.title = /^awan\s+hub$/i.test(trimmedTitle)
+        ? "AWAN Hub | Studio Editing & Web Tools"
+        : trimmedTitle;
+    }
     if (desktopSiteH1 && tx.siteTitle) desktopSiteH1.textContent = tx.siteTitle;
     var wm = (tx.wordmark || "AWAN").trim() || "AWAN";
     var isDefaultAwan = wm.toUpperCase() === "AWAN";
