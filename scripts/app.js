@@ -2270,6 +2270,36 @@
     } catch (e) {}
   }
 
+  var iframeInnerModalOpen = false;
+  var lastInnerModalCloseAt = 0;
+
+  function tryCloseIframeInnerModal() {
+    if (Date.now() - lastInnerModalCloseAt < 150) return true;
+    var closed = false;
+    try {
+      var iDoc = methodIframe && methodIframe.contentDocument;
+      if (iDoc) {
+        var cloudModal = iDoc.getElementById("awan-cloud-modal");
+        if (cloudModal && !cloudModal.hidden) {
+          var closeBtn = cloudModal.querySelector(".awan-cloud-modal-close");
+          if (closeBtn) closeBtn.click();
+          else cloudModal.hidden = true;
+          closed = true;
+        }
+      }
+    } catch (_) {}
+    if (!closed && iframeInnerModalOpen) {
+      try {
+        if (methodIframe && methodIframe.contentWindow) {
+          methodIframe.contentWindow.postMessage({ type: "awan-close-inner-modal" }, "*");
+          closed = true;
+        }
+      } catch (_) {}
+    }
+    if (closed) iframeInnerModalOpen = false;
+    return closed;
+  }
+
   function onMethodLoaded() {
     var currentSrc = methodIframe.getAttribute("src") || "";
     if (!currentSrc || currentSrc === "about:blank" || methodWindow.hidden) return;
@@ -2283,7 +2313,11 @@
     try {
       if (methodIframe.contentWindow) {
         methodIframe.contentWindow.addEventListener("keydown", function (ev) {
-          if (ev.key === "Escape" && !methodWindow.hidden) {
+          if (ev.key === "Escape" && !ev.defaultPrevented && !methodWindow.hidden) {
+            if (tryCloseIframeInnerModal()) {
+              ev.preventDefault();
+              return;
+            }
             ev.preventDefault();
             closeMethodWindow();
           }
@@ -2299,6 +2333,7 @@
       methodCloseTimer = null;
     }
     /* Kosongkan iframe aplikasi sebelumnya agar tidak pernah membekas atau menumpuk */
+    iframeInnerModalOpen = false;
     clearMethodIframe();
     var loadToken = ++methodLoadToken;
 
@@ -2374,6 +2409,7 @@
       methodCloseTimer = null;
     }
     /* Wajib langsung kosongkan iframe ke about:blank setiap kali modal ditutup */
+    iframeInnerModalOpen = false;
     clearMethodIframe();
     if (methodWindow.hidden) return;
     methodBackdrop.classList.remove("open");
@@ -2469,13 +2505,24 @@
     if (dialog.open) { closeDialogAnimated(dialog, "dialog"); return; }
     if (settingsDialog.open) { closeDialogAnimated(settingsDialog, "settings"); return; }
     if (helpDialog.open) { closeDialogAnimated(helpDialog, "help"); return; }
-    if (!methodWindow.hidden) { closeMethodWindow(); return; }
+    if (!methodWindow.hidden) {
+      if (tryCloseIframeInnerModal()) { ev.preventDefault(); return; }
+      closeMethodWindow();
+      return;
+    }
     if (!launcher.hidden) { closeLauncher(false); return; }
     if (!sheet.hidden) closeSheet(false);
   });
 
   window.addEventListener("message", function (ev) {
-    if (!ev || !ev.data || ev.data.type !== "awan-close-modal") return;
+    if (!ev || !ev.data) return;
+    if (ev.data.type === "awan-inner-modal-state") {
+      var nextOpen = Boolean(ev.data.open);
+      if (iframeInnerModalOpen && !nextOpen) lastInnerModalCloseAt = Date.now();
+      iframeInnerModalOpen = nextOpen;
+      return;
+    }
+    if (ev.data.type !== "awan-close-modal") return;
     if (!methodWindow.hidden) closeMethodWindow();
   });
 

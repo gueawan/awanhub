@@ -1,6 +1,6 @@
 # AGENTS.md - Panduan Resmi AI Coding Agent AWAN Hub
 
-Dokumen ini adalah panduan arsitektur, standar performa, aturan desain, integrasi Supabase/Vercel, dan keamanan bagi setiap AI coding agent (maupun kontributor) yang mengerjakan repositori **AWAN Hub** (saat ini **v1.7.0**, lisensi **CC BY 4.0**).
+Dokumen ini adalah panduan arsitektur, standar performa, aturan desain, integrasi Supabase/Vercel, dan keamanan bagi setiap AI coding agent (maupun kontributor) yang mengerjakan repositori **AWAN Hub** (saat ini **v2.0.5**, lisensi **CC BY 4.0**).
 
 ---
 
@@ -88,6 +88,10 @@ awan-hub/
 |       |-- tiktok-method/         # Modul engine patcher TikTok 1080p60 offline
 |       |-- upng/                  # UPNG.js & pako lokal untuk kuantisasi PNG-8 & dekode FlateDecode PDF
 |       `-- upscale/               # Modul TensorFlow.js & GPU enhancer Media Upscaler
+|-- colab/                         # Notebook Google Colab (AWAN Cloud Studio GPU)
+|   |-- interpolation.ipynb        # Interpolasi frame 2x/4x FPS (Practical-RIFE v4.25)
+|   |-- media-upscaler.ipynb       # Upscale foto 2x/4x (Nomos8k, RealWebPhoto, UltraSharp) + Before/After zoom
+|   `-- remove-bg.ipynb            # Pemisahan latar BiRefNet + ganti warna latar instan
 |-- data/                          # Dataset fallback JSON bawaan (dipakai jika Supabase kosong/offline)
 |   |-- folders.json               # Daftar folder desktop bawaan
 |   |-- profile.json               # Profil bawaan, tautan sosial, galeri, & teks Tentang Awan
@@ -103,6 +107,7 @@ awan-hub/
 |   |-- store.js                   # State, i18n 11 bahasa, View Transitions API, sinkronisasi Supabase/cache
 |   |-- app.js                     # Interaksi desktop, lock screen, folder popup, dock, tema, & iframe tool
 |   |-- admin.js                   # Logika CMS admin.html (Auth Supabase, upload Storage, editor konten)
+|   |-- cloud-mode-ui.js           # Switcher Lokal/Cloud GPU (Colab) & modal info privasi/riwayat 24 jam
 |   |-- tools-i18n.js              # Mesin terjemahan real-time untuk seluruh halaman tools/*.html
 |   |-- photo-cropper-core.js      # Editor crop & zoom avatar/galeri di admin.html
 |   |-- photobooth-core.js         # Mesin kamera, filter, bingkai, stiker, & ekspor Photo Booth
@@ -138,7 +143,7 @@ awan-hub/
 |-- favicon.svg                    # Ikon vektor situs AWAN Hub
 |-- vite.config.ts                 # Konfigurasi Vite 8, middleware /api/* lokal, & salin aset vanilla ke dist/
 |-- vercel.json                    # Konfigurasi fungsi serverless, header COOP/COEP, & cache vendor
-|-- package.json                   # Metadata v1.7.0, skrip, dependensi, & overrides esbuild
+|-- package.json                   # Metadata v2.0.5, skrip, dependensi, & overrides esbuild
 |-- .npmrc                         # Konfigurasi legacy-peer-deps=true agar install bersih di Vercel
 |-- .env.example                   # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
 |-- .gitignore                     # Aturan pengabaian Git (.env*, node_modules, dist, .vercel)

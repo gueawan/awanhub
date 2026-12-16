@@ -89,7 +89,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     body {
       font-family: var(--font-sans);
@@ -140,9 +140,8 @@
       width: 100%;
       max-width: 860px;
       margin: 0 auto;
-      padding: clamp(12px, 3vw, 24px);
+      padding: clamp(18px, 3vw, 26px) clamp(12px, 3vw, 24px) clamp(14px, 3vw, 24px);
       box-sizing: border-box;
-      overflow-x: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 14px;
@@ -851,8 +850,7 @@
       gap: 4px;
       padding: 16px;
       text-align: center;
-      background: rgba(16, 14, 22, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(16, 14, 22, 0.86);
       color: #FFFFFF;
       z-index: 7;
       pointer-events: none;
@@ -951,13 +949,80 @@
     }
     [data-theme="brutalist"] .log-box { border: 2px solid var(--border); }
 
+    /* Collapsible Technical Details & Logs */
+    .tech-details {
+      border-radius: var(--r-md);
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+      min-width: 0;
+    }
+    [data-theme="brutalist"] .tech-details {
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .tech-details-summary {
+      list-style: none;
+      min-height: 44px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .tech-details-summary::-webkit-details-marker { display: none; }
+    .tech-details-summary:focus-visible {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: var(--r-sm);
+    }
+    .tech-details-chevron {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      color: var(--text-2);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tech-details[open] .tech-details-chevron {
+      transform: rotate(180deg);
+    }
+    .tech-details-body {
+      padding: 0 14px 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      min-width: 0;
+    }
+    .tech-details--panel {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: 4px;
+    }
+    [data-theme="brutalist"] .tech-details--panel {
+      border: 2.5px solid var(--border);
+      box-shadow: var(--shadow-1);
+    }
+    .tech-details--panel .tech-details-summary {
+      padding: 10px 14px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .tech-details-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
     /* Fullscreen Preview Modal */
     .preview-modal {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(10, 9, 14, 0.9);
-      backdrop-filter: blur(8px);
+      background: rgba(10, 9, 14, 0.92);
       display: grid;
       grid-template-rows: auto 1fr;
       padding: clamp(12px, 3vw, 20px);
@@ -1014,16 +1079,21 @@
         </div>
         <div class="hero-copy">
           <h1>Media Upscaler</h1>
-          <p>AI Super-Resolution SPAN 4x &amp; ESRGAN Medium 4x serta 6 preset shader WebGL2 GPU langsung di browser untuk foto dan video batch.</p>
+          <p>Perbesar dan pertajam foto atau video 4x langsung di browser, atau pakai Cloud GPU.</p>
         </div>
       </div>
-      <span class="hero-status" id="engine-badge">SPAN 4x + WebGL2 Siap</span>
+      <span class="hero-status" id="engine-badge">Mode Lokal Siap</span>
     </header>
 
-    <!-- 1. Unggah Gambar / Video (Batch) -->
+    <!-- Switcher Mode Lokal vs Cloud GPU -->
+    <div id="cloud-mode-mount"></div>
+
+    <!-- Seluruh Fitur Mode Lokal -->
+    <div id="local-workspace">
+    <!-- 1. Unggah Foto atau Video -->
     <section class="panel" aria-labelledby="upload-heading">
       <div class="panel-head">
-        <h2 class="panel-title" id="upload-heading">Unggah Gambar / Video (Batch)</h2>
+        <h2 class="panel-title" id="upload-heading">1. Unggah Foto atau Video</h2>
         <span class="panel-meta" id="queue-count">0 berkas</span>
       </div>
 
@@ -1034,8 +1104,8 @@
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </span>
           <span class="file-drop-body">
-            <span class="file-drop-title">Pilih atau seret gambar &amp; video ke sini</span>
-            <span class="file-drop-hint">Mendukung batch PNG, JPG, WebP, MP4, MOV, WebM</span>
+            <span class="file-drop-title">Pilih atau seret foto &amp; video ke sini</span>
+            <span class="file-drop-hint">Mendukung PNG, JPG, WebP, MP4, MOV, WebM (bisa lebih dari satu)</span>
             <span class="file-drop-status" id="dropzone-status">Belum ada berkas dipilih</span>
           </span>
         </label>
@@ -1045,8 +1115,8 @@
 
       <div class="action-bar" id="process-bar" hidden>
         <div class="action-group">
-          <button type="button" class="btn btn-tonal" id="btn-preview-frame">Preview (1 Frame)</button>
-          <button type="button" class="btn" id="btn-start-upscale">Mulai Upscale 4x</button>
+          <button type="button" class="btn btn-tonal" id="btn-preview-frame">Cek Pratinjau</button>
+          <button type="button" class="btn" id="btn-start-upscale">Perbesar 4x</button>
           <button type="button" class="btn btn-secondary" id="btn-add-more">+ Tambah</button>
           <button type="button" class="btn btn-danger" id="btn-clear-queue">Bersihkan</button>
         </div>
@@ -1055,7 +1125,7 @@
 
       <div class="progress-wrap" id="upscale-progress-wrap" hidden>
         <div class="progress-meta">
-          <span id="upscale-status-label">Memproses SPAN 4x...</span>
+          <span id="upscale-status-label">Memproses pembesaran 4x...</span>
           <span id="upscale-progress-pct">0%</span>
         </div>
         <div class="progress-track"><div class="progress-fill" id="upscale-progress-fill"></div></div>
@@ -1067,56 +1137,50 @@
       </div>
     </section>
 
-    <!-- 2. Pengaturan AI SPAN 4x, 6 Preset Filter GPU, Urutan Proses & Normalisasi 9:16 -->
+    <!-- 2. Pilihan Kualitas & Gaya -->
     <section class="panel" aria-labelledby="config-heading">
       <div class="panel-head">
-        <h2 class="panel-title" id="config-heading">Pengaturan AI SPAN 4x &amp; GPU Shader</h2>
-        <span class="panel-meta" id="target-dim-badge">SPAN 4x (tile 128px)</span>
+        <h2 class="panel-title" id="config-heading">2. Pilih Kualitas &amp; Gaya</h2>
+        <span class="panel-meta" id="target-dim-badge">Pembesaran 4x</span>
       </div>
 
       <div class="control-stack">
-        <!-- Info Engine AI Upscaler -->
-        <div class="notice-box is-warn" id="span-info-box">
-          <p class="notice-title" id="span-info-title">Mesin AI Super-Resolution SPAN 4x (GPU WebGL)</p>
-          <p class="notice-text" id="span-info-text">Inferensi dijalankan di Web Worker memakai model <strong>span4x_128</strong> (4x pembesaran, tile 128px) dan disimpan otomatis ke cache IndexedDB browser. Kecepatan bergantung pada GPU perangkat.</p>
-        </div>
-
-        <!-- 0. Pilihan Model AI -->
+        <!-- Pilihan Kualitas Upscale -->
         <div class="control-block">
           <div class="sub-head">
-            <h3 class="sub-title">Model AI Super-Resolution (4x)</h3>
-            <span class="panel-meta" id="ai-model-active-label">Cepat - SPAN 4x (tile 128px)</span>
+            <h3 class="sub-title">Pilihan Kualitas</h3>
+            <span class="panel-meta" id="ai-model-active-label">Cepat (Foto &amp; Video)</span>
           </div>
 
-          <div class="seg-grid" id="ai-model-group" role="group" aria-label="Pilih model AI super-resolution">
+          <div class="seg-grid" id="ai-model-group" role="group" aria-label="Pilih kualitas pembesaran">
             <button type="button" class="seg-btn" id="btn-model-span4x" data-ai-model="span4x" aria-pressed="true">
-              <span class="seg-title">Cepat - SPAN 4x (Default)</span>
-              <span class="seg-sub">Model span4x_128 (tile 128px). Cepat, ringan, dan otomatis dipakai untuk semua Video.</span>
+              <span class="seg-title">Cepat (Foto &amp; Video)</span>
+              <span class="seg-sub">Ringan, proses cepat, cocok untuk foto dan video.</span>
             </button>
             <button type="button" class="seg-btn" id="btn-model-esrgan" data-ai-model="esrgan_medium_4x" aria-pressed="false">
-              <span class="seg-title">Detail Tinggi - ESRGAN Medium 4x (Khusus Foto)</span>
-              <span class="seg-sub">Model esrgan_medium_4x (tile 64px aman memori WebGL). Nonaktif otomatis untuk Video.</span>
+              <span class="seg-title">Detail Tinggi (Khusus Foto)</span>
+              <span class="seg-sub">Hasil lebih tajam untuk foto, butuh waktu sedikit lebih lama.</span>
             </button>
           </div>
-          <p class="codec-note" id="ai-model-note">Mode aktif: Cepat - SPAN 4x (tile 128px). Mendukung foto maupun video.</p>
+          <p class="codec-note" id="ai-model-note" hidden>Video terdeteksi: mode Detail Tinggi otomatis dinonaktifkan agar proses video tetap lancar dengan mode Cepat.</p>
         </div>
 
         <div class="control-divider" aria-hidden="true"></div>
 
-        <!-- 1. 6 Preset Filter GPU -->
+        <!-- Gaya Tampilan (6 Preset) -->
         <div class="control-block">
           <div class="sub-head">
-            <h3 class="sub-title">1. Preset Filter GPU Shader (6 Gaya)</h3>
+            <h3 class="sub-title">Gaya Tampilan (Opsional)</h3>
             <span class="panel-meta" id="preset-active-label">Cartoonist</span>
           </div>
 
-          <div class="preset-grid" id="preset-grid" role="group" aria-label="Pilih preset filter WebGL2 GPU">
+          <div class="preset-grid" id="preset-grid" role="group" aria-label="Pilih gaya tampilan hasil">
             <button type="button" class="preset-card" data-preset="cartoonist" aria-pressed="true">
               <div class="preset-top">
                 <span class="preset-name">Cartoonist</span>
                 <span class="preset-tag">Garis Tegas</span>
               </div>
-              <p class="preset-desc">Haluskan tekstur permukaan, pertegas garis tepi dengan unsharp mask, dan jaga saturasi cerah.</p>
+              <p class="preset-desc">Haluskan permukaan, pertegas garis tepi, dan jaga warna tetap cerah.</p>
             </button>
 
             <button type="button" class="preset-card" data-preset="cartoonist2" aria-pressed="false">
@@ -1124,15 +1188,15 @@
                 <span class="preset-name">Cartoonist 2</span>
                 <span class="preset-tag">Kontras Tinggi</span>
               </div>
-              <p class="preset-desc">Unsharp radius lebih lebar, penajaman tepi kuat, angkat shadow, dan warna lebih hidup.</p>
+              <p class="preset-desc">Garis tepi lebih tegas, area gelap lebih terang, dan warna lebih hidup.</p>
             </button>
 
             <button type="button" class="preset-card" data-preset="humanDetail" aria-pressed="false">
               <div class="preset-top">
                 <span class="preset-name">Human Detail</span>
-                <span class="preset-tag">Mikro-Detail</span>
+                <span class="preset-tag">Detail Wajah</span>
               </div>
-              <p class="preset-desc">Pertajam mikro-detail wajah, mata, dan rambut dengan denoise ringan agar tetap bersih.</p>
+              <p class="preset-desc">Pertajam detail wajah, mata, dan rambut sambil menjaga gambar tetap bersih.</p>
             </button>
 
             <button type="button" class="preset-card" data-preset="smoothFace" aria-pressed="false">
@@ -1140,53 +1204,35 @@
                 <span class="preset-name">Smooth Face</span>
                 <span class="preset-tag">Kulit Natural</span>
               </div>
-              <p class="preset-desc">Penajaman lembut dengan radius halus agar tekstur kulit terlihat natural dan bersih.</p>
+              <p class="preset-desc">Penajaman lembut agar tekstur kulit terlihat natural dan rapi.</p>
             </button>
 
             <button type="button" class="preset-card" data-preset="idgaf" aria-pressed="false">
               <div class="preset-top">
                 <span class="preset-name">IDGAF</span>
-                <span class="preset-tag">Agresif</span>
+                <span class="preset-tag">Ekstra Tajam</span>
               </div>
-              <p class="preset-desc">Ketajaman Laplacian maksimal 100 tanpa denoise untuk gaya edit super tajam.</p>
+              <p class="preset-desc">Penajaman agresif untuk gaya edit super tegas dan mencolok.</p>
             </button>
 
             <button type="button" class="preset-card" data-preset="none" aria-pressed="false">
               <div class="preset-top">
                 <span class="preset-name">No Filter</span>
-                <span class="preset-tag">Murni SPAN 4x</span>
+                <span class="preset-tag">Asli 4x</span>
               </div>
-              <p class="preset-desc">Murni AI Super-Resolution SPAN 4x tanpa tambahan shader filter warna maupun penajaman.</p>
+              <p class="preset-desc">Perbesar 4x apa adanya tanpa tambahan filter warna maupun penajaman.</p>
             </button>
           </div>
-
-          <div class="shader-params" id="shader-params" aria-label="Parameter shader WebGL2 aktif"></div>
         </div>
 
         <div class="control-divider" aria-hidden="true"></div>
 
-        <!-- 2. Urutan Proses & Normalisasi 9:16 -->
+        <!-- Rasio & Format Unduhan -->
         <div class="control-block">
-          <div class="sub-head">
-            <h3 class="sub-title">2. Urutan Proses &amp; Kanvas</h3>
-            <span class="panel-meta" id="order-active-label">Filter &gt; Upscale</span>
-          </div>
-
-          <div class="seg-grid" id="order-group" role="group" aria-label="Pilih urutan proses GPU">
-            <button type="button" class="seg-btn" data-order="filter-first" aria-pressed="true">
-              <span class="seg-title">Filter &gt; Upscale</span>
-              <span class="seg-sub">Terapkan GPU Shader dulu, lalu AI SPAN 4x</span>
-            </button>
-            <button type="button" class="seg-btn" data-order="upscale-first" aria-pressed="false">
-              <span class="seg-title">Upscale &gt; Filter</span>
-              <span class="seg-sub">AI SPAN 4x dulu, lalu terapkan GPU Shader</span>
-            </button>
-          </div>
-
           <label class="switch-row" for="toggle-normalize-916">
             <span class="switch-copy">
-              <span class="switch-title">Normalisasi 9:16 (1080x1920)</span>
-              <span class="switch-desc">Crop proporsional 9:16 dan sesuaikan hasil akhir ke resolusi vertikal 1080x1920.</span>
+              <span class="switch-title">Sesuaikan Rasio 9:16 (1080x1920)</span>
+              <span class="switch-desc">Potong proporsional ke format vertikal siap unggah Story, Reels, atau TikTok.</span>
             </span>
             <span class="m3-switch">
               <input type="checkbox" role="switch" id="toggle-normalize-916">
@@ -1195,12 +1241,9 @@
           </label>
         </div>
 
-        <div class="control-divider" aria-hidden="true"></div>
-
-        <!-- 3. Format Output Dinamis (Foto: PNG/JPG/WebP vs Video: MP4/WebM) -->
         <div class="control-block" id="output-format-block">
           <div class="sub-head">
-            <h3 class="sub-title" id="output-format-title">3. Format Unduhan Foto</h3>
+            <h3 class="sub-title" id="output-format-title">Format Unduhan Foto</h3>
             <span class="panel-meta" id="video-format-active-label">PNG</span>
           </div>
 
@@ -1208,7 +1251,7 @@
             <div class="seg-grid seg-grid--3" id="photo-format-group" role="group" aria-label="Pilih format unduhan foto">
               <button type="button" class="seg-btn" data-photo-format="png" aria-pressed="true">
                 <span class="seg-title">PNG</span>
-                <span class="seg-sub">Tanpa kompresi lossy, hasil paling tajam</span>
+                <span class="seg-sub">Kualitas paling tajam tanpa kompresi</span>
               </button>
               <button type="button" class="seg-btn" data-photo-format="jpg" aria-pressed="false">
                 <span class="seg-title">JPG</span>
@@ -1216,10 +1259,10 @@
               </button>
               <button type="button" class="seg-btn" data-photo-format="webp" aria-pressed="false">
                 <span class="seg-title">WebP</span>
-                <span class="seg-sub">Format modern ringan dengan kualitas tinggi</span>
+                <span class="seg-sub">Ukuran hemat dengan kualitas tinggi</span>
               </button>
             </div>
-            <p class="codec-note" id="photo-format-note">Berlaku untuk ekspor foto. Pilih PNG untuk kualitas maksimal, JPG untuk kompatibilitas, atau WebP untuk ukuran hemat.</p>
+            <p class="codec-note" id="photo-format-note">Berlaku untuk ekspor foto. Pilih PNG untuk hasil paling tajam, JPG untuk kompatibilitas, atau WebP untuk ukuran hemat.</p>
           </div>
 
           <div id="video-format-panel" class="control-block" hidden>
@@ -1240,13 +1283,46 @@
             <p class="codec-note" id="codec-note">Berlaku saat mengekspor berkas video. Default MP4 (H.264) untuk kompatibilitas maksimal.</p>
           </div>
         </div>
+
+        <!-- Pengaturan Lanjutan & Info Teknis (Collapsible agar halaman utama bersih) -->
+        <details class="tech-details" id="tech-details">
+          <summary class="tech-details-summary">
+            <span>Pengaturan lanjutan &amp; detail mesin</span>
+            <svg class="tech-details-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="tech-details-body">
+            <div class="control-block">
+              <div class="sub-head">
+                <h3 class="sub-title">Urutan Proses</h3>
+                <span class="panel-meta" id="order-active-label">Filter &gt; Upscale</span>
+              </div>
+              <div class="seg-grid" id="order-group" role="group" aria-label="Pilih urutan proses">
+                <button type="button" class="seg-btn" data-order="filter-first" aria-pressed="true">
+                  <span class="seg-title">Filter &gt; Upscale</span>
+                  <span class="seg-sub">Terapkan gaya tampilan dulu, lalu perbesar 4x</span>
+                </button>
+                <button type="button" class="seg-btn" data-order="upscale-first" aria-pressed="false">
+                  <span class="seg-title">Upscale &gt; Filter</span>
+                  <span class="seg-sub">Perbesar 4x dulu, lalu terapkan gaya tampilan</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="notice-box" id="span-info-box">
+              <p class="notice-title" id="span-info-title">Info Mesin Lokal (SPAN 4x)</p>
+              <p class="notice-text" id="span-info-text">Berjalan lokal di browser dengan model SPAN 4x (tile 128px) dan akselerasi grafis perangkat. Kecepatan bergantung pada performa perangkatmu.</p>
+            </div>
+
+            <div class="shader-params" id="shader-params" aria-label="Parameter filter aktif"></div>
+          </div>
+        </details>
       </div>
     </section>
 
-    <!-- 3. Area Perbandingan Asli vs Enhanced -->
+    <!-- 3. Area Perbandingan Asli vs Hasil -->
     <section class="panel" id="result-panel" hidden aria-labelledby="compare-heading">
       <div class="panel-head">
-        <h2 class="panel-title" id="compare-heading">Perbandingan Asli vs Enhanced</h2>
+        <h2 class="panel-title" id="compare-heading">Perbandingan Asli vs Hasil</h2>
         <span class="panel-meta" id="compare-dim-meta">-</span>
       </div>
 
@@ -1262,7 +1338,7 @@
 
       <div class="compare-stage" id="compare-stage" aria-label="Area perbandingan gambar asli dan hasil upscale">
         <span class="compare-badge compare-badge--left">Asli</span>
-        <span class="compare-badge compare-badge--right" id="enhanced-badge">Enhanced</span>
+        <span class="compare-badge compare-badge--right" id="enhanced-badge">Hasil 4x</span>
 
         <div class="compare-clip-orig" id="orig-clip">
           <div class="compare-layer" id="layer-orig">
@@ -1287,7 +1363,7 @@
 
         <div class="compare-empty-overlay" id="unprocessed-overlay">
           <strong>Belum diproses</strong>
-          <span>Tekan "Preview (1 Frame)" untuk cek cepat AI SPAN 4x atau "Mulai Upscale 4x" untuk ekspor penuh.</span>
+          <span>Tekan "Cek Pratinjau" untuk melihat hasil cepat atau "Perbesar 4x" untuk memproses penuh.</span>
         </div>
       </div>
 
@@ -1323,14 +1399,20 @@
       </div>
     </section>
 
-    <!-- 4. Logs Pemrosesan -->
-    <section class="panel" aria-labelledby="logs-heading">
-      <div class="panel-head">
-        <h2 class="panel-title" id="logs-heading">Logs Pemrosesan</h2>
-        <button type="button" class="btn btn-secondary btn-compact" id="btn-clear-logs">Bersihkan Log</button>
+    <!-- 4. Logs Pemrosesan (Collapsible) -->
+    <details class="tech-details tech-details--panel">
+      <summary class="tech-details-summary" id="logs-heading">
+        <span>Catatan Proses (Log)</span>
+        <svg class="tech-details-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="tech-details-body">
+        <div class="tech-details-actions">
+          <button type="button" class="btn btn-secondary btn-compact" id="btn-clear-logs">Bersihkan Log</button>
+        </div>
+        <pre class="log-box" id="log-output" aria-live="polite"></pre>
       </div>
-      <pre class="log-box" id="log-output" aria-live="polite"></pre>
-    </section>
+    </details>
+    </div>
   </main>
 
   <!-- Modal Preview Layar Penuh -->
@@ -1348,6 +1430,7 @@
   <script src="../scripts/media-tools-core.js"></script>
   <script src="../scripts/video-export-core.js"></script>
   <script src="../assets/vendor/upscale/upscale-gpu-enhancer.js"></script>
+  <script src="../scripts/cloud-mode-ui.js"></script>
   <script src="../scripts/tools-i18n.js"></script>
   <script>
     (function () {
@@ -1654,7 +1737,29 @@
         return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || (window.innerWidth || 1024) <= 640;
       }
 
-      engineBadge.textContent = gpuReady ? "SPAN 4x + WebGL2 Aktif" : "SPAN 4x + Canvas 2D";
+      var currentCloudMode = "local";
+      if (window.AwanCloudMode && typeof window.AwanCloudMode.init === "function") {
+        window.AwanCloudMode.init({
+          mountEl: document.getElementById("cloud-mode-mount"),
+          localWorkspaceEl: document.getElementById("local-workspace"),
+          colabUrl: "https://colab.research.google.com/github/gueawan/awanhub/blob/main/colab/media-upscaler.ipynb",
+          title: "Media Upscaler di Cloud GPU",
+          description: "Perbesar dan pertajam foto atau video di GPU Google Colab, lebih cepat dan detail tanpa membebani perangkatmu.",
+          highlights: [
+            "GPU cloud jauh lebih cepat untuk foto besar dan video panjang",
+            "Hasil lebih tajam tanpa batas memori browser",
+            "Privat di akun Google sendiri dengan opsi riwayat 24 jam ke Drive"
+          ],
+          onModeChange: function (mode) {
+            currentCloudMode = mode;
+            if (engineBadge) {
+              engineBadge.textContent = mode === "cloud" ? "Mode Cloud GPU" : "Mode Lokal Siap";
+            }
+          }
+        });
+      }
+
+      engineBadge.textContent = currentCloudMode === "cloud" ? "Mode Cloud GPU" : "Mode Lokal Siap";
       appendLog("Engine siap: AI SPAN 4x Worker (span4x_128) + " + (gpuReady ? "UpscaleGpuEnhancer WebGL2." : "Canvas 2D Fallback."));
 
       /* === AI SPAN 4x Web Worker (../assets/vendor/upscale/upscaleWorker.js) === */
@@ -1919,28 +2024,29 @@
           btnModelEsrgan.setAttribute("aria-pressed", (!videoLocked && activeModel.id === "esrgan_medium_4x") ? "true" : "false");
         }
         if (aiModelActiveLabel) {
-          aiModelActiveLabel.textContent = activeModel.shortLabel + " (tile " + activeModel.tileSize + "px)";
+          aiModelActiveLabel.textContent = activeModel.id === "esrgan_medium_4x"
+            ? "Detail Tinggi (Khusus Foto)"
+            : "Cepat (Foto & Video)";
         }
         if (aiModelNote) {
           if (videoLocked) {
-            aiModelNote.textContent = "Berkas video terdeteksi: opsi ESRGAN Medium 4x dinonaktifkan dan sistem wajib memakai Cepat - SPAN 4x (tile 128px) agar pemrosesan tetap lancar.";
-          } else if (activeModel.id === "esrgan_medium_4x") {
-            aiModelNote.textContent = "Mode aktif: Detail Tinggi - ESRGAN Medium 4x (khusus foto). Ukuran tile otomatis disetel ke 64px agar memori WebGL browser tetap aman.";
+            aiModelNote.hidden = false;
+            aiModelNote.textContent = "Video terdeteksi: mode Detail Tinggi otomatis dinonaktifkan agar proses video tetap lancar dengan mode Cepat.";
           } else {
-            aiModelNote.textContent = "Mode aktif: Cepat - SPAN 4x (tile 128px). Mendukung foto maupun video secara efisien.";
+            aiModelNote.hidden = true;
           }
         }
         if (spanInfoTitle && spanInfoText) {
           if (activeModel.id === "esrgan_medium_4x") {
-            spanInfoTitle.textContent = "Mesin AI Detail Tinggi ESRGAN Medium 4x (Khusus Foto)";
-            spanInfoText.innerHTML = "Inferensi dijalankan di Web Worker memakai model <strong>esrgan_medium_4x</strong> (4x pembesaran, tile otomatis 64px agar memori WebGL aman) dan disimpan ke cache IndexedDB browser.";
+            spanInfoTitle.textContent = "Info Mesin Lokal (ESRGAN Medium 4x)";
+            spanInfoText.textContent = "Model: esrgan_medium_4x (4x, tile 64px aman memori WebGL), berjalan di Web Worker & tersimpan di cache browser.";
           } else {
-            spanInfoTitle.textContent = "Mesin AI Super-Resolution SPAN 4x (GPU WebGL)";
-            spanInfoText.innerHTML = "Inferensi dijalankan di Web Worker memakai model <strong>span4x_128</strong> (4x pembesaran, tile 128px) dan disimpan otomatis ke cache IndexedDB browser. Kecepatan bergantung pada GPU perangkat.";
+            spanInfoTitle.textContent = "Info Mesin Lokal (SPAN 4x)";
+            spanInfoText.textContent = "Model: span4x_128 (4x, tile 128px, " + (gpuReady ? "WebGL2" : "Canvas 2D") + "), berjalan di Web Worker & tersimpan di cache browser.";
           }
         }
         if (engineBadge) {
-          engineBadge.textContent = activeModel.shortLabel + (gpuReady ? " + WebGL2 Aktif" : " + Canvas 2D");
+          engineBadge.textContent = currentCloudMode === "cloud" ? "Mode Cloud GPU" : "Mode Lokal Siap";
         }
 
         var presetBtns = presetGrid.querySelectorAll("[data-preset]");
@@ -1962,15 +2068,15 @@
           targetDimBadge.textContent = "Target: 1080x1920 (9:16)";
         } else if (activeItem && activeItem.origW > 0 && activeItem.origH > 0) {
           var dims = Core.computeSpanInputDimensions(activeItem.origW, activeItem.origH, isMobileDevice() ? 800 : 1280);
-          targetDimBadge.textContent = "Target " + activeModel.shortLabel + ": " + dims.outW + "x" + dims.outH;
+          targetDimBadge.textContent = "Target: " + dims.outW + "x" + dims.outH;
         } else {
-          targetDimBadge.textContent = activeModel.shortLabel + " (tile " + activeModel.tileSize + "px)";
+          targetDimBadge.textContent = "Pembesaran 4x";
         }
 
         if (photoFormatPanel) photoFormatPanel.hidden = videoLocked;
         if (videoFormatPanel) videoFormatPanel.hidden = !videoLocked;
         if (outputFormatTitle) {
-          outputFormatTitle.textContent = videoLocked ? "3. Format & Codec Video" : "3. Format Unduhan Foto";
+          outputFormatTitle.textContent = videoLocked ? "Format Unduhan Video" : "Format Unduhan Foto";
         }
         var photoBtns = photoFormatGroup ? photoFormatGroup.querySelectorAll("[data-photo-format]") : [];
         for (var pf = 0; pf < photoBtns.length; pf++) {
@@ -2876,5 +2982,6 @@
       updateControlsUI();
     })();
   </script>
+  <script src="../scripts/tools-i18n.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 
 All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing and Supabase cloud sync.
 
-[![Version](https://img.shields.io/badge/version-1.7.0-22c55e)](./package.json)
+[![Version](https://img.shields.io/badge/version-2.0.5-22c55e)](./package.json)
 [![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awanhub.vercel.app/)
 [![Category](https://img.shields.io/badge/category-Web%20App-2563eb)](#english)
 [![License](https://img.shields.io/badge/License-CC%20BY%204.0-64748b)](./LICENSE)
@@ -23,7 +23,20 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 **AWAN Hub** delivers a browser-based desktop interface inspired by **Google Book OS / ChromeOS**, complete with a floating dock, interactive widgets, clean app folders, and floating application windows (supporting **Material 3 Expressive** and **Neo-Brutalism** themes, a minimalist lock screen, a batik clock widget, and an authenticated Admin CMS panel) alongside 17 ready-to-use creative browser utilities. The core application and every built-in tool are crafted with pure **Vanilla HTML, CSS, and JavaScript**, bundled with **Vite 8**, synced globally through **Supabase (PostgreSQL, Auth, Storage)**, and deployed on **Vercel** with Serverless Functions, while heavy media processing runs locally on the client without loading external font or script CDNs.
 
-### Changelog & What's New (v1.7.0)
+### Changelog & What's New (v2.0.5)
+
+- **Cloud GPU Mode (Google Colab) on 3 Media Tools**: Added a `Local` and `Cloud (Recommended)` mode switcher to **Media Upscaler**, **Interpolation**, and **Remove BG** (`scripts/cloud-mode-ui.js`), complete with a privacy and 24-hour history notice dialog plus direct links to each Google Colab notebook without manual import.
+- **AWAN Cloud Studio (3 Dedicated Colab Notebooks)**:
+  - `colab/media-upscaler.ipynb`: Supports 4 photo upscale models (`Nomos8k SCHAT-L`, `4x-Nomos8kSC`, `RealWebPhoto v4 DAT2`, `UltraSharp`), `2x` and `4x` scale options, and a Before/After comparison preview with `50%` to `400%` zoom controls.
+  - `colab/interpolation.ipynb`: Video frame interpolation at `2x FPS` and `4x FPS` using Practical-RIFE v4.25.
+  - `colab/remove-bg.ipynb`: Background separation powered by BiRefNet with instant background color switching (`Transparent`, `White`, `Red`, `Blue`, `Green`, and custom colors) without re-running segmentation.
+  - **Runtime & Auto-History Management**: Automatic GPU profile detection (adjusting tile size and compute precision for L4/A100 and T4 GPUs), hidden-code Colab Form interface, optional 24-hour temporary history saved to Google Drive (`AWAN_Cloud_Studio/history_24h`), and automatic termination of previous Colab sessions when starting a new run.
+- **Language & Interface Fixes**:
+  - Full multi-language synchronization across all new components on the main hub and inside tool modals (`<iframe>`), including dynamic labels and counters across all 11 supported languages (`scripts/tools-i18n.js`).
+  - Simplified labels, descriptions, and settings in Media Upscaler, Interpolation, and Remove BG so everyday users can focus on choosing a mode, uploading media, and processing without wading through technical jargon.
+  - Fixed modal layout in Interpolation so the top title is no longer clipped, and compacted the Cloud card height so the primary Cloud launch button stays visible without scrolling on both laptops and phones.
+
+### Previous Release Highlights (v1.7.0)
 
 - **Media / File Compressor Engine Overhaul (`tools/file-compressor.html`, `scripts/file-compressor-core.js`)**: Rebuilt the entire compression pipeline to run 100% locally in the browser using self-hosted vendor libraries (`UPNG.js`, `pako`, `pdf-lib`, `pdf.js`, and `FFmpeg.wasm 0.12.6`) with real, distinct savings across **Light (20-30%)**, **Balanced (~45-60%)**, **Extreme (70-85%)**, and **Custom / Target Size**:
   - **Photo Engine (JPG, PNG, WebP)**: Combines smart downscaling and quality profiles, adds lossy **PNG-8 palette quantization** (`UPNG.js`) plus automatic WebP/JPG conversion when no transparency is present, and runs a 6-iteration binary search from the user's quality slider upper bound to land right below any Target Size (KB/MB).
@@ -53,7 +66,7 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 - **Bundler & Dev Tooling**: **Vite 8**, **Tailwind CSS v4**, TypeScript (`src/supabase-bridge.ts`, plus local `/api/*` middleware in `vite.config.ts`)
 - **Cloud Database, Auth & Storage**: **Supabase** (`@supabase/supabase-js` for PostgreSQL `site_config`, Email/Password Auth, and `media` public bucket)
 - **Hosting & Serverless API**: **Vercel** (COOP/COEP headers, immutable `/assets/vendor/*` cache, and Serverless Functions in `api/`)
-- **Local AI & Media Engines**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), Local FFmpeg WASM (`assets/vendor/ffmpeg/`), `pdf-lib` + `pdf.js` (`assets/vendor/pdf/`), and `UPNG.js` + `pako` (`assets/vendor/upng/`)
+- **Local AI, Cloud GPU & Media Engines**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), Local FFmpeg WASM (`assets/vendor/ffmpeg/`), `pdf-lib` + `pdf.js` (`assets/vendor/pdf/`), `UPNG.js` + `pako` (`assets/vendor/upng/`), plus optional Google Colab GPU notebooks (`colab/`)
 
 ### Features (`tools/` & `data/`)
 
@@ -62,13 +75,13 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 #### Photo & Creative
 - **Photo Studio / Photo Booth (`tools/photo-booth.html`)**: Interactive browser photo strip studio with live webcam or gallery upload, 3 modes (Classic Studio, Vintage Strip Machine, and **Couple Mode** locally or remotely via `/api/photobooth-pair`), 9 slot clipping shapes, 14 frames, 16 vector stickers/decorations, 20 real-time pixel filters, retro envelope cards, HD PNG/JPG export, and tablet/laptop viewport gating.
-- **AI Remove BG (`tools/remove-bg.html`)**: Remove or replace photo and video backgrounds directly in the browser using ONNX Runtime, plus a pure HTML5 Canvas **Manual Brush Editor** (Erase, Restore, Brush Size, Feather/Softness, 12-step Undo/Redo, Zoom/Pan, checkerboard preview, and full-resolution transparent PNG export).
-- **Media Upscaler (`tools/media-upscaler.html`)**: Upscale and enhance images or videos locally with selectable AI models (SPAN 4x, ESRGAN Medium 4x, and GPU enhancer) and a Before vs After comparison slider.
+- **Remove BG (`tools/remove-bg.html`, `colab/remove-bg.ipynb`)**: Remove or replace photo and video backgrounds directly in the browser (plus a pure HTML5 Canvas **Manual Brush Editor** with Erase, Restore, Brush Size, Feather, 12-step Undo/Redo, Zoom/Pan, and full-resolution PNG export), or switch to **Cloud GPU** mode (BiRefNet with instant background color replacement in Google Colab).
+- **Media Upscaler (`tools/media-upscaler.html`, `colab/media-upscaler.ipynb`)**: Upscale and sharpen photos or videos locally with simplified Fast (Photos & Videos) and High Detail (Photos Only) quality options and a Before/After comparison slider, or switch to **Cloud GPU** mode (`Nomos8k SCHAT-L`, `4x-Nomos8kSC`, `RealWebPhoto v4 DAT2`, `UltraSharp` at `2x`/`4x` with `50%`-`400%` comparison zoom).
 
 #### Video, Audio & Documents
 - **Video Compressor (`tools/video-compressor.html`)**: HandBrake-style video compression with 4 CRF presets (High, Light, Extreme, and Custom) powered by local FFmpeg WASM.
 - **File Compressor (`tools/file-compressor.html`)**: 100% local in-browser compressor for **Photos** (JPG, PNG-8 UPNG quantization, WebP), **Videos** (MP4, WebM, MOV via local FFmpeg WASM with real-time progress & cancel), and **PDFs** (Smart Hybrid recursive XObject + High-DPI/Extreme rasterize engine safe for 80-100+ MB files), featuring distinct Light/Balanced/Extreme presets, accurate Custom slider & Target Size calibration, a selectable-text toggle for PDFs, and an output bloat safeguard.
-- **Interpolation (`tools/interpolation.html`)**: Multiply video frame rates (2x, 4x, 8x) smoothly with optional MP4 timescale patching for TikTok uploads.
+- **Interpolation (`tools/interpolation.html`, `colab/interpolation.ipynb`)**: Smooth video motion (`2x`, `4x`, `8x`) directly in the browser with optional MP4 timescale patching for TikTok uploads, or switch to **Cloud GPU** mode (`2x FPS` and `4x FPS` via Practical-RIFE v4.25 in Google Colab).
 - **SlowTime (`tools/slowtime.html`)**: Preview and export smooth slow-motion videos (0.25x, 0.5x, 0.75x) from local files or video links.
 - **MP4 to MP3 (`tools/mp4-to-mp3.html`)**: Extract MP3, M4A, or WAV audio tracks from video files with a built-in audio preview player.
 - **PDF Converter (`tools/pdf-converter.html`)**: Two-way in-browser PDF conversion (Images/Documents to PDF and PDF to Images or Text).
@@ -204,39 +217,83 @@ create policy "Authenticated can delete media bucket"
 
 ```text
 awan-hub/
-|-- api/                      # Vercel Serverless Functions for media resolvers & session sync
-|   |-- universal-resolve.js  # Multi-platform media resolver with parallel server failover
-|   |-- tiktok-resolve.js     # Watermark-free TikTok metadata & video resolver
-|   |-- tiktok-fps.js         # MP4 atom FPS & method inspector via HTTP Range
-|   `-- photobooth-pair.js    # Remote Couple Mode session storage for Photo Booth
-|-- assets/                   # Self-hosted vendor libraries & WASM binaries (no external CDNs)
+|-- api/                           # Vercel Serverless Functions (ESM) for resolvers & session sync
+|   |-- photobooth-pair.js         # Remote Couple Mode session sync for Photo Booth
+|   |-- tiktok-fps.js              # MP4 atom FPS & patch method inspector via HTTP Range
+|   |-- tiktok-resolve.js          # Watermark-free TikTok metadata & video resolver
+|   `-- universal-resolve.js       # Multi-platform media resolver with parallel provider failover
+|-- assets/                        # Self-hosted vendor libraries & WASM binaries (no external CDNs)
 |   `-- vendor/
-|       |-- ort/              # ONNX Runtime Web & SIMD WASM for AI Remove BG
-|       |-- ffmpeg/           # Local FFmpeg WASM core (0.12.6) & client wrapper
-|       |-- pdf/              # Local pdf-lib & pdf.js + worker for Smart Hybrid PDF compression
-|       |-- upng/             # Local UPNG.js & pako for PNG-8 quantization & PDF FlateDecode
-|       |-- upscale/          # TensorFlow.js & GPU upscaler enhancer modules
-|       `-- tiktok-method/    # Offline 1080p60 TikTok patcher engine modules
-|-- data/                     # Fallback JSON configuration & default app datasets
-|   |-- profile.json          # Default bio, socials, and UI profile text
-|   |-- site.json             # Default site metadata, multilingual text, and API endpoints
-|   |-- tools.json            # Folder & utility catalog definitions
-|   |-- folders.json          # Desktop folder definitions
-|   `-- projects.json         # Highlighted project catalog
-|-- src/                      # TypeScript bridge modules bundled by Vite
-|   `-- supabase-bridge.ts    # Supabase Auth, site_config sync, and media Storage uploader
-|-- scripts/                  # Core Vanilla JS modules (state, desktop UI, admin CMS, i18n, tool engines)
-|-- styles/                   # Main stylesheet (main.css) with Material 3, Neo-Brutalism & View Transitions
-|-- tools/                    # Standalone HTML pages for each creative & editing utility
-|-- index.html                # Main AWAN Hub desktop & lock screen entry page
-|-- admin.html                # Supabase-authenticated Admin CMS panel
-|-- vite.config.ts            # Vite 8 bundler config & local /api/* dev server middleware
-|-- vercel.json               # Vercel COOP/COEP headers & /assets/vendor/* caching rules
-|-- package.json              # Project metadata (v1.7.0), scripts, overrides, and dependencies
-|-- .env.example              # Environment variable template (Supabase, APP_URL, GEMINI_API_KEY)
-|-- AGENTS.md                 # Official guide for AI coding agents
-|-- LICENSE                   # CC BY 4.0 International legal text
-`-- README.md                 # Bilingual project documentation (English & Bahasa Indonesia)
+|       |-- ffmpeg/                # Local FFmpeg WASM core (0.12.6) & client wrapper
+|       |-- ort/                   # ONNX Runtime Web & SIMD WASM for local AI tools
+|       |-- pdf/                   # Local pdf-lib & pdf.js + worker for Smart Hybrid PDF compression
+|       |-- tiktok-method/         # Offline 1080p60 TikTok patcher engine modules
+|       |-- upng/                  # Local UPNG.js & pako for PNG-8 quantization & PDF FlateDecode
+|       `-- upscale/               # TensorFlow.js & GPU upscaler enhancer modules
+|-- colab/                         # AWAN Cloud Studio Google Colab GPU notebooks
+|   |-- interpolation.ipynb        # 2x/4x FPS video interpolation using Practical-RIFE v4.25
+|   |-- media-upscaler.ipynb       # 2x/4x photo upscaling (4 models) + 50%-400% Before/After zoom
+|   `-- remove-bg.ipynb            # BiRefNet background removal + instant background color switching
+|-- data/                          # Fallback JSON configuration & default app datasets
+|   |-- folders.json               # Default desktop folder definitions
+|   |-- profile.json               # Default bio, socials, gallery, and profile text
+|   |-- projects.json              # Highlighted project catalog (Projects Folder)
+|   |-- site.json                  # Default site metadata, multilingual text, and API endpoints
+|   `-- tools.json                 # Folder & utility catalog definitions
+|-- scripts/                       # Core Vanilla JS modules (hub UI, CMS, i18n, and tool engines)
+|   |-- admin.js                   # Admin CMS logic (Supabase Auth, Storage uploads, content editor)
+|   |-- alight-tools-core.js       # Alight Motion XML utilities (AM 5MB, Beat Mark)
+|   |-- app.js                     # Desktop shell, lock screen, folders, dock, lightbox, & tool modals
+|   |-- cloud-mode-ui.js           # Local/Cloud GPU mode switcher & privacy/24h Drive history dialog
+|   |-- ffmpeg-engine.js           # Local FFmpeg WASM worker wrapper
+|   |-- file-compressor-core.js    # Local Photo (UPNG/WebP), Video (FFmpeg), & Smart Hybrid PDF engine
+|   |-- media-tools-core.js        # Shared media helpers and filter presets
+|   |-- photo-cropper-core.js      # Avatar & gallery crop/zoom editor for admin.html
+|   |-- photobooth-core.js         # Camera, frames, stickers, filters, & export engine for Photo Booth
+|   |-- store.js                   # State, 11-language i18n, View Transitions API, & Supabase sync
+|   |-- tiktok-tools-core.js       # TikTok analyzer & downloader helpers
+|   |-- tools-i18n.js              # Real-time 11-language translator for all tools/*.html pages
+|   |-- tools-tiktok.js            # Additional TikTok tool bindings
+|   `-- video-export-core.js       # In-browser MP4/WebM CFR video encoder & muxer
+|-- src/                           # TypeScript entry & bridge modules bundled by Vite
+|   |-- supabase-bridge.ts         # Supabase Auth, site_config sync, and media Storage uploader
+|   |-- index.css                  # Tailwind CSS v4 entry stylesheet
+|   |-- App.tsx                    # Unused starter template file (not loaded by main HTML entries)
+|   `-- main.tsx                   # Unused starter template file (not loaded by main HTML entries)
+|-- styles/
+|   `-- main.css                   # Main stylesheet (Material 3, Neo-Brutalism, & View Transitions)
+|-- tools/                         # 17 standalone creative & editing web utilities
+|   |-- am-5mb.html                # Alight Motion XML media placeholder swapper (5 MB ready)
+|   |-- awan-method-studio.html    # Offline TikTok 1080p60 video patcher (OBX, LFE, Nova)
+|   |-- beat-mark.html             # After Effects beat markers to Alight Motion XML converter
+|   |-- file-compressor.html       # Local Photo, Video, & Smart Hybrid PDF compressor
+|   |-- interpolation.html         # Video FPS interpolation (Local & Cloud GPU mode)
+|   |-- media-upscaler.html        # Photo & video 4x upscaler (Local & Cloud GPU mode)
+|   |-- mp4-to-mp3.html            # Video to MP3/M4A/WAV audio extractor
+|   |-- pdf-converter.html         # Two-way Images/Documents <-> PDF converter
+|   |-- photo-booth.html           # Interactive Photo Studio / Photo Booth (Classic, Vintage, Couple)
+|   |-- pre-gen.html               # AM Premium Generator (Coming Soon)
+|   |-- remove-bg.html             # Photo & video background remover (Local, Manual Brush, & Cloud GPU)
+|   |-- sequence-to-vid.html       # ZIP image sequence to MP4 video builder
+|   |-- slowtime.html              # Smooth slow-motion video tool (0.25x, 0.5x, 0.75x)
+|   |-- tiktok-analyzer.html       # TikTok engagement, bitrate, & true MP4 atom FPS inspector
+|   |-- tiktok-downloader.html     # Watermark-free TikTok HD video & MP3 downloader
+|   |-- universal-downloader.html  # All-in-One multi-platform media downloader
+|   `-- video-compressor.html      # HandBrake-style CRF video compressor (local FFmpeg WASM)
+|-- .env.example                   # Environment variable template (Supabase, APP_URL, GEMINI_API_KEY)
+|-- .gitignore                     # Git ignore rules (.env*, node_modules, dist, .vercel)
+|-- .npmrc                         # Package install configuration for clean Vercel builds
+|-- admin.html                     # Supabase-authenticated Admin CMS panel
+|-- AGENTS.md                      # Architecture, performance, and coding guide for AI agents
+|-- favicon.svg                    # AWAN Hub vector icon
+|-- index.html                     # Main AWAN Hub desktop & lock screen entry page
+|-- LICENSE                        # CC BY 4.0 International legal text
+|-- package.json                   # Project metadata (v2.0.5), scripts, overrides, and dependencies
+|-- package-lock.json              # Locked npm dependency tree
+|-- README.md                      # Bilingual project documentation (English & Bahasa Indonesia)
+|-- tsconfig.json                  # TypeScript compiler configuration
+|-- vercel.json                    # Vercel COOP/COEP headers, API limits, & vendor cache rules
+`-- vite.config.ts                 # Vite 8 bundler config & local /api/* dev server middleware
 ```
 
 ### Running Locally & Deploying to Vercel
@@ -277,7 +334,20 @@ awan-hub/
 
 **AWAN Hub** menghadirkan antarmuka desktop berbasis browser yang terinspirasi dari **Google Book OS / ChromeOS**, lengkap dengan floating dock, widget interaktif, folder aplikasi yang rapi, dan jendela aplikasi mengambang (mendukung gaya desain **Material 3 Expressive** dan **Neo-Brutalism**, layar kunci minimalis, widget jam bermotif batik, serta panel Admin CMS terautentikasi) bersama 17 utilitas kreatif siap pakai langsung di browser. Inti aplikasi dan seluruh utilitas dibangun dengan **Vanilla HTML, CSS, dan JavaScript**, di-bundle memakai **Vite 8**, disinkronkan secara cloud melalui **Supabase (PostgreSQL, Auth, Storage)**, dan di-deploy di **Vercel** dengan Serverless Functions, sementara pemrosesan media berat tetap berjalan lokal di sisi klien tanpa CDN eksternal.
 
-### Changelog & Pembaruan Utama (v1.7.0)
+### Changelog & Pembaruan Utama (v2.0.5)
+
+- **Mode Cloud GPU (Google Colab) di 3 Alat Media**: Menambahkan pilihan mode `Lokal` dan `Cloud (Rekomendasi)` pada **Media Upscaler**, **Interpolation**, dan **Remove BG** (`scripts/cloud-mode-ui.js`), lengkap dengan dialog informasi privasi serta tautan langsung ke notebook Google Colab tanpa perlu impor manual.
+- **AWAN Cloud Studio (3 Notebook Colab Terpisah)**:
+  - `colab/media-upscaler.ipynb`: Mendukung 4 model upscale foto (`Nomos8k SCHAT-L`, `4x-Nomos8kSC`, `RealWebPhoto v4 DAT2`, `UltraSharp`), pilihan skala `2x` dan `4x`, serta preview perbandingan Before/After dengan kontrol zoom (`50%` sampai `400%`).
+  - `colab/interpolation.ipynb`: Interpolasi frame video `2x FPS` dan `4x FPS` menggunakan Practical-RIFE v4.25.
+  - `colab/remove-bg.ipynb`: Pemisahan latar belakang menggunakan BiRefNet dengan opsi ganti warna latar instan (`Transparan`, `Putih`, `Merah`, `Biru`, `Hijau`, dan warna custom) tanpa menjalankan ulang proses segmentasi.
+  - **Manajemen Runtime & Riwayat Otomatis**: Deteksi profil GPU otomatis (penyesuaian ukuran tile dan presisi komputasi untuk L4/A100 maupun T4), tampilan Colab Form dengan kode tersembunyi, opsi simpan riwayat sementara 24 jam ke Google Drive (`AWAN_Cloud_Studio/history_24h`), dan penutupan sesi Colab lama secara otomatis saat sesi baru dijalankan.
+- **Perbaikan Bahasa & Antarmuka**:
+  - Sinkronisasi penuh multi-bahasa pada seluruh komponen baru di halaman utama maupun di dalam modal alat (`<iframe>`), termasuk label dan penghitung dinamis untuk 11 bahasa (`scripts/tools-i18n.js`).
+  - Penyederhanaan teks dan pengaturan pada Media Upscaler, Interpolation, dan Remove BG agar lebih mudah dipahami pengguna sehari-hari.
+  - Perbaikan tata letak modal Interpolation agar judul tidak terpotong di bagian atas dan tinggi kartu Cloud dipadatkan sehingga tombol akses Cloud langsung terlihat tanpa scroll di laptop maupun HP.
+
+### Ringkasan Rilis Sebelumnya (v1.7.0)
 
 - **Upgrade Total Mesin Media / File Compressor (`tools/file-compressor.html`, `scripts/file-compressor-core.js`)**: Memperbarui seluruh mesin kompresi agar berjalan 100% lokal di browser memakai aset vendor mandiri (`UPNG.js`, `pako`, `pdf-lib`, `pdf.js`, dan `FFmpeg.wasm 0.12.6`) dengan hasil yang benar-benar berbeda nyata di preset **Ringan (20-30%)**, **Seimbang (~45-60%)**, **Ekstrem (70-85%)**, dan **Kustom / Target Ukuran**:
   - **Engine Foto (JPG, PNG, WebP)**: Menggabungkan profil kualitas + smart downscaling, menambahkan **kuantisasi palet PNG-8 lossy** (`UPNG.js`) serta konversi otomatis ke WebP/JPG bila foto tidak transparan, dan binary search 6 iterasi dari batas atas slider pengguna agar ukuran akhir mendarat tepat di bawah Target Ukuran (KB/MB).
@@ -307,7 +377,7 @@ awan-hub/
 - **Bundler & Dev Server**: **Vite 8**, **Tailwind CSS v4**, TypeScript (`src/supabase-bridge.ts`, lengkap dengan middleware `/api/*` lokal di `vite.config.ts`)
 - **Database, Auth & Storage Cloud**: **Supabase** (`@supabase/supabase-js` untuk PostgreSQL `site_config`, Auth Email & Password, serta bucket publik `media`)
 - **Hosting & Backend Serverless**: **Vercel** (header COOP/COEP, caching `/assets/vendor/*`, dan Vercel Serverless Functions di folder `api/`)
-- **AI & Media Engine Lokal**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), FFmpeg WASM lokal (`assets/vendor/ffmpeg/`), `pdf-lib` + `pdf.js` (`assets/vendor/pdf/`), serta `UPNG.js` + `pako` (`assets/vendor/upng/`)
+- **AI, Cloud GPU & Media Engine Lokal**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), FFmpeg WASM lokal (`assets/vendor/ffmpeg/`), `pdf-lib` + `pdf.js` (`assets/vendor/pdf/`), `UPNG.js` + `pako` (`assets/vendor/upng/`), serta notebook GPU Google Colab opsional (`colab/`)
 
 ### Daftar Fitur (`tools/` & `data/`)
 
@@ -316,13 +386,13 @@ awan-hub/
 
 #### Foto & Kreatif
 - **Foto Studio / Photo Booth (`tools/photo-booth.html`)**: Studio photo strip interaktif berbasis browser dengan dukungan kamera webcam maupun unggah galeri, 3 mode (Studio Klasik, Mesin Strip Vintage, dan **Bersama Pasangan** lokal maupun jarak jauh via `/api/photobooth-pair`), 9 bentuk potongan slot foto, 14 bingkai, 16 stiker/hiasan vektor, 20 filter piksel real-time, kartu amplop retro, ekspor PNG/JPG HD, serta pembatasan akses khusus layar tablet/laptop.
-- **AI Remove BG (`tools/remove-bg.html`)**: Hapus atau ganti latar belakang foto dan video langsung di browser menggunakan ONNX Runtime, dilengkapi **Editor Kuas Manual** berbasis HTML5 Canvas murni (Erase, Restore, Ukuran Kuas, Kelembutan Pinggiran/Feather, Undo/Redo hingga 12 langkah, Zoom/Pan, latar papan catur, dan unduh PNG transparan resolusi penuh).
-- **Media Upscaler (`tools/media-upscaler.html`)**: Tingkatkan resolusi dan ketajaman gambar maupun video dengan pilihan model AI lokal (SPAN 4x, ESRGAN Medium 4x, serta peningkatan GPU) lengkap dengan pratinjau perbandingan Asli vs Enhanced.
+- **Remove BG (`tools/remove-bg.html`, `colab/remove-bg.ipynb`)**: Hapus atau ganti latar belakang foto dan video langsung di browser (dilengkapi **Editor Kuas Manual** berbasis HTML5 Canvas dengan Erase, Restore, Ukuran Kuas, Feather, Undo/Redo 12 langkah, Zoom/Pan, dan unduh PNG resolusi penuh), atau beralih ke mode **Cloud GPU** (BiRefNet + ganti warna latar instan di Google Colab).
+- **Media Upscaler (`tools/media-upscaler.html`, `colab/media-upscaler.ipynb`)**: Perbesar dan pertajam foto maupun video secara lokal dengan pilihan kualitas sederhana Cepat (Foto & Video) atau Detail Tinggi (Khusus Foto) serta slider perbandingan Before/After, atau beralih ke mode **Cloud GPU** (`Nomos8k SCHAT-L`, `4x-Nomos8kSC`, `RealWebPhoto v4 DAT2`, `UltraSharp` skala `2x`/`4x` dengan zoom preview `50%`-`400%`).
 
 #### Video, Audio & Dokumen
 - **Video Compressor (`tools/video-compressor.html`)**: Kompres ukuran video dengan 4 preset bergaya HandBrake (CRF 22 High, Ringan, Ekstrem, dan Kustom) menggunakan FFmpeg WASM lokal.
 - **File Compressor (`tools/file-compressor.html`)**: Kompresor 100% lokal di browser untuk **Foto** (JPG, kuantisasi PNG-8 UPNG, WebP), **Video** (MP4, WebM, MOV via FFmpeg WASM lokal dengan progres real-time & tombol batalkan), dan **PDF** (mesin Smart Hybrid rekursif XObject + High-DPI/Ekstrem rasterize aman untuk berkas 80-100+ MB), dilengkapi preset Ringan/Seimbang/Ekstrem yang beda nyata, mode Kustom patuh slider & kalibrasi Target Ukuran, toggle pertahankan teks PDF, serta pengaman hasil agar ukuran tidak membengkak.
-- **Interpolation (`tools/interpolation.html`)**: Gandakan FPS video (2x, 4x, 8x) agar lebih mulus lengkap dengan opsi trik timescale MP4 untuk unggahan TikTok.
+- **Interpolation (`tools/interpolation.html`, `colab/interpolation.ipynb`)**: Haluskan gerakan video (`2x`, `4x`, `8x`) langsung di browser lengkap dengan opsi trik timescale MP4 untuk unggahan TikTok, atau beralih ke mode **Cloud GPU** (`2x FPS` dan `4x FPS` memakai Practical-RIFE v4.25 di Google Colab).
 - **SlowTime (`tools/slowtime.html`)**: Putar pratinjau dan buat video slow motion halus (0.25x, 0.5x, 0.75x) dari berkas lokal atau tautan video.
 - **MP4 to MP3 (`tools/mp4-to-mp3.html`)**: Ekstrak audio MP3, M4A, atau WAV dari berkas video lengkap dengan pemutar pratinjau bawaan.
 - **PDF Converter (`tools/pdf-converter.html`)**: Konversi dua arah langsung di browser dari Foto/Dokumen ke PDF serta dari PDF ke Gambar atau Teks.
@@ -459,39 +529,83 @@ create policy "Authenticated can delete media bucket"
 
 ```text
 awan-hub/
-|-- api/                      # Vercel Serverless Functions untuk resolver media & sinkronisasi sesi
-|   |-- universal-resolve.js  # Resolver media multi-platform dengan failover server paralel
-|   |-- tiktok-resolve.js     # Resolver metadata & video TikTok tanpa watermark
-|   |-- tiktok-fps.js         # Inspeksi FPS & metode atom MP4 melalui HTTP Range
-|   `-- photobooth-pair.js    # Penyimpanan sesi jarak jauh Mode Bersama Pasangan Photo Booth
-|-- assets/                   # Pustaka vendor lokal & binary WASM (tanpa CDN eksternal)
+|-- api/                           # Vercel Serverless Functions (ESM) untuk resolver & sinkronisasi sesi
+|   |-- photobooth-pair.js         # Sinkronisasi sesi jarak jauh Mode Pasangan Photo Booth
+|   |-- tiktok-fps.js              # Inspeksi FPS asli atom MP4 & metode patch via HTTP Range
+|   |-- tiktok-resolve.js          # Resolver metadata & video TikTok tanpa watermark
+|   `-- universal-resolve.js       # Resolver media multi-platform dengan failover provider paralel
+|-- assets/                        # Pustaka vendor lokal & binary WASM (tanpa CDN eksternal)
 |   `-- vendor/
-|       |-- ort/              # ONNX Runtime Web & SIMD WASM untuk AI Remove BG
-|       |-- ffmpeg/           # Inti FFmpeg WASM lokal (0.12.6) & wrapper klien
-|       |-- pdf/              # Pustaka pdf-lib & pdf.js + worker lokal untuk kompresor PDF Smart Hybrid
-|       |-- upng/             # Pustaka UPNG.js & pako lokal untuk kuantisasi PNG-8 & dekode FlateDecode PDF
-|       |-- upscale/          # Modul TensorFlow.js & enhancer GPU upscaler
-|       `-- tiktok-method/    # Modul engine patcher TikTok 1080p60 offline
-|-- data/                     # Konfigurasi & data bawaan fallback dalam format JSON
-|   |-- profile.json          # Bio profil bawaan, tautan sosial, dan teks antarmuka
-|   |-- site.json             # Metadata situs bawaan, teks multibahasa, dan endpoint API
-|   |-- tools.json            # Definisi katalog folder & utilitas
-|   |-- folders.json          # Definisi folder desktop
-|   `-- projects.json         # Katalog proyek unggulan
-|-- src/                      # Modul TypeScript yang di-bundle Vite
-|   `-- supabase-bridge.ts    # Integrasi Supabase Auth, sinkronisasi site_config, & upload Storage media
-|-- scripts/                  # Modul inti Vanilla JavaScript (state, UI desktop, admin CMS, i18n, logika alat)
-|-- styles/                   # Stylesheet utama (main.css) dengan Material 3, Neo-Brutalism & View Transitions
-|-- tools/                    # Halaman mandiri untuk masing-masing utilitas kreatif & editing
-|-- index.html                # Halaman utama antarmuka desktop & layar kunci AWAN Hub
-|-- admin.html                # Panel CMS Admin dengan login Supabase Auth
-|-- vite.config.ts            # Konfigurasi bundler Vite 8 & middleware API lokal dev server
-|-- vercel.json               # Header COOP/COEP Vercel & aturan caching /assets/vendor/*
-|-- package.json              # Metadata proyek (v1.7.0), skrip, overrides, dan daftar dependensi
-|-- .env.example              # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
-|-- AGENTS.md                 # Panduan resmi AI coding agent
-|-- LICENSE                   # Teks resmi lisensi CC BY 4.0 International
-`-- README.md                 # Dokumentasi dwibahasa proyek (English & Bahasa Indonesia)
+|       |-- ffmpeg/                # Inti FFmpeg WASM lokal (0.12.6) & wrapper klien
+|       |-- ort/                   # ONNX Runtime Web & SIMD WASM untuk alat AI lokal
+|       |-- pdf/                   # Pustaka pdf-lib & pdf.js + worker lokal untuk kompresor PDF
+|       |-- tiktok-method/         # Modul engine patcher TikTok 1080p60 offline
+|       |-- upng/                  # Pustaka UPNG.js & pako lokal untuk PNG-8 & FlateDecode PDF
+|       `-- upscale/               # Modul TensorFlow.js & enhancer GPU upscaler
+|-- colab/                         # Notebook Google Colab (AWAN Cloud Studio GPU)
+|   |-- interpolation.ipynb        # Interpolasi frame video 2x/4x FPS dengan Practical-RIFE v4.25
+|   |-- media-upscaler.ipynb       # Upscale foto 2x/4x (4 model) + preview Before/After zoom 50%-400%
+|   `-- remove-bg.ipynb            # Pemisahan latar BiRefNet + ganti warna latar instan
+|-- data/                          # Konfigurasi & data bawaan fallback dalam format JSON
+|   |-- folders.json               # Definisi folder desktop bawaan
+|   |-- profile.json               # Bio profil bawaan, tautan sosial, galeri, & teks antarmuka
+|   |-- projects.json              # Katalog proyek unggulan di Folder Proyek
+|   |-- site.json                  # Metadata situs bawaan, teks multibahasa, & endpoint API
+|   `-- tools.json                 # Definisi katalog folder & utilitas
+|-- scripts/                       # Modul inti Vanilla JavaScript (hub, CMS, i18n, & mesin alat)
+|   |-- admin.js                   # Logika CMS admin.html (Auth Supabase, Storage, editor konten)
+|   |-- alight-tools-core.js       # Utilitas XML Alight Motion (AM 5MB, Beat Mark)
+|   |-- app.js                     # Antarmuka desktop, layar kunci, folder, dock, lightbox, & modal alat
+|   |-- cloud-mode-ui.js           # Switcher Lokal/Cloud GPU (Colab) & modal info privasi/riwayat 24 jam
+|   |-- ffmpeg-engine.js           # Wrapper worker FFmpeg WASM lokal
+|   |-- file-compressor-core.js    # Mesin kompresor lokal Foto (UPNG/WebP), Video (FFmpeg), & PDF
+|   |-- media-tools-core.js        # Helper pengolahan media umum & preset filter
+|   |-- photo-cropper-core.js      # Editor crop & zoom avatar/galeri untuk admin.html
+|   |-- photobooth-core.js         # Mesin kamera, bingkai, stiker, filter, & ekspor Photo Booth
+|   |-- store.js                   # State, i18n 11 bahasa, View Transitions API, & sinkronisasi Supabase
+|   |-- tiktok-tools-core.js       # Helper utilitas TikTok (analyzer & downloader)
+|   |-- tools-i18n.js              # Penerjemah real-time 11 bahasa untuk seluruh halaman tools/*.html
+|   |-- tools-tiktok.js            # Integrasi fitur TikTok tambahan
+|   `-- video-export-core.js       # Encoder & muxer ekspor video MP4/WebM CFR di browser
+|-- src/                           # Modul TypeScript yang di-bundle Vite
+|   |-- supabase-bridge.ts         # Integrasi Supabase Auth, sinkronisasi site_config, & Storage media
+|   |-- index.css                  # Entry stylesheet Tailwind CSS v4
+|   |-- App.tsx                    # Sisa berkas template awal (tidak dimuat oleh entry HTML utama)
+|   `-- main.tsx                   # Sisa berkas template awal (tidak dimuat oleh entry HTML utama)
+|-- styles/
+|   `-- main.css                   # Stylesheet utama (Material 3, Neo-Brutalism, & View Transitions)
+|-- tools/                         # 17 halaman utilitas kreatif & editing mandiri
+|   |-- am-5mb.html                # Pengganti aset media XML Alight Motion (siap impor 5 MB)
+|   |-- awan-method-studio.html    # Patcher video TikTok 1080p60 offline (OBX, LFE, Nova)
+|   |-- beat-mark.html             # Konverter beat marker After Effects ke XML Alight Motion
+|   |-- file-compressor.html       # Kompresor lokal Foto, Video, & PDF Smart Hybrid
+|   |-- interpolation.html         # Interpolasi FPS video (mode Lokal & Cloud GPU)
+|   |-- media-upscaler.html        # Upscaler foto & video 4x (mode Lokal & Cloud GPU)
+|   |-- mp4-to-mp3.html            # Ekstraktor audio MP3/M4A/WAV dari berkas video
+|   |-- pdf-converter.html         # Konverter dua arah Gambar/Dokumen <-> PDF
+|   |-- photo-booth.html           # Studio Photo Booth interaktif (Klasik, Vintage, Pasangan)
+|   |-- pre-gen.html               # Generator AM Premium (Segera Hadir)
+|   |-- remove-bg.html             # Hapus latar foto & video (Lokal, Kuas Manual, & Cloud GPU)
+|   |-- sequence-to-vid.html       # Penggabung urutan gambar ZIP menjadi video MP4
+|   |-- slowtime.html              # Pembuat video slow-motion halus (0.25x, 0.5x, 0.75x)
+|   |-- tiktok-analyzer.html       # Inspektor engagement, bitrate, & FPS asli atom MP4 TikTok
+|   |-- tiktok-downloader.html     # Pengunduh video TikTok HD tanpa watermark & MP3
+|   |-- universal-downloader.html  # Pengunduh media multi-platform All-in-One
+|   `-- video-compressor.html      # Kompresor video CRF bergaya HandBrake (FFmpeg WASM lokal)
+|-- .env.example                   # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
+|-- .gitignore                     # Aturan pengabaian Git (.env*, node_modules, dist, .vercel)
+|-- .npmrc                         # Konfigurasi install paket agar bersih saat build di Vercel
+|-- admin.html                     # Panel CMS Admin dengan login Supabase Auth
+|-- AGENTS.md                      # Panduan arsitektur, performa, & kode bagi AI coding agent
+|-- favicon.svg                    # Ikon vektor situs AWAN Hub
+|-- index.html                     # Halaman utama antarmuka desktop & layar kunci AWAN Hub
+|-- LICENSE                        # Teks resmi lisensi CC BY 4.0 International
+|-- package.json                   # Metadata proyek (v2.0.5), skrip, overrides, & daftar dependensi
+|-- package-lock.json              # Lockfile dependensi npm
+|-- README.md                      # Dokumentasi dwibahasa proyek (English & Bahasa Indonesia)
+|-- tsconfig.json                  # Konfigurasi kompiler TypeScript
+|-- vercel.json                    # Header COOP/COEP Vercel, batas API, & aturan cache vendor
+`-- vite.config.ts                 # Konfigurasi bundler Vite 8 & middleware /api/* lokal dev server
 ```
 
 ### Menjalankan Secara Lokal & Deploy ke Vercel

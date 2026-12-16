@@ -74,7 +74,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; }
     body {
       font-family: var(--font-body);
       background: var(--bg);
@@ -105,15 +105,14 @@
       width: 100%;
       max-width: 860px;
       margin: 0 auto;
-      padding: clamp(12px, 3vw, 24px);
+      padding: clamp(20px, 3.2vw, 28px) clamp(14px, 3vw, 24px) clamp(16px, 3vw, 24px);
       box-sizing: border-box;
-      overflow-x: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 18px;
+      gap: 16px;
     }
-    .tool-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; min-width: 0; }
-    .tool-hero h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
+    .tool-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-width: 0; padding-top: 2px; }
+    .tool-hero h1 { font-family: var(--font-display); font-size: clamp(21px, 3vw, 26px); font-weight: 800; line-height: 1.25; letter-spacing: -.02em; margin: 0 0 4px; }
     .tool-hero p { margin: 0; font-size: 14px; color: var(--text-2); }
     .hero-meta { font-size: 12.5px; font-weight: 700; color: var(--text-2); padding-top: 6px; white-space: nowrap; }
 
@@ -334,11 +333,16 @@
     <header class="tool-hero">
       <div>
         <h1>Interpolation</h1>
-        <p>Gandakan kehalusan gerak video dengan pengali 2x, 4x, atau 8x memakai AI RIFE 4.7 (ONNX), mode cepat FFmpeg/CFR, maupun trik timescale MP4.</p>
+        <p>Buat gerakan video lebih halus hingga 2x, 4x, atau 8x langsung di browser, atau pakai Cloud GPU.</p>
       </div>
       <span class="hero-meta" id="engine-label">Mesin Browser Siap</span>
     </header>
 
+    <!-- Switcher Mode Lokal vs Cloud GPU -->
+    <div id="cloud-mode-mount"></div>
+
+    <!-- Seluruh Fitur Mode Lokal -->
+    <div id="local-workspace">
     <!-- 1. Unggah Video -->
     <section class="panel" aria-labelledby="upload-title">
       <div class="panel-head">
@@ -488,12 +492,14 @@
 
       <video class="preview-video" id="result-video" controls playsinline hidden></video>
     </section>
+    </div>
   </main>
 
   <script src="../assets/vendor/ort/ort.min.js"></script>
   <script src="../scripts/media-tools-core.js"></script>
   <script src="../scripts/video-export-core.js"></script>
   <script src="../assets/vendor/ffmpeg/awan-ffmpeg-client.js"></script>
+  <script src="../scripts/cloud-mode-ui.js"></script>
   <script>
     (function () {
       "use strict";
@@ -576,6 +582,33 @@
       var btnChangeFile = document.getElementById("btn-change-file");
       var workspacePanel = document.getElementById("workspace-panel");
       var engineLabel = document.getElementById("engine-label");
+      var savedLocalEngineText = engineLabel ? engineLabel.textContent : "Mesin Browser Siap";
+
+      if (window.AwanCloudMode && typeof window.AwanCloudMode.init === "function") {
+        window.AwanCloudMode.init({
+          mountEl: document.getElementById("cloud-mode-mount"),
+          localWorkspaceEl: document.getElementById("local-workspace"),
+          colabUrl: "https://colab.research.google.com/github/gueawan/awanhub/blob/main/colab/interpolation.ipynb",
+          title: "Interpolasi Video di Cloud GPU",
+          description: "Haluskan gerakan video (2x, 4x, hingga 8x) di GPU Google Colab tanpa membuat HP atau laptop panas.",
+          highlights: [
+            "GPU cloud jauh lebih kencang untuk video panjang & FPS tinggi",
+            "Gerakan lebih mulus tanpa batas memori browser",
+            "Privat di akun Google sendiri dengan opsi riwayat 24 jam ke Drive"
+          ],
+          onModeChange: function (mode) {
+            if (!engineLabel) return;
+            if (mode === "cloud") {
+              if (engineLabel.textContent && engineLabel.textContent !== "Mode Cloud GPU") {
+                savedLocalEngineText = engineLabel.textContent;
+              }
+              engineLabel.textContent = "Mode Cloud GPU";
+            } else {
+              engineLabel.textContent = savedLocalEngineText || "Mesin Browser Siap";
+            }
+          }
+        });
+      }
 
       var multGroup = document.getElementById("mult-group");
       var methodGroup = document.getElementById("method-group");

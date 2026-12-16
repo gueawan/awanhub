@@ -60,7 +60,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -70,12 +70,11 @@
       width: 100%;
       max-width: 860px;
       margin: 0 auto;
-      padding: clamp(12px, 3vw, 24px);
+      padding: clamp(18px, 3vw, 26px) clamp(12px, 3vw, 24px) clamp(16px, 3vw, 24px);
       box-sizing: border-box;
-      overflow-x: hidden;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .hero-bar {
@@ -341,8 +340,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      background: rgba(16, 14, 22, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(16, 14, 22, 0.86);
       color: #FFFFFF;
       text-align: center;
       padding: 16px 14px 16px calc(50% + 26px);
@@ -1106,11 +1104,16 @@
         </span>
         <div>
           <h1 class="hero-title">Remove BG</h1>
-          <p class="hero-sub">Hapus latar belakang gambar &amp; video dengan AI ONNX Runtime (MediaPipe, RVM, MODNet) di browser.</p>
+          <p class="hero-sub">Hapus atau ganti latar belakang foto dan video secara otomatis di browser, atau pakai Cloud GPU.</p>
         </div>
       </div>
     </header>
 
+    <!-- Switcher Mode Lokal vs Cloud GPU -->
+    <div id="cloud-mode-mount"></div>
+
+    <!-- Seluruh Fitur Mode Lokal -->
+    <div id="local-workspace">
     <div class="dropzone file-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau seret gambar atau video">
       <span class="dropzone-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1120,7 +1123,7 @@
         </svg>
       </span>
       <p class="dropzone-title">Pilih atau seret gambar / video ke sini</p>
-      <p class="dropzone-hint">Mendukung PNG, JPG, WebP, MP4, MOV, WebM. Pemrosesan AI ONNX langsung di perangkatmu.</p>
+      <p class="dropzone-hint">Mendukung PNG, JPG, WebP, MP4, MOV, WebM. Diproses langsung di perangkatmu.</p>
       <input type="file" id="file-input" accept="image/*,video/*" hidden>
     </div>
 
@@ -1311,6 +1314,7 @@
         <pre class="logs-body" id="logs-output">Pilih gambar atau video lalu tekan Preview untuk menjalankan segmentasi AI ONNX.</pre>
       </div>
     </section>
+    </div>
   </main>
 
   <!-- Mode Editor Kuas Manual (HTML5 Canvas Murni) -->
@@ -1417,6 +1421,7 @@
   <script src="../scripts/media-tools-core.js"></script>
   <script src="../scripts/video-export-core.js"></script>
   <script src="../assets/vendor/ffmpeg/awan-ffmpeg-client.js"></script>
+  <script src="../scripts/cloud-mode-ui.js"></script>
   <script>
     (function () {
       "use strict";
@@ -1452,6 +1457,21 @@
       window.addEventListener("message", function (e) {
         if (e.data && e.data.type === "awan-theme-sync") syncTheme(e.data.theme, e.data.scheme, e.data.palette);
       });
+
+      if (window.AwanCloudMode && typeof window.AwanCloudMode.init === "function") {
+        window.AwanCloudMode.init({
+          mountEl: document.getElementById("cloud-mode-mount"),
+          localWorkspaceEl: document.getElementById("local-workspace"),
+          colabUrl: "https://colab.research.google.com/github/gueawan/awanhub/blob/main/colab/remove-bg.ipynb",
+          title: "Remove BG di Cloud GPU",
+          description: "Hapus latar belakang foto dan video di GPU Google Colab dengan potongan lebih rapi dan cepat tanpa membebani perangkatmu.",
+          highlights: [
+            "Potongan lebih rapi untuk detail rambut & video panjang",
+            "GPU cloud jauh lebih cepat dibanding batas memori browser",
+            "Privat di akun Google sendiri dengan opsi riwayat 24 jam ke Drive"
+          ]
+        });
+      }
 
       function checkHubLock() {
         var appRoot = document.getElementById("app-root");
