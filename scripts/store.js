@@ -1202,12 +1202,14 @@
   function applyTheme(theme, scheme) {
     var root = document.documentElement;
     root.setAttribute("data-theme", theme);
+    root.setAttribute("data-style", theme);
     root.setAttribute("data-scheme", scheme);
     document.querySelectorAll("[data-theme-btn]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-btn") === theme ? "true" : "false");
     });
     var toggle = document.getElementById("scheme-toggle");
     if (toggle) {
+      toggle.classList.remove("active");
       toggle.setAttribute("aria-pressed", scheme === "dark" ? "true" : "false");
       toggle.setAttribute("aria-label", scheme === "dark" ? t("lightMode") : t("darkMode"));
       toggle.setAttribute("title", scheme === "dark" ? t("lightMode") : t("darkMode"));

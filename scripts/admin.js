@@ -3359,4 +3359,10 @@
       showAdminGate("");
     }
   })();
+
+  window.requestAnimationFrame(function () {
+    window.requestAnimationFrame(function () {
+      document.documentElement.classList.remove("is-booting");
+    });
+  });
 })();

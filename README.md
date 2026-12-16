@@ -6,7 +6,7 @@
 
 All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing and Supabase cloud sync.
 
-[![Version](https://img.shields.io/badge/version-2.1.0-22c55e)](./package.json)
+[![Version](https://img.shields.io/badge/version-2.1.5-22c55e)](./package.json)
 [![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awanhub.vercel.app/)
 [![Category](https://img.shields.io/badge/category-Web%20App-2563eb)](#english)
 [![License](https://img.shields.io/badge/License-CC%20BY%204.0-64748b)](./LICENSE)
@@ -23,7 +23,13 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 **AWAN Hub** delivers a browser-based desktop interface inspired by **Google Book OS / ChromeOS**, complete with a floating dock, interactive widgets, clean app folders, and floating application windows (supporting **Material 3 Expressive** and **Neo-Brutalism** themes, a minimalist lock screen, a batik clock widget, and an authenticated Admin CMS panel) alongside 17 ready-to-use creative browser utilities. The core application and every built-in tool are crafted with pure **Vanilla HTML, CSS, and JavaScript**, bundled with **Vite 8**, synced globally through **Supabase (PostgreSQL, Auth, Storage)**, and deployed on **Vercel** with Serverless Functions, while heavy media processing runs locally on the client without loading external font or script CDNs.
 
-### Changelog & What's New (v2.1.0)
+### Changelog & What's New (v2.1.5)
+
+- **Zero-Flash Boot Sequence**: Added a synchronous inline initialization script and critical CSS block in `<head>` (`index.html`, `admin.html`) to apply the saved theme, style, color palette, and lockscreen state from frame 0, eliminating dark/light flashes and overlapping dashboard elements on fresh loads or hard refreshes across desktop and mobile.
+- **Mobile Touch Button Fixes**: Scoped `:hover` rules on shelf and scheme toggle buttons inside `@media (hover: hover) and (pointer: fine)`, limited focus highlights strictly to `:focus-visible`, disabled default mobile tap flash (`-webkit-tap-highlight-color: transparent`), and cleared touch focus on theme toggle so the Dark Mode and bottom shelf buttons never stick after a tap on touchscreens.
+- **Cross-Device Visual Stability**: Applied `100dvh` viewport units (with `100vh` fallback) and safe-area shelf offsets so the bottom dock does not jump when mobile browser address bars show or hide, reserved fixed minimum dimensions on clock, date, weather, and greeting widgets to prevent layout shift (CLS), synchronized theme switching attributes, and organized the `z-index` hierarchy cleanly across modals, lockscreen, and Spotlight Tour.
+
+### Previous Release Highlights (v2.1.0)
 
 - **Interactive Spotlight Tour (Replaces Static Help Modal)**: Clicking the Help (`?`) button on the bottom shelf now starts a step-by-step interactive walkthrough that highlights each core part of the hub directly on screen, with keyboard navigation (`Escape`, left/right arrows) and full 11-language i18n synchronization.
 - **Material 3 Rendering & Animation Optimizations**:
@@ -301,7 +307,7 @@ awan-hub/
 |-- favicon.svg                    # AWAN Hub vector icon
 |-- index.html                     # Main AWAN Hub desktop & lock screen entry page
 |-- LICENSE                        # CC BY 4.0 International legal text
-|-- package.json                   # Project metadata (v2.1.0), scripts, overrides, and dependencies
+|-- package.json                   # Project metadata (v2.1.5), scripts, overrides, and dependencies
 |-- package-lock.json              # Locked npm dependency tree
 |-- README.md                      # Bilingual project documentation (English & Bahasa Indonesia)
 |-- tsconfig.json                  # TypeScript compiler configuration
@@ -347,7 +353,13 @@ awan-hub/
 
 **AWAN Hub** menghadirkan antarmuka desktop berbasis browser yang terinspirasi dari **Google Book OS / ChromeOS**, lengkap dengan floating dock, widget interaktif, folder aplikasi yang rapi, dan jendela aplikasi mengambang (mendukung gaya desain **Material 3 Expressive** dan **Neo-Brutalism**, layar kunci minimalis, widget jam bermotif batik, serta panel Admin CMS terautentikasi) bersama 17 utilitas kreatif siap pakai langsung di browser. Inti aplikasi dan seluruh utilitas dibangun dengan **Vanilla HTML, CSS, dan JavaScript**, di-bundle memakai **Vite 8**, disinkronkan secara cloud melalui **Supabase (PostgreSQL, Auth, Storage)**, dan di-deploy di **Vercel** dengan Serverless Functions, sementara pemrosesan media berat tetap berjalan lokal di sisi klien tanpa CDN eksternal.
 
-### Changelog & Pembaruan Utama (v2.1.0)
+### Changelog & Pembaruan Utama (v2.1.5)
+
+- **Zero-Flash Boot Sequence**: Menambahkan script inisialisasi sinkron dan critical CSS di `<head>` (`index.html`, `admin.html`) untuk menerapkan tema, gaya tampilan, palet warna, dan status lockscreen sejak frame pertama sehingga tidak ada lagi glitch atau elemen bertumpuk saat halaman baru dibuka maupun di-refresh di desktop dan mobile.
+- **Perbaikan Tombol Sentuh di Mobile**: Memisahkan aturan `:hover` hanya untuk perangkat pointer/mouse (`@media (hover: hover) and (pointer: fine)`), mengalihkan highlight fokus ke `:focus-visible`, menghilangkan kotak biru bawaan sentuhan (`-webkit-tap-highlight-color: transparent`), serta membersihkan fokus sentuh saat ganti tema agar tombol Dark Mode dan tombol shelf bawah tidak lagi nyangkut setelah ditekan di HP.
+- **Stabilitas Tampilan Lintas Perangkat**: Menerapkan viewport `100dvh` (dengan fallback `100vh`) dan offset safe-area agar posisi shelf bawah tidak bergeser saat address bar mobile muncul/hilang, menjaga ruang tetap pada widget jam, tanggal, cuaca, dan sapaan untuk mencegah layout shift, menyinkronkan atribut transisi ganti tema, serta merapikan urutan `z-index` antar layer modal, lockscreen, dan Spotlight Tour.
+
+### Ringkasan Rilis Sebelumnya (v2.1.0)
 
 - **Interactive Spotlight Tour (Pengganti Modal Bantuan)**: Tombol bantuan (`?`) di shelf bawah kini menjalankan panduan interaktif langkah demi langkah yang menyorot langsung tiap bagian utama hub, lengkap dengan navigasi keyboard (`Escape`, panah kiri/kanan) dan sinkronisasi multi-bahasa.
 - **Optimasi Performa Rendering & Animasi Material 3**:
@@ -626,7 +638,7 @@ awan-hub/
 |-- favicon.svg                    # Ikon vektor situs AWAN Hub
 |-- index.html                     # Halaman utama antarmuka desktop & layar kunci AWAN Hub
 |-- LICENSE                        # Teks resmi lisensi CC BY 4.0 International
-|-- package.json                   # Metadata proyek (v2.1.0), skrip, overrides, & daftar dependensi
+|-- package.json                   # Metadata proyek (v2.1.5), skrip, overrides, & daftar dependensi
 |-- package-lock.json              # Lockfile dependensi npm
 |-- README.md                      # Dokumentasi dwibahasa proyek (English & Bahasa Indonesia)
 |-- tsconfig.json                  # Konfigurasi kompiler TypeScript

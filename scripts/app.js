@@ -280,12 +280,16 @@
 
   function setScheme(next, ev, originEl) {
     if (!next || next === scheme) return;
+    if (originEl && ev && ev.detail > 0 && typeof originEl.blur === "function") {
+      originEl.blur();
+    }
     S.runViewTransition(function () {
       scheme = next;
       S.saveScheme(scheme);
       S.applyTheme(theme, scheme);
       S.applyPalette(palette, scheme);
       syncLockSchemeButton();
+      if (originEl) originEl.classList.remove("active");
       document.querySelectorAll("[data-scheme-btn]").forEach(function (btn) {
         btn.setAttribute("aria-pressed", btn.getAttribute("data-scheme-btn") === scheme ? "true" : "false");
       });
@@ -1077,15 +1081,16 @@
 
   var unlocking = false;
 
-  function showCover() {
+  function showCover(isInitialBoot) {
     unlocking = false;
     focusReturn.cover = document.activeElement;
     cover.hidden = false;
     cover.classList.remove("unlocking");
+    document.documentElement.setAttribute("data-locked", "true");
     document.body.classList.add("is-locked");
     document.body.style.overflow = "hidden";
     renderAvatar();
-    if (lockShell) {
+    if (!isInitialBoot && lockShell) {
       lockShell.style.animation = "none";
       void lockShell.offsetWidth;
       lockShell.style.animation = "";
@@ -1096,13 +1101,14 @@
       weatherInitialized = true;
       loadWeatherAuto();
     }
-    if (coverOpen) coverOpen.focus();
+    if (!isInitialBoot && coverOpen) coverOpen.focus();
   }
 
   function enterHub() {
     if (cover.hidden || unlocking) return;
     unlocking = true;
     cover.classList.add("unlocking");
+    document.documentElement.removeAttribute("data-locked");
     document.body.classList.remove("is-locked");
     setBtnActive(coverOpenBtn, false);
     document.body.style.overflow = "";
@@ -1120,7 +1126,7 @@
   }
 
   if (coverOpen) coverOpen.addEventListener("click", enterHub);
-  if (coverOpenBtn) coverOpenBtn.addEventListener("click", showCover);
+  if (coverOpenBtn) coverOpenBtn.addEventListener("click", function () { showCover(false); });
   document.addEventListener("keydown", function (ev) {
     if (cover.hidden || unlocking) return;
     if (adminPinDialog && adminPinDialog.open) return;
@@ -3205,11 +3211,20 @@
     }
   });
 
+  tickClock();
   if (window.location.search.indexOf("autostart=1") !== -1) {
+    document.documentElement.removeAttribute("data-locked");
+    document.body.classList.remove("is-locked");
     cover.hidden = true;
     syncBackgroundInert();
     syncShelfActive();
   } else {
-    showCover();
+    showCover(true);
   }
+
+  window.requestAnimationFrame(function () {
+    window.requestAnimationFrame(function () {
+      document.documentElement.classList.remove("is-booting");
+    });
+  });
 })();

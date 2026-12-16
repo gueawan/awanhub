@@ -11,6 +11,42 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
     (function () {
+      var root = document.documentElement;
+      root.classList.add("is-booting");
+      var theme = "material";
+      var scheme = "dark";
+      var pal = "coral";
+      try {
+        var st = localStorage.getItem("awan-theme");
+        if (st === "brutalist" || st === "material") theme = st;
+        var sc = localStorage.getItem("awan-scheme");
+        if (sc === "light" || sc === "dark") scheme = sc;
+        var sp = localStorage.getItem("awan-palette");
+        if (sp) pal = sp;
+      } catch (e) {}
+      root.setAttribute("data-theme", theme);
+      root.setAttribute("data-style", theme);
+      root.setAttribute("data-scheme", scheme);
+      if (window.location.search.indexOf("autostart=1") === -1) {
+        root.setAttribute("data-locked", "true");
+      }
+      var P = {
+        coral: { l: ["#8C3B34", "#FFFFFF", "#FFDAD5", "#3B1310"], d: ["#FFB4AB", "#2B1210", "#5C2A26", "#FFDAD5"] },
+        purple: { l: ["#5B4396", "#FFFFFF", "#E8DCFF", "#210E4A"], d: ["#DFC0FF", "#24113B", "#4A3475", "#F0E2FF"] },
+        pink: { l: ["#9C2B54", "#FFFFFF", "#FFD8E4", "#3B0D1F"], d: ["#FFB0C8", "#330D1B", "#6B2641", "#FFD9E4"] },
+        blue: { l: ["#3149A8", "#FFFFFF", "#DCE2FF", "#141D45"], d: ["#C8D0FF", "#161B38", "#2C3975", "#E2E6FF"] },
+        cyan: { l: ["#006973", "#FFFFFF", "#C2EEF2", "#002326"], d: ["#8FE0E8", "#00262A", "#0F4D54", "#CBF4F8"] },
+        green: { l: ["#265E32", "#FFFFFF", "#CDEED3", "#0D2B14"], d: ["#A8DFB2", "#0E2914", "#214D2B", "#D4F2D9"] },
+        amber: { l: ["#7D4700", "#FFFFFF", "#FFE0B5", "#2E1700"], d: ["#F7C986", "#2B1500", "#5E3900", "#FFE4BE"] },
+        violet: { l: ["#6E3A57", "#FFFFFF", "#F4D5E5", "#2E1021"], d: ["#E5B4CE", "#2D1020", "#592D45", "#FADCEB"] }
+      };
+      var entry = P[pal] || P.coral;
+      var c = scheme === "light" ? entry.l : entry.d;
+      root.style.setProperty("--m3-primary", c[0]);
+      root.style.setProperty("--m3-accent", c[0]);
+      root.style.setProperty("--m3-on-primary", c[1]);
+      root.style.setProperty("--m3-primary-container", c[2]);
+      root.style.setProperty("--m3-on-primary-container", c[3]);
       window.addEventListener("error", function (ev) {
         var src = String((ev && ev.filename) || "");
         var msg = String((ev && ev.message) || (ev && ev.error && ev.error.message) || "");
@@ -23,6 +59,29 @@
       }, true);
     })();
   </script>
+  <style id="awan-boot-critical">
+    html, body { background-color: #131118; }
+    html[data-scheme="light"], html[data-scheme="light"] body { background-color: #EDF1FA; }
+    html[data-theme="brutalist"][data-scheme="dark"], html[data-theme="brutalist"][data-scheme="dark"] body { background-color: #0B0B0D; }
+    html[data-theme="brutalist"][data-scheme="light"], html[data-theme="brutalist"][data-scheme="light"] body { background-color: #F4F4F0; }
+    [hidden] { display: none !important; }
+    html[data-locked="true"] .desktop,
+    html[data-locked="true"] .shelf {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    html[data-locked="true"] .cover {
+      opacity: 1;
+      transform: none;
+    }
+    html.is-booting *,
+    html.is-booting *::before,
+    html.is-booting *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  </style>
   <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>

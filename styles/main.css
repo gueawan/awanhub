@@ -342,6 +342,9 @@ body {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
@@ -496,13 +499,14 @@ body {
   font-size: 16px;
   line-height: 1.55;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: clip;
 }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; }
 p { margin: 0 0 12px; }
-a { color: var(--primary); }
+a { color: var(--primary); -webkit-tap-highlight-color: transparent; }
 img, svg { display: block; }
-button { font: inherit; cursor: pointer; }
+button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button[disabled] { cursor: not-allowed; opacity: .55; }
 input, select, textarea { font: inherit; color: var(--text); }
 textarea {
@@ -513,10 +517,26 @@ textarea {
   box-sizing: border-box;
 }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+.shelf-btn:focus:not(:focus-visible),
+.scheme-btn:focus:not(:focus-visible),
+.lock-util-btn:focus:not(:focus-visible),
+.btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Matikan sementara seluruh animasi & transisi saat boot awal agar zero-flash */
+html.is-booting *,
+html.is-booting *::before,
+html.is-booting *::after {
+  transition: none !important;
+  animation: none !important;
+}
 
 /* Batasi transisi interaksi hanya pada properti ringan GPU (transform, opacity) */
 .btn, .chip, .icon-chip, .theme-switch button, .scheme-btn, .admin-link,
-.app-tile, .folder-tile, .shelf-btn, .swatch, .seg button, .dialog-close {
+.app-tile, .folder-tile, .shelf-btn, .swatch, .seg button, .dialog-close,
+.m3-frame--interactive {
+  -webkit-tap-highlight-color: transparent;
   transition: transform 260ms var(--ease-emphasized), opacity 200ms var(--ease-emphasized);
 }
 
@@ -589,7 +609,9 @@ textarea {
 }
 [data-theme="material"] .scheme-btn { border: 0; }
 [data-theme="brutalist"] .scheme-btn { background: var(--surface); border-width: 2px; box-shadow: 3px 3px 0 var(--border); }
-.scheme-btn:hover { opacity: .88; }
+@media (hover: hover) and (pointer: fine) {
+  .scheme-btn:hover { opacity: .88; }
+}
 .scheme-btn .icon-sun, .shelf-btn .icon-sun { display: none; }
 [data-scheme="dark"] .scheme-btn .icon-moon, [data-scheme="dark"] .shelf-btn .icon-moon { display: none; }
 [data-scheme="dark"] .scheme-btn .icon-sun, [data-scheme="dark"] .shelf-btn .icon-sun { display: block; }
@@ -608,7 +630,9 @@ textarea {
   text-decoration: none; white-space: nowrap;
 }
 [data-theme="brutalist"] .btn { border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--border); }
-.btn:hover { opacity: .9; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { opacity: .9; }
+}
 .btn:active { transform: translateY(1px); }
 .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 [data-theme="material"] .btn-secondary { border: 0; }
@@ -908,6 +932,7 @@ body.is-locked {
     opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) 340ms,
     transform 720ms cubic-bezier(0.22, 1, 0.36, 1) 340ms;
 }
+html[data-locked="true"] .desktop,
 body.is-locked .desktop {
   opacity: 0;
   pointer-events: none;
@@ -915,18 +940,21 @@ body.is-locked .desktop {
   transition-duration: 240ms;
   transition-delay: 0ms;
 }
+html[data-locked="true"] .desktop .widgets,
 body.is-locked .desktop .widgets {
   opacity: 0;
   transform: translateY(14px);
   transition-duration: 240ms;
   transition-delay: 0ms;
 }
+html[data-locked="true"] .desktop .apps-area,
 body.is-locked .desktop .apps-area {
   opacity: 0;
   transform: translateY(18px);
   transition-duration: 240ms;
   transition-delay: 0ms;
 }
+html[data-locked="true"] .shelf,
 body.is-locked .shelf {
   opacity: 0;
   pointer-events: none;
@@ -938,9 +966,10 @@ body.is-locked .shelf {
 .cover {
   position: fixed;
   inset: 0;
+  height: 100vh;
   height: 100dvh;
   max-height: 100dvh;
-  z-index: 100;
+  z-index: 1100;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -984,6 +1013,7 @@ body.is-locked .shelf {
 }
 .lock-greeting {
   margin: 0;
+  min-height: 1.15em;
   font-family: var(--font-hand);
   font-size: clamp(24px, min(3.2vw, 4.4dvh), 38px);
   font-weight: 700;
@@ -992,6 +1022,8 @@ body.is-locked .shelf {
   color: var(--text);
 }
 .lock-time {
+  min-height: 1em;
+  min-width: 4.2ch;
   font-family: var(--font-display);
   font-size: clamp(50px, min(7.4vw, 11.2dvh), 86px);
   font-weight: 800;
@@ -1001,6 +1033,7 @@ body.is-locked .shelf {
   color: var(--text);
 }
 .lock-date {
+  min-height: 1.4em;
   font-size: clamp(14px, min(1.7vw, 2.3dvh), 17px);
   font-weight: 700;
   color: var(--text-2);
@@ -1014,6 +1047,7 @@ body.is-locked .shelf {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 10px;
+  min-height: 48px;
   padding: 6px 10px 6px 14px;
   max-width: 100%;
   border-radius: var(--r-pill);
@@ -1039,6 +1073,8 @@ body.is-locked .shelf {
 }
 .lock-weather-text {
   line-height: 1.3;
+  min-height: 1.3em;
+  min-width: 112px;
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -1072,7 +1108,9 @@ body.is-locked .shelf {
   background: var(--primary-container);
   color: var(--on-primary-container);
 }
-.lock-gps-btn:hover { opacity: .88; transform: translateY(-1px); }
+@media (hover: hover) and (pointer: fine) {
+  .lock-gps-btn:hover { opacity: .88; transform: translateY(-1px); }
+}
 .lock-gps-btn:active { transform: scale(.96); }
 .lock-gps-icon { display: inline-grid; place-items: center; }
 .lock-gps-icon svg { width: 15px; height: 15px; }
@@ -1307,6 +1345,7 @@ body.is-locked .shelf {
 @media (max-width: 767px) {
   .cover {
     height: auto;
+    min-height: 100vh;
     min-height: 100dvh;
     max-height: none;
     overflow-y: auto;
@@ -1410,6 +1449,7 @@ body.is-locked .shelf {
 /* Widget Jam: titik fokus utama dengan ornamen batik motif bunga adaptif tema */
 .widget-clock {
   position: relative;
+  min-height: 172px;
   overflow: hidden;
   isolation: isolate;
 }
@@ -1474,17 +1514,20 @@ body.is-locked .shelf {
   opacity: 0.21;
 }
 .widget-time {
+  min-height: 1em;
   font-family: var(--font-display); font-size: clamp(54px, 5.2vw, 66px);
   font-weight: 800; line-height: 1; letter-spacing: -.03em;
   font-variant-numeric: tabular-nums; white-space: nowrap;
   text-shadow: 0 1px 10px color-mix(in srgb, var(--clock-bg) 72%, transparent);
 }
 .widget-date {
+  min-height: 22px;
   font-weight: 700; font-size: 15px; margin-top: 10px;
   text-shadow: 0 1px 8px color-mix(in srgb, var(--clock-bg) 82%, transparent);
 }
 .widget-zone {
   display: inline-block; margin-top: 12px;
+  min-height: 28px; min-width: 124px;
   font-size: 13px; font-weight: 700; line-height: 1.25;
   padding: 6px 12px; border-radius: var(--r-pill);
   background: var(--clock-pill-bg); color: var(--clock-pill-fg);
@@ -1553,6 +1596,9 @@ body.is-locked .shelf {
 .hello-auto-lang {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  min-width: 44px;
   padding: 4px 10px;
   border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--surface-elevated) 78%, var(--surface-container-high));
@@ -1872,7 +1918,6 @@ body.is-locked .shelf {
   outline: 3px solid var(--primary) !important;
   outline-offset: 3px;
 }
-[data-theme="material"] .folder-tile:focus .folder-card::after,
 [data-theme="material"] .folder-tile:focus-visible .folder-card::after {
   opacity: .8;
 }
@@ -2119,7 +2164,7 @@ body.is-locked .shelf {
 
 /* ---------- Shelf (Dock Bawah Material 3 Expressive) ---------- */
 .shelf {
-  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
   z-index: 50; display: flex; align-items: center; gap: 6px;
   padding: 8px 10px; max-width: calc(100vw - 16px);
   background: rgba(255, 255, 255, .96);
@@ -2143,17 +2188,25 @@ body.is-locked .shelf {
   border-radius: 50%; flex: none;
   border: 0; background: transparent; color: var(--text);
   display: grid; place-items: center; text-decoration: none;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 260ms var(--ease-emphasized), opacity 200ms var(--ease-emphasized);
 }
-.shelf-btn:hover {
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-  border-radius: 50%;
-  transform: translateY(-2px) scale(1.08);
+@media (hover: hover) and (pointer: fine) {
+  .shelf-btn:hover {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+    border-radius: 50%;
+    transform: translateY(-2px) scale(1.08);
+  }
+  .shelf-btn.active:hover {
+    background: var(--dock-active-bg);
+    opacity: .9;
+    border-radius: 50%;
+  }
 }
 .shelf-btn:active { transform: scale(.93); }
 .shelf-btn svg {
   width: 22px; height: 22px;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 260ms var(--ease-emphasized);
 }
 /* Indikator aktif bulat konsisten 44x44 agar tidak menggeser tombol sebelahnya */
 .shelf-btn.active {
@@ -2173,18 +2226,13 @@ body.is-locked .shelf {
   border-radius: 50%;
   background: currentColor;
 }
-.shelf-btn.active:hover {
-  background: var(--dock-active-bg);
-  opacity: .9;
-  border-radius: 50%;
-}
 [data-theme="brutalist"] .shelf-btn.active {
   width: 44px; height: 44px; border: 2px solid var(--border); border-radius: var(--r-sm);
 }
 .shelf-sep { width: 1px; height: 24px; background: color-mix(in srgb, var(--border) 80%, transparent); flex: none; margin: 0 2px; }
 
 /* ---------- Launcher ---------- */
-.launcher { position: fixed; inset: 0; z-index: 70; }
+.launcher { position: fixed; inset: 0; z-index: 700; }
 .launcher-backdrop {
   position: absolute; inset: 0;
   background: rgba(0, 0, 0, .65);
@@ -2192,7 +2240,7 @@ body.is-locked .shelf {
 [data-scheme="dark"] .launcher-backdrop { background: rgba(0, 0, 0, .68); }
 .launcher-panel {
   position: relative; z-index: 1;
-  width: min(860px, calc(100vw - 24px)); max-height: 82vh;
+  width: min(860px, calc(100vw - 24px)); max-height: 82vh; max-height: 82dvh;
   margin: 6vh auto 0; overflow: hidden;
   background: rgba(255, 255, 255, .98);
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
@@ -2350,7 +2398,7 @@ body.is-locked .shelf {
 
 /* ---------- Lembar (popup folder mengambang terpusat tanpa menggeser latar) ---------- */
 .backdrop {
-  position: fixed; inset: 0; z-index: 940;
+  position: fixed; inset: 0; z-index: 900;
   background: rgba(0, 0, 0, .65);
   opacity: 0; pointer-events: none;
   transition: opacity 200ms var(--ease-emphasized);
@@ -2361,7 +2409,7 @@ body.is-locked .shelf {
 .folder-overlay {
   position: fixed;
   inset: 0;
-  z-index: 900;
+  z-index: 800;
   display: grid;
   place-items: center;
   padding: clamp(12px, 3vw, 24px);
@@ -2380,7 +2428,7 @@ body.is-locked .shelf {
 
 .sheet {
   position: relative;
-  z-index: 901;
+  z-index: 801;
   width: min(780px, 100%);
   max-height: min(84dvh, 680px);
   transform: scale(.94);
@@ -2665,7 +2713,7 @@ body.is-locked .shelf {
 /* ---------- Jendela Method & Alat Lokal (Responsif Desktop, Tablet, HP) ---------- */
 .method-window {
   position: fixed;
-  z-index: 950;
+  z-index: 910;
   left: 0;
   right: 0;
   top: 0;
@@ -2823,7 +2871,7 @@ body.is-locked .shelf {
 @media (pointer: fine) and (min-width: 1025px) {
   .dialog::backdrop { background: rgba(0, 0, 0, .65); }
   .dialog-pin::backdrop { background: rgba(0, 0, 0, .65); }
-  .dialog { position: fixed; top: 0; bottom: 92px; left: 0; right: 0; margin: auto; max-height: calc(100dvh - 124px); z-index: 920; }
+  .dialog { position: fixed; top: 0; bottom: 92px; left: 0; right: 0; margin: auto; max-height: calc(100dvh - 124px); z-index: 850; }
   .method-window {
     left: 0; right: 0; top: 0; bottom: 0;
     margin: auto;
@@ -2832,8 +2880,8 @@ body.is-locked .shelf {
     border-radius: 24px;
     transform: none;
     transform-origin: 50% 50%;
-    animation: method-pop .28s var(--ease-spring);
-    transition: transform .22s ease, opacity .22s ease;
+    animation: method-pop 280ms var(--ease-enter);
+    transition: transform 190ms var(--ease-exit), opacity 180ms var(--ease-exit);
   }
   .method-window.closing { transform: scale(.93); opacity: 0; }
   .resize-grip { display: block; }
@@ -2905,7 +2953,7 @@ body.is-locked .shelf {
 .photo-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 1050;
+  z-index: 1000;
   display: grid;
   place-items: center;
   padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -3106,7 +3154,7 @@ body.is-locked .shelf {
 .redirect-overlay {
   position: fixed;
   inset: 0;
-  z-index: 260;
+  z-index: 960;
   display: grid;
   place-items: center;
   padding: 20px;
@@ -3202,7 +3250,7 @@ body.is-locked .shelf {
   background: var(--text); color: var(--bg);
   padding: 12px 18px; border-radius: 18px; font-weight: 600; font-size: 13.5px; line-height: 1.45;
   text-align: center;
-  opacity: 0; pointer-events: none; z-index: 1200;
+  opacity: 0; pointer-events: none; z-index: 1300;
   transition: opacity .3s var(--ease), transform .3s var(--ease);
   width: max-content;
   max-width: min(520px, calc(100vw - 32px));
@@ -4472,6 +4520,7 @@ body.admin-body .toast {
 
 .hub-lock-screen {
   min-height: calc(100vh - 48px);
+  min-height: calc(100dvh - 48px);
   display: grid;
   place-items: center;
   padding: 20px 16px;
