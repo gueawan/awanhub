@@ -1995,6 +1995,206 @@
     }
   };
 
+  /* Terjemahan Interactive Spotlight Tour (11 bahasa penuh) */
+  var TOUR_I18N = {
+    id: {
+      tourSkip: "Lewati",
+      tourBack: "Kembali",
+      tourNext: "Lanjut",
+      tourFinish: "Selesai",
+      tourClose: "Tutup tur panduan",
+      tourStep1Title: "Folder Aplikasi",
+      tourStep1Desc: "Semua alat dan proyek dikelompokkan di dalam folder agar layar tetap rapi. Klik folder mana saja untuk melihat isinya.",
+      tourStep2Title: "Sering Dibuka",
+      tourStep2Desc: "Aplikasi yang paling sering kamu pakai otomatis muncul di baris ini supaya lebih cepat diakses kapan saja.",
+      tourStep3Title: "Peluncur & Pencarian",
+      tourStep3Desc: "Buka seluruh daftar aplikasi sekaligus cari alat yang kamu butuhkan lewat kolom pencarian cepat.",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "Jalan pintas untuk membuka patcher video TikTok 1080p60 langsung di dalam jendela AWAN Hub.",
+      tourStep5Title: "Tema & Bahasa",
+      tourStep5Desc: "Atur tampilan terang atau gelap, gaya Material 3 atau Neo-Brutalism, warna aksen, serta bahasa hub di sini."
+    },
+    en: {
+      tourSkip: "Skip",
+      tourBack: "Back",
+      tourNext: "Next",
+      tourFinish: "Finish",
+      tourClose: "Close guided tour",
+      tourStep1Title: "App Folders",
+      tourStep1Desc: "Tools and projects are grouped into folders to keep your desktop tidy. Click any folder to view what is inside.",
+      tourStep2Title: "Frequently Opened",
+      tourStep2Desc: "The apps you open most often appear automatically in this strip for quick one-click access.",
+      tourStep3Title: "App Launcher & Search",
+      tourStep3Desc: "View every available tool in one place and find what you need instantly using the search bar.",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "Quick shortcut to launch the 1080p60 TikTok video patcher directly inside the AWAN Hub window.",
+      tourStep5Title: "Theme & Language",
+      tourStep5Desc: "Switch between light or dark mode, Material 3 or Neo-Brutalism style, accent colors, and your preferred language here."
+    },
+    jv: {
+      tourSkip: "Liwati",
+      tourBack: "Bali",
+      tourNext: "Lanjut",
+      tourFinish: "Rampung",
+      tourClose: "Tutup tur panduan",
+      tourStep1Title: "Folder Aplikasi",
+      tourStep1Desc: "Kabeh piranti lan proyek diklumpukake ing njero folder supaya layar tetep rapi. Klik folder kanggo ndeleng isine.",
+      tourStep2Title: "Kerep Dibukak",
+      tourStep2Desc: "Aplikasi sing paling kerep kokbukak bakal muncul otomatis ing baris iki kanggo akses luwih cepet.",
+      tourStep3Title: "Peluncur & Golek Aplikasi",
+      tourStep3Desc: "Bukak kabeh dhaptar aplikasi bebarengan lan goleki piranti sing kokbutuhake lewat kolom telusuran.",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "Pintasan kanggo mbukak patcher video TikTok 1080p60 langsung ing njero jendhela AWAN Hub.",
+      tourStep5Title: "Tema & Basa",
+      tourStep5Desc: "Atur tampilan padhang utawa peteng, gaya Material 3 utawa Neo-Brutalism, warna tema, lan basa hub ing kene."
+    },
+    su: {
+      tourSkip: "Liwat",
+      tourBack: "Balik",
+      tourNext: "Lanjut",
+      tourFinish: "Rengse",
+      tourClose: "Tutup tur pituduh",
+      tourStep1Title: "Folder Aplikasi",
+      tourStep1Desc: "Sadaya parabot sareng proyek dikelompokkeun dina folder sangkan layar tetep rapih. Klik folder pikeun ningali eusina.",
+      tourStep2Title: "Sering Dibuka",
+      tourStep2Desc: "Aplikasi anu paling sering dianggo bakal otomatis muncul di baris ieu pikeun akses anu langkung gancang.",
+      tourStep3Title: "Peluncur & Pilarian",
+      tourStep3Desc: "Buka sadaya daptar aplikasi sakaligus pilari parabot anu diperyogikeun ngalangkungan kotak pilarian.",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "Pintasan pikeun muka patcher video TikTok 1080p60 langsung di jero jandela AWAN Hub.",
+      tourStep5Title: "Tema & Basa",
+      tourStep5Desc: "Atur tampilan caang atawa poek, gaya desain, warna tema, sareng pilihan basa hub di dieu."
+    },
+    ms: {
+      tourSkip: "Langkau",
+      tourBack: "Kembali",
+      tourNext: "Seterusnya",
+      tourFinish: "Selesai",
+      tourClose: "Tutup panduan",
+      tourStep1Title: "Folder Aplikasi",
+      tourStep1Desc: "Semua alat dan projek dikumpulkan dalam folder supaya skrin kekal kemas. Klik mana-mana folder untuk melihat isinya.",
+      tourStep2Title: "Kerap Dibuka",
+      tourStep2Desc: "Aplikasi yang paling kerap anda guna akan muncul secara automatik di barisan ini untuk capaian pantas.",
+      tourStep3Title: "Pelancar & Carian",
+      tourStep3Desc: "Buka keseluruhan senarai aplikasi serta cari alat yang anda perlukan melalui ruangan carian.",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "Pintasan pantas untuk membuka patcher video TikTok 1080p60 terus di dalam tetingkap AWAN Hub.",
+      tourStep5Title: "Tema & Bahasa",
+      tourStep5Desc: "Tukar mod cerah atau gelap, gaya Material 3 atau Neo-Brutalism, warna tema, serta bahasa hub di sini."
+    },
+    ko: {
+      tourSkip: "건너뛰기",
+      tourBack: "이전",
+      tourNext: "다음",
+      tourFinish: "완료",
+      tourClose: "가이드 닫기",
+      tourStep1Title: "앱 폴더",
+      tourStep1Desc: "도구와 프로젝트가 폴더별로 정리되어 화면이 깔끔합니다. 폴더를 클릭해 안에 있는 앱을 확인하세요.",
+      tourStep2Title: "자주 여는 앱",
+      tourStep2Desc: "자주 사용하는 앱이 이 줄에 자동으로 표시되어 빠르게 다시 열 수 있습니다.",
+      tourStep3Title: "런처 및 검색",
+      tourStep3Desc: "모든 앱 목록을 한 번에 보고 검색창에서 원하는 도구를 바로 찾아보세요.",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "AWAN Hub 창 안에서 바로 TikTok 1080p60 패처를 여는 빠른 버튼입니다.",
+      tourStep5Title: "테마 및 언어 설정",
+      tourStep5Desc: "여기에서 라이트/다크 모드, 디자인 스타일, 강조 색상 및 언어를 바꿀 수 있습니다."
+    },
+    ja: {
+      tourSkip: "スキップ",
+      tourBack: "戻る",
+      tourNext: "次へ",
+      tourFinish: "完了",
+      tourClose: "ガイドを閉じる",
+      tourStep1Title: "アプリフォルダ",
+      tourStep1Desc: "ツールやプロジェクトはフォルダごとに整理されています。フォルダをクリックして中身を開けます。",
+      tourStep2Title: "よく使うアプリ",
+      tourStep2Desc: "よく開くアプリがこの行に自動で表示され、素早くアクセスできます。",
+      tourStep3Title: "ランチャーと検索",
+      tourStep3Desc: "すべてのアプリ一覧を開き、検索バーから使いたいツールをすぐ見つけられます。",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "AWAN Hub のウィンドウ内で TikTok 1080p60 パッチャーをすぐ開けるショートカットです。",
+      tourStep5Title: "テーマと言語設定",
+      tourStep5Desc: "ライト/ダーク表示、デザインスタイル、カラー、言語をここから切り替えられます。"
+    },
+    zh: {
+      tourSkip: "跳过",
+      tourBack: "上一步",
+      tourNext: "下一步",
+      tourFinish: "完成",
+      tourClose: "关闭引导",
+      tourStep1Title: "应用文件夹",
+      tourStep1Desc: "工具和项目按文件夹整齐分类。点击任意文件夹即可查看里面的应用。",
+      tourStep2Title: "常用应用",
+      tourStep2Desc: "你最常使用的应用会自动显示在这里，方便快速打开。",
+      tourStep3Title: "启动器与搜索",
+      tourStep3Desc: "查看全部应用列表，并通过搜索栏快速找到需要的工具。",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "快捷入口，直接在 AWAN Hub 窗口内打开 TikTok 1080p60 视频处理工具。",
+      tourStep5Title: "主题与语言",
+      tourStep5Desc: "在这里切换浅色/深色模式、界面风格、主题配色以及显示语言。"
+    },
+    es: {
+      tourSkip: "Omitir",
+      tourBack: "Atrás",
+      tourNext: "Siguiente",
+      tourFinish: "Finalizar",
+      tourClose: "Cerrar recorrido",
+      tourStep1Title: "Carpetas de apps",
+      tourStep1Desc: "Las herramientas y proyectos están agrupados en carpetas para mantener ordenado el escritorio. Haz clic para abrirlas.",
+      tourStep2Title: "Abiertos frecuentemente",
+      tourStep2Desc: "Las apps que más usas aparecen automáticamente en esta fila para acceder más rápido.",
+      tourStep3Title: "Lanzador y búsqueda",
+      tourStep3Desc: "Abre la lista completa de apps y encuentra cualquier herramienta usando la barra de búsqueda.",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "Acceso directo para abrir el parcheador de video TikTok 1080p60 dentro de AWAN Hub.",
+      tourStep5Title: "Tema e idioma",
+      tourStep5Desc: "Cambia entre modo claro u oscuro, estilo Material 3 o Neo-Brutalism, color de acento e idioma aquí."
+    },
+    th: {
+      tourSkip: "ข้าม",
+      tourBack: "ย้อนกลับ",
+      tourNext: "ถัดไป",
+      tourFinish: "เสร็จสิ้น",
+      tourClose: "ปิดคำแนะนำ",
+      tourStep1Title: "โฟลเดอร์แอป",
+      tourStep1Desc: "เครื่องมือและโปรเจกต์ถูกจัดกลุ่มในโฟลเดอร์ให้หน้าจอเป็นระเบียบ คลิกโฟลเดอร์เพื่อดูแอปข้างใน",
+      tourStep2Title: "เปิดใช้บ่อย",
+      tourStep2Desc: "แอปที่คุณใช้งานบ่อยที่สุดจะแสดงในแถบนี้โดยอัตโนมัติเพื่อให้เข้าถึงได้เร็วขึ้น",
+      tourStep3Title: "ตัวเปิดแอปและค้นหา",
+      tourStep3Desc: "ดูรายการแอปทั้งหมดพร้อมช่องค้นหาเพื่อหาเครื่องมือที่ต้องการได้ทันที",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "ทางลัดเปิดเครื่องมือแพตช์วิดีโอ TikTok 1080p60 ภายในหน้าต่าง AWAN Hub",
+      tourStep5Title: "ธีมและภาษา",
+      tourStep5Desc: "เปลี่ยนโหมดสว่าง/มืด สไตล์หน้าตา สีธีม และภาษาของฮับได้ที่นี่"
+    },
+    ar: {
+      tourSkip: "تخطي",
+      tourBack: "السابق",
+      tourNext: "التالي",
+      tourFinish: "إنهاء",
+      tourClose: "إغلاق الجولة",
+      tourStep1Title: "مجلدات التطبيقات",
+      tourStep1Desc: "يتم تجميع الأدوات والمشاريع داخل مجلدات ليبقى سطح المكتب منظما. انقر على أي مجلد لعرض محتواه.",
+      tourStep2Title: "المفتوحة كثيرا",
+      tourStep2Desc: "تظهر التطبيقات التي تستخدمها أكثر تلقائيا في هذا الشريط للوصول السريع.",
+      tourStep3Title: "مشغل التطبيقات والبحث",
+      tourStep3Desc: "اعرض جميع التطبيقات وابحث بسرعة عن الأداة التي تحتاجها عبر خانة البحث.",
+      tourStep4Title: "Awan Method Studio",
+      tourStep4Desc: "اختصار سريع لفتح أداة TikTok 1080p60 مباشرة داخل نافذة AWAN Hub.",
+      tourStep5Title: "المظهر واللغة",
+      tourStep5Desc: "غيّر بين الوضع الفاتح والداكن ونمط التصميم ولون التمييز واللغة من هنا."
+    }
+  };
+
+  Object.keys(TOUR_I18N).forEach(function (lc) {
+    if (!I18N[lc]) return;
+    var src = TOUR_I18N[lc];
+    var keys = Object.keys(src);
+    for (var i = 0; i < keys.length; i++) {
+      I18N[lc][keys[i]] = src[keys[i]];
+    }
+  });
+
   function greetingKeyForHour(hour) {
     var h = Number(hour);
     if (!isFinite(h)) return "greetMorning";

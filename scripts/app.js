@@ -84,6 +84,18 @@
   var helpOpenBtn = document.getElementById("help-open");
   var helpDialog = document.getElementById("help-dialog");
   var helpClose = document.getElementById("help-close");
+  var tourLayer = document.getElementById("tour-layer");
+  var tourBlocker = document.getElementById("tour-blocker");
+  var tourCutoutRect = document.getElementById("tour-cutout-rect");
+  var tourSpotlight = document.getElementById("tour-spotlight");
+  var tourCard = document.getElementById("tour-card");
+  var tourStepBadge = document.getElementById("tour-step-badge");
+  var tourCloseBtn = document.getElementById("tour-close");
+  var tourTitle = document.getElementById("tour-title");
+  var tourDesc = document.getElementById("tour-desc");
+  var tourSkipBtn = document.getElementById("tour-skip");
+  var tourBackBtn = document.getElementById("tour-back");
+  var tourNextBtn = document.getElementById("tour-next");
   var redirectOverlay = document.getElementById("redirect-overlay");
   var redirectIcon = document.getElementById("redirect-icon");
   var redirectMessage = document.getElementById("redirect-message");
@@ -152,6 +164,7 @@
   }
 
   function activeTrapContainer() {
+    if (tourLayer && !tourLayer.hidden) return tourCard;
     if (adminPinDialog && adminPinDialog.open) return adminPinDialog;
     if (photoLightbox && !photoLightbox.hidden) return photoLightbox;
     if (redirectOverlay && !redirectOverlay.hidden) return redirectOverlay;
@@ -181,14 +194,20 @@
     var modalDialogOpen =
       (adminPinDialog && adminPinDialog.open) ||
       (!isDesktop() && anyDialogOpen);
-    if (desktop) desktop.inert = !!modalOpen;
-    if (shelf) shelf.inert = !!modalOpen;
+    var isTourOpen = Boolean(tourLayer && !tourLayer.hidden);
+    if (desktop) desktop.inert = !!(modalOpen || isTourOpen);
+    if (shelf) shelf.inert = !!(modalOpen || isTourOpen);
     var lockScroll = Boolean(modalOpen || modalDialogOpen);
     document.documentElement.classList.toggle("modal-open", lockScroll);
     document.body.classList.toggle("modal-open", lockScroll);
+    document.documentElement.classList.toggle("tour-open", isTourOpen);
     document.body.style.overflow = lockScroll ? "hidden" : "";
     document.documentElement.style.overflow = lockScroll ? "hidden" : "";
   }
+
+  document.addEventListener("visibilitychange", function () {
+    document.documentElement.classList.toggle("is-page-hidden", Boolean(document.hidden));
+  });
 
   function restoreFocus(elRef) {
     if (elRef && typeof elRef.focus === "function" && document.contains(elRef)) {
@@ -233,7 +252,7 @@
     var isLauncherOpen = !!(launcher && !launcher.hidden);
     var isMethodOpen = !!(methodWindow && !methodWindow.hidden);
     var isSettingsOpen = !!(settingsDialog && settingsDialog.open);
-    var isHelpOpen = !!(helpDialog && helpDialog.open);
+    var isHelpOpen = !!(tourLayer && !tourLayer.hidden) || !!(helpDialog && helpDialog.open);
     var isAboutOpen = !!(dialog && dialog.open && dialogMode === "about");
     var isCoverOpen = !!(cover && !cover.hidden);
 
@@ -410,6 +429,7 @@
     }
     renderWeatherState();
     updateFallbackNotice();
+    if (typeof updateTourCopy === "function") updateTourCopy();
     syncIframeTheme();
   }
 
@@ -626,7 +646,13 @@
     photoLightbox.classList.remove("is-open");
     syncBackgroundInert();
     window.requestAnimationFrame(function () {
-      if (photoLightbox && !photoLightbox.hidden) {
+      if (tourLayer && !tourLayer.hidden) {
+      if (ev.key === "Escape") { ev.preventDefault(); stopSpotlightTour(true); return; }
+      if (ev.key === "ArrowRight") { ev.preventDefault(); goToTourStep(tourIndex + 1); return; }
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); goToTourStep(tourIndex - 1); return; }
+      return;
+    }
+    if (photoLightbox && !photoLightbox.hidden) {
         photoLightbox.classList.add("is-open");
       }
     });
@@ -782,6 +808,8 @@
       }, 1800);
     }, { passive: true });
 
+    var framesDragRaf = 0;
+    var framesPendingScroll = 0;
     framesTrack.addEventListener("pointerdown", function (ev) {
       if (ev.pointerType === "touch") return;
       if (framesTrack.scrollWidth <= framesTrack.clientWidth + 2) return;
@@ -802,12 +830,22 @@
         try { framesTrack.setPointerCapture(ev.pointerId); } catch (e) {}
       }
       if (framesDragged) {
-        framesTrack.scrollLeft = startScroll - dx;
+        framesPendingScroll = startScroll - dx;
+        if (!framesDragRaf) {
+          framesDragRaf = window.requestAnimationFrame(function () {
+            framesDragRaf = 0;
+            framesTrack.scrollLeft = framesPendingScroll;
+          });
+        }
       }
     });
     function endDrag() {
       if (!pointerDown) return;
       pointerDown = false;
+      if (framesDragRaf) {
+        window.cancelAnimationFrame(framesDragRaf);
+        framesDragRaf = 0;
+      }
       if (capturedId !== null) {
         try { framesTrack.releasePointerCapture(capturedId); } catch (e) {}
         capturedId = null;
@@ -825,7 +863,20 @@
 
     if (!reducedMotion && !framesAutoTimer) {
       framesAutoTimer = window.setInterval(function () {
-        if (framesPaused || !framesTrack) return;
+        if (
+          document.hidden ||
+          framesPaused ||
+          !framesTrack ||
+          (cover && !cover.hidden) ||
+          (methodWindow && !methodWindow.hidden) ||
+          (sheet && !sheet.hidden) ||
+          (launcher && !launcher.hidden) ||
+          (tourLayer && !tourLayer.hidden) ||
+          (photoLightbox && !photoLightbox.hidden) ||
+          (dialog && dialog.open) ||
+          (settingsDialog && settingsDialog.open) ||
+          (helpDialog && helpDialog.open)
+        ) return;
         var maxScroll = framesTrack.scrollWidth - framesTrack.clientWidth;
         if (maxScroll <= 4) return;
         var next = framesTrack.scrollLeft + 78;
@@ -1475,12 +1526,26 @@
   /* ---------- Lembar (jendela folder) ---------- */
 
   var sheetCloseTimer = null;
+  var sheetOpenRaf1 = 0;
+  var sheetOpenRaf2 = 0;
+
+  function cancelSheetOpenRafs() {
+    if (sheetOpenRaf1) {
+      window.cancelAnimationFrame(sheetOpenRaf1);
+      sheetOpenRaf1 = 0;
+    }
+    if (sheetOpenRaf2) {
+      window.cancelAnimationFrame(sheetOpenRaf2);
+      sheetOpenRaf2 = 0;
+    }
+  }
 
   function openSheet(folder) {
     if (sheetCloseTimer) {
       window.clearTimeout(sheetCloseTimer);
       sheetCloseTimer = null;
     }
+    cancelSheetOpenRafs();
     currentFolder = folder;
     focusReturn.sheet = document.activeElement;
     sheetIcon.innerHTML = S.iconFor(folder.icon);
@@ -1489,13 +1554,23 @@
     sheetSub.textContent = typeof S.getLocalizedFolderDesc === "function" ? S.getLocalizedFolderDesc(folder) : folder.desc;
     renderFolderBody(folder);
     resetWindowGeometry(sheet);
-    sheet.classList.remove("closing");
-    if (folderOverlay) folderOverlay.hidden = false;
+    sheet.classList.remove("closing", "open");
+    if (folderOverlay) {
+      folderOverlay.classList.remove("open");
+      folderOverlay.hidden = false;
+    }
     sheet.hidden = false;
     syncBackgroundInert();
-    void sheet.offsetWidth;
-    if (folderOverlay) folderOverlay.classList.add("open");
-    sheet.classList.add("open");
+    sheetOpenRaf1 = window.requestAnimationFrame(function () {
+      sheetOpenRaf1 = 0;
+      if (sheet.hidden) return;
+      sheetOpenRaf2 = window.requestAnimationFrame(function () {
+        sheetOpenRaf2 = 0;
+        if (sheet.hidden) return;
+        if (folderOverlay) folderOverlay.classList.add("open");
+        sheet.classList.add("open");
+      });
+    });
     sheetClose.focus();
   }
 
@@ -1504,6 +1579,7 @@
       window.clearTimeout(sheetCloseTimer);
       sheetCloseTimer = null;
     }
+    cancelSheetOpenRafs();
     if (sheet.hidden) return;
     if (folderOverlay) folderOverlay.classList.remove("open");
     sheet.style.transform = "";
@@ -2145,16 +2221,415 @@
       else openAboutDialog();
     });
   }
-  if (helpOpenBtn) {
-    helpOpenBtn.addEventListener("click", function () {
-      if (!helpDialog) return;
-      if (helpDialog.open) {
-        closeDialogAnimated(helpDialog, "help");
+  /* ---------- Interactive Spotlight Tour (Tombol Bantuan '?') ---------- */
+
+  var tourActiveSteps = [];
+  var tourIndex = 0;
+  var tourTriggerEl = null;
+  var tourRepositionRaf = 0;
+  var tourSpotAnimRaf = 0;
+  var tourSpotCurrent = null;
+  var tourScrollTimers = [];
+
+  function isTourActive() {
+    return Boolean(tourLayer && !tourLayer.hidden);
+  }
+
+  function isTourReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function isTourTargetVisible(el) {
+    if (!el || !document.contains(el)) return false;
+    if (el.hidden || (el.closest && el.closest("[hidden]"))) return false;
+    var cs = window.getComputedStyle(el);
+    if (!cs || cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
+    var rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }
+
+  var TOUR_STEPS_DEF = [
+    {
+      id: "folders",
+      resolveTarget: function () {
+        var tiles = document.querySelectorAll("#folder-tiles .folder-tile");
+        for (var i = 0; i < tiles.length; i++) {
+          if (isTourTargetVisible(tiles[i])) return tiles[i];
+        }
+        var wrap = document.getElementById("folder-tiles");
+        return isTourTargetVisible(wrap) ? wrap : null;
+      },
+      titleKey: "tourStep1Title",
+      descKey: "tourStep1Desc",
+      pad: 8
+    },
+    {
+      id: "frequent",
+      resolveTarget: function () {
+        var el = document.querySelector(".frequent-strip");
+        return isTourTargetVisible(el) ? el : null;
+      },
+      titleKey: "tourStep2Title",
+      descKey: "tourStep2Desc",
+      pad: 8
+    },
+    {
+      id: "launcher",
+      resolveTarget: function () {
+        var el = document.getElementById("launcher-open");
+        return isTourTargetVisible(el) ? el : null;
+      },
+      titleKey: "tourStep3Title",
+      descKey: "tourStep3Desc",
+      pad: 6,
+      preferAbove: true
+    },
+    {
+      id: "method",
+      resolveTarget: function () {
+        var el = document.getElementById("shelf-method");
+        return isTourTargetVisible(el) ? el : null;
+      },
+      titleKey: "tourStep4Title",
+      descKey: "tourStep4Desc",
+      pad: 6,
+      preferAbove: true
+    },
+    {
+      id: "settings",
+      resolveTarget: function () {
+        var el = document.getElementById("settings-open");
+        return isTourTargetVisible(el) ? el : null;
+      },
+      titleKey: "tourStep5Title",
+      descKey: "tourStep5Desc",
+      pad: 6,
+      preferAbove: true
+    }
+  ];
+
+  function clearTourTimers() {
+    while (tourScrollTimers.length) {
+      window.clearTimeout(tourScrollTimers.pop());
+    }
+    if (tourRepositionRaf) {
+      window.cancelAnimationFrame(tourRepositionRaf);
+      tourRepositionRaf = 0;
+    }
+    if (tourSpotAnimRaf) {
+      window.cancelAnimationFrame(tourSpotAnimRaf);
+      tourSpotAnimRaf = 0;
+    }
+  }
+
+  function computeSpotlightRadiusNum(el, pad, w, h) {
+    var maxR = Math.max(0, Math.min(w, h) / 2);
+    try {
+      var raw = window.getComputedStyle(el).borderRadius || "16px";
+      var first = parseFloat(raw);
+      if (!isFinite(first) || first <= 0) return Math.min(12, maxR);
+      if ((raw.indexOf("%") !== -1 && first >= 45) || first >= 40) return maxR;
+      return Math.min(Math.round(first + Math.min(pad || 6, 6)), maxR);
+    } catch (_) {
+      return Math.min(16, maxR);
+    }
+  }
+
+  /* Kurva Material 3 Emphasized cubic-bezier(0.2, 0, 0, 1) */
+  function easeEmphasized(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    var u = t;
+    for (var i = 0; i < 5; i++) {
+      var inv = 1 - u;
+      var x = 3 * inv * inv * u * 0.2 + u * u * u;
+      var dx = 0.6 * inv * inv - 1.2 * inv * u + 3 * u * u;
+      if (Math.abs(dx) < 1e-5) break;
+      u = Math.max(0, Math.min(1, u - (x - t) / dx));
+    }
+    var invU = 1 - u;
+    return 3 * invU * u * u + u * u * u;
+  }
+
+  function applySpotlightRect(r) {
+    var rx = Math.round(r.x);
+    var ry = Math.round(r.y);
+    var rw = Math.max(0, Math.round(r.w));
+    var rh = Math.max(0, Math.round(r.h));
+    var rr = Math.max(0, Math.min(Math.round(r.r), Math.floor(Math.min(rw, rh) / 2)));
+    if (tourCutoutRect) {
+      tourCutoutRect.setAttribute("x", String(rx));
+      tourCutoutRect.setAttribute("y", String(ry));
+      tourCutoutRect.setAttribute("width", String(rw));
+      tourCutoutRect.setAttribute("height", String(rh));
+      tourCutoutRect.setAttribute("rx", String(rr));
+      tourCutoutRect.setAttribute("ry", String(rr));
+    }
+    if (tourSpotlight) {
+      tourSpotlight.style.width = rw + "px";
+      tourSpotlight.style.height = rh + "px";
+      tourSpotlight.style.borderRadius = rr + "px";
+      tourSpotlight.style.transform = "translate3d(" + rx + "px, " + ry + "px, 0)";
+    }
+    tourSpotCurrent = { x: r.x, y: r.y, w: r.w, h: r.h, r: r.r };
+  }
+
+  function animateSpotlightTo(targetRect, animate) {
+    if (tourSpotAnimRaf) {
+      window.cancelAnimationFrame(tourSpotAnimRaf);
+      tourSpotAnimRaf = 0;
+    }
+    if (!animate || !tourSpotCurrent || isTourReducedMotion()) {
+      applySpotlightRect(targetRect);
+      return;
+    }
+    var from = {
+      x: tourSpotCurrent.x,
+      y: tourSpotCurrent.y,
+      w: tourSpotCurrent.w,
+      h: tourSpotCurrent.h,
+      r: tourSpotCurrent.r
+    };
+    var startTime = window.performance && window.performance.now ? window.performance.now() : Date.now();
+    var duration = 240;
+    function tick(now) {
+      var ts = typeof now === "number" ? now : Date.now();
+      var elapsed = Math.max(0, ts - startTime);
+      var t = Math.min(1, elapsed / duration);
+      var k = easeEmphasized(t);
+      applySpotlightRect({
+        x: from.x + (targetRect.x - from.x) * k,
+        y: from.y + (targetRect.y - from.y) * k,
+        w: from.w + (targetRect.w - from.w) * k,
+        h: from.h + (targetRect.h - from.h) * k,
+        r: from.r + (targetRect.r - from.r) * k
+      });
+      if (t < 1 && isTourActive()) {
+        tourSpotAnimRaf = window.requestAnimationFrame(tick);
+      } else {
+        tourSpotAnimRaf = 0;
+      }
+    }
+    tourSpotAnimRaf = window.requestAnimationFrame(tick);
+  }
+
+  function updateTourCopy() {
+    if (!isTourActive() || !tourActiveSteps.length) return;
+    var step = tourActiveSteps[tourIndex];
+    if (!step) return;
+    var isFirst = tourIndex === 0;
+    var isLast = tourIndex === tourActiveSteps.length - 1;
+    if (tourStepBadge) tourStepBadge.textContent = (tourIndex + 1) + " / " + tourActiveSteps.length;
+    if (tourTitle) tourTitle.textContent = S.t(step.titleKey);
+    if (tourDesc) tourDesc.textContent = S.t(step.descKey);
+    if (tourSkipBtn) tourSkipBtn.textContent = S.t("tourSkip");
+    if (tourBackBtn) {
+      tourBackBtn.textContent = S.t("tourBack");
+      tourBackBtn.hidden = isFirst;
+    }
+    if (tourNextBtn) tourNextBtn.textContent = isLast ? S.t("tourFinish") : S.t("tourNext");
+    if (tourCloseBtn) {
+      var closeLabel = S.t("tourClose");
+      tourCloseBtn.setAttribute("aria-label", closeLabel);
+      tourCloseBtn.setAttribute("title", closeLabel);
+    }
+  }
+
+  function positionSpotlightTour(shouldScroll) {
+    if (!isTourActive() || !tourActiveSteps.length) return;
+    var step = tourActiveSteps[tourIndex];
+    var target = step ? step.resolveTarget() : null;
+    if (!target) {
+      tourActiveSteps.splice(tourIndex, 1);
+      if (!tourActiveSteps.length) {
+        stopSpotlightTour(true);
         return;
       }
-      renderHelpDialogContent();
-      openDialog(helpDialog, "help");
-      if (helpClose) helpClose.focus();
+      if (tourIndex >= tourActiveSteps.length) tourIndex = tourActiveSteps.length - 1;
+      updateTourCopy();
+      positionSpotlightTour(shouldScroll);
+      return;
+    }
+
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 768;
+    var inShelf = Boolean(target.closest && target.closest(".shelf"));
+    var rect = target.getBoundingClientRect();
+
+    if (shouldScroll && !inShelf) {
+      var offScreen = rect.top < 24 || rect.bottom > vh - 96 || rect.left < 8 || rect.right > vw - 8;
+      if (offScreen && typeof target.scrollIntoView === "function") {
+        try {
+          target.scrollIntoView({
+            behavior: isTourReducedMotion() ? "auto" : "smooth",
+            block: "center",
+            inline: "nearest"
+          });
+        } catch (_) {
+          target.scrollIntoView();
+        }
+        clearTourTimers();
+        tourScrollTimers.push(window.setTimeout(function () { positionSpotlightTour(false); }, 140));
+        tourScrollTimers.push(window.setTimeout(function () { positionSpotlightTour(false); }, 360));
+        rect = target.getBoundingClientRect();
+      }
+    }
+
+    var pad = step.pad || 8;
+    var spotLeft = Math.max(4, rect.left - pad);
+    var spotTop = Math.max(4, rect.top - pad);
+    var spotWidth = Math.max(24, Math.min(vw - 8, rect.width + pad * 2));
+    var spotHeight = Math.max(24, Math.min(vh - 8, rect.height + pad * 2));
+    if (spotLeft + spotWidth > vw - 4) spotLeft = Math.max(4, vw - 4 - spotWidth);
+    if (spotTop + spotHeight > vh - 4) spotTop = Math.max(4, vh - 4 - spotHeight);
+
+    var targetSpot = {
+      x: spotLeft,
+      y: spotTop,
+      w: spotWidth,
+      h: spotHeight,
+      r: computeSpotlightRadiusNum(target, pad, spotWidth, spotHeight)
+    };
+    animateSpotlightTo(targetSpot, Boolean(shouldScroll));
+
+    if (tourCard) {
+      var margin = 12;
+      var gap = 14;
+      var cardRect = tourCard.getBoundingClientRect();
+      var cardW = cardRect.width || Math.min(352, vw - margin * 2);
+      var cardH = cardRect.height || 180;
+      var spotRight = spotLeft + spotWidth;
+      var spotBottom = spotTop + spotHeight;
+      var spaceBelow = vh - spotBottom - gap - margin;
+      var spaceAbove = spotTop - gap - margin;
+      var spaceRight = vw - spotRight - gap - margin;
+      var spaceLeft = spotLeft - gap - margin;
+
+      var cardLeft = spotLeft + (spotWidth / 2) - (cardW / 2);
+      var cardTop = spotBottom + gap;
+
+      if (step.preferAbove || inShelf) {
+        if (spaceAbove >= cardH) {
+          cardTop = spotTop - cardH - gap;
+        } else if (spaceBelow >= cardH) {
+          cardTop = spotBottom + gap;
+        } else {
+          cardTop = Math.max(margin, spotTop - cardH - gap);
+        }
+      } else if (spaceBelow >= cardH) {
+        cardTop = spotBottom + gap;
+      } else if (spaceAbove >= cardH) {
+        cardTop = spotTop - cardH - gap;
+      } else if (spaceRight >= cardW) {
+        cardLeft = spotRight + gap;
+        cardTop = spotTop + (spotHeight / 2) - (cardH / 2);
+      } else if (spaceLeft >= cardW) {
+        cardLeft = spotLeft - cardW - gap;
+        cardTop = spotTop + (spotHeight / 2) - (cardH / 2);
+      } else {
+        cardTop = spaceAbove > spaceBelow ? margin : (vh - cardH - margin);
+      }
+
+      cardLeft = Math.max(margin, Math.min(vw - cardW - margin, cardLeft));
+      cardTop = Math.max(margin, Math.min(vh - cardH - margin, cardTop));
+      tourCard.style.transform = "translate3d(" + Math.round(cardLeft) + "px, " + Math.round(cardTop) + "px, 0)";
+    }
+  }
+
+  function scheduleTourReposition() {
+    if (!isTourActive() || tourRepositionRaf) return;
+    tourRepositionRaf = window.requestAnimationFrame(function () {
+      tourRepositionRaf = 0;
+      positionSpotlightTour(false);
+    });
+  }
+
+  function goToTourStep(nextIdx) {
+    if (!tourActiveSteps.length) return;
+    if (nextIdx < 0) return;
+    if (nextIdx >= tourActiveSteps.length) {
+      stopSpotlightTour(true);
+      return;
+    }
+    tourIndex = nextIdx;
+    updateTourCopy();
+    positionSpotlightTour(true);
+  }
+
+  function startSpotlightTour() {
+    if (!tourLayer || !tourCard || !tourSpotlight) return;
+    if (cover && !cover.hidden) return;
+
+    /* Tutup overlay/modal lain agar elemen hub terlihat jelas */
+    if (sheet && !sheet.hidden) closeSheet(true, true);
+    closeLauncher(true);
+    if (dialog && dialog.open) dialog.close();
+    if (settingsDialog && settingsDialog.open) settingsDialog.close();
+    if (helpDialog && helpDialog.open) helpDialog.close();
+    if (methodWindow && !methodWindow.hidden) closeMethodWindow();
+
+    tourActiveSteps = [];
+    for (var i = 0; i < TOUR_STEPS_DEF.length; i++) {
+      if (TOUR_STEPS_DEF[i].resolveTarget()) {
+        tourActiveSteps.push(TOUR_STEPS_DEF[i]);
+      }
+    }
+    if (!tourActiveSteps.length) return;
+
+    tourTriggerEl = document.activeElement || helpOpenBtn;
+    tourIndex = 0;
+    tourSpotCurrent = null;
+    tourLayer.hidden = false;
+    updateTourCopy();
+    syncBackgroundInert();
+    syncShelfActive();
+
+    window.addEventListener("resize", scheduleTourReposition, { passive: true });
+    window.addEventListener("orientationchange", scheduleTourReposition, { passive: true });
+    window.addEventListener("scroll", scheduleTourReposition, { passive: true });
+
+    positionSpotlightTour(true);
+    window.requestAnimationFrame(function () {
+      positionSpotlightTour(false);
+      if (tourNextBtn) tourNextBtn.focus();
+    });
+  }
+
+  function stopSpotlightTour(shouldRestoreFocus) {
+    if (!tourLayer || tourLayer.hidden) return;
+    clearTourTimers();
+    tourSpotCurrent = null;
+    tourLayer.hidden = true;
+    tourActiveSteps = [];
+    window.removeEventListener("resize", scheduleTourReposition);
+    window.removeEventListener("orientationchange", scheduleTourReposition);
+    window.removeEventListener("scroll", scheduleTourReposition);
+    syncBackgroundInert();
+    syncShelfActive();
+    if (shouldRestoreFocus) {
+      restoreFocus(tourTriggerEl || helpOpenBtn);
+    }
+    tourTriggerEl = null;
+  }
+
+  if (tourSkipBtn) tourSkipBtn.addEventListener("click", function () { stopSpotlightTour(true); });
+  if (tourCloseBtn) tourCloseBtn.addEventListener("click", function () { stopSpotlightTour(true); });
+  if (tourBackBtn) tourBackBtn.addEventListener("click", function () { goToTourStep(tourIndex - 1); });
+  if (tourNextBtn) tourNextBtn.addEventListener("click", function () { goToTourStep(tourIndex + 1); });
+  if (tourBlocker) {
+    tourBlocker.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+  }
+
+  if (helpOpenBtn) {
+    helpOpenBtn.addEventListener("click", function () {
+      if (isTourActive()) {
+        stopSpotlightTour(true);
+        return;
+      }
+      startSpotlightTour();
     });
   }
   if (helpClose) helpClose.addEventListener("click", function () { closeDialogAnimated(helpDialog, "help"); });
@@ -2202,9 +2677,24 @@
     } catch (e) {}
   }
 
+  var methodIframeDelayTimer = null;
+  var methodIframeAnimHandler = null;
+
+  function cancelPendingMethodIframeLoad() {
+    if (methodIframeDelayTimer) {
+      window.clearTimeout(methodIframeDelayTimer);
+      methodIframeDelayTimer = null;
+    }
+    if (methodIframeAnimHandler && methodWindow) {
+      methodWindow.removeEventListener("animationend", methodIframeAnimHandler);
+      methodIframeAnimHandler = null;
+    }
+  }
+
   function clearMethodIframe() {
     methodLoadToken += 1;
     methodLoadedSrc = "";
+    cancelPendingMethodIframeLoad();
     if (methodLoadTimer) {
       window.clearTimeout(methodLoadTimer);
       methodLoadTimer = null;
@@ -2379,17 +2869,35 @@
     syncShelfActive();
 
     methodIframe.setAttribute("title", title || "Awan Method Studio");
-    methodIframe.setAttribute("src", targetIframeSrc);
 
-    methodLoadTimer = window.setTimeout(function () {
-      methodLoadTimer = null;
+    var iframeStarted = false;
+    function startDeferredIframeLoad() {
+      if (iframeStarted) return;
+      iframeStarted = true;
+      cancelPendingMethodIframeLoad();
       if (loadToken !== methodLoadToken || methodWindow.hidden) return;
-      if (methodLoadedSrc !== targetIframeSrc) {
-        if (methodLoading) methodLoading.hidden = true;
-        methodFallback.hidden = false;
-        methodIframe.hidden = true;
-      }
-    }, 6500);
+      methodIframe.setAttribute("src", targetIframeSrc);
+      methodLoadTimer = window.setTimeout(function () {
+        methodLoadTimer = null;
+        if (loadToken !== methodLoadToken || methodWindow.hidden) return;
+        if (methodLoadedSrc !== targetIframeSrc) {
+          if (methodLoading) methodLoading.hidden = true;
+          methodFallback.hidden = false;
+          methodIframe.hidden = true;
+        }
+      }, 6500);
+    }
+
+    if (reducedMotion) {
+      startDeferredIframeLoad();
+    } else {
+      methodIframeAnimHandler = function (ev) {
+        if (ev.target !== methodWindow) return;
+        startDeferredIframeLoad();
+      };
+      methodWindow.addEventListener("animationend", methodIframeAnimHandler);
+      methodIframeDelayTimer = window.setTimeout(startDeferredIframeLoad, 240);
+    }
     methodClose.focus();
   }
 
@@ -2493,6 +3001,12 @@
       navigateToAdminPanel();
       return;
     }
+    if (tourLayer && !tourLayer.hidden) {
+      if (ev.key === "Escape") { ev.preventDefault(); stopSpotlightTour(true); return; }
+      if (ev.key === "ArrowRight") { ev.preventDefault(); goToTourStep(tourIndex + 1); return; }
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); goToTourStep(tourIndex - 1); return; }
+      return;
+    }
     if (photoLightbox && !photoLightbox.hidden) {
       if (ev.key === "Escape") { ev.preventDefault(); closePhotoLightbox(true); return; }
       if (ev.key === "ArrowLeft") { ev.preventDefault(); stepPhotoLightbox(-1); return; }
@@ -2548,19 +3062,41 @@
       var rect = winEl.getBoundingClientRect();
       var startLeft = rect.left;
       var startTop = rect.top;
+      var winW = rect.width;
+      var dragRaf = 0;
+      var currentDx = 0;
+      var currentDy = 0;
+      var lastClientX = startX;
+      var lastClientY = startY;
       try { handleEl.setPointerCapture(ev.pointerId); } catch (e) {}
+      function computeClampedDelta(cx, cy) {
+        var minL = winW <= window.innerWidth ? 0 : 160 - winW;
+        var maxL = winW <= window.innerWidth ? window.innerWidth - winW : window.innerWidth - 160;
+        var l = Math.max(minL, Math.min(maxL, startLeft + (cx - startX)));
+        var t = Math.max(0, Math.min(window.innerHeight - 80, startTop + (cy - startY)));
+        currentDx = l - startLeft;
+        currentDy = t - startTop;
+      }
       function onMove(e) {
-        var w = rect.width;
-        var l = startLeft + (e.clientX - startX);
-        var t = startTop + (e.clientY - startY);
-        var minL = w <= window.innerWidth ? 0 : 160 - w;
-        var maxL = w <= window.innerWidth ? window.innerWidth - w : window.innerWidth - 160;
-        l = Math.max(minL, Math.min(maxL, l));
-        t = Math.max(0, Math.min(window.innerHeight - 80, t));
-        winEl.style.left = l + "px";
-        winEl.style.top = t + "px";
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+        if (!dragRaf) {
+          dragRaf = window.requestAnimationFrame(function () {
+            dragRaf = 0;
+            computeClampedDelta(lastClientX, lastClientY);
+            winEl.style.transform = "translate3d(" + currentDx + "px, " + currentDy + "px, 0)";
+          });
+        }
       }
       function onUp() {
+        if (dragRaf) {
+          window.cancelAnimationFrame(dragRaf);
+          dragRaf = 0;
+        }
+        computeClampedDelta(lastClientX, lastClientY);
+        winEl.style.left = (startLeft + currentDx) + "px";
+        winEl.style.top = (startTop + currentDy) + "px";
+        winEl.style.transform = "none";
         winEl.classList.remove("dragging");
         handleEl.removeEventListener("pointermove", onMove);
         handleEl.removeEventListener("pointerup", onUp);
@@ -2585,11 +3121,14 @@
       var startTop = rect.top;
       var startW = rect.width;
       var startH = rect.height;
+      var resizeRaf = 0;
+      var lastClientX = startX;
+      var lastClientY = startY;
       try { handleEl.setPointerCapture(ev.pointerId); } catch (e) {}
       function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-      function onMove(e) {
-        var dx = e.clientX - startX;
-        var dy = e.clientY - startY;
+      function applyResizeFrame() {
+        var dx = lastClientX - startX;
+        var dy = lastClientY - startY;
         var w = startW, h = startH, l = startLeft, t = startTop;
         var maxW = window.innerWidth - 24;
         var maxH = window.innerHeight - 24;
@@ -2612,7 +3151,22 @@
         if (dir.indexOf("w") !== -1) winEl.style.left = l + "px";
         if (dir.indexOf("n") !== -1) winEl.style.top = t + "px";
       }
+      function onMove(e) {
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+        if (!resizeRaf) {
+          resizeRaf = window.requestAnimationFrame(function () {
+            resizeRaf = 0;
+            applyResizeFrame();
+          });
+        }
+      }
       function onUp() {
+        if (resizeRaf) {
+          window.cancelAnimationFrame(resizeRaf);
+          resizeRaf = 0;
+          applyResizeFrame();
+        }
         winEl.classList.remove("dragging");
         handleEl.removeEventListener("pointermove", onMove);
         handleEl.removeEventListener("pointerup", onUp);
@@ -2637,11 +3191,16 @@
       var winEl = handle.closest(".method-window, .dialog");
       if (winEl) attachResize(winEl, handle, handle.getAttribute("data-resize-dir"));
     });
+    var windowResizeRaf = 0;
     window.addEventListener("resize", function () {
-      if (window.innerWidth <= 1024 && methodWindow) {
-        resetWindowGeometry(methodWindow);
-      }
-    });
+      if (windowResizeRaf) return;
+      windowResizeRaf = window.requestAnimationFrame(function () {
+        windowResizeRaf = 0;
+        if (window.innerWidth <= 1024 && methodWindow) {
+          resetWindowGeometry(methodWindow);
+        }
+      });
+    }, { passive: true });
   }
 
   /* ---------- Render ulang ---------- */

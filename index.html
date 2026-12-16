@@ -511,6 +511,38 @@
     </div>
   </dialog>
 
+  <!-- Interactive Spotlight Tour (Bantuan) -->
+  <div class="tour-layer" id="tour-layer" hidden>
+    <div class="tour-blocker" id="tour-blocker" aria-hidden="true"></div>
+    <svg class="tour-mask-svg" id="tour-mask-svg" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id="tour-cutout-mask">
+          <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+          <rect id="tour-cutout-rect" x="0" y="0" width="0" height="0" rx="16" ry="16" fill="#000000"/>
+        </mask>
+      </defs>
+      <rect class="tour-mask-shade" x="0" y="0" width="100%" height="100%" mask="url(#tour-cutout-mask)"/>
+    </svg>
+    <div class="tour-spotlight" id="tour-spotlight" aria-hidden="true"></div>
+    <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-desc">
+      <div class="tour-card-head">
+        <span class="tour-step-badge" id="tour-step-badge">1 / 5</span>
+        <button type="button" class="tour-close-btn" id="tour-close" aria-label="Tutup tur panduan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <h3 class="tour-title" id="tour-title"></h3>
+      <p class="tour-desc" id="tour-desc"></p>
+      <div class="tour-actions">
+        <button type="button" class="tour-btn-skip" id="tour-skip">Lewati</button>
+        <div class="tour-nav-group">
+          <button type="button" class="tour-btn-back" id="tour-back">Kembali</button>
+          <button type="button" class="tour-btn-next" id="tour-next">Lanjut</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="/src/supabase-bridge.ts"></script>
   <script src="scripts/store.js" defer></script>
   <script src="scripts/app.js" defer></script>
