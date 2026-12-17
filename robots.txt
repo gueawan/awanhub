@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://awanhub.vercel.app/sitemap.xml
+Sitemap: https://awanhub.my.id/sitemap.xml

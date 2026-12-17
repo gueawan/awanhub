@@ -1,6 +1,6 @@
 # AGENTS.md - Panduan Resmi AI Coding Agent AWAN Hub
 
-Panduan arsitektur, standar performa, aturan UI/anti-glitch, SEO, integrasi Supabase/Vercel, dan keamanan untuk repositori **AWAN Hub** (`AWAN Hub | Studio Editing & Web Tools`, **v2.1.6**, URL produksi `https://awanhub.vercel.app/`, lisensi **CC BY 4.0**).
+Panduan arsitektur, standar performa, aturan UI/anti-glitch, SEO, integrasi Supabase/Vercel, dan keamanan untuk repositori **AWAN Hub** (`AWAN Hub | Studio Editing & Web Tools`, **v2.1.6**, URL produksi `https://awanhub.my.id/`, lisensi **CC BY 4.0**).
 
 ---
 
@@ -53,21 +53,21 @@ Panduan arsitektur, standar performa, aturan UI/anti-glitch, SEO, integrasi Supa
 
 ### A. File Publik Kritis (DILARANG DIHAPUS)
 - `googlefefed728b30e036c.html` (verifikasi kepemilikan Google Search Console)
-- `robots.txt` (`User-agent: *`, `Allow: /`, `Sitemap: https://awanhub.vercel.app/sitemap.xml`)
+- `robots.txt` (`User-agent: *`, `Allow: /`, `Sitemap: https://awanhub.my.id/sitemap.xml`)
 - `sitemap.xml` (daftar URL publik beranda + seluruh alat aktif di `tools/`)
 - 5 aset favicon 1:1 di root: `favicon.ico` (`32x32` + `48x48`), `favicon.svg`, `favicon-96x96.png`, `favicon-192x192.png`, `apple-touch-icon.png` (`180x180`)
 
 ### B. Checklist Wajib Saat Menambah Halaman Alat Baru (`tools/*.html`)
 1. `<title>[Nama Alat] - AWAN Hub</title>` yang unik.
 2. `<meta name="description" content="...">` spesifik dan jelas.
-3. `<link rel="canonical" href="https://awanhub.vercel.app/tools/<nama-file>.html">`.
+3. `<link rel="canonical" href="https://awanhub.my.id/tools/<nama-file>.html">`.
 4. 5 tag favicon ber-path absolut dimulai dengan `/` (`/favicon.ico`, `/favicon.svg`, `/favicon-96x96.png`, `/favicon-192x192.png`, `/apple-touch-icon.png`).
 5. Daftarkan URL alat baru tersebut ke `sitemap.xml` (kecuali halaman Coming Soon).
 
 ### C. Konfigurasi Build `vite.config.ts` & Metadata Utama
 - Pertahankan daftar `filesToCopy` di plugin `copy-vanilla-hub-assets` (`vite.config.ts`) agar semua 5 aset favicon, `robots.txt`, `sitemap.xml`, dan `googlefefed728b30e036c.html` selalu tersalin ke root `dist/`.
 - Pertahankan rewrite `href` favicon di `closeBundle` (`vite.config.ts`) agar `dist/index.html` dan `dist/admin.html` selalu memakai URL root stabil tanpa hash (`/favicon.ico`, `/favicon.svg`, `/favicon-96x96.png`, `/favicon-192x192.png`, `/apple-touch-icon.png`), konsisten dengan semua halaman di `tools/*.html`.
-- Pertahankan JSON-LD `WebSite` + `WebApplication` di `index.html` (`"name": "AWAN Hub"`, `"url": "https://awanhub.vercel.app/"`), komentar `<!-- Google Search Console Verification -->`, judul `AWAN Hub | Studio Editing & Web Tools` (juga dijaga di `scripts/app.js`), serta `<meta name="robots" content="noindex, nofollow">` di `admin.html`.
+- Pertahankan JSON-LD `WebSite` + `WebApplication` di `index.html` (`"name": "AWAN Hub"`, `"url": "https://awanhub.my.id/"`), komentar `<!-- Google Search Console Verification -->`, judul `AWAN Hub | Studio Editing & Web Tools` (juga dijaga di `scripts/app.js`), serta `<meta name="robots" content="noindex, nofollow">` di `admin.html`.
 
 ---
 
