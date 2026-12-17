@@ -1,12 +1,12 @@
 # AGENTS.md - Panduan Resmi AI Coding Agent AWAN Hub
 
-Panduan arsitektur, standar performa, aturan UI/anti-glitch, SEO, integrasi Supabase/Vercel, dan keamanan untuk repositori **AWAN Hub** (`AWAN Hub | Studio Editing & Web Tools`, **v2.1.5**, URL produksi `https://awanhub.vercel.app/`, lisensi **CC BY 4.0**).
+Panduan arsitektur, standar performa, aturan UI/anti-glitch, SEO, integrasi Supabase/Vercel, dan keamanan untuk repositori **AWAN Hub** (`AWAN Hub | Studio Editing & Web Tools`, **v2.1.6**, URL produksi `https://awanhub.vercel.app/`, lisensi **CC BY 4.0**).
 
 ---
 
 ## 1. Stack Inti & Filosofi Arsitektur
 
-- **Vite 8 + Vanilla HTML, CSS, dan JavaScript:** Seluruh antarmuka utama (`index.html`, `admin.html`, `scripts/*.js`, `styles/main.css`) dan 17 halaman alat (`tools/*.html`) wajib tetap Vanilla tanpa migrasi ke React/Vue/SPA berat. `src/App.tsx` dan `src/main.tsx` hanyalah sisa template yang tidak dimuat oleh entry HTML (`vite.config.ts` hanya mem-bundle `index.html`, `admin.html`, dan `src/supabase-bridge.ts`).
+- **Vite 8 + Vanilla HTML, CSS, dan JavaScript:** Seluruh antarmuka utama (`index.html`, `admin.html`, `scripts/*.js`, `styles/main.css`, `styles/admin.css`) dan 17 halaman alat (`tools/*.html`) wajib tetap Vanilla tanpa migrasi ke React/Vue/SPA berat. `src/App.tsx` dan `src/main.tsx` hanyalah sisa template yang tidak dimuat oleh entry HTML (`vite.config.ts` mem-bundle `index.html` dengan `src/supabase-public.ts`, serta `admin.html` dengan `src/supabase-bridge.ts` dan `styles/admin.css`).
 - **Tanpa CDN Eksternal:** Semua pustaka vendor dan binary WASM (FFmpeg, ONNX Runtime, TensorFlow.js, pdf-lib/pdf.js, UPNG/pako, patcher TikTok) wajib self-hosted di `assets/vendor/`. Jangan menambah `<script>` atau `<link>` dari CDN pihak ketiga.
 - **Gaya Teks:** Dilarang memakai karakter em dash (`U+2014`) di UI, dokumentasi, maupun komentar kode. Gunakan koma, titik dua, tanda kurung, atau tanda hubung biasa (`-`).
 
@@ -73,7 +73,8 @@ Panduan arsitektur, standar performa, aturan UI/anti-glitch, SEO, integrasi Supa
 
 ## 4. Backend Supabase, Cloud GPU & Serverless API
 
-- **Supabase (`src/supabase-bridge.ts` -> `window.AwanSupabase`):**
+- **Supabase (`src/supabase-public.ts` & `src/supabase-bridge.ts` -> `window.AwanSupabase`):**
+  - **Pemisahan Klien Publik vs Admin:** Beranda (`index.html`) memuat bridge baca-publik ringan `src/supabase-public.ts` (PostgREST `fetch`) + pola Stale-While-Revalidate di `scripts/store.js`, sedangkan SDK penuh `@supabase/supabase-js` (`src/supabase-bridge.ts`) hanya dimuat di `admin.html`.
   - **PostgreSQL `public.site_config`:** Baris `id = 'main'`, kolom `data` (`jsonb`). Publik (`anon`) hanya boleh `SELECT`; admin terautentikasi melakukan `upsert` sekaligus memperbarui cache lokal.
   - **Auth:** Login `admin.html` memakai Email & Password (`signInWithPassword`, `getSession`, `onAuthStateChange`, `signOut`). Dilarang mengembalikan PIN/password hardcoded.
   - **Storage (`media` bucket):** Unggahan avatar dan galeri disimpan ke bucket publik `media`; hanya `publicUrl` yang disimpan ke `site_config`.
@@ -82,7 +83,7 @@ Panduan arsitektur, standar performa, aturan UI/anti-glitch, SEO, integrasi Supa
 
 ---
 
-## 5. Struktur Folder & File Aktual (v2.1.5)
+## 5. Struktur Folder & File Aktual (v2.1.6)
 
 ```text
 awan-hub/
@@ -119,17 +120,20 @@ awan-hub/
 |   |-- media-tools-core.js        # Helper pengolahan media umum
 |   |-- photo-cropper-core.js      # Editor crop & zoom avatar/galeri untuk admin.html
 |   |-- photobooth-core.js         # Mesin kamera, filter, bingkai, stiker, & ekspor Photo Booth
-|   |-- store.js                   # State, i18n 11 bahasa, View Transitions API, & sinkronisasi Supabase
+|   |-- store-admin.js             # Ekstensi eksklusif admin.html (auto-translate batch, galeri SVG, PIN SHA-256)
+|   |-- store.js                   # State, i18n 11 bahasa, View Transitions API, & sinkronisasi SWR Supabase
 |   |-- tiktok-tools-core.js       # Helper utilitas TikTok (analyzer & downloader)
 |   |-- tools-i18n.js              # Mesin terjemahan real-time 11 bahasa untuk tools/*.html
 |   |-- tools-tiktok.js            # Integrasi fitur TikTok tambahan
 |   `-- video-export-core.js       # Encoder/muxer ekspor video MP4/WebM CFR di browser
 |-- src/                           # Modul TypeScript yang di-bundle Vite
-|   |-- supabase-bridge.ts         # Klien Supabase tunggal (Auth, site_config, Storage media)
+|   |-- supabase-bridge.ts         # Klien penuh Supabase (Auth, site_config, Storage media) khusus admin.html
+|   |-- supabase-public.ts         # Bridge baca-publik PostgREST ringan khusus index.html
 |   |-- index.css                  # Entry CSS Tailwind v4
 |   |-- App.tsx                    # Sisa template awal (tidak dipakai entry utama)
 |   `-- main.tsx                   # Sisa template awal (tidak dipakai entry utama)
 |-- styles/
+|   |-- admin.css                  # Stylesheet khusus Panel Admin (dimuat eksklusif oleh admin.html)
 |   `-- main.css                   # Stylesheet utama (Material 3, Neo-Brutalism, lock screen, tour, modal)
 |-- tools/                         # 17 halaman utilitas kreatif mandiri (masing-masing lengkap tag SEO)
 |   |-- am-5mb.html                # Pengganti aset media XML Alight Motion (siap impor 5 MB)
@@ -159,11 +163,11 @@ awan-hub/
 |-- googlefefed728b30e036c.html    # Verifikasi Google Search Console (DILARANG DIHAPUS)
 |-- robots.txt                     # Aturan crawler & penunjuk sitemap.xml (DILARANG DIHAPUS)
 |-- sitemap.xml                    # Peta URL beranda & 16 alat publik aktif (DILARANG DIHAPUS)
-|-- vite.config.ts                 # Vite 8 config, middleware /api/*, copy dist/, & stabilisasi URL favicon
+|-- vite.config.ts                 # Vite 8 config, middleware /api/*, minifikasi esbuild scripts/, & stabilisasi URL favicon
 |-- vercel.json                    # Konfigurasi fungsi serverless, header COOP/COEP, & cache vendor
 |-- tsconfig.json                  # Konfigurasi TypeScript
-|-- package.json                   # Metadata v2.1.5, skrip, dependensi, & overrides esbuild
-|-- package-lock.json              # Lockfile npm (v2.1.5)
+|-- package.json                   # Metadata v2.1.6, skrip, dependensi, & overrides esbuild
+|-- package-lock.json              # Lockfile npm (v2.1.6)
 |-- .npmrc                         # Konfigurasi legacy-peer-deps=true untuk build Vercel
 |-- .env.example                   # Template variabel lingkungan tanpa secret asli
 |-- .gitignore                     # Aturan pengabaian Git (.env*, node_modules, dist, .vercel)

@@ -6,7 +6,7 @@
 
 All-in-one browser-based creative web utility platform for photo, video, document, and social media workflows with fast local processing and Supabase cloud sync.
 
-[![Version](https://img.shields.io/badge/version-2.1.5-22c55e)](./package.json)
+[![Version](https://img.shields.io/badge/version-2.1.6-22c55e)](./package.json)
 [![Site](https://img.shields.io/badge/site-awan--hub.vercel.app-0f172a)](https://awanhub.vercel.app/)
 [![Category](https://img.shields.io/badge/category-Web%20App-2563eb)](#english)
 [![License](https://img.shields.io/badge/License-CC%20BY%204.0-64748b)](./LICENSE)
@@ -23,7 +23,14 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 
 **AWAN Hub** delivers a browser-based desktop interface inspired by **Google Book OS / ChromeOS**, complete with a floating dock, interactive widgets, clean app folders, and floating application windows (supporting **Material 3 Expressive** and **Neo-Brutalism** themes, a minimalist lock screen, a batik clock widget, and an authenticated Admin CMS panel) alongside 17 ready-to-use creative browser utilities. The core application and every built-in tool are crafted with pure **Vanilla HTML, CSS, and JavaScript**, bundled with **Vite 8**, synced globally through **Supabase (PostgreSQL, Auth, Storage)**, and deployed on **Vercel** with Serverless Functions, while heavy media processing runs locally on the client without loading external font or script CDNs.
 
-### Changelog & What's New (v2.1.5)
+### Changelog & What's New (v2.1.6)
+
+- **Performance Optimization & Initial Homepage Payload Reduction**: Replaced the full `@supabase/supabase-js` SDK on the public homepage with a lightweight read-only PostgREST `fetch` bridge (`src/supabase-public.ts`) paired with a Stale-While-Revalidate (SWR) loading pattern in `scripts/store.js` and `scripts/app.js` (loading the full SDK only on `admin.html`), added automatic `esbuild` minification for `scripts/*.js` during production builds in `vite.config.ts`, and split Admin-only JavaScript (`scripts/store-admin.js`) and CSS (`styles/admin.css`) out of the public homepage bundle.
+- **CPU, GPU & Network Efficiency**: Paused the clock interval and auto-typing greeting timer whenever the lock screen, modal, folder, or tour covers the dashboard or the tab is hidden (with cached DOM refs and `Intl.DateTimeFormat` instances); added a 20-minute cache for lockscreen weather API lookups; removed orphaned FFmpeg multi-thread files (`ffmpeg-core-mt.*`), duplicate hashed favicons in `dist/assets/`, and unused npm packages; replaced render-blocking `@import` Google Fonts in `tools/awan-method-studio.html` with non-blocking `<link>` loading; and replaced `filter: brightness()`, always-on `will-change`, and `width`-based progress animations with lighter GPU-friendly properties (`color-mix()`, transition-scoped `will-change`, and `transform: scaleX()`).
+- **Cross-Device UI Animations & Visual Stability**: Added a lightweight GPU-only FLIP folder morph animation modeled after mobile launchers with smart auto-close on accidental wheel/touch scroll, added a 90-degree rotate micro-interaction on close (`x`) buttons across modals and Spotlight Tour, and locked the `.bg-landscape` background layer with `100lvh` and `preserveAspectRatio="xMidYMax slice"` so it stays fixed without jumping or gaps on every device and viewport ratio.
+- **SEO & Google Search Indexing**: Updated the primary site title to `AWAN Hub | Studio Editing & Web Tools`, added meta descriptions, canonical URLs, Open Graph tags, JSON-LD `WebSite` schema, `robots.txt`, `sitemap.xml`, and 5 stable root square favicon assets (`favicon.ico`, `favicon.svg`, `favicon-96x96.png`, `favicon-192x192.png`, `apple-touch-icon.png`).
+
+### Previous Release Highlights (v2.1.5)
 
 - **Zero-Flash Boot Sequence**: Added a synchronous inline initialization script and critical CSS block in `<head>` (`index.html`, `admin.html`) to apply the saved theme, style, color palette, and lockscreen state from frame 0, eliminating dark/light flashes and overlapping dashboard elements on fresh loads or hard refreshes across desktop and mobile.
 - **Mobile Touch Button Fixes**: Scoped `:hover` rules on shelf and scheme toggle buttons inside `@media (hover: hover) and (pointer: fine)`, limited focus highlights strictly to `:focus-visible`, disabled default mobile tap flash (`-webkit-tap-highlight-color: transparent`), and cleared touch focus on theme toggle so the Dark Mode and bottom shelf buttons never stick after a tap on touchscreens.
@@ -82,8 +89,8 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 ### Tech Stack
 
 - **Frontend Core**: Pure **Vanilla HTML, CSS, and JavaScript** (Material 3 Expressive & Neo-Brutalism themes, View Transitions API, HTML5 Canvas 2D, WebCodecs)
-- **Bundler & Dev Tooling**: **Vite 8**, **Tailwind CSS v4**, TypeScript (`src/supabase-bridge.ts`, plus local `/api/*` middleware in `vite.config.ts`)
-- **Cloud Database, Auth & Storage**: **Supabase** (`@supabase/supabase-js` for PostgreSQL `site_config`, Email/Password Auth, and `media` public bucket)
+- **Bundler & Dev Tooling**: **Vite 8**, **Tailwind CSS v4**, **esbuild** (production `scripts/*.js` minification), TypeScript (`src/supabase-public.ts`, `src/supabase-bridge.ts`, plus local `/api/*` middleware in `vite.config.ts`)
+- **Cloud Database, Auth & Storage**: **Supabase** (lightweight PostgREST `fetch` on the public hub; full `@supabase/supabase-js` on `admin.html` for PostgreSQL `site_config`, Email/Password Auth, and `media` public bucket)
 - **Hosting & Serverless API**: **Vercel** (COOP/COEP headers, immutable `/assets/vendor/*` cache, and Serverless Functions in `api/`)
 - **Local AI, Cloud GPU & Media Engines**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), Local FFmpeg WASM (`assets/vendor/ffmpeg/`), `pdf-lib` + `pdf.js` (`assets/vendor/pdf/`), `UPNG.js` + `pako` (`assets/vendor/upng/`), plus optional Google Colab GPU notebooks (`colab/`)
 
@@ -269,18 +276,21 @@ awan-hub/
 |   |-- media-tools-core.js        # Shared media helpers and filter presets
 |   |-- photo-cropper-core.js      # Avatar & gallery crop/zoom editor for admin.html
 |   |-- photobooth-core.js         # Camera, frames, stickers, filters, & export engine for Photo Booth
-|   |-- store.js                   # State, 11-language i18n, View Transitions API, & Supabase sync
+|   |-- store-admin.js             # Admin-only store extensions (batch auto-translate, SVG gallery, SHA-256 PIN)
+|   |-- store.js                   # State, 11-language i18n, View Transitions API, & SWR Supabase sync
 |   |-- tiktok-tools-core.js       # TikTok analyzer & downloader helpers
 |   |-- tools-i18n.js              # Real-time 11-language translator for all tools/*.html pages
 |   |-- tools-tiktok.js            # Additional TikTok tool bindings
 |   `-- video-export-core.js       # In-browser MP4/WebM CFR video encoder & muxer
 |-- src/                           # TypeScript entry & bridge modules bundled by Vite
-|   |-- supabase-bridge.ts         # Supabase Auth, site_config sync, and media Storage uploader
+|   |-- supabase-bridge.ts         # Full Supabase client (Auth, site_config, media Storage) for admin.html
+|   |-- supabase-public.ts         # Lightweight read-only PostgREST bridge for index.html
 |   |-- index.css                  # Tailwind CSS v4 entry stylesheet
 |   |-- App.tsx                    # Unused starter template file (not loaded by main HTML entries)
 |   `-- main.tsx                   # Unused starter template file (not loaded by main HTML entries)
 |-- styles/
-|   `-- main.css                   # Main stylesheet (Material 3, Neo-Brutalism, & View Transitions)
+|   |-- admin.css                  # Admin panel stylesheet (loaded exclusively by admin.html)
+|   `-- main.css                   # Main stylesheet (Material 3, Neo-Brutalism, lock screen, FLIP folder, & tour)
 |-- tools/                         # 17 standalone creative & editing web utilities
 |   |-- am-5mb.html                # Alight Motion XML media placeholder swapper (5 MB ready)
 |   |-- awan-method-studio.html    # Offline TikTok 1080p60 video patcher (OBX, LFE, Nova)
@@ -302,17 +312,24 @@ awan-hub/
 |-- .env.example                   # Environment variable template (Supabase, APP_URL, GEMINI_API_KEY)
 |-- .gitignore                     # Git ignore rules (.env*, node_modules, dist, .vercel)
 |-- .npmrc                         # Package install configuration for clean Vercel builds
-|-- admin.html                     # Supabase-authenticated Admin CMS panel
+|-- admin.html                     # Supabase-authenticated Admin CMS panel (noindex, nofollow)
 |-- AGENTS.md                      # Architecture, performance, and coding guide for AI agents
+|-- apple-touch-icon.png           # 180x180 Apple Touch icon
+|-- favicon.ico                    # Multi-size favicon (32x32 + 48x48)
 |-- favicon.svg                    # AWAN Hub vector icon
+|-- favicon-96x96.png              # 96x96 PNG favicon (Google Search standard)
+|-- favicon-192x192.png            # 192x192 high-resolution PNG favicon
+|-- googlefefed728b30e036c.html    # Google Search Console verification file
 |-- index.html                     # Main AWAN Hub desktop & lock screen entry page
 |-- LICENSE                        # CC BY 4.0 International legal text
-|-- package.json                   # Project metadata (v2.1.5), scripts, overrides, and dependencies
+|-- package.json                   # Project metadata (v2.1.6), scripts, overrides, and dependencies
 |-- package-lock.json              # Locked npm dependency tree
 |-- README.md                      # Bilingual project documentation (English & Bahasa Indonesia)
+|-- robots.txt                     # Search crawler rules & sitemap pointer
+|-- sitemap.xml                    # Public URL sitemap for homepage and active tools
 |-- tsconfig.json                  # TypeScript compiler configuration
 |-- vercel.json                    # Vercel COOP/COEP headers, API limits, & vendor cache rules
-`-- vite.config.ts                 # Vite 8 bundler config & local /api/* dev server middleware
+`-- vite.config.ts                 # Vite 8 bundler config, esbuild script minifier, & /api/* dev middleware
 ```
 
 ### Running Locally & Deploying to Vercel
@@ -353,7 +370,14 @@ awan-hub/
 
 **AWAN Hub** menghadirkan antarmuka desktop berbasis browser yang terinspirasi dari **Google Book OS / ChromeOS**, lengkap dengan floating dock, widget interaktif, folder aplikasi yang rapi, dan jendela aplikasi mengambang (mendukung gaya desain **Material 3 Expressive** dan **Neo-Brutalism**, layar kunci minimalis, widget jam bermotif batik, serta panel Admin CMS terautentikasi) bersama 17 utilitas kreatif siap pakai langsung di browser. Inti aplikasi dan seluruh utilitas dibangun dengan **Vanilla HTML, CSS, dan JavaScript**, di-bundle memakai **Vite 8**, disinkronkan secara cloud melalui **Supabase (PostgreSQL, Auth, Storage)**, dan di-deploy di **Vercel** dengan Serverless Functions, sementara pemrosesan media berat tetap berjalan lokal di sisi klien tanpa CDN eksternal.
 
-### Changelog & Pembaruan Utama (v2.1.5)
+### Changelog & Pembaruan Utama (v2.1.6)
+
+- **Optimasi Performa & Pengurangan Payload Beranda**: Mengganti SDK penuh `@supabase/supabase-js` di halaman publik dengan bridge baca-publik ringan (PostgREST `fetch` di `src/supabase-public.ts`) ditambah pola Stale-While-Revalidate (SWR) pada `scripts/store.js` dan `scripts/app.js` (SDK penuh hanya dimuat di `admin.html`), menambahkan minifikasi otomatis `scripts/*.js` via esbuild saat build di `vite.config.ts`, serta memisahkan kode JS (`scripts/store-admin.js`) dan CSS khusus Admin (`styles/admin.css`) agar tidak membebani beranda.
+- **Efisiensi CPU, GPU & Jaringan**: Menjeda timer jam dan teks sapaan otomatis saat layar terkunci, tertutup modal/folder/tour, atau tab berada di background (dengan cache referensi DOM dan instance `Intl.DateTimeFormat`); menambahkan cache 20 menit untuk API cuaca lockscreen; membersihkan aset yatim (`ffmpeg-core-mt.*`), duplikat favicon ber-hash di `dist/assets/`, dan paket npm tak terpakai; menghilangkan `@import` Google Fonts render-blocking di `tools/awan-method-studio.html`; serta mengganti `filter: brightness()`, `will-change` statis, dan animasi progress bar `width` ke properti GPU yang lebih ringan (`color-mix()`, `will-change` khusus transisi, dan `transform: scaleX()`).
+- **Animasi & Stabilitas UI Lintas Device**: Menambahkan animasi buka-tutup folder bergaya launcher (FLIP murni GPU) lengkap dengan auto-close saat tidak sengaja ter-scroll, mikro-animasi putar 90 derajat pada tombol tutup (`×`) di modal dan Spotlight Tour, serta mengunci layer latar belakang (`.bg-landscape`) dengan `100lvh` dan `preserveAspectRatio="xMidYMax slice"` agar tetap diam di semua device dan ukuran layar.
+- **SEO & Pengindeksan Google Search**: Memperbarui title utama menjadi `AWAN Hub | Studio Editing & Web Tools`, melengkapi meta tags, canonical URL, Open Graph, JSON-LD `WebSite`, `robots.txt`, `sitemap.xml`, serta 5 aset favicon persegi stabil di root (`favicon.ico`, `favicon.svg`, `favicon-96x96.png`, `favicon-192x192.png`, `apple-touch-icon.png`).
+
+### Ringkasan Rilis Sebelumnya (v2.1.5)
 
 - **Zero-Flash Boot Sequence**: Menambahkan script inisialisasi sinkron dan critical CSS di `<head>` (`index.html`, `admin.html`) untuk menerapkan tema, gaya tampilan, palet warna, dan status lockscreen sejak frame pertama sehingga tidak ada lagi glitch atau elemen bertumpuk saat halaman baru dibuka maupun di-refresh di desktop dan mobile.
 - **Perbaikan Tombol Sentuh di Mobile**: Memisahkan aturan `:hover` hanya untuk perangkat pointer/mouse (`@media (hover: hover) and (pointer: fine)`), mengalihkan highlight fokus ke `:focus-visible`, menghilangkan kotak biru bawaan sentuhan (`-webkit-tap-highlight-color: transparent`), serta membersihkan fokus sentuh saat ganti tema agar tombol Dark Mode dan tombol shelf bawah tidak lagi nyangkut setelah ditekan di HP.
@@ -412,8 +436,8 @@ awan-hub/
 ### Tech Stack
 
 - **Frontend Inti**: **Vanilla HTML, CSS, dan JavaScript** murni (tema Material 3 Expressive & Neo-Brutalism, View Transitions API, HTML5 Canvas 2D, WebCodecs)
-- **Bundler & Dev Server**: **Vite 8**, **Tailwind CSS v4**, TypeScript (`src/supabase-bridge.ts`, lengkap dengan middleware `/api/*` lokal di `vite.config.ts`)
-- **Database, Auth & Storage Cloud**: **Supabase** (`@supabase/supabase-js` untuk PostgreSQL `site_config`, Auth Email & Password, serta bucket publik `media`)
+- **Bundler & Dev Server**: **Vite 8**, **Tailwind CSS v4**, **esbuild** (minifikasi otomatis `scripts/*.js` saat build), TypeScript (`src/supabase-public.ts`, `src/supabase-bridge.ts`, lengkap dengan middleware `/api/*` lokal di `vite.config.ts`)
+- **Database, Auth & Storage Cloud**: **Supabase** (PostgREST `fetch` ringan di beranda publik; `@supabase/supabase-js` penuh khusus `admin.html` untuk PostgreSQL `site_config`, Auth Email & Password, serta bucket publik `media`)
 - **Hosting & Backend Serverless**: **Vercel** (header COOP/COEP, caching `/assets/vendor/*`, dan Vercel Serverless Functions di folder `api/`)
 - **AI, Cloud GPU & Media Engine Lokal**: ONNX Runtime Web (`assets/vendor/ort/`), TensorFlow.js (`assets/vendor/upscale/`), FFmpeg WASM lokal (`assets/vendor/ffmpeg/`), `pdf-lib` + `pdf.js` (`assets/vendor/pdf/`), `UPNG.js` + `pako` (`assets/vendor/upng/`), serta notebook GPU Google Colab opsional (`colab/`)
 
@@ -600,18 +624,21 @@ awan-hub/
 |   |-- media-tools-core.js        # Helper pengolahan media umum & preset filter
 |   |-- photo-cropper-core.js      # Editor crop & zoom avatar/galeri untuk admin.html
 |   |-- photobooth-core.js         # Mesin kamera, bingkai, stiker, filter, & ekspor Photo Booth
-|   |-- store.js                   # State, i18n 11 bahasa, View Transitions API, & sinkronisasi Supabase
+|   |-- store-admin.js             # Ekstensi eksklusif admin.html (auto-translate batch, galeri SVG, PIN SHA-256)
+|   |-- store.js                   # State, i18n 11 bahasa, View Transitions API, & sinkronisasi SWR Supabase
 |   |-- tiktok-tools-core.js       # Helper utilitas TikTok (analyzer & downloader)
 |   |-- tools-i18n.js              # Penerjemah real-time 11 bahasa untuk seluruh halaman tools/*.html
 |   |-- tools-tiktok.js            # Integrasi fitur TikTok tambahan
 |   `-- video-export-core.js       # Encoder & muxer ekspor video MP4/WebM CFR di browser
 |-- src/                           # Modul TypeScript yang di-bundle Vite
-|   |-- supabase-bridge.ts         # Integrasi Supabase Auth, sinkronisasi site_config, & Storage media
+|   |-- supabase-bridge.ts         # Klien penuh Supabase (Auth, site_config, Storage media) khusus admin.html
+|   |-- supabase-public.ts         # Bridge baca-publik PostgREST ringan khusus index.html
 |   |-- index.css                  # Entry stylesheet Tailwind CSS v4
 |   |-- App.tsx                    # Sisa berkas template awal (tidak dimuat oleh entry HTML utama)
 |   `-- main.tsx                   # Sisa berkas template awal (tidak dimuat oleh entry HTML utama)
 |-- styles/
-|   `-- main.css                   # Stylesheet utama (Material 3, Neo-Brutalism, & View Transitions)
+|   |-- admin.css                  # Stylesheet khusus Panel Admin (dimuat eksklusif oleh admin.html)
+|   `-- main.css                   # Stylesheet utama (Material 3, Neo-Brutalism, lock screen, FLIP folder, & tour)
 |-- tools/                         # 17 halaman utilitas kreatif & editing mandiri
 |   |-- am-5mb.html                # Pengganti aset media XML Alight Motion (siap impor 5 MB)
 |   |-- awan-method-studio.html    # Patcher video TikTok 1080p60 offline (OBX, LFE, Nova)
@@ -633,17 +660,24 @@ awan-hub/
 |-- .env.example                   # Template variabel lingkungan (Supabase, APP_URL, GEMINI_API_KEY)
 |-- .gitignore                     # Aturan pengabaian Git (.env*, node_modules, dist, .vercel)
 |-- .npmrc                         # Konfigurasi install paket agar bersih saat build di Vercel
-|-- admin.html                     # Panel CMS Admin dengan login Supabase Auth
+|-- admin.html                     # Panel CMS Admin dengan login Supabase Auth (noindex, nofollow)
 |-- AGENTS.md                      # Panduan arsitektur, performa, & kode bagi AI coding agent
+|-- apple-touch-icon.png           # Ikon Apple Touch 180x180
+|-- favicon.ico                    # Favicon multi-ukuran (32x32 + 48x48)
 |-- favicon.svg                    # Ikon vektor situs AWAN Hub
+|-- favicon-96x96.png              # Favicon PNG 96x96 (standar Google Search)
+|-- favicon-192x192.png            # Favicon PNG 192x192 resolusi tinggi
+|-- googlefefed728b30e036c.html    # Berkas verifikasi Google Search Console
 |-- index.html                     # Halaman utama antarmuka desktop & layar kunci AWAN Hub
 |-- LICENSE                        # Teks resmi lisensi CC BY 4.0 International
-|-- package.json                   # Metadata proyek (v2.1.5), skrip, overrides, & daftar dependensi
+|-- package.json                   # Metadata proyek (v2.1.6), skrip, overrides, & daftar dependensi
 |-- package-lock.json              # Lockfile dependensi npm
 |-- README.md                      # Dokumentasi dwibahasa proyek (English & Bahasa Indonesia)
+|-- robots.txt                     # Aturan crawler pencarian & tautan sitemap.xml
+|-- sitemap.xml                    # Peta URL publik beranda dan seluruh alat aktif
 |-- tsconfig.json                  # Konfigurasi kompiler TypeScript
 |-- vercel.json                    # Header COOP/COEP Vercel, batas API, & aturan cache vendor
-`-- vite.config.ts                 # Konfigurasi bundler Vite 8 & middleware /api/* lokal dev server
+`-- vite.config.ts                 # Konfigurasi bundler Vite 8, minifier esbuild scripts/, & middleware /api/*
 ```
 
 ### Menjalankan Secara Lokal & Deploy ke Vercel
