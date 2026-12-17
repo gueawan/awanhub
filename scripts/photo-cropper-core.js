@@ -1,8 +1,4 @@
-/* ============================================================
-   photo-cropper-core.js - modul murni validasi foto (maks. 3MB)
-   dan kalkulasi pemotongan/rotasi/zoom berbasis HTML5 Canvas.
-   Tanpa ketergantungan library atau CDN eksternal.
-   ============================================================ */
+/* Validasi foto (maks 3 MB) dan kalkulasi crop/rotasi/zoom Canvas */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory();

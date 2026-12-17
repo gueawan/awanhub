@@ -843,7 +843,7 @@
 
     var Engine = window.AwanFileCompressor;
 
-    /* ---------- Sinkronisasi Tema, Skema, dan Palet Warna AWAN Hub ---------- */
+    /* Sinkronisasi tema & palet */
     var PALETTES = {
       coral: { light: ["#8C3128", "#FFFFFF", "#FFDAD5", "#3B0906"], dark: ["#FFB4AB", "#3B0906", "#63241F", "#FFDAD5"] },
       blue: { light: ["#1B5698", "#FFFFFF", "#D4E4FF", "#001C3A"], dark: ["#A6C8FF", "#003063", "#00468B", "#D4E4FF"] },
@@ -889,7 +889,7 @@
       }
     });
 
-    /* ---------- Referensi DOM & State ---------- */
+    /* DOM & state */
     var dropzone = document.getElementById("comp-dropzone");
     var fileInput = document.getElementById("comp-file");
     var dropStatus = document.getElementById("comp-drop-status");
@@ -1031,7 +1031,7 @@
       qualityVal.textContent = qualityRange.value + "%";
     });
 
-    /* ---------- Drag & Drop + Seleksi Berkas ---------- */
+    /* Drag & drop berkas */
     function handleSelectedFile(file) {
       showError("");
       revokeResultUrl();
@@ -1137,7 +1137,7 @@
       }
     });
 
-    /* ---------- Jalankan Kompresi via AwanFileCompressor ---------- */
+    /* Proses kompresi */
     startBtn.addEventListener("click", async function () {
       if (!activeFile) return;
       if (!Engine) {

@@ -1,11 +1,4 @@
-/* ============================================================
-   video-export-core.js - Mesin Ekspor Video CFR & Muxer Biner Murni
-   Untuk seluruh alat penghasil video AWAN Hub tanpa CDN eksternal.
-   Mendukung 3 format & codec asli:
-   1. MP4 (H.264 / avc1)   - Kompatibel universal (bawaan)
-   2. MP4 (H.265 / hvc1)   - Ukuran lebih kecil, auto-fallback ke H.264
-   3. WebM (VP9 / V_VP9)   - Format web efisien berbasis VP9
-   ============================================================ */
+/* Mesin ekspor video CFR & muxer biner (MP4 H.264/H.265, WebM VP9) */
 (function (root) {
   "use strict";
 
@@ -80,10 +73,7 @@
     return VIDEO_EXPORT_FORMATS[0];
   }
 
-  /* ==========================================================
-     1. PENJADWAL FRAME CFR DETERMINISTIK (Constant Frame Rate)
-     Menghilangkan stutter akibat VFR / captureStream real-time.
-     ========================================================== */
+  /* Penjadwal frame CFR deterministik (mencegah stutter VFR) */
   function selectNoBFrameH264Codecs(width, height, fps) {
     var w = Math.max(2, Math.round((Number(width) || 640) / 2) * 2);
     var h = Math.max(2, Math.round((Number(height) || 360) / 2) * 2);
@@ -169,10 +159,7 @@
     };
   }
 
-  /* ==========================================================
-     2. HELPER BITSTREAM H.264 (AVC) & H.265 (HEVC) + MUXER MP4
-     Menghasilkan berkas ISO BMFF .mp4 valid (+faststart: ftyp, moov, mdat)
-     ========================================================== */
+  /* Bitstream H.264/H.265 & muxer MP4 (+faststart: ftyp, moov, mdat) */
   function concatBytes(arrays) {
     var total = 0;
     for (var i = 0; i < arrays.length; i++) total += arrays[i].byteLength;
@@ -565,10 +552,7 @@
     return concatBytes([ftyp, finalMoov, mdat]);
   }
 
-  /* ==========================================================
-     3. MUXER EBML / WEBM MURNI (VP9 CFR)
-     Menghasilkan berkas .webm valid (EBML + Segment + Info + Tracks + Clusters)
-     ========================================================== */
+  /* Muxer EBML / WebM (VP9 CFR) */
   function ebmlVint(value) {
     var v = Math.max(0, Math.floor(value));
     if (v < 0x7f) return new Uint8Array([0x80 | v]);
@@ -693,9 +677,7 @@
     return concatBytes([ebmlHeader, segment]);
   }
 
-  /* ==========================================================
-     4. DETEKSI CODEC WEBCODECS & ENCODER CFR FRAME-BY-FRAME
-     ========================================================== */
+  /* Deteksi codec WebCodecs & encoder CFR */
   async function findSupportedWebCodec(formatMeta, width, height, fps, bitrate, bitrateMode, latencyMode) {
     if (typeof VideoEncoder === "undefined" || typeof VideoEncoder.isConfigSupported !== "function") {
       return null;
@@ -975,9 +957,7 @@
     };
   }
 
-  /* ==========================================================
-     5. HELPER FFMPEG UNTUK 3 FORMAT + AUTO-FALLBACK H.265 -> H.264
-     ========================================================== */
+  /* Helper FFmpeg 3 format dengan fallback H.265 -> H.264 */
   function buildFfmpegCodecArgs(formatId, opts) {
     var meta = getFormatMeta(formatId);
     var cfg = opts && typeof opts === "object" ? opts : {};
@@ -1057,12 +1037,7 @@
     };
   }
 
-  /* ==========================================================
-     6. HELPER SEEK VIDEO DETERMINISTIK + SINKRONISASI FRAME BARU
-     Menunggu event seeked sekaligus requestVideoFrameCallback
-     (atau dua kali requestAnimationFrame) agar tidak mengambil
-     frame ganda / macet saat menggambar ke canvas.
-     ========================================================== */
+  /* Seek video deterministik (seeked + rVFC agar frame canvas tidak macet/ganda) */
   function waitForVideoFrameReady(video, timeoutMs) {
     var maxWait = Number(timeoutMs) > 0 ? Number(timeoutMs) : 140;
     return new Promise(function (resolve) {
@@ -1153,12 +1128,7 @@
     });
   }
 
-  /* ==========================================================
-     7. PEMBACA FRAME BERURUTAN (SEQUENTIAL FRAME READER)
-     Membaca frame secara berurutan lewat pemutaran sekuensial +
-     requestVideoFrameCallback dengan penyaring frame duplikat
-     serta cadangan seek deterministik otomatis bila tertolak.
-     ========================================================== */
+  /* Pembaca frame sekuensial dengan fallback seek deterministik */
   async function readVideoFramesSequentially(video, opts) {
     var cfg = opts && typeof opts === "object" ? opts : {};
     var durationSec = Math.max(0.1, Number(cfg.durationSec) || (isFinite(video.duration) && video.duration > 0 ? video.duration : 1));

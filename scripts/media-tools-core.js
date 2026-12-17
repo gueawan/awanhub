@@ -1,14 +1,8 @@
-/* ============================================================
-   media-tools-core.js - Algoritma inti bersama untuk 5 alat
-   Video/Foto Tools AWAN Hub (murni, tanpa ketergantungan DOM
-   sehingga bisa diuji langsung oleh Node test runner & browser).
-   ============================================================ */
+/* Algoritma inti bersama untuk 5 alat Video/Foto Tools (murni, tanpa DOM) */
 (function (root) {
   "use strict";
 
-  /* ==========================================================
-     1. MEDIA UPSCALER: 3 Preset Kualitas WebGL2 GPU Langsung Aktif
-     ========================================================== */
+  /* Media Upscaler: preset kualitas WebGL2 */
   var UPSCALER_MODELS = {
     ringan: {
       id: "ringan",
@@ -145,9 +139,7 @@
     };
   }
 
-  /* ==========================================================
-     2. VIDEO COMPRESSOR: 4 Preset Gaya HandBrake & Estimator
-     ========================================================== */
+  /* Video Compressor: preset & estimator */
   var COMPRESSOR_PRESETS = {
     recommended: {
       id: "recommended",
@@ -355,12 +347,7 @@
     };
   }
 
-  /* ==========================================================
-     3. INTERPOLATION: MP4 Timescale / Metadata Binary Patcher
-     Mengubah mvhd / tkhd / mdhd timescale & duration di container
-     MP4 agar durasi galeri memanjang sesuai pengali (2x/4x/8x)
-     sambil mempertahankan struktur ISO BMFF yang valid.
-     ========================================================== */
+  /* Interpolation: patcher timescale/durasi mvhd, tkhd, mdhd pada container MP4 */
   function readU32(bytes, offset) {
     return (
       ((bytes[offset] << 24) |
@@ -499,10 +486,7 @@
     };
   }
 
-  /* ==========================================================
-     4. REMOVE BG: 3 Profil Model AI (MediaPipe, RVM, MODNet),
-        Segmentasi Latar Adaptif, Alpha Matting & Zoom/Pan Math
-     ========================================================== */
+  /* Remove BG: profil model AI, segmentasi adaptif & alpha matting */
   var REMBG_MODELS = {
     selfie_segmenter: {
       id: "selfie_segmenter",
@@ -877,7 +861,7 @@
     var total = width * height;
     var out = new Uint8ClampedArray(srcRgba.length);
 
-    /* 1. Ambil sampel warna latar dari 4 tepi gambar lalu bentuk palet latar utama */
+    /* Ambil sampel warna latar dari 4 tepi gambar */
     var samples = [];
     var stepX = Math.max(1, Math.floor(width / 28));
     var stepY = Math.max(1, Math.floor(height / 28));
@@ -935,7 +919,7 @@
       return best;
     }
 
-    /* 2. Flood-fill (BFS) dari pinggir gambar untuk menandai piksel latar terhubung */
+    /* Flood-fill BFS dari pinggir untuk menandai piksel latar terhubung */
     var bgMask = new Uint8Array(total);
     var distMap = new Float32Array(total);
     var queue = new Int32Array(total);
@@ -1001,7 +985,7 @@
       }
     }
 
-    /* 3. Hitung alpha halus (edge-aware feathering) */
+    /* Edge-aware feathering alpha */
     var alphaArr = new Float32Array(total);
     var lowT = Math.max(4, sensitivity * 0.72);
     var highT = Math.max(lowT + 4, sensitivity + Math.max(6, feather * 1.15));
@@ -1023,7 +1007,7 @@
       }
     }
 
-    /* 3b. Penghalusan tepi khusus model (RVM / MODNet) hanya pada piksel transisi */
+    /* Penghalusan tepi transisi khusus RVM/MODNet */
     var passes = opts.modelId ? (modelProfile.edgePasses || 0) : 0;
     if (passes > 0 && width >= 4 && height >= 4) {
       var tmpAlpha = new Float32Array(total);
@@ -1048,7 +1032,7 @@
       }
     }
 
-    /* 4. Komposisi latar sesuai pilihan pengguna + reduksi halo warna latar di tepi */
+    /* Komposisi latar & de-fringe tepi */
     var bgRgb = null;
     if (bgMode === "white") bgRgb = [255, 255, 255];
     else if (bgMode === "black") bgRgb = [16, 16, 20];
@@ -1097,11 +1081,7 @@
     };
   }
 
-  /* ==========================================================
-     5. MP4 TO MP3: Encoder WAV PCM 16-bit Murni (Fallback Audio)
-     Menghasilkan file WAV 100% valid dari AudioBuffer jika biner
-     ffmpeg-core.wasm belum tersedia di server.
-     ========================================================== */
+  /* MP4 to MP3: encoder WAV PCM 16-bit fallback saat FFmpeg WASM belum tersedia */
   function encodePcmWav(channels, sampleRate) {
     var numCh = Math.max(1, Math.min(2, channels.length));
     var numFrames = channels[0] ? channels[0].length : 0;
@@ -1158,10 +1138,7 @@
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
 
-  /* ==========================================================
-     6. SEQUENCE TO VID: Parser ZIP Murni & Argumen FFmpeg
-     Mendukung entri Store (0) dan Deflate (8) tanpa CDN eksternal.
-     ========================================================== */
+  /* Sequence to Vid: parser ZIP (Store & Deflate) dan argumen FFmpeg */
   var SEQUENCE_IMAGE_EXTS = [".png", ".jpg", ".jpeg", ".webp", ".bmp"];
 
   function isSequenceImagePath(relPath) {
@@ -1303,11 +1280,7 @@
     return args;
   }
 
-  /* ==========================================================
-     7. HELPER ENCODING VIDEO BEBAS B-FRAME & TIMING SERAGAM
-     Memilih profil H.264 Baseline/Constrained sesuai resolusi
-     dan menghitung timestamp mikrodetik bulat serta keyframe 1 detik.
-     ========================================================== */
+  /* Helper encoding video bebas B-frame (H.264 Baseline/Constrained) */
   function selectBaselineH264Codecs(width, height, fps) {
     var w = Math.max(2, Math.round((Number(width) || 640) / 2) * 2);
     var h = Math.max(2, Math.round((Number(height) || 360) / 2) * 2);
@@ -1356,9 +1329,7 @@
     return UPSCALER_PHOTO_FORMATS[key] || UPSCALER_PHOTO_FORMATS.png;
   }
 
-  /* ==========================================================
-     8. REMOVE BG MANUAL BRUSH HELPERS (Murni & Dapat Diuji)
-     ========================================================== */
+  /* Remove BG: helper kuas manual */
   function computeBrushFeatherRadii(brushSize, softnessPct) {
     var size = Math.max(2, Math.min(300, Number(brushSize) || 32));
     var outerRadius = size / 2;

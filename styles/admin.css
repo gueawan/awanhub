@@ -1,7 +1,4 @@
-/* ============================================================
-   admin.css - Gaya khusus Panel Admin AWAN Hub
-   Hanya dimuat oleh admin.html setelah styles/main.css.
-   ============================================================ */
+/* Stylesheet khusus admin.html */
 
 body.admin-body .toast {
   bottom: 24px;
@@ -89,7 +86,7 @@ body.admin-body .toast {
 .admin-panel h3 { font-size: 19px; font-weight: 800; margin: 0 0 4px; }
 .admin-panel-sub { font-size: 14px; color: var(--text-2); margin: 0; line-height: 1.5; }
 
-/* ---------- Redesign Panel Admin: Workspace Sidebar & Tab ---------- */
+/* Workspace sidebar & tab */
 .admin-topbar {
   position: sticky;
   top: 0;
@@ -356,7 +353,7 @@ body.admin-body .toast {
 .admin-status-line { margin-top: 8px; min-height: 20px; }
 .admin-filter-row--between { justify-content: space-between; }
 
-/* Editor Tentang Awan: Auto-Translate & Override Bahasa */
+/* Editor Tentang Awan */
 .admin-translate-options {
   margin-top: 14px;
   padding: 12px 14px;
@@ -697,7 +694,7 @@ body.admin-body .toast {
   border-top: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
 }
 .admin-folder-edit .full { grid-column: 1 / -1; }
-/* Panel Admin CMS serba instan */
+/* Kontrol panel CMS */
 .admin-panel-controls {
   display: flex;
   align-items: center;
@@ -735,7 +732,7 @@ body.admin-body .toast {
   margin: 0;
 }
 
-/* Pilihan warna tonal Material 3 visual */
+/* Pilihan warna folder */
 .color-swatch-picker {
   display: flex;
   align-items: center;
@@ -784,7 +781,7 @@ body.admin-body .toast {
 .color-swatch-dot[data-color="violet"] { background: var(--folder-violet-bg); }
 .color-swatch-dot[data-color="amber"] { background: var(--folder-amber-bg); }
 
-/* Dropdown ikon + pratinjau langsung */
+/* Dropdown ikon */
 .icon-select-row {
   display: flex;
   align-items: center;
@@ -808,7 +805,7 @@ body.admin-body .toast {
 }
 .icon-select-preview svg { width: 22px; height: 22px; }
 
-/* Sakelar (Toggle Switch) Segera hadir */
+/* Switch toggle */
 .switch-row {
   display: flex;
   align-items: center;
@@ -929,7 +926,7 @@ body.admin-body .toast {
   border: 2px solid var(--border);
 }
 
-/* Mode Buka Aplikasi: 2 Pilihan Jelas */
+/* Mode buka aplikasi */
 .mode-picker {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -986,7 +983,7 @@ body.admin-body .toast {
   margin: 6px 0 0;
 }
 
-/* Tombol Naik/Turun, Drag Handle, dan Konfirmasi Hapus */
+/* Kontrol urutan & hapus */
 .admin-drag-grip {
   width: 28px;
   height: 36px;
@@ -1053,7 +1050,7 @@ body.admin-body .toast {
   font-size: 12px;
 }
 
-/* Baki Ekspor JSON & File HTML Lokal */
+/* Baki ekspor */
 .export-tray {
   margin: 0 0 18px;
   padding: 16px 18px;
@@ -1081,7 +1078,7 @@ body.admin-body .toast {
   margin-top: 8px;
 }
 
-/* Strip Sering Dibuka Manager */
+/* Manajer Sering dibuka */
 .frequent-add-row {
   display: flex;
   align-items: center;
@@ -1101,7 +1098,7 @@ body.admin-body .toast {
 @media (max-width: 720px) {
   .mode-picker { grid-template-columns: 1fr; }
 }
-/* ---------- Pemilih Logo SVG 3-Tab di Halaman Admin ---------- */
+/* Pemilih logo SVG */
 .svg-picker {
   display: grid;
   gap: 10px;
@@ -1262,7 +1259,7 @@ body.admin-body .toast {
   font-weight: 700;
 }
 
-/* ---------- Modal Editor & Pemotong Foto (HTML5 Canvas Murni) ---------- */
+/* Modal pemotong foto */
 body.admin-body .dialog.crop-dialog {
   width: min(500px, calc(100vw - 24px));
   max-height: calc(100dvh - 28px);

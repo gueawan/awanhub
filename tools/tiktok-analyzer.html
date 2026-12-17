@@ -222,7 +222,7 @@
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
 
-    /* Complete Metrics List Card (No nested card sandwiches) */
+    /* Kartu metrik lengkap */
     .metrics-list { display: grid; gap: 4px; }
     .metric-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -333,7 +333,7 @@
       <div class="error-callout" id="error-banner" hidden role="alert"></div>
     </section>
 
-    <!-- Kartu Profil Kreator -->
+    <!-- Profil kreator -->
     <section class="panel" id="media-card" hidden aria-label="Profil kreator dan cuplikan video">
       <div class="profile-card">
         <div class="profile-thumb" id="media-thumb-wrap">
@@ -348,7 +348,7 @@
       </div>
     </section>
 
-    <!-- Kartu Metrik & Spesifikasi Teknis Lengkap -->
+    <!-- Metrik & spesifikasi -->
     <section class="panel" id="metrics-card" hidden aria-label="Metrik dan spesifikasi teknis MP4">
       <div class="metrics-list">
         <div class="metric-row">
@@ -480,7 +480,7 @@
     (function () {
       "use strict";
 
-      /* === Tema AWAN Hub & Kunci Hub === */
+      /* Tema & hub lock */
       var PALETTES = {
         coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
         purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
@@ -548,7 +548,7 @@
         }
       })();
 
-      /* === Logika TikTok Analyzer (Inspeksi Mendalam) === */
+      /* Logika TikTok Analyzer */
       var Core = window.AwanTikTokCore;
       var CACHE_KEY = "awan_tt_analyzer_cache_v1";
       var CACHE_TTL_MS = 60 * 1000;

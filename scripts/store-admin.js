@@ -1,12 +1,9 @@
-/* ============================================================
-   store-admin.js - Ekstensi eksklusif Panel Admin untuk window.AwanStore
-   Hanya dimuat oleh admin.html (auto-translate batch, galeri SVG, PIN SHA-256).
-   ============================================================ */
+/* Ekstensi khusus admin.html untuk window.AwanStore */
 (function () {
   var S = window.AwanStore;
   if (!S) return;
 
-  /* ---------- Auto-Translate Client-Side (Gratis Tanpa API Key) ---------- */
+  /* Auto-translate batch */
 
   function mapLangForGtx(code) {
     if (code === "jv") return "jw";
@@ -259,7 +256,7 @@
     };
   }
 
-  /* ---------- Utilitas Verifikasi PIN SHA-256 ---------- */
+  /* Verifikasi PIN SHA-256 */
 
   var ADMIN_SESSION_KEY = "awan-admin-auth-v1";
   var ADMIN_PIN_HASH_KEY = "awan-admin-pin-hash-v1";
@@ -416,7 +413,7 @@
     try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
   }
 
-  /* ---------- Galeri Ikon SVG Admin ---------- */
+  /* Galeri ikon SVG */
 
   var SVG_GALLERY = [
     { id: "tool", label: "Pengaturan Alat", category: "aplikasi", keywords: "tool alat slider" },

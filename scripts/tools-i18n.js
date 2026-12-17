@@ -1,11 +1,4 @@
-/* ============================================================
-   tools-i18n.js - Mesin sinkronisasi bahasa penuh untuk semua
-   halaman alat AWAN Hub (tools/*.html).
-   Mendukung mode Auto + seluruh 11 bahasa AWAN Hub:
-   id, en, jv, su, ko, ja, th, ar, zh, es, ms.
-   Sinkron real-time via postMessage iframe & localStorage storage event.
-   Tanpa CDN eksternal dan tanpa tanda em dash.
-   ============================================================ */
+/* Sinkronisasi terjemahan 11 bahasa untuk tools/*.html (via postMessage & storage event) */
 (function (root) {
   "use strict";
 
@@ -54,15 +47,7 @@
     return setting === "auto" && base && base !== "id" ? "en" : "id";
   }
 
-  /* ============================================================
-     KAMUS UTAMA INDONESIA -> INGGRIS (100% Cakupan Semua 17 Tool)
-     Aturan pengecualian dijaga ketat: AWAN, AWAN Hub, Awan,
-     Awan Method Studio, Fog Mirror, Flowink, TikTok, Photo Booth,
-     Media Upscaler, Video Compressor, Remove BG, Interpolation,
-     TikTok Downloader, Sequence to Vid, PNG, JPG, WebP, MP4,
-     H.264, H.265, HEVC, WebM, VP9, FPS, GPS, 1080p, SPAN 4x,
-     ESRGAN Medium 4x, AI RIFE 4.7, FFmpeg tetap asli.
-     ============================================================ */
+  /* Kamus utama Indonesia -> Inggris (nama merek & format teknis tetap asli) */
   var EN = {
     /* Umum & Lock Screens */
     "Akses terkunci": "Access locked",
@@ -219,7 +204,7 @@
     "Satuan target ukuran": "Target size unit",
     "Mis. 500": "e.g. 500",
 
-    /* Photo Booth (macOS Single-Window + Drawer + Modes + Pose Prompts + Catalog) */
+    /* Photo Booth */
     "Jendela Photo Booth": "Photo Booth Window",
     "Kategori pengaturan Photo Booth": "Photo Booth settings categories",
     "Perangkat tidak mendukung layar kecil": "Device screen is too small",
@@ -317,7 +302,7 @@
     "Teks Ucapan / Catatan Bingkai": "Greeting / Frame Caption",
     "Tampil di bagian bawah foto atau depan amplop surat": "Shown at the bottom of the strip or front of the envelope",
     "Contoh: Untukmu atau AWAN Hub": "Example: For You or AWAN Hub",
-    /* Katalog Photo Booth (STUDIO_MODES, OUTPUTS, ENVELOPE, STAMPS, COUPLE, POSE_PROMPTS, FILTERS, FRAMES, DECORATIONS) */
+    /* Katalog Photo Booth */
     "Studio Klasik": "Classic Studio",
     "Ruang foto ringkas dengan pilihan Kolase Grid, Strip, atau Kartu Amplop Surat Retro.": "Compact booth with Grid Collage, Strip, or Retro Letter Envelope output.",
     "Mesin Strip Vintage": "Vintage Strip Booth",
@@ -905,7 +890,7 @@
     "Browser ini tidak mendukung baca clipboard otomatis. Tempel tautan dengan Ctrl+V.": "This browser does not support automatic clipboard paste. Use Ctrl+V instead.",
     "Tautan Disalin": "Link Copied",
 
-    /* Alight Motion Tools (Beatmark, AM 5MB, Pre-Gen) & Awan Method */
+    /* Alight Motion & Awan Method */
     "Untuk konversi beat After Effects ke Alight Motion": "Convert After Effects beat markers to Alight Motion",
     "Pilih atau seret file proyek After Effects (.xml / .aepx)": "Choose or drag an After Effects project file (.xml / .aepx)",
     "Pilih atau seret file proyek After Effects XML atau AEPX": "Choose or drag an After Effects XML or AEPX project file",
@@ -954,7 +939,7 @@
     "4 foto sisi kirimu siap dibagikan ke pasangan lewat tautan di bawah.": "Your 4 left-side photos are ready to share with your partner via the link below.",
     "Tautan Pasangan": "Partner Link",
 
-    /* Mode Cloud GPU (Switcher, Kartu Cloud, & Modal Info) */
+    /* Mode Cloud GPU */
     "Pilih mode pemrosesan": "Choose processing mode",
     "Lokal": "Local",
     "Cloud": "Cloud",
@@ -986,7 +971,7 @@
     "Potongan lebih rapi untuk detail rambut & video panjang": "Cleaner cutouts for hair details & long videos",
     "GPU cloud jauh lebih cepat dibanding batas memori browser": "Cloud GPU runs much faster than browser memory limits",
 
-    /* Media Upscaler (UX Sederhana), Interpolation & Remove BG */
+    /* Media Upscaler, Interpolation & Remove BG */
     "Perbesar dan pertajam foto atau video 4x langsung di browser, atau pakai Cloud GPU.": "Upscale and sharpen photos or videos 4x directly in your browser, or use Cloud GPU.",
     "Buat gerakan video lebih halus hingga 2x, 4x, atau 8x langsung di browser, atau pakai Cloud GPU.": "Make video motion smoother up to 2x, 4x, or 8x directly in your browser, or use Cloud GPU.",
     "Hapus atau ganti latar belakang foto dan video secara otomatis di browser, atau pakai Cloud GPU.": "Remove or replace photo and video backgrounds automatically in your browser, or use Cloud GPU.",
@@ -1044,10 +1029,7 @@
     "Asli": "Original"
   };
 
-  /* ============================================================
-     KAMUS NATIF PER BAHASA (Cakupan penuh untuk ko + cakupan luas
-     untuk ja, zh, es, th, ar, ms, jv, su; fallback rapi ke EN)
-     ============================================================ */
+  /* Kamus natif per bahasa (fallback ke EN) */
   var EXTRA = {
     ko: {
       /* Umum & Lock Screens */
@@ -1205,7 +1187,7 @@
       "Satuan target ukuran": "목표 크기 단위",
       "Mis. 500": "예: 500",
 
-      /* Photo Booth (Lengkap termasuk panduan pose, kontrol, layar kunci smartphone) */
+      /* Photo Booth */
       "Jendela Photo Booth": "Photo Booth 창",
       "Kategori pengaturan Photo Booth": "Photo Booth 설정 카테고리",
       "Perangkat tidak mendukung layar kecil": "작은 화면에서는 지원되지 않습니다",
@@ -1838,7 +1820,7 @@
       "Gunakan berkas": "다음 파일을 사용하세요:",
       "asli dari proyek lokalmu saat menyalin kode ini.": "이 코드를 복사할 때 로컬 프로젝트의 원본 파일을 사용하세요.",
 
-      /* Remove BG Manual Brush & Photo Booth Expanded Catalog (KO) */
+      /* Remove BG & katalog Photo Booth (KO) */
       "Hapus Manual / Edit Kuas": "수동 지우기 / 브러시 편집",
       "Edit Kuas Manual": "수동 브러시 편집기",
       "Edit Manual": "수동 편집",
@@ -2444,7 +2426,7 @@
     }
   };
 
-  /* Terjemahan lengkap fitur Mode Cloud GPU & UX Media Upscaler / Interpolation / Remove BG untuk seluruh 10 bahasa non-ID */
+  /* Terjemahan Mode Cloud GPU & UX 3 alat media (10 bahasa non-ID) */
   var EXTRA_CLOUD_TOOLS = {
     jv: {
       "Pilih mode pemrosesan": "Pilih mode pangolahan",
@@ -3099,9 +3081,7 @@
     return null;
   }
 
-  /* ============================================================
-     POLA DINAMIS (Angka, Penghitung, Panduan Pose, Status Runtime)
-     ============================================================ */
+  /* Pola dinamis (angka, penghitung, status runtime) */
   function translateDynamic(norm, lang) {
     if (!norm || lang === "id") return norm;
     var exact = translateExact(norm, lang);
@@ -3258,9 +3238,7 @@
     return norm;
   }
 
-  /* ============================================================
-     MESIN PENERJEMAH DOM REVERSIBEL (Zero Flicker, Zero Loop)
-     ============================================================ */
+  /* Penerjemah DOM reversibel */
   var activeSetting = loadLangSetting();
   var activeLang = resolveLang(activeSetting);
   var origTextMap = typeof WeakMap !== "undefined" ? new WeakMap() : null;

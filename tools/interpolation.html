@@ -357,12 +357,12 @@
       <span class="hero-meta" id="engine-label">Mesin Browser Siap</span>
     </header>
 
-    <!-- Switcher Mode Lokal vs Cloud GPU -->
+    <!-- Switcher Lokal/Cloud -->
     <div id="cloud-mode-mount"></div>
 
-    <!-- Seluruh Fitur Mode Lokal -->
+    <!-- Mode lokal -->
     <div id="local-workspace">
-    <!-- 1. Unggah Video -->
+    <!-- Unggah video -->
     <section class="panel" aria-labelledby="upload-title">
       <div class="panel-head">
         <h2 class="panel-title" id="upload-title">1. Pilih Video</h2>
@@ -394,7 +394,7 @@
       </div>
     </section>
 
-    <!-- 2. Pengaturan Pengali FPS & Metode -->
+    <!-- Pengali FPS & metode -->
     <section class="panel" id="workspace-panel" hidden aria-labelledby="settings-title">
       <div class="panel-head">
         <h2 class="panel-title" id="settings-title">2. Atur Pengali FPS &amp; Metode Interpolasi</h2>
@@ -523,7 +523,7 @@
     (function () {
       "use strict";
 
-      /* === Tema AWAN Hub & Kunci Hub === */
+      /* Tema & hub lock */
       var PALETTES = {
         coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
         purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
@@ -589,7 +589,7 @@
         }
       })();
 
-      /* === Logika Interpolation === */
+      /* Logika Interpolation */
       var Core = window.AwanMediaCore;
       var VideoExport = window.AwanVideoExport;
       var dropzone = document.getElementById("video-dropzone");
@@ -870,7 +870,7 @@
         });
       }
 
-      /* Interpolasi frame blending CFR deterministik (pembacaan berurutan bebas B-frame & stutter) */
+      /* Interpolasi frame blending CFR (bebas B-frame) */
       async function runDeterministicCfrInterpolation(file, mult, targetFps, formatId) {
         if (!VideoExport || typeof VideoExport.createCfrEncoder !== "function") {
           throw new Error("Modul ekspor video CFR belum termuat.");
@@ -965,7 +965,7 @@
             }
           }
 
-          /* 1. Baca frame sumber secara berurutan tanpa lompat mundur agar tidak ada frame duplikat */
+          /* Baca frame berurutan agar tidak ada duplikat */
           if (typeof VideoExport.readVideoFramesSequentially === "function") {
             await VideoExport.readVideoFramesSequentially(video, {
               durationSec: duration,
@@ -1000,7 +1000,7 @@
             });
           }
 
-          /* 2. Selesaikan sisa frame terakhir (atau fallback jika pembacaan sekuensial tidak tersedia) */
+          /* Selesaikan frame sisa atau fallback non-sekuensial */
           async function loadSourceFrameInto(idx, targetCtx) {
             var srcTime = totalSrc > 1 ? (idx / (totalSrc - 1)) * safeSrcEnd : 0;
             await VideoExport.seekVideoDeterministic(video, srcTime, 1200);
@@ -1052,7 +1052,7 @@
         }
       }
 
-      /* === Mesin AI RIFE 4.7 ONNX (100% Client-Side di Browser) === */
+      /* Mesin AI RIFE 4.7 (ONNX) */
       function configureOrtWasm(ort) {
         if (!ort || !ort.env || !ort.env.wasm || ortWasmConfigured) return;
         var baseUrl = "../assets/vendor/ort/";
@@ -1524,7 +1524,7 @@
           var statusNote = "";
           var rifeFallbackPrefix = "";
 
-          /* 1. Mode AI RIFE 4.7 (ONNX Runtime Web) dengan fallback otomatis ke FFmpeg / CFR */
+          /* AI RIFE 4.7 dengan fallback otomatis ke FFmpeg/CFR */
           if (method === "rife") {
             try {
               var rifeRes = await runRifeOnnxInterpolation(currentFile, multiplier, targetFps, selectedFormat);
@@ -1539,7 +1539,7 @@
             }
           }
 
-          /* 2. Mode Trik Timescale MP4 langsung hanya dipakai saat format MP4 H.264 & file MP4 valid */
+          /* Timescale MP4 langsung hanya untuk MP4 H.264 valid */
           if (!finalBlob && method === "timescale" && selectedFormat === "mp4-h264") {
             setProgress(42, "Memindai struktur atom MP4 (mvhd / tkhd / mdhd)...");
             var patched = Core.patchMp4Timescale(rawBytes, multiplier);
@@ -1553,7 +1553,7 @@
             }
           }
 
-          /* 3. Mode Cepat / Ringan (FFmpeg CFR lokal -> cadangan WebCodecs CFR) atau fallback otomatis dari AI RIFE 4.7 */
+          /* Mode cepat: FFmpeg CFR lokal lalu fallback WebCodecs CFR */
           if (!finalBlob) {
             var usedFfmpeg = false;
             try {

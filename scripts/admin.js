@@ -1,18 +1,4 @@
-/* ============================================================
-   admin.js - logika Panel Admin CMS AWAN Hub (admin.html):
-   - Gerbang PIN terverifikasi SHA-256 (terpisah dari publik)
-   - Bagian 1: Profil (avatar lockscreen), Galeri Bingkai Foto M3,
-               dan 4 tautan Sosial Media
-   - Bagian 2: Kelola Folder (tambah, edit, hapus dengan konfirmasi,
-               pindah urutan manual Naik/Turun atau drag, urut otomatis)
-   - Bagian 3: Kelola Aplikasi & Proyek (Link Web Eksternal vs
-               Upload File .html lokal, sakelar Segera hadir,
-               pindah urutan, edit, hapus, & urutan strip Sering dibuka)
-   - Bagian 4: Editor Teks Situs & Tentang
-   - Terapkan & Lihat Pratinjau (localStorage + HTML lokal) serta
-     Ekspor Semua Data (folders.json, tools.json, profile.json,
-     projects.json, site.json + file .html unggahan)
-   ============================================================ */
+/* Logika panel Admin CMS (admin.html) */
 (function () {
   var S = window.AwanStore;
   if (!S) return;
@@ -51,7 +37,7 @@
   var exportTrayClose = document.getElementById("export-tray-close");
   var exportTrayChips = document.getElementById("export-tray-chips");
 
-  /* Bagian 1: Profil, Galeri & Sosial Media */
+  /* Profil, galeri & sosial */
   var avatarImg = document.getElementById("admin-avatar-img");
   var avatarFallback = document.getElementById("admin-avatar-fallback");
   var avatarInput = document.getElementById("admin-avatar-input");
@@ -71,7 +57,7 @@
   var socialInstagram = document.getElementById("social-instagram");
   var socialTiktok = document.getElementById("social-tiktok");
 
-  /* Bagian 2: Kelola Folder */
+  /* Kelola folder */
   var toggleAddFolderBtn = document.getElementById("toggle-add-folder-btn");
   var addFolderDrawer = document.getElementById("add-folder-drawer");
   var closeAddFolderBtn = document.getElementById("close-add-folder-btn");
@@ -88,7 +74,7 @@
   var foldersListEl = document.getElementById("admin-folders");
   var folderTotalBadge = document.getElementById("folder-total-badge");
 
-  /* Bagian 3: Kelola Aplikasi & Proyek */
+  /* Kelola aplikasi & proyek */
   var toggleAddItemBtn = document.getElementById("toggle-add-item-btn");
   var addItemDrawer = document.getElementById("add-item-drawer");
   var closeAddItemBtn = document.getElementById("close-add-item-btn");
@@ -103,7 +89,7 @@
   var itemStatusWrap = document.getElementById("item-status-wrap");
   var itemStatusSelect = document.getElementById("item-status");
 
-  /* Bagian 6: Keamanan & PIN Admin */
+  /* Keamanan & auth */
   var pinStatusBadge = document.getElementById("admin-pin-status-badge");
   var changePinForm = document.getElementById("admin-change-pin-form");
   var pinCurrentInput = document.getElementById("pin-current-input");
@@ -135,7 +121,7 @@
   var frequentAddBtn = document.getElementById("frequent-add-btn");
   var frequentListEl = document.getElementById("admin-frequent-list");
 
-  /* Bagian 4: Editor Teks Dasar & Tentang Awan */
+  /* Teks dasar & Tentang */
   var textSiteTitle = document.getElementById("text-site-title");
   var textWordmark = document.getElementById("text-wordmark");
   var textLockHint = document.getElementById("text-lock-hint");
@@ -143,7 +129,7 @@
   var textAboutTitle = document.getElementById("text-about-title");
   var textAboutBody = document.getElementById("text-about-body");
 
-  /* Tab Tentang Awan: Auto-Translate & Override Manual */
+  /* Auto-translate & override */
   var saveTranslateContentBtn = document.getElementById("save-translate-content-btn");
   var savePrimaryOnlyBtn = document.getElementById("save-primary-only-btn");
   var forceOverwriteManualInput = document.getElementById("force-overwrite-manual");
@@ -163,7 +149,7 @@
     document.getElementById("override-lang-label-2")
   ];
 
-  /* Navigasi Tab Sidebar & Ringkasan */
+  /* Navigasi sidebar */
   var adminNavBtns = Array.prototype.slice.call(document.querySelectorAll("[data-admin-tab]"));
   var adminTabPanels = {
     general: document.getElementById("panel-general"),
@@ -183,7 +169,7 @@
   var importJsonStatus = document.getElementById("import-json-status");
   var importJsonFeedback = document.getElementById("import-json-feedback");
 
-  /* Bagian 5: Pengaturan Backend & Endpoint API */
+  /* Backend & endpoint API */
   var apiResolveInput = document.getElementById("api-tiktok-resolve");
   var apiFpsInput = document.getElementById("api-tiktok-fps");
   var testApiResolveBtn = document.getElementById("test-api-resolve");
@@ -283,7 +269,7 @@
     });
   });
 
-  /* ---------- Utilitas UI ---------- */
+  /* Utilitas UI */
 
   function setDropStatus(el, text, hasFile) {
     if (!el) return;
@@ -352,7 +338,7 @@
     if (saveLocalBtn) saveLocalBtn.textContent = "Simpan Lokal";
   }
 
-  /* ---------- Editor & Pemotong Foto (HTML5 Canvas Murni + Validasi 3MB) ---------- */
+  /* Pemotong foto (Canvas, maks 3 MB) */
   var CropCore = window.AwanPhotoCropperCore || null;
   var cropDialog = document.getElementById("photo-crop-dialog");
   var cropDialogTitle = document.getElementById("crop-dialog-title");
@@ -555,7 +541,7 @@
     ctx.drawImage(img, -imgW / 2, -imgH / 2, imgW, imgH);
     ctx.restore();
 
-    /* Overlay gelap di luar area potong dengan potongan shape presisi (evenodd) */
+    /* Overlay di luar area potong memakai evenodd */
     ctx.save();
     ctx.fillStyle = "rgba(10, 12, 18, 0.64)";
     ctx.beginPath();
@@ -594,7 +580,7 @@
     ctx.stroke();
     ctx.restore();
 
-    /* Panduan siluet bingkai M3 scallop/clover agar fokus subjek tepat di tengah */
+    /* Panduan siluet bingkai M3 scallop/clover */
     if (cropSession.preset.maskShape === "scallop" || cropSession.preset.maskShape === "clover") {
       ctx.save();
       if (traceDecorativeFrameGuide(ctx, box, cropSession.preset.maskShape)) {
@@ -651,7 +637,7 @@
       } else {
         dataUrl = outCanvas.toDataURL("image/jpeg", preset.quality || 0.84);
       }
-      /* Kompresi tambahan bila hasil masih besar agar tetap ringan di localStorage */
+      /* Kompres ulang bila masih besar agar muat di localStorage */
       if (dataUrl.length > 180000) {
         var smallCanvas = document.createElement("canvas");
         smallCanvas.width = Math.round(dims.width * 0.75);
@@ -1108,7 +1094,7 @@
     return delBtn;
   }
 
-  /* ---------- Bagian 1: Profil, Galeri & Sosial Media ---------- */
+  /* Profil, galeri & sosial */
 
   function renderProfileSection() {
     var src = siteConfig.avatar || "";
@@ -1587,7 +1573,7 @@
   bindTextInput(textAboutTitle, "aboutTitle");
   bindTextInput(textAboutBody, "aboutBody");
 
-  /* ---------- Bagian 5: Pengaturan Backend & Endpoint API ---------- */
+  /* Backend & endpoint API */
   function bindApiEndpointInput(elNode, key, defaultVal) {
     if (!elNode) return;
     elNode.addEventListener("input", function () {
@@ -1677,7 +1663,7 @@
     });
   }
 
-  /* ---------- Bagian 2: Kelola Folder ---------- */
+  /* Kelola folder */
 
   function folderById(id) {
     for (var i = 0; i < folders.length; i++) {
@@ -1779,7 +1765,7 @@
     head.appendChild(tabs);
     root.appendChild(head);
 
-    /* Tab 1: Galeri Ikon SVG */
+    /* Galeri ikon SVG */
     var panelGallery = document.createElement("div");
     panelGallery.style.display = "grid";
     panelGallery.style.gap = "8px";
@@ -1815,7 +1801,7 @@
     panelGallery.appendChild(catRow);
     panelGallery.appendChild(grid);
 
-    /* Tab 2: Unggah File .svg */
+    /* Unggah file .svg */
     var panelUpload = document.createElement("div");
     panelUpload.hidden = true;
     panelUpload.style.display = "grid";
@@ -1830,7 +1816,7 @@
     panelUpload.appendChild(uploadInput);
     panelUpload.appendChild(uploadMsg);
 
-    /* Tab 3: Monogram Otomatis / Paste Kode SVG */
+    /* Monogram / paste SVG */
     var panelCustom = document.createElement("div");
     panelCustom.hidden = true;
     panelCustom.style.display = "grid";
@@ -2278,7 +2264,7 @@
     });
   }
 
-  /* ---------- Bagian 3: Kelola Aplikasi & Proyek ---------- */
+  /* Kelola aplikasi & proyek */
 
   function syncItemFormMode() {
     if (!itemFolderSelect) return;
@@ -2739,7 +2725,7 @@
       var wasEditing = !!editingItem;
       var itemId = wasEditing ? editingItem.id : (S.slugify(name) + "-" + String(Date.now()).slice(-4));
 
-      /* Jika sedang edit, hapus entri lama dulu bila pindah folder atau update di tempat */
+      /* Hapus entri lama bila pindah folder saat edit */
       var existingIndex = -1;
       if (wasEditing) {
         if (editingItem.kind === "projects") {
@@ -2827,7 +2813,7 @@
     });
   }
 
-  /* ---------- Pengelola Urutan Strip "Sering dibuka" ---------- */
+  /* Urutan Sering dibuka */
 
   function collectAllActiveEntries() {
     var list = [];
@@ -2964,7 +2950,7 @@
     renderSidebarSummary();
   }
 
-  /* ---------- Simpan Pratinjau & Ekspor JSON + File HTML ---------- */
+  /* Pratinjau & ekspor data */
 
   function downloadTextFile(filename, text, mime) {
     var blob = new Blob([text], { type: mime || "application/json;charset=utf-8" });
@@ -3124,7 +3110,7 @@
   }
   if (exportTrayClose) exportTrayClose.addEventListener("click", function () { if (exportTray) exportTray.hidden = true; });
 
-  /* Impor Data JSON (paket cadangan lengkap atau berkas satuan) */
+  /* Impor JSON */
   if (importJsonInput) {
     importJsonInput.addEventListener("change", function () {
       var file = importJsonInput.files && importJsonInput.files[0];
@@ -3229,7 +3215,7 @@
     });
   }
 
-  /* ---------- Bagian 6: Autentikasi Supabase Auth ---------- */
+  /* Autentikasi Supabase */
 
   var adminBooted = false;
 

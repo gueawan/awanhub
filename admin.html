@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="styles/admin.css">
 </head>
 <body class="admin-body">
-  <!-- Definisi clipPath Material 3 Expressive untuk pratinjau galeri -->
+  <!-- ClipPath bingkai foto -->
   <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <clipPath id="m3-clip-scallop" clipPathUnits="objectBoundingBox">
@@ -86,7 +86,7 @@
     </defs>
   </svg>
 
-  <!-- Latar lanskap bukit berlapis adaptif -->
+  <!-- Latar lanskap -->
   <div class="bg-landscape" aria-hidden="true">
     <svg class="bg-landscape-svg" width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" focusable="false">
       <defs>
@@ -152,7 +152,7 @@
     </svg>
   </div>
 
-  <!-- Gerbang Login Admin Supabase Auth (Email & Kata Sandi) -->
+  <!-- Login Admin -->
   <section class="admin-gate" id="admin-gate" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title">
     <div class="admin-gate-card">
       <div class="admin-gate-icon" id="admin-gate-icon" aria-hidden="true"></div>
@@ -176,7 +176,6 @@
     </div>
   </section>
 
-  <!-- Konten utama Panel Admin (Tata Letak Sidebar & Tab Modern) -->
   <div id="admin-app" hidden>
     <header class="site-header admin-topbar">
       <div class="header-inner admin-topbar-inner">
@@ -197,7 +196,6 @@
     </header>
 
     <div class="admin-shell">
-      <!-- Navigasi Sidebar (Desktop) / Tab Horizontal (Tablet & HP) -->
       <aside class="admin-sidebar" aria-label="Menu Panel Admin">
         <div class="admin-sidebar-head">
           <h1 class="admin-sidebar-title">Kelola Hub</h1>
@@ -254,19 +252,15 @@
         </div>
       </aside>
 
-      <!-- Area Konten Utama -->
       <main class="admin-main">
 
-        <!-- =======================================================
-             TAB 1: UMUM & PROFIL
-             ======================================================= -->
+        <!-- Tab: Umum & Profil -->
         <div class="admin-tab-panel" id="panel-general" role="tabpanel" aria-labelledby="admin-nav-general">
           <div class="admin-section-intro">
             <h2>Umum &amp; Profil</h2>
             <p>Atur identitas visual layar kunci, bingkai foto desktop, tautan sosial media, label antarmuka, endpoint API, serta PIN keamanan admin.</p>
           </div>
 
-          <!-- Kartu Profil, Galeri Bingkai & Sosial Media -->
           <section class="admin-panel" aria-labelledby="section-profile-title">
             <div class="admin-panel-head">
               <div>
@@ -379,7 +373,6 @@
             </div>
           </section>
 
-          <!-- Kartu Teks Dasar Situs -->
           <section class="admin-panel" aria-labelledby="section-texts-title">
             <div class="admin-panel-head">
               <div>
@@ -413,7 +406,6 @@
             </div>
           </section>
 
-          <!-- Kartu Pengaturan Backend & Endpoint API -->
           <section class="admin-panel" aria-labelledby="section-backend-title">
             <div class="admin-panel-head">
               <div>
@@ -466,7 +458,6 @@
             </div>
           </section>
 
-          <!-- Kartu Sesi & Keamanan Supabase Auth -->
           <section class="admin-panel" aria-labelledby="section-security-title">
             <div class="admin-panel-head">
               <div>
@@ -488,16 +479,13 @@
           </section>
         </div>
 
-        <!-- =======================================================
-             TAB 2: FOLDER & APLIKASI
-             ======================================================= -->
+        <!-- Tab: Folder & Aplikasi -->
         <div class="admin-tab-panel" id="panel-content" role="tabpanel" aria-labelledby="admin-nav-content" hidden>
           <div class="admin-section-intro">
             <h2>Folder &amp; Aplikasi</h2>
             <p>Susun folder desktop, tambah atau edit aplikasi maupun proyek HTML lokal, serta atur strip Sering dibuka.</p>
           </div>
 
-          <!-- Kartu Kelola Folder -->
           <section class="admin-panel" aria-labelledby="section-folders-title">
             <div class="admin-panel-head">
               <div>
@@ -562,7 +550,6 @@
             <div class="admin-list" id="admin-folders"></div>
           </section>
 
-          <!-- Kartu Kelola Aplikasi & Proyek -->
           <section class="admin-panel" aria-labelledby="section-apps-title">
             <div class="admin-panel-head">
               <div>
@@ -608,7 +595,6 @@
                   </select>
                 </div>
 
-                <!-- Sakelar Status Segera Hadir -->
                 <div class="field full">
                   <div class="switch-row">
                     <div class="switch-copy">
@@ -622,7 +608,6 @@
                   </div>
                 </div>
 
-                <!-- Sakelar Kontrol Buka di Tab Baru -->
                 <div class="field full">
                   <div class="switch-row">
                     <div class="switch-copy">
@@ -636,7 +621,6 @@
                   </div>
                 </div>
 
-                <!-- Mode Buka Aplikasi -->
                 <div class="field full">
                   <span class="field-label" id="item-mode-label">Mode Buka Aplikasi</span>
                   <div class="mode-picker" role="group" aria-labelledby="item-mode-label">
@@ -703,7 +687,6 @@
             <div class="admin-list" id="admin-items"></div>
           </section>
 
-          <!-- Kartu Urutan Strip Sering Dibuka -->
           <section class="admin-panel" id="frequent-manager" aria-labelledby="section-frequent-title">
             <div class="admin-panel-head">
               <div>
@@ -720,16 +703,13 @@
           </section>
         </div>
 
-        <!-- =======================================================
-             TAB 3: TENTANG AWAN (AUTO-TRANSLATE & OVERRIDE)
-             ======================================================= -->
+        <!-- Tab: Tentang Awan -->
         <div class="admin-tab-panel" id="panel-about-help" role="tabpanel" aria-labelledby="admin-nav-about-help" hidden>
           <div class="admin-section-intro">
             <h2>Tentang Awan</h2>
             <p>Ubah isi dialog <strong>Tentang Awan</strong> dalam bahasa utama (Indonesia), lalu terjemahkan otomatis ke 10 bahasa lainnya tanpa API key. Kamu juga bisa mengedit terjemahan secara manual per bahasa.</p>
           </div>
 
-          <!-- Kartu Editor Konten Utama -->
           <section class="admin-panel" aria-labelledby="section-primary-content-title">
             <div class="admin-panel-head">
               <div>
@@ -766,7 +746,6 @@
             </div>
           </section>
 
-          <!-- Kartu Override Manual per Bahasa -->
           <section class="admin-panel" aria-labelledby="section-override-lang-title">
             <div class="admin-panel-head">
               <div>
@@ -807,16 +786,13 @@
           </section>
         </div>
 
-        <!-- =======================================================
-             TAB 4: EKSPOR / IMPOR DATA
-             ======================================================= -->
+        <!-- Tab: Ekspor & Impor -->
         <div class="admin-tab-panel" id="panel-data" role="tabpanel" aria-labelledby="admin-nav-data" hidden>
           <div class="admin-section-intro">
             <h2>Ekspor / Impor Data</h2>
             <p>Unduh berkas JSON untuk deploy ke GitHub/Vercel, simpan cadangan lengkap dalam satu file, atau pulihkan data dari file JSON sebelumnya.</p>
           </div>
 
-          <!-- Kartu Ekspor Data -->
           <section class="admin-panel" aria-labelledby="section-export-title">
             <div class="admin-panel-head">
               <div>
@@ -839,7 +815,6 @@
             </section>
           </section>
 
-          <!-- Kartu Impor Data JSON -->
           <section class="admin-panel" aria-labelledby="section-import-title">
             <div class="admin-panel-head">
               <div>
@@ -866,7 +841,6 @@
             <p class="admin-panel-sub admin-status-line" id="import-json-feedback" role="status" aria-live="polite"></p>
           </section>
 
-          <!-- Kartu Reset Data Lokal -->
           <section class="admin-panel admin-panel--danger" aria-labelledby="section-reset-title">
             <div class="admin-panel-head">
               <div>

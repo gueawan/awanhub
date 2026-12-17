@@ -1,25 +1,4 @@
-/* ============================================================
-   file-compressor-core.js - Mesin Kompresi Lokal AWAN Hub
-   100% client-side tanpa CDN eksternal (aman COOP/COEP):
-   1. Foto (JPG, PNG, WebP): smart downscaling, kuantisasi PNG-8
-      (UPNG.js), deteksi transparansi, binary search akurat Target
-      Ukuran agar hasil mendarat tepat di bawah target tanpa
-      over-compress.
-   2. Video (MP4, WebM, MOV): FFmpeg.wasm lokal per preset CRF /
-      bitrate otomatis target MB, progres real-time, batal instan,
-      dengan fallback aman encoder browser.
-   3. PDF (Smart Hybrid aman 80-100+ MB):
-      - Pemindaian rekursif XObject /Image (termasuk di dalam
-        Form XObject), dukungan /DCTDecode, /FlateDecode +
-        PNG Predictor (10-15) / TIFF Predictor (2), /ICCBased,
-        /CalRGB, serta /SMask (transparansi tetap utuh).
-      - Ringan:   XObject maks 1800px / q 0.82 (teks utuh).
-      - Seimbang: XObject maks 1100px / q 0.58 + High-DPI Rasterize
-                  Fallback (150 DPI, q 0.72) bila hemat < 30%.
-      - Ekstrem:  Rasterize agresif 100 DPI / q 0.45 (hemat 70-85%).
-      - Kustom:   Patuh penuh pada slider kualitas/resolusi &
-                  kalibrasi sampel adaptif untuk Target Ukuran.
-   ============================================================ */
+/* Mesin kompresi lokal client-side (Foto, Video FFmpeg.wasm, PDF Smart Hybrid) */
 (function (root) {
   "use strict";
 
@@ -111,14 +90,7 @@
     }
   }
 
-  /* ============================================================
-     1. ENGINE FOTO (JPG, PNG, WebP)
-     - Ringan:   q 0.85, maks 2560px (PNG-8 256 warna)
-     - Seimbang: q 0.72, maks 1920px (PNG-8 128 warna)
-     - Ekstrem:  q 0.50, maks 1280px (PNG-8 48 warna)
-     - Kustom tanpa Target: patuh penuh slider kualitas & resolusi
-     - Kustom dengan Target: binary search kualitas tertinggi <= target
-     ============================================================ */
+  /* Engine foto (JPG, PNG, WebP) */
 
   var IMAGE_PRESETS = {
     light: { quality: 0.85, maxEdge: 2560, pngColors: 256 },
@@ -286,8 +258,7 @@
     var hitTarget = true;
 
     if (targetBytes > 0) {
-      /* Mode Kustom + Target Ukuran: mulai dari kualitas tinggi (slider user sebagai batas atas)
-         dan binary search kualitas tertinggi yang muat <= targetBytes agar tidak over-compress */
+      /* Target Ukuran: binary search kualitas tertinggi <= targetBytes dari batas slider */
       var upperQ = Math.max(0.15, Math.min(0.96, quality));
       var upperC = Math.max(16, Math.min(256, pngColors));
       var baseMaxEdge = maxEdge > 0 ? maxEdge : Math.max(srcW, srcH);
@@ -381,7 +352,7 @@
         }
       }
     } else {
-      /* Preset standar atau Kustom TANPA Target Ukuran: patuh penuh pada kualitas & resolusi terpilih */
+      /* Tanpa Target Ukuran: patuh penuh pada kualitas & resolusi terpilih */
       setProgress(46, outMime === "image/png"
         ? "Menguantisasi palet PNG-8 (" + pngColors + " warna)..."
         : "Mengompresi foto (q " + Math.round(quality * 100) + "%, " + (maxEdge > 0 ? "maks " + maxEdge + "px" : "resolusi asli") + ")...");
@@ -444,15 +415,7 @@
     };
   }
 
-  /* ============================================================
-     2. ENGINE VIDEO (MP4, WebM, MOV) via FFmpeg.wasm Lokal
-     - Ringan:   -crf 24, resolusi asli, audio 128k, -preset veryfast
-     - Seimbang: -crf 28, maks 1080p, audio 96k, -preset veryfast
-     - Ekstrem:  -crf 33, maks 720p, audio 64k, -preset ultrafast
-     - Kustom tanpa Target: patuh slider kualitas (CRF) & batas res
-     - Kustom dengan Target (MB): hitung bitrate optimal mendekati
-       target tanpa over-compress
-     ============================================================ */
+  /* Engine video (FFmpeg.wasm lokal) */
 
   var VIDEO_PRESETS = {
     light: { crf: 24, maxW: 0, maxH: 0, audioKbps: 128, speedPreset: "veryfast" },
@@ -866,18 +829,7 @@
     };
   }
 
-  /* ============================================================
-     3. ENGINE PDF SMART HYBRID (Aman 80-100+ MB + Tiering Nyata)
-     - Ringan:   XObject rekursif (maks 1800px, q 0.82) -> teks utuh
-     - Seimbang: XObject rekursif (maks 1100px, q 0.58) -> bila
-                 penghematan < 30%, otomatis High-DPI Rasterize
-                 Fallback (150 DPI, q 0.72) dengan info transparan
-     - Ekstrem:  Rasterize agresif (100 DPI, q 0.45) -> hemat 70-85%
-     - Kustom:
-       * Tanpa Target: patuh slider kualitas & toggle pertahankan teks
-       * Dengan Target: kalibrasi adaptif mulai dari kualitas/DPI tinggi
-         agar mendarat tepat di bawah target (mis. 8.5-9.9 MB untuk 10 MB)
-     ============================================================ */
+  /* Engine PDF Smart Hybrid */
 
   var PDF_PRESETS = {
     light: { mode: "xobject", maxEdge: 1800, quality: 0.82 },
@@ -1040,7 +992,7 @@
     return null;
   }
 
-  /* Pemindaian rekursif XObject /Image: telusuri halaman, Resources, Form XObject bersarang, + indirect objects */
+  /* Pindai XObject /Image secara rekursif (termasuk Form XObject & indirect objects) */
   function collectAllPdfImageObjects(pdfDoc, PDFLib) {
     var context = pdfDoc.context;
     var PDFName = PDFLib.PDFName;
@@ -1067,7 +1019,7 @@
       var subtype = lookupPdfObj(context, resolved.dict.get(PDFName.of("Subtype")));
       if (!subtype || getPdfNameString(subtype) !== "/Image") return;
       markMaskRefs(resolved.dict);
-      /* Lewati ImageMask 1-bit & Mask stencil agar tidak merusak teks/logo bertopeng */
+      /* Lewati ImageMask 1-bit & Mask stencil agar teks/logo bertopeng tidak rusak */
       if (resolved.dict.get(PDFName.of("ImageMask")) || resolved.dict.get(PDFName.of("Mask"))) return;
       if (!resolved.contents || resolved.contents.length < 2048) return;
       var key = ref && typeof ref.toString === "function" ? ref.toString() : "";
@@ -1102,7 +1054,7 @@
       }
     }
 
-    /* 1. Rekursi dari seluruh halaman + Form XObject bersarang */
+    /* Rekursi halaman + Form XObject, lalu tangkap indirect stream sisa */
     try {
       var pages = pdfDoc.getPages();
       for (var p = 0; p < pages.length; p++) {
@@ -1120,7 +1072,7 @@
       registerIfImage(entry[0], entry[1]);
     }
 
-    /* Saring ulang jika ada stream SMask yang sempat terdaftar sebelum induknya terbaca */
+    /* Saring stream SMask yang sempat terdaftar sebelum induknya terbaca */
     var filtered = [];
     for (var f = 0; f < results.length; f++) {
       var rKey = results[f][0] && typeof results[f][0].toString === "function" ? results[f][0].toString() : "";
@@ -1401,7 +1353,7 @@
     }
   }
 
-  /* Kalibrasi sampel (maks 3 halaman representatif) untuk mencari (DPI, quality) TERTINGGI yang masuk targetBytes */
+  /* Kalibrasi maks 3 halaman sampel untuk mencari (DPI, quality) tertinggi <= targetBytes */
   async function calibratePdfRasterParams(rawBytes, targetBytes, maxQuality, hooks) {
     var setProgress = hooks.setProgress || function () {};
     var pdfjsLib = await ensurePdfJs();
@@ -1435,7 +1387,7 @@
       { dpi: 86, q: Math.min(topQ, 0.36) }
     ];
 
-    /* Binary search pada tangga kandidat: cari indeks terkecil (kualitas tertinggi) yang estimasinya <= 94% target */
+    /* Binary search: cari indeks terkecil (kualitas tertinggi) dengan estimasi <= 94% target */
     var budgetBytes = targetBytes * 0.94;
     var chosen = ladder[ladder.length - 1];
 
@@ -1578,14 +1530,14 @@
     var usedRasterize = false;
 
     if (preset === "light") {
-      /* Tier 1 - Ringan: XObject maks 1800px, q 0.82 -> teks utuh, kualitas tinggi */
+      /* Ringan: XObject maks 1800px, q 0.82 (teks utuh) */
       var lightRes = await compressPdfXObjectMode(rawBytes, PDF_PRESETS.light.maxEdge, PDF_PRESETS.light.quality, hooks, 8, 88);
       finalBytes = lightRes.bytes;
       modeNote = "Ringan · teks tetap bisa diseleksi · hasil " + fmtBytes(finalBytes.length) +
         " (" + lightRes.recompressedCount + "/" + lightRes.totalImages + " gambar internal, maks 1800px, q 82%).";
 
     } else if (preset === "balanced") {
-      /* Tier 2 - Seimbang: XObject maks 1100px, q 0.58; jika hemat < 30%, jalankan High-DPI Rasterize Fallback (150 DPI, q 0.72) */
+      /* Seimbang: XObject maks 1100px, q 0.58; fallback rasterize 150 DPI jika hemat < 30% */
       var balCfg = PDF_PRESETS.balanced;
       var balXo = await compressPdfXObjectMode(rawBytes, balCfg.maxEdge, balCfg.quality, hooks, 8, 46);
       finalBytes = balXo.bytes;
@@ -1610,7 +1562,7 @@
       }
 
     } else if (preset === "extreme") {
-      /* Tier 3 - Ekstrem: Rasterize agresif 100 DPI, q 0.45 -> hemat 70-85% */
+      /* Ekstrem: rasterize 100 DPI, q 0.45 */
       usedRasterize = true;
       var extRes = await compressPdfRasterizeMode(rawBytes, PDF_PRESETS.extreme.dpi, PDF_PRESETS.extreme.quality, hooks, 8, 88);
       finalBytes = extRes.bytes;
@@ -1618,12 +1570,12 @@
         " (DPI " + extRes.dpi + ", q " + Math.round(extRes.quality * 100) + "%, " + extRes.pageCount + " halaman). Halaman diratakan jadi gambar demi ukuran terkecil.";
 
     } else {
-      /* Mode Kustom: wajib patuh slider kualitas, resolusi, toggle pertahankan teks, dan Target Ukuran */
+      /* Mode Kustom */
       var customQ = Math.max(0.10, Math.min(0.95, Number(cfg.quality) || 0.72));
       var customEdge = Number(cfg.maxEdge) || 0;
 
       if (targetBytes <= 0) {
-        /* Kustom TANPA Target Ukuran: patuh penuh slider user! */
+        /* Tanpa Target Ukuran: patuh slider user */
         if (keepText) {
           var customXo = await compressPdfXObjectMode(rawBytes, customEdge, customQ, hooks, 8, 88);
           finalBytes = customXo.bytes;
@@ -1640,7 +1592,7 @@
             " (DPI " + customR.dpi + ", q " + Math.round(customR.quality * 100) + "%, " + customR.pageCount + " halaman).";
         }
       } else {
-        /* Kustom DENGAN Target Ukuran: cari kualitas/DPI TERTINGGI yang muat <= targetBytes! */
+        /* Dengan Target Ukuran: cari kualitas/DPI tertinggi <= targetBytes */
         var xoHit = false;
         var bestXo = null;
 

@@ -283,7 +283,7 @@
       <span class="hero-meta" id="engine-label">FFmpeg Single-Thread / Native</span>
     </header>
 
-    <!-- 1. Pilih Video -->
+    <!-- Pilih video -->
     <section class="panel" aria-labelledby="upload-heading">
       <div class="panel-head">
         <h2 class="panel-title" id="upload-heading">1. Pilih Video yang Ingin Dikompres</h2>
@@ -315,7 +315,7 @@
       </div>
     </section>
 
-    <!-- 2. Pilihan Preset HandBrake & Pengaturan Kustom -->
+    <!-- Preset & pengaturan -->
     <section class="panel" id="workspace-panel" hidden aria-labelledby="preset-heading">
       <div class="panel-head">
         <h2 class="panel-title" id="preset-heading">2. Pilih Tingkat Kompresi (Gaya HandBrake)</h2>
@@ -433,7 +433,7 @@
         <span class="panel-meta" id="result-filename"></span>
       </div>
 
-      <!-- Kartu Perbandingan Ukuran Asli vs Ukuran Hasil -->
+      <!-- Perbandingan ukuran -->
       <div class="compare-grid" id="compare-grid" hidden>
         <div class="stat-card">
           <span class="stat-label">Ukuran Asli</span>
@@ -460,7 +460,7 @@
     (function () {
       "use strict";
 
-      /* === Tema AWAN Hub & Kunci Hub === */
+      /* Tema & hub lock */
       var PALETTES = {
         coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
         purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
@@ -526,7 +526,7 @@
         }
       })();
 
-      /* === Logika Video Compressor === */
+      /* Logika Video Compressor */
       var Core = window.AwanMediaCore;
       var VideoExport = window.AwanVideoExport;
       var dropzone = document.getElementById("video-dropzone");
@@ -757,7 +757,7 @@
         });
       }
 
-      /* Mesin kompresi CFR WebCodecs (pembacaan frame berurutan tanpa B-frame & bitrate presisi) */
+      /* Kompresi CFR WebCodecs (bebas B-frame) */
       async function runWebCodecsCfrCompress(displayEst, formatId) {
         var est = displayEst.est;
         var video = document.createElement("video");
@@ -862,7 +862,7 @@
         }
       }
 
-      /* Mesin kompresi cadangan jika browser tidak mendukung WebCodecs */
+      /* Fallback MediaRecorder jika WebCodecs tidak tersedia */
       async function runNativeMediaRecorderCompress(displayEst) {
         var est = displayEst.est;
         var video = document.createElement("video");
@@ -978,7 +978,7 @@
           var finalCodecLabel = VideoExport ? VideoExport.getFormatMeta(selectedFormat).label : "MP4 (H.264)";
           var fallbackNotice = "";
 
-          /* 1. Utamakan FFmpeg single-thread lokal bila biner wasm tersedia */
+          /* Utamakan FFmpeg lokal jika wasm tersedia */
           try {
             var hasWasm = window.AwanFFmpeg && typeof window.AwanFFmpeg.checkLocalWasm === "function"
               ? await window.AwanFFmpeg.checkLocalWasm()
@@ -1047,7 +1047,7 @@
             finalBlob = null;
           }
 
-          /* 2. Encoder CFR WebCodecs (menghasilkan MP4 H.264 / H.265 atau WebM VP9 asli) */
+          /* Encoder CFR WebCodecs (MP4 H.264/H.265 atau WebM VP9) */
           if (!finalBlob && VideoExport && typeof VideoEncoder !== "undefined") {
             try {
               engineLabel.textContent = "Encoder CFR WebCodecs Aktif";
@@ -1062,7 +1062,7 @@
             }
           }
 
-          /* 3. Cadangan MediaRecorder bila WebCodecs tidak tersedia */
+          /* Fallback MediaRecorder */
           if (!finalBlob) {
             engineLabel.textContent = "Encoder Browser Cadangan Aktif";
             setProgress(10, "Mengompresi dengan encoder cadangan browser...");

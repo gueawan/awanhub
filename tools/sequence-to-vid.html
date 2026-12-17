@@ -582,7 +582,7 @@
     (function () {
       "use strict";
 
-      /* === Sinkronisasi Tema AWAN Hub & Hub Lock Guard === */
+      /* Sinkronisasi tema & hub lock */
       var PALETTES = {
         coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
         purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
@@ -632,7 +632,7 @@
         } catch (_) {}
       })();
 
-      /* === Logika Sequence to Vid === */
+      /* Logika Sequence to Vid */
       var Core = window.AwanMediaCore;
       var VideoExport = window.AwanVideoExport;
       var FF = window.AwanFFmpeg;
@@ -875,7 +875,7 @@
         ctx.drawImage(firstBmp, 0, 0, w, h);
         firstBmp.close();
 
-        /* Jalur utama browser: WebCodecs CFR deterministik (MP4 H.264 / H.265 atau WebM VP9 asli) */
+        /* Jalur utama: WebCodecs CFR (MP4 H.264/H.265 atau WebM VP9) */
         if (VideoExport && typeof VideoExport.createCfrEncoder === "function" && typeof VideoEncoder !== "undefined") {
           appendLog("Menggunakan encoder CFR WebCodecs (" + VideoExport.getFormatMeta(formatId).label + ")...");
           var encoder = await VideoExport.createCfrEncoder({
@@ -909,7 +909,7 @@
           };
         }
 
-        /* Cadangan MediaRecorder jika browser tidak mendukung WebCodecs */
+        /* Fallback MediaRecorder bila WebCodecs tidak tersedia */
         if (typeof MediaRecorder === "undefined") {
           throw new Error("Browser tidak mendukung WebCodecs/MediaRecorder dan biner FFmpeg lokal belum tersedia.");
         }

@@ -1,10 +1,6 @@
-/* AWAN Hub - Proyek & Tools
-   Desktop ala ChromeOS dengan tema Material 3 Expressive yang
-   tegas dan menyatu (mode gelap & terang) serta tema Neo-Brutalism.
-   Font sistem lokal tanpa CDN eksternal.
-   Tanpa em dash di teks maupun komentar. */
+/* AWAN Hub stylesheet utama */
 
-/* ---------- Token dasar ---------- */
+/* Token dasar */
 :root {
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Archivo", "Plus Jakarta Sans", system-ui, sans-serif;
@@ -18,13 +14,12 @@
   --shadow-2: 0 12px 36px rgba(12, 10, 20, .22);
   --shadow-lg: 0 14px 40px rgba(12, 10, 20, .26);
   --shadow-float: 0 10px 30px rgba(12, 10, 20, .24);
-  /* Ornamen batik bunga Indonesia (perpaduan kawung, ceplok kelopak simetris, dan isen titik) */
   --batik-m3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23160908' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 10C37 16 37 26 32 32C27 26 27 16 32 10ZM32 54C37 48 37 38 32 32C27 38 27 48 32 54ZM10 32C16 27 26 27 32 32C26 37 16 37 10 32ZM54 32C48 27 38 27 32 32C38 37 48 37 54 32Z'/%3E%3Cpath d='M16.5 16.5C23 18 28 23 32 32C23 28 18 23 16.5 16.5ZM47.5 16.5C41 18 36 23 32 32C41 28 46 23 47.5 16.5ZM16.5 47.5C23 46 28 41 32 32C23 36 18 41 16.5 47.5ZM47.5 47.5C41 46 36 41 32 32C41 36 46 41 47.5 47.5Z'/%3E%3Ccircle cx='32' cy='32' r='4.6'/%3E%3Cpath d='M0 10C5 16 5 26 0 32M64 10C59 16 59 26 64 32M10 0C16 5 26 5 32 0M10 64C16 59 26 59 32 64M32 0C38 5 48 5 54 0M32 64C38 59 48 59 54 64M0 32C5 38 5 48 0 54M64 32C59 38 59 48 64 54'/%3E%3Cpath d='M0 16C7 16 16 7 16 0M64 16C57 16 48 7 48 0M0 48C7 48 16 57 16 64M64 48C57 48 48 57 48 64'/%3E%3C/g%3E%3Cg fill='%23160908'%3E%3Ccircle cx='32' cy='32' r='2.1'/%3E%3Ccircle cx='32' cy='18.5' r='1.65'/%3E%3Ccircle cx='32' cy='45.5' r='1.65'/%3E%3Ccircle cx='18.5' cy='32' r='1.65'/%3E%3Ccircle cx='45.5' cy='32' r='1.65'/%3E%3Ccircle cx='22.5' cy='22.5' r='1.45'/%3E%3Ccircle cx='41.5' cy='22.5' r='1.45'/%3E%3Ccircle cx='22.5' cy='41.5' r='1.45'/%3E%3Ccircle cx='41.5' cy='41.5' r='1.45'/%3E%3Ccircle cx='8' cy='8' r='1.6'/%3E%3Ccircle cx='56' cy='8' r='1.6'/%3E%3Ccircle cx='8' cy='56' r='1.6'/%3E%3Ccircle cx='56' cy='56' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
   --batik-brutal-light-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23111111' stroke-width='2.35' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M32 8C38 15 38 25 32 32C26 25 26 15 32 8ZM32 56C38 49 38 39 32 32C26 39 26 49 32 56ZM8 32C15 26 25 26 32 32C25 38 15 38 8 32ZM56 32C49 26 39 26 32 32C39 38 49 38 56 32Z'/%3E%3Cpath d='M16 16L32 23L48 16L41 32L48 48L32 41L16 48L23 32Z'/%3E%3Ccircle cx='32' cy='32' r='4.8'/%3E%3Cpath d='M0 16L16 0M64 16L48 0M0 48L16 64M64 48L48 64'/%3E%3C/g%3E%3Cg fill='%23111111'%3E%3Ccircle cx='32' cy='32' r='2.4'/%3E%3Ccircle cx='32' cy='18' r='1.9'/%3E%3Ccircle cx='32' cy='46' r='1.9'/%3E%3Ccircle cx='18' cy='32' r='1.9'/%3E%3Ccircle cx='46' cy='32' r='1.9'/%3E%3Ccircle cx='8' cy='8' r='1.75'/%3E%3Ccircle cx='56' cy='8' r='1.75'/%3E%3Ccircle cx='8' cy='56' r='1.75'/%3E%3Ccircle cx='56' cy='56' r='1.75'/%3E%3C/g%3E%3C/svg%3E");
   --batik-brutal-dark-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23F5F5F7' stroke-width='2.35' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M32 8C38 15 38 25 32 32C26 25 26 15 32 8ZM32 56C38 49 38 39 32 32C26 39 26 49 32 56ZM8 32C15 26 25 26 32 32C25 38 15 38 8 32ZM56 32C49 26 39 26 32 32C39 38 49 38 56 32Z'/%3E%3Cpath d='M16 16L32 23L48 16L41 32L48 48L32 41L16 48L23 32Z'/%3E%3Ccircle cx='32' cy='32' r='4.8'/%3E%3Cpath d='M0 16L16 0M64 16L48 0M0 48L16 64M64 48L48 64'/%3E%3C/g%3E%3Cg fill='%23F5F5F7'%3E%3Ccircle cx='32' cy='32' r='2.4'/%3E%3Ccircle cx='32' cy='18' r='1.9'/%3E%3Ccircle cx='32' cy='46' r='1.9'/%3E%3Ccircle cx='18' cy='32' r='1.9'/%3E%3Ccircle cx='46' cy='32' r='1.9'/%3E%3Ccircle cx='8' cy='8' r='1.75'/%3E%3Ccircle cx='56' cy='8' r='1.75'/%3E%3Ccircle cx='8' cy='56' r='1.75'/%3E%3Ccircle cx='56' cy='56' r='1.75'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* ---------- Material 3 Expressive, terang ---------- */
+/* Material 3 terang */
 :root, [data-theme="material"][data-scheme="light"] {
   --primary: var(--m3-primary, #8C3B34);
   --on-primary: var(--m3-on-primary, #FFFFFF);
@@ -68,7 +63,6 @@
   --freq-1-bg: #DCE2FF; --freq-2-bg: #E7D4FF; --freq-3-bg: #FFDAD5;
   --freq-4-bg: #F2D2DF; --freq-5-bg: #F2D0D8; --freq-ink: #191522;
   --r-sm: 16px; --r-md: 24px; --r-lg: 28px; --r-pill: 999px;
-  /* Lanskap bukit Bliss adaptif (terang: langit cerah + 3 bukit tegas namun ramah kontras teks >= 4.5:1) */
   --sky-top: color-mix(in srgb, var(--primary) 26%, #D7E5FA);
   --sky-mid: color-mix(in srgb, var(--primary-container) 54%, #EEF4FC);
   --sky-horizon: color-mix(in srgb, var(--primary-container) 78%, #FFFFFF);
@@ -105,7 +99,7 @@
   --shadow-float: 0 10px 28px rgba(29, 25, 38, .14);
 }
 
-/* ---------- Material 3 Expressive, gelap (referensi utama) ---------- */
+/* Material 3 gelap */
 [data-theme="material"][data-scheme="dark"] {
   --primary: var(--m3-primary, #FFB4AB);
   --on-primary: var(--m3-on-primary, #2B1210);
@@ -148,7 +142,6 @@
   --folder-amber-slot-bg: #2C1B20; --folder-amber-slot-fg: #F8DCE2;
   --freq-1-bg: #C8D0FF; --freq-2-bg: #DFC0FF; --freq-3-bg: #FFB4AB;
   --freq-4-bg: #C78DA6; --freq-5-bg: #C98C99; --freq-ink: #1B1626;
-  /* Lanskap bukit Bliss malam/senja kaya warna & adaptif palet */
   --sky-top: color-mix(in srgb, var(--primary-container) 34%, #0E0B1A);
   --sky-mid: color-mix(in srgb, var(--primary-container) 56%, #181329);
   --sky-horizon: color-mix(in srgb, var(--primary) 26%, var(--primary-container));
@@ -185,7 +178,7 @@
   --shadow-float: 0 12px 32px rgba(0, 0, 0, .42);
 }
 
-/* ---------- Neo-Brutalism, terang (bukit grafis kontras tinggi adaptif palet) ---------- */
+/* Neo-Brutalism terang */
 [data-theme="brutalist"][data-scheme="light"] {
   --primary: #111111;
   --on-primary: #ffffff;
@@ -257,7 +250,7 @@
   --shadow-float: 6px 6px 0 #111111;
 }
 
-/* ---------- Neo-Brutalism, gelap (bukit grafis adaptif palet) ---------- */
+/* Neo-Brutalism gelap */
 [data-theme="brutalist"][data-scheme="dark"] {
   --primary: #f5f1e8;
   --on-primary: #161513;
@@ -329,7 +322,7 @@
   --shadow-float: 6px 6px 0 #f5f1e8;
 }
 
-/* ---------- Lanskap Bukit Berlapis Gaya Windows XP Bliss ---------- */
+/* Latar lanskap */
 html, body {
   background-color: var(--sky-top);
 }
@@ -384,7 +377,7 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
-/* Lapisan Matahari/Awan (terang) & Bulan/Bintang (gelap) dengan transisi terbit/terbenam */
+/* Transisi matahari/awan & bulan/bintang */
 .sun-halo-core { stop-color: var(--sun-halo-core); stop-opacity: .92; }
 .sun-halo-mid { stop-color: var(--sun-halo-mid); stop-opacity: .5; }
 .sun-halo-edge { stop-color: var(--sun-halo-mid); stop-opacity: 0; }
@@ -458,7 +451,7 @@ body {
 [data-scheme="dark"] .celestial-moon { transform: translateY(0); opacity: 1; }
 [data-scheme="dark"] .night-stars { opacity: 1; }
 
-/* Jeda animasi langit & kursor ketik saat modal/folder/tour aktif atau tab tersembunyi */
+/* Jeda animasi langit saat tertutup modal atau tab tersembunyi */
 html.modal-open .bg-landscape *,
 html.tour-open .bg-landscape *,
 html.is-page-hidden .bg-landscape *,
@@ -468,7 +461,7 @@ html.is-page-hidden .hello-auto-cursor {
   animation-play-state: paused !important;
 }
 
-/* Lapisan tonal halus ringan untuk Material 3 (tanpa SVG feTurbulence prosedural) */
+/* Overlay tonal Material 3 (tanpa feTurbulence) */
 [data-theme="material"] .bg-landscape::after {
   content: "";
   position: absolute;
@@ -483,7 +476,7 @@ html.is-page-hidden .hello-auto-cursor {
   );
   opacity: .55;
 }
-/* Tekstur halftone grafis untuk Neo-Brutalism */
+/* Tekstur halftone Neo-Brutalism */
 [data-theme="brutalist"] .bg-landscape::after {
   content: "";
   position: absolute;
@@ -495,7 +488,7 @@ html.is-page-hidden .hello-auto-cursor {
   opacity: .75;
 }
 
-/* ---------- Dasar ---------- */
+/* Reset & dasar */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scrollbar-gutter: stable; overflow-x: clip; }
@@ -533,7 +526,7 @@ textarea {
   outline: none;
 }
 
-/* Matikan sementara seluruh animasi & transisi saat boot awal agar zero-flash */
+/* Matikan transisi saat boot awal (zero-flash) */
 html.is-booting *,
 html.is-booting *::before,
 html.is-booting *::after {
@@ -541,7 +534,7 @@ html.is-booting *::after {
   animation: none !important;
 }
 
-/* Batasi transisi interaksi hanya pada properti ringan GPU (transform, opacity) */
+/* Transisi interaksi khusus properti GPU */
 .btn, .chip, .icon-chip, .theme-switch button, .scheme-btn, .admin-link,
 .app-tile, .folder-tile, .shelf-btn, .swatch, .seg button, .dialog-close,
 .m3-frame--interactive {
@@ -549,7 +542,7 @@ html.is-booting *::after {
   transition: transform 260ms var(--ease-emphasized), opacity 200ms var(--ease-emphasized);
 }
 
-/* View Transitions API: nonaktifkan animasi bawaan agar Circular Reveal & morphing bersih tanpa kedip */
+/* Nonaktifkan animasi bawaan View Transitions agar Circular Reveal bersih */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -576,7 +569,7 @@ html.is-booting *::after {
 }
 .skip-link:focus { transform: translateY(0); }
 
-/* ---------- Header (dipakai admin.html) ---------- */
+/* Header */
 .site-header {
   position: sticky; top: 0; z-index: 40;
   background: rgba(255, 255, 255, .96);
@@ -631,7 +624,7 @@ html.is-booting *::after {
 }
 [data-theme="brutalist"] .admin-link { border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--border); }
 
-/* ---------- Tombol dan field ---------- */
+/* Tombol & field */
 .btn {
   border: 0; background: var(--primary); color: var(--on-primary);
   font-weight: 700; padding: 12px 22px; min-height: 48px;
@@ -667,7 +660,7 @@ html.is-booting *::after {
 [data-theme="brutalist"] .field input, [data-theme="brutalist"] .field select, [data-theme="brutalist"] .field textarea { border-width: 2px; }
 .field .hint { font-size: 13px; color: var(--text-2); margin-top: 6px; }
 
-/* ---------- Komponen Upload File Kustom (Material 3 Expressive & Neo-Brutalism) ---------- */
+/* Upload file dropzone */
 .file-dropzone {
   position: relative;
   display: block;
@@ -818,7 +811,6 @@ html.is-booting *::after {
   font-weight: 700;
 }
 
-/* Gaya Neo-Brutalism untuk komponen upload file */
 [data-theme="brutalist"] .file-drop-surface,
 [data-theme="brutalist"] .field label.file-drop-surface {
   border-radius: 10px;
@@ -855,7 +847,7 @@ html.is-booting *::after {
   background: color-mix(in srgb, var(--primary-container) 24%, var(--surface));
 }
 
-/* Fallback elegan jika ada input[type="file"] mentah yang belum dibungkus dropzone */
+/* Fallback input file mentah */
 input[type="file"]:not(.file-drop-input) {
   padding: 10px 12px;
   border-radius: 18px;
@@ -913,7 +905,7 @@ input[type="file"]:not(.file-drop-input)::file-selector-button {
 [data-theme="brutalist"] .seg button { border-radius: 0; }
 .seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
 
-/* ---------- Layar Kunci Ala Windows 11 (Sinematik di atas Bukit Bliss) ---------- */
+/* Lockscreen */
 html:has(body.is-locked),
 html.modal-open:has(body.is-locked),
 body.is-locked {
@@ -1049,7 +1041,7 @@ body.is-locked .shelf {
   margin-top: 4px;
 }
 
-/* Pil Info Cuaca & tombol GPS */
+/* Pil cuaca & GPS */
 .lock-weather {
   display: inline-flex;
   align-items: center;
@@ -1124,7 +1116,6 @@ body.is-locked .shelf {
 .lock-gps-icon { display: inline-grid; place-items: center; }
 .lock-gps-icon svg { width: 15px; height: 15px; }
 
-/* Bagian tengah lockscreen: avatar bulat proporsional + wordmark geometris + tombol Masuk */
 .lock-center {
   display: flex;
   flex-direction: column;
@@ -1172,7 +1163,7 @@ body.is-locked .shelf {
   color: var(--on-primary-container);
 }
 
-/* Wordmark AWAN tipografi geometris modern yang ringkas dan presisi */
+/* Wordmark AWAN */
 .lock-wordmark {
   margin: 0;
   line-height: 0;
@@ -1268,7 +1259,7 @@ body.is-locked .shelf {
   color: var(--text-2);
 }
 
-/* Kontrol cepat pojok kanan bawah layar kunci (Bahasa & Mode Terang/Gelap) */
+/* Kontrol pojok kanan bawah lockscreen */
 .lock-utils {
   position: fixed;
   right: 20px;
@@ -1331,7 +1322,7 @@ body.is-locked .shelf {
   border: 2px solid var(--border);
 }
 
-/* Layar kunci satu layar penuh untuk Desktop & Tablet (>= 768px) */
+/* Lockscreen desktop (>= 768px) */
 @media (min-width: 768px) {
   .cover {
     height: 100dvh;
@@ -1350,7 +1341,7 @@ body.is-locked .shelf {
   }
 }
 
-/* Optimasi layar kunci untuk Smartphone & Layar Kecil (<= 767px) */
+/* Lockscreen mobile (<= 767px) */
 @media (max-width: 767px) {
   .cover {
     height: auto;
@@ -1434,7 +1425,7 @@ body.is-locked .shelf {
   }
 }
 
-/* ---------- Desktop ---------- */
+/* Desktop */
 .desktop {
   position: relative; z-index: 1;
   display: grid; grid-template-columns: 356px minmax(0, 1fr); gap: 22px 28px;
@@ -1455,7 +1446,7 @@ body.is-locked .shelf {
 }
 [data-theme="brutalist"] .widget { border: 2px solid var(--border); box-shadow: var(--shadow-1); }
 
-/* Widget Jam: titik fokus utama dengan ornamen batik motif bunga adaptif tema */
+/* Widget jam */
 .widget-clock {
   position: relative;
   min-height: 172px;
@@ -1545,7 +1536,7 @@ body.is-locked .shelf {
   border: 2px solid var(--border); border-radius: var(--r-sm);
 }
 
-/* Kartu Sapaan Halo otomatis bergantian bahasa dengan animasi menulis */
+/* Kartu sapaan otomatis */
 .widget-hello-auto {
   display: flex;
   align-items: center;
@@ -1629,7 +1620,7 @@ body.is-locked .shelf {
   color: var(--on-primary-container);
 }
 
-/* Kartu 4 Bingkai Foto Material 3 (atas, auto-geser + swipe) & Bar Ikon Sosial Media (bawah) */
+/* Galeri foto & sosial media */
 .widget-media-social {
   padding: 16px;
 }
@@ -1803,7 +1794,7 @@ body.is-locked .shelf {
 
 .apps-area { min-width: 0; }
 
-/* ---------- Kartu Folder Bertab (Material 3 Expressive) & Brutalist ---------- */
+/* Kartu folder */
 .folder-tiles {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px; align-items: stretch;
@@ -1828,8 +1819,7 @@ body.is-locked .shelf {
 .folder-tile:nth-child(3) { animation-delay: .08s; }
 .folder-tile:nth-child(4) { animation-delay: .12s; }
 
-/* Gaya Material 3 Expressive: siluet folder bertab dengan judul di kiri atas
-   dan grid 2x2 kotak ikon gelap berkontras tinggi di dalamnya */
+/* Folder Material 3 */
 [data-theme="material"] .folder-tile {
   padding-top: 14px;
 }
@@ -1900,7 +1890,7 @@ body.is-locked .shelf {
 [data-theme="material"] .folder-mini--single {
   grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr);
 }
-/* Interaksi Material 3 Expressive murni GPU (transform & opacity saja tanpa mutasi layout/shadow) */
+/* Hover GPU-only (bayangan lewat ::after) */
 [data-theme="material"] .folder-tile:hover .folder-card {
   transform: translateY(-3px);
 }
@@ -1948,7 +1938,7 @@ body.is-locked .shelf {
   --slot-bg: var(--folder-amber-slot-bg); --slot-fg: var(--folder-amber-slot-fg);
 }
 
-/* Gaya Neo-Brutalism tetap dipertahankan dengan perbaikan kontras ikon */
+/* Folder Neo-Brutalism */
 [data-theme="brutalist"] .folder-card {
   display: flex; flex-direction: column-reverse; align-items: center; gap: 10px;
 }
@@ -1987,7 +1977,7 @@ body.is-locked .shelf {
 [data-theme="brutalist"] .folder-tile[data-color="violet"] .folder-mini { background: var(--accent-violet); color: #111111; }
 [data-theme="brutalist"] .folder-tile[data-color="amber"] .folder-mini { background: var(--accent-amber); color: #111111; }
 
-/* ---------- Strip Sering dibuka ---------- */
+/* Sering dibuka */
 .frequent-strip { margin-top: 34px; }
 .frequent-header {
   display: flex;
@@ -2032,7 +2022,7 @@ body.is-locked .shelf {
   scroll-snap-align: center;
 }
 
-/* Variasi bentuk pil dan squircle Material 3 Expressive untuk 5 pintasan cepat */
+/* Bentuk ikon pintasan Material 3 */
 [data-theme="material"] .frequent-row .app-icon {
   box-shadow: none; border: 0;
   color: var(--freq-ink);
@@ -2053,7 +2043,6 @@ body.is-locked .shelf {
 [data-theme="material"] .frequent-row .app-tile:nth-child(5) .app-icon {
   width: 82px; height: 68px; border-radius: 20px; background: var(--freq-5-bg);
 }
-/* Pertahankan bentuk asli tiap ikon saat hover, cukup scale halus */
 [data-theme="material"] .frequent-row .app-tile:hover .app-icon {
   transform: scale(1.05);
 }
@@ -2066,7 +2055,7 @@ body.is-locked .shelf {
   transform: scale(.96);
 }
 
-/* ---------- Tile aplikasi umum (Launcher & Lembar) ---------- */
+/* Tile aplikasi */
 .app-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
@@ -2125,7 +2114,7 @@ body.is-locked .shelf {
 [data-theme="material"] .app-tile[data-tone="1"] .app-icon { background: color-mix(in srgb, var(--tile-bg) 95%, #ffffff); }
 [data-theme="material"] .app-tile[data-tone="2"] .app-icon { background: color-mix(in srgb, var(--tile-bg) 95%, #000000); }
 
-/* Brutalist: ikon gelap (#111111) di atas pink dan ungu demi kontras WCAG AA */
+/* Ikon gelap (#111) di atas pink/ungu demi kontras WCAG AA */
 [data-theme="brutalist"] .app-tile[data-color="green"] .app-icon { --tile-bg: var(--primary-container); background: var(--tile-bg); color: var(--on-primary-container); }
 [data-theme="brutalist"] .app-tile[data-color="pink"] .app-icon { --tile-bg: var(--accent-pink); background: var(--tile-bg); color: #111111; }
 [data-theme="brutalist"] .app-tile[data-color="violet"] .app-icon { --tile-bg: var(--accent-violet); background: var(--tile-bg); color: #111111; }
@@ -2151,7 +2140,7 @@ body.is-locked .shelf {
 }
 .icon-chip svg { width: 24px; height: 24px; }
 
-/* ---------- Skeleton Loading ---------- */
+/* Skeleton loading */
 .skeleton {
   background: var(--surface);
   animation: skel-pulse 1.4s ease-in-out infinite;
@@ -2171,7 +2160,7 @@ body.is-locked .shelf {
   background: var(--surface-2);
 }
 
-/* ---------- Shelf (Dock Bawah Material 3 Expressive) ---------- */
+/* Shelf bawah */
 .shelf {
   position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
   z-index: 50; display: flex; align-items: center; gap: 6px;
@@ -2217,7 +2206,7 @@ body.is-locked .shelf {
   width: 22px; height: 22px;
   transition: transform 260ms var(--ease-emphasized);
 }
-/* Indikator aktif bulat konsisten 44x44 agar tidak menggeser tombol sebelahnya */
+/* Ukuran tetap 44x44 agar tombol sebelahnya tidak bergeser */
 .shelf-btn.active {
   width: 44px; height: 44px; min-width: 44px; min-height: 44px;
   background: var(--dock-active-bg);
@@ -2240,7 +2229,7 @@ body.is-locked .shelf {
 }
 .shelf-sep { width: 1px; height: 24px; background: color-mix(in srgb, var(--border) 80%, transparent); flex: none; margin: 0 2px; }
 
-/* ---------- Launcher ---------- */
+/* Launcher */
 .launcher { position: fixed; inset: 0; z-index: 700; }
 .launcher-backdrop {
   position: absolute; inset: 0;
@@ -2405,7 +2394,7 @@ body.is-locked .shelf {
 [data-theme="brutalist"] .search-input { border-width: 2px; }
 .search-input::placeholder { color: var(--text-2); }
 
-/* ---------- Lembar (popup folder mengambang terpusat tanpa menggeser latar) ---------- */
+/* Popup folder */
 .backdrop {
   position: fixed; inset: 0; z-index: 900;
   background: rgba(0, 0, 0, .65);
@@ -2529,7 +2518,7 @@ body.is-locked .shelf {
   .sheet-body .app-label { font-size: 12px; max-width: 100%; }
 }
 
-/* ---------- Tampilan tool di dalam lembar ---------- */
+/* Item tool di popup folder */
 .tool-view { animation: view-in .28s var(--ease); }
 @keyframes view-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .tool-view h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
@@ -2581,7 +2570,7 @@ body.is-locked .shelf {
 }
 [data-theme="brutalist"] .file-chip { border-width: 2px; }
 
-/* ---------- Badge dan tag ---------- */
+/* Badge & tag */
 .badge {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 12px; font-weight: 700; white-space: nowrap;
@@ -2609,7 +2598,7 @@ body.is-locked .shelf {
 }
 [data-theme="brutalist"] .soon-badge { border: 2px solid var(--border); }
 
-/* ---------- Dialog detail proyek, Pengaturan, dan Bantuan ---------- */
+/* Dialog */
 .dialog {
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--r-lg);
@@ -2697,7 +2686,7 @@ body.is-locked .shelf {
 }
 [data-theme="brutalist"] .social-card { border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--border); }
 
-/* ---------- Popup pengaturan: palet warna ---------- */
+/* Palet warna pengaturan */
 .palette-grid { display: flex; gap: 10px; flex-wrap: wrap; }
 .swatch {
   width: 44px; height: 44px; border-radius: 50%; flex: none;
@@ -2751,7 +2740,7 @@ body.is-locked .shelf {
 }
 .settings-note { font-size: 13px; color: var(--text-2); margin-top: 14px; }
 
-/* ---------- Jendela Method & Alat Lokal (Responsif Desktop, Tablet, HP) ---------- */
+/* Jendela alat lokal */
 .method-window {
   position: fixed;
   z-index: 910;
@@ -2886,7 +2875,7 @@ body.is-locked .shelf {
   color: var(--text-2);
 }
 
-/* ---------- Desktop saja: jendela bebas drag & resize ---------- */
+/* Drag & resize khusus desktop */
 .resize-grip {
   display: none;
   position: absolute; right: 0; bottom: 0; z-index: 5;
@@ -2931,7 +2920,7 @@ body.is-locked .shelf {
   .method-titlebar:active, .dialog-head:active { cursor: grabbing; }
 }
 
-/* ---------- Responsif Tablet (641px - 1024px) ---------- */
+/* Modal tablet (641px - 1024px) */
 @media (min-width: 641px) and (max-width: 1024px) {
   .method-window {
     left: 0;
@@ -2953,7 +2942,7 @@ body.is-locked .shelf {
   }
 }
 
-/* ---------- Responsif HP (<= 640px): Modal Alat Penuh Layar ---------- */
+/* Modal HP (<= 640px) */
 @media (max-width: 640px) {
   .method-window {
     inset: 0;
@@ -2990,7 +2979,7 @@ body.is-locked .shelf {
   }
 }
 
-/* ---------- Photo Lightbox (Bingkai Asli 60fps tanpa blur, responsif HP/Tablet/Desktop) ---------- */
+/* Lightbox foto */
 .photo-lightbox {
   position: fixed;
   inset: 0;
@@ -3093,7 +3082,6 @@ body.is-locked .shelf {
   user-select: none;
   -webkit-user-drag: none;
 }
-/* Pertahankan proporsi asli 4 bingkai galeri di ukuran besar */
 .photo-lightbox-frame.m3-frame--scallop {
   clip-path: url(#m3-clip-scallop);
   border-radius: 0;
@@ -3197,7 +3185,7 @@ body.is-locked .shelf {
   }
 }
 
-/* ---------- Popup Pengalihan Proyek Eksternal (Tint Hitam Tipis) ---------- */
+/* Popup pengalihan eksternal */
 .redirect-overlay {
   position: fixed;
   inset: 0;
@@ -3293,7 +3281,7 @@ body.is-locked .shelf {
   margin-top: 4px;
 }
 
-/* ---------- Toast ---------- */
+/* Toast */
 .toast {
   position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 16px);
   background: var(--text); color: var(--bg);
@@ -3315,7 +3303,7 @@ body.is-locked .shelf {
   color: #FFFFFF;
 }
 
-/* ---------- Admin & Gerbang PIN ---------- */
+/* Dialog PIN */
 .dialog-pin {
   width: min(440px, calc(100vw - 32px));
 }
@@ -3325,7 +3313,6 @@ body.is-locked .shelf {
   margin-bottom: 14px;
 }
 
-/* Status Segera hadir nonaktif di beranda & peluncur */
 .app-tile.is-soon,
 .launcher-item.is-soon {
   cursor: not-allowed;
@@ -3337,7 +3324,7 @@ body.is-locked .shelf {
 }
 
 
-/* ---------- Responsif Tablet (721px sampai 1024px) ---------- */
+/* Responsif tablet (721px - 1024px) */
 @media (min-width: 721px) and (max-width: 1024px) {
   .desktop {
     grid-template-columns: 316px minmax(0, 1fr);
@@ -3370,7 +3357,7 @@ body.is-locked .shelf {
   }
 }
 
-/* ---------- Responsif HP (<= 720px) ---------- */
+/* Responsif HP (<= 720px) */
 @media (max-width: 720px) {
   .desktop { grid-template-columns: 1fr; padding: 20px 16px 124px; gap: 18px; }
   .folder-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -3403,7 +3390,7 @@ body.is-locked .shelf {
   }
 }
 
-/* ---------- Responsif HP Sangat Sempit (<= 440px, termasuk 360px) ---------- */
+/* Responsif HP sempit (<= 440px) */
 @media (max-width: 440px) {
   .widget-media-social {
     padding: 14px 12px;
@@ -3514,7 +3501,7 @@ body.is-locked .shelf {
 }
 
 
-/* ---------- Interactive Spotlight Tour (Guided Walkthrough) ---------- */
+/* Spotlight tour */
 .tour-layer {
   position: fixed;
   inset: 0;

@@ -1,11 +1,4 @@
-/* ============================================================
-   store.js - data dan utilitas bersama untuk index.html dan admin.html
-   Script klasik (bukan module) supaya situs jalan lewat file:// juga.
-   Semua fungsi terekspos lewat window.AwanStore.
-   Sumber data utama: data/projects.json dan data/tools.json.
-   FALLBACK_* hanya dipakai kalau file JSON gagal dimuat.
-   Perubahan lewat Admin tersimpan di localStorage browser.
-   ============================================================ */
+/* Data, i18n, tema, dan sinkronisasi bersama (window.AwanStore). */
 (function () {
   var DATA_KEY = "awan-projects-v4";
   var TOOLS_KEY = "awan-tools-v4";
@@ -138,7 +131,7 @@
     ] }
   ];
 
-  /* ---------- Normalisasi ---------- */
+  /* Normalisasi */
 
   function slugify(text) {
     return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "item";
@@ -425,7 +418,7 @@
     return { title: primaryTitle, body: primaryBody, lang: lang, source: "primary" };
   }
 
-  /* ---------- Wrapper Fetch Aman (Tanpa Menimpa window.fetch) ---------- */
+  /* Wrapper fetch dengan timeout tanpa menimpa window.fetch */
 
   function safeFetch(input, init, customFetch) {
     var globalObj = typeof globalThis !== "undefined" ? globalThis : (typeof window !== "undefined" ? window : null);
@@ -460,7 +453,7 @@
     });
   }
 
-  /* ---------- Normalisasi proyek, tool, dan folder ---------- */
+  /* Normalisasi proyek, tool & folder */
 
   function normalizeProject(raw, index) {
     var p = raw && typeof raw === "object" ? raw : {};
@@ -575,7 +568,7 @@
     return null;
   }
 
-  /* ---------- Memuat dan menyimpan ---------- */
+  /* Penyimpanan lokal */
 
   function readSaved(key, normalizer) {
     try {
@@ -588,7 +581,7 @@
     return null;
   }
 
-  /* ---------- Sinkronisasi Cloud Supabase (tabel site_config id='main') ---------- */
+  /* Sinkronisasi Supabase (site_config id='main') */
 
   var remoteBundlePromise = null;
 
@@ -885,7 +878,7 @@
   function clearSavedFolders() { try { localStorage.removeItem(TOOLS_KEY); } catch (e) {} }
   function clearSavedSite() { try { localStorage.removeItem(SITE_KEY); } catch (e) {} }
 
-  /* ---------- Penyimpanan file proyek HTML lokal (unggahan Admin) ---------- */
+  /* HTML proyek lokal */
 
   function loadLocalHtmlMap() {
     try {
@@ -928,7 +921,7 @@
     try { localStorage.removeItem(LOCAL_HTML_KEY); } catch (e) {}
   }
 
-  /* ---------- Utilitas urutan manual & urut otomatis ---------- */
+  /* Urutan item & folder */
 
   function moveItem(list, index, delta) {
     if (!Array.isArray(list)) return [];
@@ -957,7 +950,7 @@
     return copy;
   }
 
-  /* ---------- Tema dan skema ---------- */
+  /* Tema & skema */
 
   function loadTheme() {
     var saved = null;
@@ -1079,7 +1072,7 @@
     }
   }
 
-  /* ---------- Bahasa (i18n) ---------- */
+  /* Bahasa (i18n) */
 
   var LANG_KEY = "awan-lang";
   var LANGS = [
@@ -1719,7 +1712,7 @@
     }
   };
 
-  /* Terjemahan Interactive Spotlight Tour (11 bahasa penuh) */
+  /* Terjemahan Spotlight Tour */
   var TOUR_I18N = {
     id: {
       tourSkip: "Lewati",
@@ -1983,9 +1976,7 @@
     });
   }
 
-  /* ---------- Palet warna tema Material 3 Expressive ----------
-     Setiap palet membawa pasangan tonal yang selaras untuk tombol utama,
-     widget Jam (titik fokus), dan pil aktif dock di mode terang maupun gelap. */
+  /* Palet warna Material 3 */
 
   var PALETTE_KEY = "awan-palette";
   var PALETTES = {
@@ -2169,7 +2160,7 @@
     root.style.setProperty("--m3-dock-active-fg", set.dockActiveFg);
   }
 
-  /* ---------- Foto profil (localStorage data URL) ---------- */
+  /* Avatar (localStorage) */
 
   var AVATAR_KEY = "awan-avatar-v1";
   function loadAvatar() {
@@ -2192,7 +2183,7 @@
     try { localStorage.removeItem(AVATAR_KEY); } catch (e) {}
   }
 
-  /* ---------- Pemetaan kode cuaca WMO (Open-Meteo) ---------- */
+  /* Kode cuaca WMO */
 
   function wmoWeatherInfo(code, isDay, langOverride) {
     var c = Number(code);
@@ -2212,7 +2203,7 @@
     return { key: key, label: t(key, langOverride), icon: icon };
   }
 
-  /* ---------- Utilitas ---------- */
+  /* Utilitas */
 
   function esc(value) {
     return String(value == null ? "" : value)

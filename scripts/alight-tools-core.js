@@ -1,8 +1,4 @@
-/* ============================================================
-   alight-tools-core.js - Modul murni untuk 3 alat Alight Motion
-   AWAN Hub (Beatmark, AM 5MB, Pre-Gen).
-   Tanpa ketergantungan DOM sehingga dapat diuji langsung via node:test.
-   ============================================================ */
+/* Modul murni untuk alat Alight Motion (Beatmark, AM 5MB, Pre-Gen) */
 (function (root) {
   "use strict";
 
@@ -383,9 +379,7 @@
     };
   }
 
-  /* ==========================================================
-     3. PRE-GEN: Generator Preset XML Alight Motion
-     ========================================================== */
+  /* Pre-Gen: generator preset XML Alight Motion */
   var EASING_CURVES = {
     smoothOut: { id: "smoothOut", name: "Smooth Out", value: "cubicBezier 0.22 1.0 0.36 1.0", svgPath: "M 10 90 C 30 10, 42 10, 90 10" },
     snappyWhip: { id: "snappyWhip", name: "Snappy Whip", value: "cubicBezier 0.78 0.0 0.18 1.0", svgPath: "M 10 90 C 74 90, 24 10, 90 10" },

@@ -560,7 +560,7 @@
       </div>
     </header>
 
-    <!-- Sumber Video: Input Kapsul + Unggah Lokal -->
+    <!-- Sumber video -->
     <section class="panel" aria-label="Sumber video SlowTime">
       <form class="capsule-form" id="url-form" autocomplete="off">
         <span class="capsule-icon" aria-hidden="true">
@@ -602,7 +602,7 @@
       <div class="callout callout-error" id="error-box" hidden role="alert"></div>
     </section>
 
-    <!-- Pratinjau & Pemrosesan Slow Motion -->
+    <!-- Pratinjau & proses -->
     <section class="panel" id="workspace-panel" hidden aria-label="Pemutar dan proses SlowTime">
       <div class="stage-box" id="player-stage">
         <video id="main-video" class="stage-video" playsinline preload="metadata" crossorigin="anonymous"></video>
@@ -742,7 +742,7 @@
     (function () {
       "use strict";
 
-      /* === Tema AWAN Hub & Kunci Hub === */
+      /* Tema & hub lock */
       var PALETTES = {
         coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
         purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
@@ -810,7 +810,7 @@
         }
       })();
 
-      /* === Logika SlowTime === */
+      /* Logika SlowTime */
       var Core = window.AwanTikTokCore;
       var VideoExport = window.AwanVideoExport;
       var STREAM_CACHE_KEY = "awan_slowtime_streams_v1";
@@ -1083,7 +1083,7 @@
         applyPlaybackSpeed();
       }
 
-      /* Optical Flow / Canvas Frame Blending CFR Deterministik */
+      /* Frame blending CFR deterministik */
       async function renderBlendedSlowMo(videoBlob, speed, onProgress, formatId, blendEnabled) {
         var tempUrl = URL.createObjectURL(videoBlob);
         var vid = document.createElement("video");
@@ -1104,7 +1104,7 @@
           srcW = Math.max(2, Math.round(srcW / 2) * 2);
           var dur = isFinite(vid.duration) && vid.duration > 0 ? Math.min(vid.duration, 18) : 3;
 
-          /* Jalur utama: WebCodecs CFR (MP4 H.264 / H.265 / WebM VP9 asli) */
+          /* WebCodecs CFR (MP4 H.264/H.265/WebM VP9) */
           if (VideoExport && typeof VideoExport.createCfrEncoder === "function" && typeof VideoEncoder !== "undefined") {
             var targetFps = 30;
             var schedule = VideoExport.buildCfrFrameSchedule({
@@ -1191,7 +1191,7 @@
             };
           }
 
-          /* Jalur cadangan jika browser belum mendukung WebCodecs */
+          /* Fallback MediaRecorder bila WebCodecs tidak tersedia */
           var capCanvas = document.createElement("canvas");
           capCanvas.width = srcW;
           capCanvas.height = srcH;
@@ -1328,7 +1328,7 @@
           var origDur = inspected.duration || mainVideo.duration || 0;
           var outDur = origDur ? (origDur / selectedSpeed) : 0;
 
-          /* 1. Coba FFmpeg lokal apabila biner ffmpeg-core.wasm tersedia */
+          /* Coba FFmpeg lokal jika wasm tersedia */
           var ffmpegInst = null;
           if (window.AwanFFmpeg && typeof window.AwanFFmpeg.checkLocalWasm === "function") {
             try {

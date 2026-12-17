@@ -1,11 +1,4 @@
-/* ============================================================
-   cloud-mode-ui.js - Switcher mode Lokal / Cloud (Google Colab)
-   dan modal informasi privasi & riwayat untuk alat GPU AWAN Hub
-   (Media Upscaler, Interpolation, Remove BG).
-   Mematuhi standar AWAN Hub: tanpa backdrop-filter: blur(),
-   transisi GPU ringan, kontras WCAG AA, dan dukungan penuh
-   tema Material 3 & Neo-Brutalism (Light & Dark).
-   ============================================================ */
+/* Switcher mode Lokal/Cloud (Colab) dan modal info privasi */
 (function (root) {
   "use strict";
 
@@ -109,7 +102,7 @@
       "  border: 1.5px solid currentColor;",
       "}",
 
-      /* Cloud Card (Padat agar CTA langsung terlihat tanpa scroll di modal laptop & HP) */
+      /* Padatkan tinggi kartu agar CTA terlihat tanpa scroll di modal */
       ".awan-cloud-card {",
       "  background: var(--surface, #1C1A21);",
       "  border: 1.5px solid color-mix(in srgb, var(--border, #484252) 65%, transparent);",
@@ -246,12 +239,12 @@
       ".awan-cloud-info-link:hover { opacity: 0.85; }",
       ".awan-cloud-info-link:focus-visible { outline: 2.5px solid var(--primary); outline-offset: 2px; }",
 
-      /* Kunci scroll halaman belakang saat popup info Cloud aktif */
+      /* Kunci scroll belakang saat popup info aktif */
       "html.awan-cloud-modal-open, body.awan-cloud-modal-open {",
       "  overflow: hidden !important;",
       "}",
 
-      /* Modal Informasi Mode Cloud (Solid Surface, Zero blur) */
+      /* Modal info Cloud */
       ".awan-cloud-modal-backdrop {",
       "  position: fixed;",
       "  inset: 0;",
@@ -447,7 +440,7 @@
     mountEl.classList.add("awan-cloud-mount");
     localWorkspaceEl.classList.add("awan-local-workspace");
 
-    /* 1. Segmented Switcher: Lokal vs Cloud (Rekomendasi) */
+    /* Switcher Lokal vs Cloud */
     var switcher = document.createElement("div");
     switcher.className = "awan-mode-switcher";
     switcher.setAttribute("role", "tablist");
@@ -481,7 +474,7 @@
     switcher.appendChild(btnLocal);
     switcher.appendChild(btnCloud);
 
-    /* 2. Kartu Mode Cloud */
+    /* Kartu Cloud */
     var cloudCard = document.createElement("section");
     cloudCard.className = "awan-cloud-card";
     cloudCard.id = "awan-cloud-panel";
@@ -556,7 +549,7 @@
     mountEl.appendChild(switcher);
     mountEl.appendChild(cloudCard);
 
-    /* 3. Modal Informasi Mode Cloud */
+    /* Modal info Cloud */
     var modalBackdrop = document.createElement("div");
     modalBackdrop.className = "awan-cloud-modal-backdrop";
     modalBackdrop.id = "awan-cloud-modal";

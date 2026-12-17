@@ -224,7 +224,7 @@
       <span class="hero-meta" id="engine-label">FFmpeg / Web Audio Siap</span>
     </header>
 
-    <!-- 1. Unggah Video -->
+    <!-- Unggah video -->
     <section class="panel" aria-labelledby="upload-heading">
       <div class="panel-head">
         <h2 class="panel-title" id="upload-heading">1. Pilih File Video</h2>
@@ -256,7 +256,7 @@
       </div>
     </section>
 
-    <!-- 2. Pengaturan Format & Bitrate -->
+    <!-- Format & bitrate -->
     <section class="panel" id="workspace-panel" hidden aria-labelledby="format-heading">
       <div class="panel-head">
         <h2 class="panel-title" id="format-heading">2. Pilih Format &amp; Bitrate Audio</h2>
@@ -300,7 +300,7 @@
         <span class="panel-meta" id="result-meta"></span>
       </div>
 
-      <!-- Pemutar Pratinjau Audio Hasil -->
+      <!-- Pratinjau audio -->
       <div class="player-card" id="player-card" hidden>
         <div class="stats-grid">
           <div class="stat-card">
@@ -327,7 +327,7 @@
     (function () {
       "use strict";
 
-      /* === Tema AWAN Hub & Kunci Hub === */
+      /* Tema & hub lock */
       var PALETTES = {
         coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
         purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
@@ -393,7 +393,7 @@
         }
       })();
 
-      /* === Logika MP4 to MP3 === */
+      /* Logika MP4 to MP3 */
       var Core = window.AwanMediaCore;
       var FORMATS = {
         mp3: { codec: "libmp3lame", ext: "mp3", mime: "audio/mpeg", label: "MP3" },
@@ -471,7 +471,7 @@
         workspacePanel.hidden = false;
       }
 
-      /* Fallback Web Audio API: dekode trek audio langsung dari berkas -> encode PCM WAV 16-bit */
+      /* Fallback Web Audio API -> PCM WAV 16-bit */
       async function extractViaWebAudio(file) {
         setProgress(28, "Mendekode trek audio melalui Web Audio API...");
         var arrayBuf = await file.arrayBuffer();
@@ -520,7 +520,7 @@
           var finalLabel = fmt.label;
           var durSec = 0;
 
-          /* 1. Utamakan FFmpeg single-thread lokal (assets/vendor/ffmpeg/ffmpeg-core.js) */
+          /* Utamakan FFmpeg lokal jika wasm tersedia */
           try {
             if (!ffmpegInst && window.AwanFFmpeg) {
               setProgress(10, "Memuat engine FFmpeg single-thread lokal...");
@@ -556,7 +556,7 @@
             finalBlob = null;
           }
 
-          /* 2. Auto-fallback nyata ke Web Audio API decoder -> PCM WAV 16-bit */
+          /* Fallback ke Web Audio API -> WAV 16-bit */
           if (!finalBlob) {
             engineLabel.textContent = "Web Audio Decoder Aktif";
             var res = await extractViaWebAudio(currentFile);

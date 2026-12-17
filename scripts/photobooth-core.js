@@ -1,11 +1,4 @@
-/* ============================================================
-   photobooth-core.js - Mesin Inti Photo Booth AWAN Hub
-   Berisi katalog 3 mode studio, 9 bentuk slot foto (clipping path),
-   14 bingkai, 20 filter piksel Canvas 2D real-time, 16 hiasan/stiker
-   vektor, warna amplop & perangko, kunci layar laptop/tablet,
-   serta pengkodean tautan pasangan.
-   Tanpa CDN eksternal dan tanpa tanda em dash.
-   ============================================================ */
+/* Mesin inti Photo Booth (mode studio, bentuk slot, bingkai, filter, stiker, tautan pasangan) */
 (function (root) {
   "use strict";
 
@@ -70,7 +63,7 @@
     "Pose penutup terbaik untuk kenangan!"
   ];
 
-  /* 9 Bentuk Potongan Slot Foto (Clipping Path Kanvas) */
+  /* Bentuk potongan slot foto */
   var SLOT_SHAPES = [
     { id: "rounded", label: "Persegi Tumpul", desc: "Potongan kotak lembut klasik" },
     { id: "circle", label: "Lingkaran", desc: "Potongan bulat rapi di tengah" },
@@ -83,7 +76,7 @@
     { id: "arch", label: "Jendela Lengkungan", desc: "Lengkungan atas ala jendela klasik" }
   ];
 
-  /* 20 Filter & Efek Pemrosesan Piksel Canvas 2D Real-Time */
+  /* Filter piksel Canvas 2D */
   var FILTERS = [
     { id: "normal", label: "Normal", desc: "Warna asli bersih", swatch: "linear-gradient(135deg,#f8fafc,#94a3b8)", grain: 0 },
     { id: "bwClassic", label: "Hitam Putih Klasik", desc: "Monokrom halus bergaya film", swatch: "linear-gradient(135deg,#e4e4e7,#3f3f46)", grain: 10 },
@@ -107,7 +100,7 @@
     { id: "coolFuji", label: "Cool Fuji", desc: "Bayangan hijau-biru segar ala film Fuji", swatch: "linear-gradient(135deg,#a5f3fc,#10b981,#1e3a5f)", grain: 7 }
   ];
 
-  /* 14 Pilihan Gaya Bingkai */
+  /* Gaya bingkai */
   var FRAMES = [
     {
       id: "minimal",
@@ -265,7 +258,7 @@
     }
   ];
 
-  /* 16 Pilihan Hiasan & Stiker Vektor Kanvas */
+  /* Stiker vektor kanvas */
   var DECORATIONS = [
     { id: "none", label: "Tanpa Hiasan", desc: "Tampilan foto bersih tanpa stiker" },
     { id: "sparkles", label: "Kilau Bintang", desc: "Taburan bintang kilau di sudut foto" },
@@ -326,7 +319,7 @@
     ];
   }
 
-  /* Pembuat path potongan (clipping path) untuk 9 bentuk slot foto */
+  /* Clipping path slot foto */
   function traceSlotShapePath(ctx, shapeId, x, y, w, h) {
     var id = shapeId || "rounded";
     var cx = x + w / 2;
@@ -508,13 +501,13 @@
     ctx.closePath();
   }
 
-  /* Pemrosesan piksel RGBA nyata untuk seluruh 20 filter & efek kamera */
+  /* Pemrosesan piksel RGBA untuk 20 filter */
   function applyPixelFilter(rgbaData, width, height, filterId) {
     if (!rgbaData || !rgbaData.length) return rgbaData;
     var id = filterId || "normal";
     if (id === "normal") return rgbaData;
 
-    /* Alias kompatibilitas jika ID lama masih tersimpan */
+    /* Alias kompatibilitas untuk ID filter lama */
     if (id === "ilford") id = "bwClassic";
     else if (id === "noir") id = "bwContrast";
     else if (id === "retro") id = "vintage90";
@@ -526,7 +519,7 @@
     var h = Math.max(1, Number(height) || 1);
     var len = rgbaData.length;
 
-    /* Efek spasial berbasis pemetaan koordinat piksel (Fisheye, Kaleidoskop, VHS, Dreamy Glow) */
+    /* Efek spasial berbasis pemetaan koordinat piksel */
     if (id === "fisheye") {
       var srcFish = new Uint8ClampedArray(rgbaData);
       var cxF = (w - 1) * 0.5;
@@ -855,7 +848,7 @@
     return "'" + yy + " " + mm + " " + dd;
   }
 
-  /* Pengkodean cadangan URL (Base64URL UTF-8) untuk tautan pasangan saat offline/lokal */
+  /* Base64URL UTF-8 fallback untuk tautan pasangan lokal */
   function encodePairFallbackPayload(payload) {
     var json = JSON.stringify({
       v: 1,
@@ -917,7 +910,7 @@
     }
   }
 
-  /* Utilitas manajemen memori kamera & ekspor ObjectURL */
+  /* Manajemen memori kamera & ObjectURL */
   function stopMediaStreamTracks(mediaStream) {
     if (!mediaStream || typeof mediaStream.getTracks !== "function") return;
     var tracks = mediaStream.getTracks();

@@ -1128,10 +1128,10 @@
       </div>
     </header>
 
-    <!-- Switcher Mode Lokal vs Cloud GPU -->
+    <!-- Switcher Lokal/Cloud -->
     <div id="cloud-mode-mount"></div>
 
-    <!-- Seluruh Fitur Mode Lokal -->
+    <!-- Mode lokal -->
     <div id="local-workspace">
     <div class="dropzone file-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih atau seret gambar atau video">
       <span class="dropzone-icon" aria-hidden="true">
@@ -1209,7 +1209,7 @@
         <span class="scrubber-time" id="duration-label">00:00.0</span>
       </div>
 
-      <!-- Pilihan 3 Model AI ONNX -->
+      <!-- Model AI -->
       <div class="field-block">
         <div class="field-label">
           <span>Model AI (ONNX)</span>
@@ -1223,7 +1223,7 @@
         <p class="model-desc" id="model-desc">Segmentasi cepat untuk potret, foto profil, dan objek harian dengan konsumsi memori ringan.</p>
       </div>
 
-      <!-- Pilihan Perangkat Inferensi (WebGPU vs WASM) -->
+      <!-- Perangkat inferensi -->
       <div class="field-block">
         <span class="field-label">Perangkat Inferensi</span>
         <div class="segmented-capsule segmented-capsule--2" id="device-group" role="radiogroup" aria-label="Pilih perangkat komputasi">
@@ -1232,7 +1232,7 @@
         </div>
       </div>
 
-      <!-- Pilihan Latar Belakang Pengganti -->
+      <!-- Latar pengganti -->
       <div class="field-block">
         <span class="field-label">Latar Belakang Pengganti</span>
         <div class="bg-grid" id="bg-group" role="radiogroup" aria-label="Pilih latar belakang pengganti">
@@ -1259,7 +1259,7 @@
         </div>
       </div>
 
-      <!-- Format Output (Gambar Alpha / Format & Codec Video) -->
+      <!-- Format output -->
       <div class="field-block" id="format-field">
         <div class="field-label">
           <span id="format-field-label">Format Output Alpha</span>
@@ -1336,7 +1336,7 @@
     </div>
   </main>
 
-  <!-- Mode Editor Kuas Manual (HTML5 Canvas Murni) -->
+  <!-- Editor kuas manual -->
   <section class="manual-editor-overlay" id="manual-editor-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="manual-editor-title">
     <header class="manual-topbar">
       <div class="manual-topbar-left">
@@ -1445,7 +1445,7 @@
     (function () {
       "use strict";
 
-      /* === Sinkronisasi Tema AWAN Hub & Hub Lock Guard === */
+      /* Sinkronisasi tema & hub lock */
       var PALETTES = {
         coral: { light: { primary: "#8C3128", onPrimary: "#FFFFFF", container: "#FFDAD5", onContainer: "#3B0906" }, dark: { primary: "#FFB4AB", onPrimary: "#3B0906", container: "#63241F", onContainer: "#FFDAD5" } },
         purple: { light: { primary: "#6750A4", onPrimary: "#FFFFFF", container: "#EADDFF", onContainer: "#21005D" }, dark: { primary: "#D0BCFF", onPrimary: "#381E72", container: "#4F378B", onContainer: "#EADDFF" } },
@@ -1534,7 +1534,7 @@
       }
       if (checkHubLock()) return;
 
-      /* === Logika Remove BG (ONNX Runtime Asli) === */
+      /* Logika Remove BG */
       var Core = window.AwanMediaCore;
       var VideoExport = window.AwanVideoExport;
       var FF = window.AwanFFmpeg;
@@ -1808,7 +1808,7 @@
         updateVideoCodecNote();
       }
 
-      /* === Split Compare, Zoom (1x..5x) & Pan (Independen dari Divider) === */
+      /* Split compare, zoom (1x-5x) & pan */
       function updateSplitVisual() {
         origClip.style.clipPath = "polygon(0 0, " + sliderPos + "% 0, " + sliderPos + "% 100%, 0 100%)";
         resultClip.style.clipPath = "polygon(" + sliderPos + "% 0, 100% 0, 100% 100%, " + sliderPos + "% 100%)";
@@ -2009,7 +2009,7 @@
         formatGroup.querySelectorAll(".seg-btn").forEach(function (b) { b.disabled = busy; });
       }
 
-      /* === Pipeline ONNX Runtime (Cache Storage + 4 Jalur Model AI Asli) === */
+      /* Pipeline ONNX Runtime */
       function isValidOnnxBuffer(buf) {
         if (!buf || buf.byteLength < 100000) return false;
         var head = new Uint8Array(buf, 0, Math.min(32, buf.byteLength));
@@ -2423,7 +2423,7 @@
           var suffix = isTransparent ? "_nobg" : ("_" + selectedBg);
 
           if (!hasWasm) {
-            /* Jalur browser WebCodecs CFR (tanpa memerlukan ffmpeg-core.wasm) */
+            /* WebCodecs CFR (tanpa ffmpeg-core.wasm) */
             if (!VideoExport || typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
               throw new Error("Browser ini belum mendukung WebCodecs VideoEncoder dan FFmpeg WASM lokal tidak tersedia.");
             }
@@ -2813,7 +2813,7 @@
         triggerDownload(lastResultBlob, lastResultName || "remove-bg.png");
       });
 
-      /* === Editor Kuas Manual (HTML5 Canvas Murni) === */
+      /* Editor kuas manual */
       var manualOverlay = document.getElementById("manual-editor-overlay");
       var manualDimsEl = document.getElementById("manual-dims");
       var manualStageWrap = document.getElementById("manual-stage-wrap");
@@ -3048,7 +3048,7 @@
         manualEditCtx.clearRect(0, 0, w, h);
 
         if (previewActive && cachedMaskCanvas) {
-          /* Mulai dari hasil potongan AI (atau edit manual sebelumnya) dengan transparansi penuh */
+          /* Mulai dari hasil potongan AI dengan transparansi penuh */
           var fgCanvas = document.createElement("canvas");
           fgCanvas.width = w;
           fgCanvas.height = h;
@@ -3060,7 +3060,7 @@
           fgCtx.drawImage(cachedMaskCanvas, 0, 0, w, h);
           manualEditCtx.drawImage(fgCanvas, 0, 0);
         } else {
-          /* Langsung edit manual dari gambar asli tanpa menjalankan AI dulu */
+          /* Edit manual langsung dari gambar asli tanpa AI */
           manualEditCtx.drawImage(manualOrigCanvas, 0, 0);
         }
 
@@ -3097,7 +3097,7 @@
         brushCursorRing.classList.remove("is-visible");
         manualStageWrap.classList.remove("has-brush-cursor");
         spaceHeld = false;
-        /* Bersihkan snapshot kanvas dari memori RAM saat editor kuas ditutup */
+        /* Lepas snapshot kanvas dari RAM saat editor ditutup */
         brushHistory.reset();
         manualEntrySnapshot = null;
       }
@@ -3162,7 +3162,7 @@
         }
       }
 
-      /* Interaksi pointer (lukis kuas, geser/pan, cubit zoom, wheel zoom) pada kanvas manual */
+      /* Interaksi pointer (kuas, pan, pinch/wheel zoom) */
       (function bindManualStageEvents() {
         var activePointers = new Map();
         var isDrawing = false;

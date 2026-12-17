@@ -1,14 +1,4 @@
-/* ============================================================
-   tiktok-tools-core.js - Modul murni client-side untuk alat TikTok
-   dan SlowTime AWAN Hub (tanpa ketergantungan DOM & tanpa backend).
-   - Ekstraksi & normalisasi tautan TikTok / URL video
-   - Normalisasi metadata TikWM & pemformatan metrik (id-ID)
-   - Parser ISO BMFF MP4 (FPS, resolusi, durasi, bitrate, udta/meta/ilst,
-     deteksi metode patch & sentinel FISH) + probe HTTP Range client-side
-   - Patcher MP4 slow-motion (0.25x, 0.5x, 0.75x) & blender piksel RGBA
-   - Generator argumen FFmpeg slow-motion
-   Diekspos ke window.AwanTikTokCore dan module.exports (node:test).
-   ============================================================ */
+/* Modul murni client-side untuk alat TikTok dan SlowTime */
 (function (root) {
   "use strict";
 
@@ -560,9 +550,7 @@
     throw finalErr;
   }
 
-  /* ============================================================
-     ISO BMFF MP4 Deep Inspector (adaptasi tiktok-fps.js & fish.js)
-     ============================================================ */
+  /* Inspektor ISO BMFF MP4 */
 
   function readFourCC(bytes, offset) {
     return String.fromCharCode(
@@ -993,9 +981,7 @@
     return parsed;
   }
 
-  /* ============================================================
-     SlowTime MP4 Slow-Motion Timescale Patcher & Frame Blender
-     ============================================================ */
+  /* SlowTime timescale patcher & frame blender */
 
   function patchMp4SlowMotion(inputBytes, speed) {
     var sp = Number(speed);

@@ -1,17 +1,8 @@
-/* ============================================================
-   app.js - logika hub (index.html):
-   layar kunci ala Windows 11, desktop ala ChromeOS (jam, kartu
-   sapaan Halo mengetik otomatis, 4+ bingkai foto Material 3
-   geser otomatis & swipe + sosial media, 4 folder, sering dibuka),
-   popup pengalihan web eksternal (blur tipis), jendela iframe
-   lokal/Awan Method, launcher vertikal, pengaturan publik, dan
-   pintu akses Admin tersembunyi (PIN SHA-256).
-   Script klasik (bukan module) supaya jalan lewat file:// juga.
-   ============================================================ */
+/* Logika utama hub (index.html). Script klasik agar jalan lewat file:// juga. */
 (function () {
   var S = window.AwanStore;
 
-  /* ---------- Elemen ---------- */
+  /* Elemen DOM */
 
   var cover = document.getElementById("cover");
   var lockShell = document.getElementById("lock-shell");
@@ -144,7 +135,7 @@
     } catch (e) { return window.innerWidth > 720; }
   }
 
-  /* ---------- Focus trap & manajemen inert latar belakang ---------- */
+  /* Focus trap & inert latar */
 
   var FOCUSABLE_SELECTOR =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
@@ -241,7 +232,7 @@
     }
   });
 
-  /* ---------- Status tombol aktif di dock (Material 3 Expressive) ---------- */
+  /* Status aktif dock */
 
   function setBtnActive(btn, isActive) {
     if (!btn) return;
@@ -265,7 +256,7 @@
     setBtnActive(coverOpenBtn, isCoverOpen);
   }
 
-  /* ---------- Tema, skema, palet, bahasa ---------- */
+  /* Tema, palet, bahasa */
 
   var theme = S.loadTheme();
   var scheme = S.loadScheme();
@@ -409,7 +400,7 @@
       node.style.letterSpacing = wm.length > 10 ? "0.14em" : "0.24em";
     });
     if (lockAvatarMonogram) lockAvatarMonogram.textContent = wm.charAt(0).toUpperCase() || "A";
-    /* Terapkan teks kustom admin jika benar-benar diubah; nilai bawaan selalu mengikuti kamus i18n aktif (termasuk mode Auto) */
+    /* Pakai teks kustom admin jika diubah; nilai bawaan selalu mengikuti i18n aktif */
     if (lockHintEl) {
       var useCustomHint = tx.lockHint && (activeLang === "id" || (typeof S.isDefaultLockHint === "function" && !S.isDefaultLockHint(tx.lockHint)));
       lockHintEl.textContent = useCustomHint ? tx.lockHint : S.t("lockHint");
@@ -453,7 +444,7 @@
     lockLangSelect.addEventListener("change", function () { setLanguage(lockLangSelect.value); });
   }
 
-  /* ---------- Ikon statis (tanpa sparkle generik) ---------- */
+  /* Ikon statis */
 
   function setIcon(id, name) {
     var elNode = document.getElementById(id);
@@ -471,7 +462,7 @@
   setIcon("help-open-icon", "help");
   setIcon("method-icon", "method");
 
-  /* ---------- Jam WIB ---------- */
+  /* Jam WIB */
 
   var LOCALES = { id: "id-ID", en: "en-US", jv: "jv-ID", su: "su-ID", ko: "ko-KR", ja: "ja-JP", th: "th-TH", ar: "ar-EG", zh: "zh-CN", es: "es-ES", ms: "ms-MY" };
   var clockNodes = {
@@ -566,7 +557,7 @@
 
   syncClockTimer();
 
-  /* ---------- Kartu Sapaan Halo Mengetik Otomatis ---------- */
+  /* Sapaan Halo otomatis */
 
   var helloAutoTimer = null;
   var helloIdx = 0;
@@ -682,7 +673,7 @@
 
   startHelloAuto();
 
-  /* ---------- Kartu 4 Bingkai Foto Material 3 (Auto-Geser + Swipe + Lightbox) & Sosial Media ---------- */
+  /* Galeri foto, lightbox & sosial media */
 
   var M3_SHAPES = ["m3-frame--scallop", "m3-frame--arch", "m3-frame--squircle", "m3-frame--clover"];
   var framesAutoTimer = null;
@@ -989,7 +980,7 @@
     }
   }
 
-  /* ---------- Skeleton Loading & Catatan Fallback ---------- */
+  /* Skeleton & notice fallback */
 
   function renderLoadingSkeletons() {
     if (folderTiles) {
@@ -1018,15 +1009,13 @@
     fallbackNote.hidden = !isFallback;
   }
 
-  /* ---------- Util ---------- */
-
   function el(html) {
     var div = document.createElement("div");
     div.innerHTML = html;
     return div.firstElementChild;
   }
 
-  /* ---------- Foto profil lockscreen (dikelola eksklusif lewat Admin / site.json) ---------- */
+  /* Avatar lockscreen */
 
   function renderAvatar() {
     var src = (siteConfig && siteConfig.avatar) || (typeof S.loadAvatar === "function" ? S.loadAvatar() : "");
@@ -1044,7 +1033,7 @@
     }
   }
 
-  /* ---------- Cuaca real-time (Open-Meteo + IP / GPS tanpa API key) ---------- */
+  /* Cuaca real-time (Open-Meteo) */
 
   var WEATHER_CACHE_KEY = "awan-weather-cache-v1";
   var WEATHER_CACHE_TTL_MS = 20 * 60 * 1000;
@@ -1230,7 +1219,7 @@
   }
   renderWeatherState();
 
-  /* ---------- Layar kunci ala Windows 11 ---------- */
+  /* Lockscreen */
 
   var unlocking = false;
 
@@ -1291,7 +1280,7 @@
     }
   });
 
-  /* ---------- Popup Pengalihan Web Eksternal (Blur Tipis, tanpa window.open) ---------- */
+  /* Popup pengalihan eksternal */
 
   var redirectTimer = null;
 
@@ -1363,7 +1352,7 @@
     });
   }
 
-  /* ---------- Tile aplikasi dan folder ---------- */
+  /* Tile aplikasi & folder */
 
   var CATEGORY_COLOR = { TikTok: "pink", Bot: "violet", Video: "amber", Keamanan: "green", Alat: "violet" };
 
@@ -1539,7 +1528,7 @@
     folders.forEach(function (f) { folderTiles.appendChild(folderTile(f)); });
   }
 
-  /* ---------- Strip Sering dibuka ---------- */
+  /* Sering dibuka */
 
   var FREQUENT_KEY = "awan-frequent-v1";
   var FREQUENT_DEFAULTS = ["awan-method-studio", "fog-mirror", "flowink", "tiktok-downloader", "video-compressor"];
@@ -1680,7 +1669,7 @@
     });
   }
 
-  /* ---------- Lembar (jendela folder dengan FLIP morph & auto-close saat scroll) ---------- */
+  /* Popup folder (FLIP & auto-close scroll) */
 
   var FOLDER_SCROLL_GRACE_MS = 120;
   var FOLDER_TOUCH_THRESHOLD_PX = 20;
@@ -1817,7 +1806,7 @@
     var dy = t.clientY - folderTouchStartY;
     var dist = Math.hypot(dx, dy);
     if (dist < FOLDER_TOUCH_THRESHOLD_PX) return;
-    /* Arah geser jari ke atas (dy < 0) berarti scroll isi ke bawah (deltaY > 0) */
+    /* Geser ke atas (dy < 0) sama dengan scroll ke bawah (deltaY > 0) */
     if (folderTouchInBody && canSheetBodyScroll(-dy)) return;
     folderTouchActive = false;
     closeSheet(false);
@@ -1984,7 +1973,7 @@
   function renderFolderBody(folder) {
     sheetTitle.textContent = typeof S.getLocalizedFolderName === "function" ? S.getLocalizedFolderName(folder) : folder.name;
     sheetSub.textContent = typeof S.getLocalizedFolderDesc === "function" ? S.getLocalizedFolderDesc(folder) : folder.desc;
-    /* Hapus seluruh simpul anak lama beserta listener-nya sebelum merender ulang */
+    /* Bersihkan simpul anak lama sebelum render ulang */
     while (sheetBody.firstChild) sheetBody.removeChild(sheetBody.firstChild);
     var grid = el('<div class="app-grid"></div>');
     var seenIds = {};
@@ -2012,7 +2001,7 @@
     sheetBody.scrollTop = 0;
   }
 
-  /* ---------- Tampilan tool ---------- */
+  /* Tampilan tool */
 
   function openTool(folder, tool) {
     if (isItemComingSoon(tool)) return;
@@ -2108,7 +2097,7 @@
     return lazyScriptCache[src];
   }
 
-  /* ---------- Pengubah Otomatis Input Upload File Kustom (Drag & Drop + Status) ---------- */
+  /* Dropzone upload file */
 
   var fileDropCounter = 0;
   var UPLOAD_SVG =
@@ -2246,7 +2235,7 @@
     sheetFileObserver.observe(sheetBody, { childList: true, subtree: true });
   }
 
-  /* ---------- Dialog detail proyek, Tentang, Pengaturan, dan Bantuan ---------- */
+  /* Dialog detail & Tentang */
 
   function resetWindowGeometry(winEl) {
     winEl.style.left = "";
@@ -2361,7 +2350,7 @@
     });
   }
 
-  /* ---------- Launcher ---------- */
+  /* Launcher */
 
   function canonicalAppKey(entry) {
     if (entry.kind === "project" && entry.project.id === "awan-method-studio") return "method";
@@ -2528,7 +2517,7 @@
   }
   if (launcherSearch) launcherSearch.addEventListener("input", renderLauncherGrid);
 
-  /* ---------- Popup pengaturan publik ---------- */
+  /* Pengaturan publik */
 
   if (settingsOpenBtn) {
     settingsOpenBtn.addEventListener("click", function () {
@@ -2562,7 +2551,7 @@
     });
   }
 
-  /* ---------- Dialog Bantuan dan Tentang ---------- */
+  /* Dialog Tentang */
 
   if (aboutOpenBtn) {
     aboutOpenBtn.addEventListener("click", function () {
@@ -2570,7 +2559,7 @@
       else openAboutDialog();
     });
   }
-  /* ---------- Interactive Spotlight Tour (Tombol Bantuan '?') ---------- */
+  /* Spotlight tour */
 
   var tourActiveSteps = [];
   var tourIndex = 0;
@@ -2684,7 +2673,7 @@
     }
   }
 
-  /* Kurva Material 3 Emphasized cubic-bezier(0.2, 0, 0, 1) */
+  /* Material 3 Emphasized cubic-bezier(0.2, 0, 0, 1) */
   function easeEmphasized(t) {
     if (t <= 0) return 0;
     if (t >= 1) return 1;
@@ -2909,7 +2898,7 @@
     if (!tourLayer || !tourCard || !tourSpotlight) return;
     if (cover && !cover.hidden) return;
 
-    /* Tutup overlay/modal lain agar elemen hub terlihat jelas */
+    /* Tutup overlay lain agar target tur terlihat */
     if (sheet && !sheet.hidden) closeSheet(true, true);
     closeLauncher(true);
     if (dialog && dialog.open) dialog.close();
@@ -2981,7 +2970,7 @@
     });
   }
 
-  /* ---------- Jendela Awan Method & File Proyek Lokal (Lazy-Load Iframe) ---------- */
+  /* Jendela alat lokal (lazy-load iframe) */
 
   var methodLoadedSrc = "";
   var methodLoadTimer = null;
@@ -3160,7 +3149,7 @@
       window.clearTimeout(methodCloseTimer);
       methodCloseTimer = null;
     }
-    /* Kosongkan iframe aplikasi sebelumnya agar tidak pernah membekas atau menumpuk */
+    /* Reset iframe lama agar konten sebelumnya tidak membekas */
     iframeInnerModalOpen = false;
     clearMethodIframe();
     var loadToken = ++methodLoadToken;
@@ -3254,7 +3243,7 @@
       window.clearTimeout(methodCloseTimer);
       methodCloseTimer = null;
     }
-    /* Wajib langsung kosongkan iframe ke about:blank setiap kali modal ditutup */
+    /* Kosongkan iframe ke about:blank setiap kali modal ditutup */
     iframeInnerModalOpen = false;
     clearMethodIframe();
     if (methodWindow.hidden) return;
@@ -3283,7 +3272,7 @@
   if (methodClose) methodClose.addEventListener("click", closeMethodWindow);
   if (methodBackdrop) methodBackdrop.addEventListener("click", closeMethodWindow);
 
-  /* ---------- Mode Admin (Pintasan Keyboard Khusus Halaman Sampul) ---------- */
+  /* Pintasan keyboard admin */
 
   function syncAdminShelfVisibility() {
     if (!shelfAdminBtn) return;
@@ -3377,7 +3366,7 @@
     if (!methodWindow.hidden) closeMethodWindow();
   });
 
-  /* ---------- Geser dan ubah ukuran jendela (desktop saja) ---------- */
+  /* Drag & resize jendela (desktop) */
 
   function normalizeForMove(winEl) {
     var rect = winEl.getBoundingClientRect();
@@ -3540,7 +3529,7 @@
     }, { passive: true });
   }
 
-  /* ---------- Render ulang ---------- */
+  /* Render ulang */
 
   function renderAll() {
     applySiteTexts();
@@ -3555,7 +3544,7 @@
     updateFallbackNotice();
   }
 
-  /* ---------- Muat data (SWR: tampil instan dari cache, sinkron diam-diam di latar belakang) ---------- */
+  /* Muat data (SWR cache dulu, lalu revalidate di latar) */
 
   renderPaletteSwatches();
   renderMediaSocial();

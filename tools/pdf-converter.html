@@ -498,7 +498,7 @@
       </div>
     </header>
 
-    <!-- Pemilih Arah & Mode Konversi -->
+    <!-- Pemilih mode -->
     <section class="panel" aria-label="Pilih mode konversi">
       <div class="mode-bar" role="tablist" aria-label="Arah konversi PDF">
         <button type="button" class="mode-tab" id="tab-to-pdf" role="tab" aria-selected="true">
@@ -522,7 +522,7 @@
       </div>
     </section>
 
-    <!-- Panel 1: Foto ke PDF -->
+    <!-- Foto ke PDF -->
     <section class="panel" id="panel-img-to-pdf" aria-labelledby="h-img-to-pdf">
       <h2 class="panel-title" id="h-img-to-pdf">
         <span>Foto ke PDF</span>
@@ -578,7 +578,7 @@
       </div>
     </section>
 
-    <!-- Panel 2: Dokumen / Teks ke PDF -->
+    <!-- Dokumen ke PDF -->
     <section class="panel" id="panel-doc-to-pdf" aria-labelledby="h-doc-to-pdf" hidden>
       <h2 class="panel-title" id="h-doc-to-pdf">
         <span>Dokumen / Teks ke PDF</span>
@@ -635,7 +635,7 @@
       </div>
     </section>
 
-    <!-- Panel 3: PDF ke Gambar -->
+    <!-- PDF ke Gambar -->
     <section class="panel" id="panel-pdf-to-img" aria-labelledby="h-pdf-to-img" hidden>
       <h2 class="panel-title" id="h-pdf-to-img">
         <span>PDF ke Gambar (PNG / JPG)</span>
@@ -679,7 +679,7 @@
       </div>
     </section>
 
-    <!-- Panel 4: PDF ke Teks / Dokumen -->
+    <!-- PDF ke Teks -->
     <section class="panel" id="panel-pdf-to-text" aria-labelledby="h-pdf-to-text" hidden>
       <h2 class="panel-title" id="h-pdf-to-text">
         <span>PDF ke Teks / Dokumen</span>
@@ -726,7 +726,7 @@
       <div class="status-alert" id="error-box" role="alert" hidden></div>
       <div class="status-ok" id="ok-box" hidden></div>
 
-      <!-- Output PDF (dari Foto atau Dokumen) -->
+      <!-- Output PDF -->
       <div id="out-pdf-box" hidden>
         <div class="pdf-frame-preview">
           <div>
@@ -738,7 +738,7 @@
         <div class="preview-grid" id="out-pdf-thumbs"></div>
       </div>
 
-      <!-- Output Gambar (dari PDF ke Gambar) -->
+      <!-- Output Gambar -->
       <div id="out-images-box" hidden>
         <div class="action-row" style="margin-top:0;">
           <a class="btn" id="out-zip-download" href="#" download="halaman-pdf.zip">Unduh Semua (.ZIP)</a>
@@ -746,7 +746,7 @@
         <div class="preview-grid" id="out-images-grid"></div>
       </div>
 
-      <!-- Output Teks (dari PDF ke Teks) -->
+      <!-- Output Teks -->
       <div id="out-text-box" hidden>
         <div class="field">
           <label for="extracted-text">Teks Hasil Ekstraksi</label>
@@ -765,7 +765,7 @@
   (function () {
     "use strict";
 
-    /* ---------- Sinkronisasi Tema & Palet Warna AWAN Hub ---------- */
+    /* Sinkronisasi tema & palet */
     var PALETTES = {
       coral: { light: ["#8C3128", "#FFFFFF", "#FFDAD5", "#3B0906"], dark: ["#FFB4AB", "#3B0906", "#63241F", "#FFDAD5"] },
       blue: { light: ["#1B5698", "#FFFFFF", "#D4E4FF", "#001C3A"], dark: ["#A6C8FF", "#003063", "#00468B", "#D4E4FF"] },
@@ -811,7 +811,7 @@
       }
     });
 
-    /* ---------- Util Dasar ---------- */
+    /* Util dasar */
     function fmtBytes(bytes) {
       if (!bytes || bytes < 0) return "0 B";
       if (bytes < 1024) return bytes + " B";
@@ -860,7 +860,7 @@
       activeUrls = [];
     }
 
-    /* ---------- Navigasi Mode 2 Arah ---------- */
+    /* Navigasi mode */
     var tabToPdf = document.getElementById("tab-to-pdf");
     var tabFromPdf = document.getElementById("tab-from-pdf");
     var subToPdf = document.getElementById("submode-to-pdf");
@@ -986,7 +986,7 @@
       });
     }
 
-    /* ---------- Pure JS PDF Writer (Multi-Halaman Gambar & Teks) ---------- */
+    /* PDF writer (gambar & teks) */
     function getPaperPoints(paper, orient) {
       var w = paper === "letter" ? 612 : 595.28;
       var h = paper === "letter" ? 792 : 841.89;
@@ -1200,7 +1200,7 @@
       return { blob: assemblePdf(objs, 1), pageCount: pages.length };
     }
 
-    /* ---------- Pure JS ZIP Reader (untuk DOCX / XLSX / PPTX) & ZIP Writer (untuk Unduh Semua Gambar) ---------- */
+    /* ZIP reader/writer (DOCX/XLSX/PPTX & arsip gambar) */
     async function inflateRaw(u8) {
       if (typeof DecompressionStream === "undefined") {
         throw new Error("Browser belum mendukung DecompressionStream untuk membaca arsip dokumen.");
@@ -1329,7 +1329,7 @@
       return new Blob([concatUint8(locals), cdBytes, new Uint8Array(eocd)], { type: "application/zip" });
     }
 
-    /* ---------- Ekstraksi DOCX / XLSX / PPTX / HTML / TXT ---------- */
+    /* Ekstraksi dokumen */
     async function extractDocumentText(file) {
       var name = (file.name || "").toLowerCase();
       var dec = new TextDecoder("utf-8");
@@ -1415,7 +1415,7 @@
       throw new Error("Format dokumen tidak dikenali. Gunakan .docx, .xlsx, .pptx, .txt, atau .html.");
     }
 
-    /* ---------- Pure JS PDF Reader (Ekstrak Halaman, Teks, & Gambar) ---------- */
+    /* PDF reader (halaman, teks & gambar) */
     function decodePdfLiteral(raw) {
       var out = "";
       for (var i = 0; i < raw.length; i++) {
@@ -1646,7 +1646,7 @@
       return canvas;
     }
 
-    /* ---------- 1. Handler Foto ke PDF ---------- */
+    /* Handler Foto ke PDF */
     var dzImg = document.getElementById("dz-img");
     var inputImg = document.getElementById("input-img");
     var statusImg = document.getElementById("status-img");
@@ -1792,7 +1792,7 @@
       }
     });
 
-    /* ---------- 2. Handler Dokumen / Teks ke PDF ---------- */
+    /* Handler Dokumen ke PDF */
     var dzDoc = document.getElementById("dz-doc");
     var inputDoc = document.getElementById("input-doc");
     var statusDoc = document.getElementById("status-doc");
@@ -1847,7 +1847,7 @@
       }
     });
 
-    /* ---------- 3. Handler PDF ke Gambar ---------- */
+    /* Handler PDF ke Gambar */
     var dzPdfImg = document.getElementById("dz-pdf-img");
     var inputPdfImg = document.getElementById("input-pdf-img");
     var statusPdfImg = document.getElementById("status-pdf-img");
@@ -1927,7 +1927,7 @@
       }
     });
 
-    /* ---------- 4. Handler PDF ke Teks / Dokumen ---------- */
+    /* Handler PDF ke Teks */
     var dzPdfText = document.getElementById("dz-pdf-text");
     var inputPdfText = document.getElementById("input-pdf-text");
     var statusPdfText = document.getElementById("status-pdf-text");

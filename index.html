@@ -126,7 +126,7 @@
 <body>
   <a class="skip-link" href="#folder-tiles" data-i18n="skipToFolders">Lewati ke folder</a>
 
-  <!-- Definisi clipPath Material 3 Expressive untuk bingkai foto -->
+  <!-- ClipPath bingkai foto -->
   <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <clipPath id="m3-clip-scallop" clipPathUnits="objectBoundingBox">
@@ -138,7 +138,7 @@
     </defs>
   </svg>
 
-  <!-- Latar lanskap bukit berlapis adaptif dengan matahari/awan (siang) & bulan/bintang (malam) -->
+  <!-- Latar lanskap -->
   <div class="bg-landscape" aria-hidden="true">
     <svg class="bg-landscape-svg" width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" focusable="false">
       <defs>
@@ -174,11 +174,9 @@
         </linearGradient>
       </defs>
 
-      <!-- Langit dasar -->
       <rect x="0" y="0" width="1440" height="900" fill="url(#bliss-sky)"/>
       <ellipse cx="1180" cy="320" rx="540" ry="290" fill="url(#bliss-glow)"/>
 
-      <!-- Lapisan Langit Siang: Matahari & Awan lembut di langit terbuka -->
       <g class="sky-day">
         <g class="celestial-sun">
           <circle cx="1275" cy="340" r="136" fill="url(#sun-halo-grad)"/>
@@ -197,7 +195,6 @@
         </g>
       </g>
 
-      <!-- Lapisan Langit Malam: Bulan Sabit vektor ringan & Gugusan Bintang -->
       <g class="sky-night">
         <g class="night-stars">
           <circle class="star s-1" cx="110" cy="408" r="2.2"/>
@@ -222,14 +219,14 @@
         </g>
       </g>
 
-      <!-- Tiga lapisan bukit Bliss di depan langit agar matahari/bulan terbit & terbenam di baliknya -->
+      <!-- Bukit di depan langit agar matahari/bulan terbit di baliknya -->
       <path class="hill-layer hill-far" d="M-20 568 C240 498 485 538 790 486 C1065 440 1265 464 1460 518 L1460 920 L-20 920 Z" fill="url(#bliss-hill-1)"/>
       <path class="hill-layer hill-mid" d="M-20 604 C225 520 455 542 718 616 C975 688 1205 582 1460 558 L1460 920 L-20 920 Z" fill="url(#bliss-hill-2)"/>
       <path class="hill-layer hill-near" d="M-20 732 C265 668 495 686 812 642 C1092 604 1285 636 1460 688 L1460 920 L-20 920 Z" fill="url(#bliss-hill-3)"/>
     </svg>
   </div>
 
-  <!-- Layar kunci ala Windows 11 (tanpa password/PIN) -->
+  <!-- Lockscreen -->
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="cover-wordmark-title">
     <div class="lock-shell" id="lock-shell">
       <header class="lock-top">
@@ -308,7 +305,6 @@
     </div>
   </div>
 
-  <!-- Desktop ala ChromeOS -->
   <main class="desktop" id="desktop">
     <h1 class="visually-hidden" id="desktop-site-h1">AWAN Hub</h1>
     <p class="fallback-note desktop-fallback" id="fallback-note" role="status" hidden>Menampilkan data bawaan lokal.</p>
@@ -320,7 +316,6 @@
         <div class="widget-zone">WIB (Asia/Jakarta)</div>
       </section>
 
-      <!-- Kartu sapaan Halo otomatis bergantian bahasa dengan animasi menulis -->
       <section class="widget widget-hello-auto" id="widget-hello-auto" aria-label="Sapaan otomatis">
         <div class="hello-auto-stage" aria-live="off">
           <span class="hello-auto-text" id="hello-auto-text">Halo</span>
@@ -329,7 +324,6 @@
         <span class="hello-auto-lang" id="hello-auto-lang">Indonesia</span>
       </section>
 
-      <!-- Kartu 4 bingkai foto Material 3 (atas) + bar ikon sosial media (bawah) -->
       <section class="widget widget-media-social" id="widget-media-social" aria-label="Galeri bingkai foto dan sosial media">
         <div class="media-social-row media-social-stack">
           <div class="m3-frames-track" id="m3-frames-track" role="region" aria-label="Galeri bingkai foto" tabindex="0"></div>
@@ -352,7 +346,6 @@
     </div>
   </main>
 
-  <!-- Shelf bawah -->
   <nav class="shelf" aria-label="Shelf">
     <button type="button" class="shelf-btn" id="launcher-open" data-i18n-aria="launcher" aria-label="Peluncur" title="Peluncur" aria-expanded="false">
       <span aria-hidden="true" id="launcher-open-icon"></span>
@@ -384,7 +377,6 @@
     </button>
   </nav>
 
-  <!-- Launcher: semua aplikasi + cari -->
   <div class="launcher" id="launcher" hidden>
     <div class="launcher-backdrop" id="launcher-backdrop" aria-hidden="true"></div>
     <div class="launcher-panel" role="dialog" aria-modal="true" aria-labelledby="launcher-title">
@@ -406,7 +398,7 @@
     </div>
   </div>
 
-  <!-- Lembar: popup folder mengambang terpusat tanpa menggeser latar -->
+  <!-- Popup folder -->
   <div class="backdrop" id="backdrop" aria-hidden="true" hidden></div>
   <div class="folder-overlay" id="folder-overlay" hidden>
     <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
@@ -425,7 +417,7 @@
     </section>
   </div>
 
-  <!-- Dialog detail proyek dan Tentang -->
+  <!-- Dialog proyek & Tentang -->
   <dialog class="dialog" id="project-dialog" aria-labelledby="dialog-title">
     <div class="dialog-head">
       <h3 id="dialog-title">Detail</h3>
@@ -442,7 +434,7 @@
     <div class="resize-grip" data-resize data-resize-dir="se" aria-hidden="true" title="Seret untuk mengubah ukuran"></div>
   </dialog>
 
-  <!-- Popup pengaturan publik (tanpa Foto Profil) -->
+  <!-- Pengaturan publik -->
   <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-title">
     <div class="dialog-head">
       <h3 id="settings-title" data-i18n="settings">Pengaturan</h3>
@@ -486,7 +478,7 @@
     <div class="resize-grip" data-resize data-resize-dir="se" aria-hidden="true" title="Seret untuk mengubah ukuran"></div>
   </dialog>
 
-  <!-- Jendela Awan Method & File Proyek Lokal -->
+  <!-- Jendela alat lokal -->
   <div class="backdrop" id="method-backdrop" aria-hidden="true"></div>
   <section class="method-window" id="method-window" role="dialog" aria-modal="true" aria-labelledby="method-title" hidden>
     <div class="method-titlebar">
@@ -519,7 +511,6 @@
     <div class="resize-grip" data-resize data-resize-dir="se" aria-hidden="true" title="Seret untuk mengubah ukuran"></div>
   </section>
 
-  <!-- Lightbox pratinjau foto galeri dengan bingkai asli -->
   <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" data-i18n-aria="photoPreview" aria-label="Pratinjau foto" hidden>
     <button type="button" class="photo-lightbox-close" id="photo-lightbox-close" data-i18n-aria="close" aria-label="Tutup">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -543,7 +534,6 @@
     </div>
   </div>
 
-  <!-- Popup pengalihan proyek eksternal -->
   <div class="redirect-overlay" id="redirect-overlay" role="dialog" aria-modal="true" aria-labelledby="redirect-message" hidden>
     <div class="redirect-card">
       <span class="redirect-icon" id="redirect-icon" aria-hidden="true"></span>
@@ -559,7 +549,6 @@
     </div>
   </div>
 
-  <!-- Dialog PIN Akses Admin (tersembunyi untuk publik) -->
   <dialog class="dialog dialog-pin" id="admin-pin-dialog" aria-labelledby="admin-pin-title">
     <div class="dialog-head">
       <h3 id="admin-pin-title" data-i18n="adminPinTitle">Akses Admin</h3>
@@ -583,7 +572,6 @@
     </div>
   </dialog>
 
-  <!-- Interactive Spotlight Tour (Bantuan) -->
   <div class="tour-layer" id="tour-layer" hidden>
     <div class="tour-blocker" id="tour-blocker" aria-hidden="true"></div>
     <svg class="tour-mask-svg" id="tour-mask-svg" aria-hidden="true" focusable="false">
