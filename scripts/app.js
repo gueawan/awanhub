@@ -199,10 +199,14 @@
     document.documentElement.classList.toggle("tour-open", isTourOpen);
     document.body.style.overflow = lockScroll ? "hidden" : "";
     document.documentElement.style.overflow = lockScroll ? "hidden" : "";
+    if (typeof syncHelloAutoPlayback === "function") syncHelloAutoPlayback();
   }
 
   document.addEventListener("visibilitychange", function () {
-    document.documentElement.classList.toggle("is-page-hidden", Boolean(document.hidden));
+    var hidden = Boolean(document.hidden);
+    document.documentElement.classList.toggle("is-page-hidden", hidden);
+    if (typeof syncClockTimer === "function") syncClockTimer();
+    if (typeof syncHelloAutoPlayback === "function") syncHelloAutoPlayback();
   });
 
   function restoreFocus(elRef) {
@@ -470,6 +474,18 @@
   /* ---------- Jam WIB ---------- */
 
   var LOCALES = { id: "id-ID", en: "en-US", jv: "jv-ID", su: "su-ID", ko: "ko-KR", ja: "ja-JP", th: "th-TH", ar: "ar-EG", zh: "zh-CN", es: "es-ES", ms: "ms-MY" };
+  var clockNodes = {
+    greet: document.getElementById("lock-greeting"),
+    coverTime: document.getElementById("cover-clock-time"),
+    coverDate: document.getElementById("cover-clock-date"),
+    widgetTime: document.getElementById("widget-clock-time"),
+    widgetDate: document.getElementById("widget-clock-date")
+  };
+  var timeFmtCache = {};
+  var dateFmtCache = {};
+  var wibHourFmt = null;
+  var lastClockState = { time: "", dateLong: "", greet: "" };
+  var clockTimerId = null;
 
   function localeNow() {
     var lang = S.resolveLang(S.loadLang());
@@ -478,22 +494,31 @@
 
   function fmtTime(now, loc) {
     try {
-      return new Intl.DateTimeFormat(loc, { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" }).format(now);
+      if (!timeFmtCache[loc]) {
+        timeFmtCache[loc] = new Intl.DateTimeFormat(loc, { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" });
+      }
+      return timeFmtCache[loc].format(now);
     } catch (e) {
       return now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
     }
   }
-  function fmtDate(now, loc, opts) {
+  function fmtDate(now, loc) {
     try {
-      return new Intl.DateTimeFormat(loc, Object.assign({ timeZone: "Asia/Jakarta" }, opts)).format(now);
+      if (!dateFmtCache[loc]) {
+        dateFmtCache[loc] = new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+      }
+      return dateFmtCache[loc].format(now);
     } catch (e) {
-      return now.toLocaleDateString("id-ID", opts);
+      return now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     }
   }
 
   function wibHour(now) {
     try {
-      var parts = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Jakarta" }).formatToParts(now);
+      if (!wibHourFmt) {
+        wibHourFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Jakarta" });
+      }
+      var parts = wibHourFmt.formatToParts(now);
       for (var i = 0; i < parts.length; i++) {
         if (parts[i].type === "hour") return parseInt(parts[i].value, 10) % 24;
       }
@@ -501,25 +526,45 @@
     return now.getHours();
   }
 
-  function tickClock() {
+  function tickClock(force) {
+    if (document.hidden && !force) return;
     var now = new Date();
     var loc = localeNow();
     var time = fmtTime(now, loc);
-    var dateLong = fmtDate(now, loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    var dateLong = fmtDate(now, loc);
     var greetKey = typeof S.greetingKeyForHour === "function" ? S.greetingKeyForHour(wibHour(now)) : "greetMorning";
-    setText("lock-greeting", S.t(greetKey));
-    setText("cover-clock-time", time);
-    setText("cover-clock-date", dateLong);
-    setText("widget-clock-time", time);
-    setText("widget-clock-date", dateLong);
-  }
-  function setText(id, value) {
-    var node = document.getElementById(id);
-    if (node) node.textContent = value;
+    var greetText = S.t(greetKey);
+    if (force || greetText !== lastClockState.greet) {
+      lastClockState.greet = greetText;
+      if (clockNodes.greet) clockNodes.greet.textContent = greetText;
+    }
+    if (force || time !== lastClockState.time) {
+      lastClockState.time = time;
+      if (clockNodes.coverTime) clockNodes.coverTime.textContent = time;
+      if (clockNodes.widgetTime) clockNodes.widgetTime.textContent = time;
+    }
+    if (force || dateLong !== lastClockState.dateLong) {
+      lastClockState.dateLong = dateLong;
+      if (clockNodes.coverDate) clockNodes.coverDate.textContent = dateLong;
+      if (clockNodes.widgetDate) clockNodes.widgetDate.textContent = dateLong;
+    }
   }
 
-  tickClock();
-  setInterval(tickClock, 1000);
+  function syncClockTimer() {
+    if (document.hidden) {
+      if (clockTimerId) {
+        window.clearInterval(clockTimerId);
+        clockTimerId = null;
+      }
+      return;
+    }
+    tickClock(true);
+    if (!clockTimerId) {
+      clockTimerId = window.setInterval(tickClock, 1000);
+    }
+  }
+
+  syncClockTimer();
 
   /* ---------- Kartu Sapaan Halo Mengetik Otomatis ---------- */
 
@@ -527,6 +572,23 @@
   var helloIdx = 0;
   var helloChars = 0;
   var helloDeleting = false;
+  var helloPaused = false;
+  var helloStepFn = null;
+
+  function isHelloDashboardVisible() {
+    if (document.hidden) return false;
+    if (cover && !cover.hidden) return false;
+    if (methodWindow && !methodWindow.hidden) return false;
+    if (sheet && !sheet.hidden) return false;
+    if (launcher && !launcher.hidden) return false;
+    if (tourLayer && !tourLayer.hidden) return false;
+    if (photoLightbox && !photoLightbox.hidden) return false;
+    if (redirectOverlay && !redirectOverlay.hidden) return false;
+    if (dialog && dialog.open) return false;
+    if (settingsDialog && settingsDialog.open) return false;
+    if (adminPinDialog && adminPinDialog.open) return false;
+    return true;
+  }
 
   function stopHelloAuto() {
     if (helloAutoTimer) {
@@ -535,12 +597,30 @@
     }
   }
 
+  function syncHelloAutoPlayback() {
+    if (reducedMotion || !helloStepFn) return;
+    if (!isHelloDashboardVisible()) {
+      stopHelloAuto();
+      helloPaused = true;
+      return;
+    }
+    if (helloPaused && !helloAutoTimer) {
+      helloPaused = false;
+      helloAutoTimer = window.setTimeout(helloStepFn, 450);
+    }
+  }
+
   function applyHelloVisual(entry, sliceLen) {
     if (!helloAutoText || !entry) return;
     var chars = Array.from(entry.text);
-    helloAutoText.textContent = sliceLen == null ? entry.text : chars.slice(0, sliceLen).join("");
+    var nextText = sliceLen == null ? entry.text : chars.slice(0, sliceLen).join("");
+    if (helloAutoText.textContent !== nextText) {
+      helloAutoText.textContent = nextText;
+    }
     helloAutoText.classList.toggle("hello-auto-text--nonlatin", !entry.hand);
-    if (helloAutoLang) helloAutoLang.textContent = entry.lang;
+    if (helloAutoLang && helloAutoLang.textContent !== entry.lang) {
+      helloAutoLang.textContent = entry.lang;
+    }
   }
 
   function startHelloAuto() {
@@ -548,6 +628,8 @@
     stopHelloAuto();
     var list = S.HELLO_GREETINGS;
     if (reducedMotion) {
+      helloStepFn = null;
+      helloPaused = false;
       if (helloAutoCursor) helloAutoCursor.hidden = true;
       applyHelloVisual(list[0], null);
       return;
@@ -559,6 +641,12 @@
     applyHelloVisual(list[0], helloChars);
 
     function step() {
+      helloAutoTimer = null;
+      if (!isHelloDashboardVisible()) {
+        helloPaused = true;
+        return;
+      }
+      helloPaused = false;
       var entry = list[helloIdx];
       var chars = Array.from(entry.text);
       if (!helloDeleting) {
@@ -583,7 +671,13 @@
         }
       }
     }
-    helloAutoTimer = window.setTimeout(step, 2000);
+    helloStepFn = step;
+    if (isHelloDashboardVisible()) {
+      helloPaused = false;
+      helloAutoTimer = window.setTimeout(step, 2000);
+    } else {
+      helloPaused = true;
+    }
   }
 
   startHelloAuto();
@@ -610,8 +704,11 @@
       photoLightboxFrame.classList.add(item.shapeCls);
       if (animateSwap && !reducedMotion) {
         photoLightboxFrame.classList.remove("is-switching");
-        void photoLightboxFrame.offsetWidth;
-        photoLightboxFrame.classList.add("is-switching");
+        window.requestAnimationFrame(function () {
+          if (photoLightboxFrame && photoLightbox && !photoLightbox.hidden) {
+            photoLightboxFrame.classList.add("is-switching");
+          }
+        });
       }
     }
     if (photoLightboxImg) {
@@ -949,8 +1046,35 @@
 
   /* ---------- Cuaca real-time (Open-Meteo + IP / GPS tanpa API key) ---------- */
 
+  var WEATHER_CACHE_KEY = "awan-weather-cache-v1";
+  var WEATHER_CACHE_TTL_MS = 20 * 60 * 1000;
   var weatherState = { status: "loading", temp: null, code: null, isDay: 1, label: "", icon: "cloud", city: "", busyGps: false };
   var weatherInitialized = false;
+
+  function readWeatherCache() {
+    var raw = "";
+    try { raw = localStorage.getItem(WEATHER_CACHE_KEY) || ""; } catch (e) {}
+    if (!raw) {
+      try { raw = sessionStorage.getItem(WEATHER_CACHE_KEY) || ""; } catch (e) {}
+    }
+    if (!raw) return null;
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      if (!isFinite(Number(parsed.ts)) || (Date.now() - Number(parsed.ts)) >= WEATHER_CACHE_TTL_MS) return null;
+      if (!isFinite(Number(parsed.temp))) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeWeatherCache(payload) {
+    var serialized = "";
+    try { serialized = JSON.stringify(payload); } catch (e) { return; }
+    try { localStorage.setItem(WEATHER_CACHE_KEY, serialized); return; } catch (e) {}
+    try { sessionStorage.setItem(WEATHER_CACHE_KEY, serialized); } catch (e) {}
+  }
 
   function renderWeatherState() {
     if (!lockWeather || !lockWeatherText || !lockWeatherIcon) return;
@@ -1033,11 +1157,35 @@
       weatherState.label = info.label;
       weatherState.icon = info.icon;
       weatherState.city = city || "";
+      writeWeatherCache({
+        lat: Number(lat),
+        lon: Number(lon),
+        city: weatherState.city,
+        temp: weatherState.temp,
+        code: weatherState.code,
+        isDay: weatherState.isDay,
+        ts: Date.now()
+      });
       renderWeatherState();
     });
   }
 
-  function loadWeatherAuto() {
+  function loadWeatherAuto(forceRefresh) {
+    if (!forceRefresh) {
+      var cached = readWeatherCache();
+      if (cached) {
+        var info = cached.code != null ? S.wmoWeatherInfo(cached.code, cached.isDay) : { label: "", icon: "cloud" };
+        weatherState.status = "ready";
+        weatherState.temp = Number(cached.temp);
+        weatherState.code = cached.code;
+        weatherState.isDay = cached.isDay;
+        weatherState.label = info.label;
+        weatherState.icon = info.icon;
+        weatherState.city = cached.city || "";
+        renderWeatherState();
+        return;
+      }
+    }
     weatherState.status = "loading";
     renderWeatherState();
     fetchIpLocation().then(function (loc) {
@@ -1097,8 +1245,9 @@
     renderAvatar();
     if (!isInitialBoot && lockShell) {
       lockShell.style.animation = "none";
-      void lockShell.offsetWidth;
-      lockShell.style.animation = "";
+      window.requestAnimationFrame(function () {
+        if (lockShell) lockShell.style.animation = "";
+      });
     }
     syncBackgroundInert();
     syncShelfActive();
@@ -1188,8 +1337,11 @@
     syncBackgroundInert();
     if (redirectBarFill) {
       redirectBarFill.classList.remove("is-running");
-      void redirectBarFill.offsetWidth;
-      redirectBarFill.classList.add("is-running");
+      window.requestAnimationFrame(function () {
+        if (redirectBarFill && redirectOverlay && !redirectOverlay.hidden) {
+          redirectBarFill.classList.add("is-running");
+        }
+      });
     }
     if (redirectCancel) redirectCancel.focus();
     redirectTimer = window.setTimeout(function () {
@@ -3403,32 +3555,53 @@
     updateFallbackNotice();
   }
 
-  /* ---------- Muat data ---------- */
+  /* ---------- Muat data (SWR: tampil instan dari cache, sinkron diam-diam di latar belakang) ---------- */
 
   renderPaletteSwatches();
   renderMediaSocial();
   syncAdminShelfVisibility();
-  renderLoadingSkeletons();
   setupWindowControls();
   enhanceFileInputs(document);
 
-  Promise.all([S.loadProjects(), S.loadFolders(), S.loadSite()]).then(function (res) {
-    projects = res[0];
-    folders = res[1];
-    siteConfig = res[2];
+  function applyLoadedBundle(next) {
+    if (!next) return;
+    if (Array.isArray(next.projects) && next.projects.length) projects = next.projects;
+    if (Array.isArray(next.folders) && next.folders.length) folders = next.folders;
+    if (next.site) siteConfig = next.site;
     renderAll();
-  }).catch(function () {
-    projects = S.FALLBACK_PROJECTS.map(function (p) { return p; });
-    folders = S.FALLBACK_FOLDERS.map(function (f) { return f; });
-    siteConfig = S.normalizeSite(S.FALLBACK_SITE);
-    renderAll();
-    if (fallbackNote) {
-      fallbackNote.textContent = S.t("fallbackNotice");
-      fallbackNote.hidden = false;
-    }
-  });
+  }
 
-  tickClock();
+  var cachedBundle = typeof S.loadCachedBundleSync === "function" ? S.loadCachedBundleSync() : null;
+  if (cachedBundle && cachedBundle.complete) {
+    applyLoadedBundle(cachedBundle);
+    if (typeof S.revalidateRemoteConfig === "function") {
+      S.revalidateRemoteConfig({ projects: projects, folders: folders, site: siteConfig }, applyLoadedBundle);
+    }
+  } else {
+    renderLoadingSkeletons();
+    var localPromise = typeof S.loadFastLocalBundle === "function"
+      ? S.loadFastLocalBundle()
+      : Promise.all([S.loadProjects(), S.loadFolders(), S.loadSite()]).then(function (res) {
+          return { projects: res[0], folders: res[1], site: res[2] };
+        });
+    localPromise.then(function (localData) {
+      applyLoadedBundle(localData);
+      if (typeof S.revalidateRemoteConfig === "function") {
+        S.revalidateRemoteConfig({ projects: projects, folders: folders, site: siteConfig }, applyLoadedBundle);
+      }
+    }).catch(function () {
+      projects = S.FALLBACK_PROJECTS.map(function (p) { return p; });
+      folders = S.FALLBACK_FOLDERS.map(function (f) { return f; });
+      siteConfig = S.normalizeSite(S.FALLBACK_SITE);
+      renderAll();
+      if (fallbackNote) {
+        fallbackNote.textContent = S.t("fallbackNotice");
+        fallbackNote.hidden = false;
+      }
+    });
+  }
+
+  tickClock(true);
   if (window.location.search.indexOf("autostart=1") !== -1) {
     document.documentElement.removeAttribute("data-locked");
     document.body.classList.remove("is-locked");

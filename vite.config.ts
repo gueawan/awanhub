@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import {transformSync} from 'esbuild';
 import fs from 'fs';
 import type {IncomingMessage, ServerResponse} from 'http';
 import path from 'path';
@@ -231,12 +232,26 @@ export default defineConfig(() => {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
-          const foldersToCopy = ['styles', 'scripts', 'tools', 'data', 'assets'];
+          const foldersToCopy = ['scripts', 'tools', 'data', 'assets'];
           for (const folder of foldersToCopy) {
             const srcPath = path.resolve(__dirname, folder);
             const destPath = path.resolve(distDir, folder);
             if (fs.existsSync(distDir) && fs.existsSync(srcPath)) {
               fs.cpSync(srcPath, destPath, {recursive: true, force: true});
+            }
+          }
+          const distScriptsDir = path.resolve(distDir, 'scripts');
+          if (fs.existsSync(distScriptsDir)) {
+            for (const entry of fs.readdirSync(distScriptsDir, {withFileTypes: true})) {
+              if (!entry.isFile() || !entry.name.endsWith('.js')) continue;
+              const scriptPath = path.resolve(distScriptsDir, entry.name);
+              const rawJs = fs.readFileSync(scriptPath, 'utf8');
+              const minified = transformSync(rawJs, {
+                loader: 'js',
+                minify: true,
+                target: 'es2020',
+              });
+              fs.writeFileSync(scriptPath, minified.code, 'utf8');
             }
           }
           const filesToCopy = [
@@ -267,6 +282,15 @@ export default defineConfig(() => {
                 .replace(/href="\/assets\/favicon-192x192-[A-Za-z0-9_-]+\.png"/g, 'href="/favicon-192x192.png"')
                 .replace(/href="\/assets\/apple-touch-icon-[A-Za-z0-9_-]+\.png"/g, 'href="/apple-touch-icon.png"');
               fs.writeFileSync(htmlPath, fixed, 'utf8');
+            }
+          }
+          const distAssetsDir = path.resolve(distDir, 'assets');
+          if (fs.existsSync(distAssetsDir)) {
+            for (const entry of fs.readdirSync(distAssetsDir, {withFileTypes: true})) {
+              if (!entry.isFile()) continue;
+              if (/^(favicon(?:-\d+x\d+)?-[A-Za-z0-9_-]+\.(?:ico|svg|png)|apple-touch-icon-[A-Za-z0-9_-]+\.png)$/.test(entry.name)) {
+                fs.unlinkSync(path.resolve(distAssetsDir, entry.name));
+              }
             }
           }
         },
