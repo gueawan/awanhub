@@ -2425,7 +2425,7 @@ body.is-locked .shelf {
   background: rgba(0, 0, 0, .65);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms var(--ease-emphasized);
+  transition: opacity 220ms var(--ease-emphasized);
 }
 .folder-overlay.open {
   opacity: 1;
@@ -2440,8 +2440,8 @@ body.is-locked .shelf {
   z-index: 801;
   width: min(780px, 100%);
   max-height: min(84dvh, 680px);
-  transform: scale(.94);
-  transform-origin: 50% 50%;
+  transform: translate3d(0, 0, 0) scale(.94);
+  transform-origin: center center;
   background: rgba(255, 255, 255, .98);
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--r-lg);
@@ -2451,7 +2451,11 @@ body.is-locked .shelf {
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: transform 290ms var(--ease-enter), opacity 220ms var(--ease-enter);
+  will-change: transform, opacity;
+  transition: transform 280ms var(--ease-emphasized), opacity 220ms ease;
+}
+.sheet.is-flip-prep {
+  transition: none !important;
 }
 [data-theme="material"][data-scheme="dark"] .sheet {
   background: rgba(28, 25, 32, .98);
@@ -2461,17 +2465,36 @@ body.is-locked .shelf {
   background: var(--bg);
   border: 3px solid var(--border);
 }
-.sheet.open { transform: scale(1); opacity: 1; pointer-events: auto; }
+.sheet.open {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
 .sheet.closing {
-  transform: scale(.94);
-  opacity: 0;
   pointer-events: none;
-  transition: transform 190ms var(--ease-exit), opacity 180ms var(--ease-exit);
+  transition: transform 260ms var(--ease-emphasized), opacity 200ms ease;
 }
 .sheet-head {
   display: flex; align-items: center; gap: 12px;
   padding: 16px 20px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
   background: var(--surface);
+}
+.sheet-head > * {
+  opacity: 0;
+  transition: opacity 180ms ease 85ms;
+}
+.sheet-head #sheet-close {
+  transition: transform 240ms var(--ease-emphasized), opacity 180ms ease 85ms;
+}
+.sheet.open .sheet-head > * {
+  opacity: 1;
+}
+.sheet.closing .sheet-head > * {
+  opacity: 0;
+  transition: opacity 90ms ease 0ms;
+}
+.sheet.closing .sheet-head #sheet-close {
+  transition: transform 240ms var(--ease-emphasized), opacity 90ms ease 0ms;
 }
 .sheet-head .icon-chip { width: 44px; height: 44px; }
 .sheet-head h2 { font-size: 21px; font-weight: 800; }
@@ -5188,6 +5211,16 @@ body.admin-body .crop-dialog .dialog-head {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet.open,
+  .sheet.closing {
+    transform: none !important;
+  }
+  .sheet-head > *,
+  .sheet.open .sheet-head > *,
+  .sheet.closing .sheet-head > * {
+    transition: none !important;
+  }
   .tour-spotlight,
   .tour-card,
   .tour-close-btn svg,

@@ -1365,7 +1365,7 @@
     var single = items.length === 1 ? " folder-mini--single" : "";
     var folderName = typeof S.getLocalizedFolderName === "function" ? S.getLocalizedFolderName(f) : f.name;
     var tile = el(
-      '<button type="button" class="folder-tile" data-color="' + S.esc(f.color) + '">' +
+      '<button type="button" class="folder-tile" data-folder-id="' + S.esc(f.id) + '" data-color="' + S.esc(f.color) + '">' +
       '<span class="folder-card">' +
       '<span class="folder-card-head">' +
       '<span class="folder-card-title">' + S.esc(folderName) + "</span>" +
@@ -1376,7 +1376,7 @@
       "</button>"
     );
     tile.setAttribute("aria-label", folderName + " (" + count + ")");
-    tile.addEventListener("click", function () { openSheet(f); });
+    tile.addEventListener("click", function () { openSheet(f, tile); });
     return tile;
   }
 
@@ -1528,11 +1528,32 @@
     });
   }
 
-  /* ---------- Lembar (jendela folder) ---------- */
+  /* ---------- Lembar (jendela folder dengan FLIP morph & auto-close saat scroll) ---------- */
 
+  var FOLDER_SCROLL_GRACE_MS = 120;
+  var FOLDER_TOUCH_THRESHOLD_PX = 20;
+  var isFolderTransitioning = false;
   var sheetCloseTimer = null;
+  var sheetOpenDoneTimer = null;
+  var sheetCloseTransitionHandler = null;
   var sheetOpenRaf1 = 0;
   var sheetOpenRaf2 = 0;
+  var activeFolderOriginEl = null;
+  var activeFolderId = "";
+  var lastSheetOpenRect = null;
+  var sheetOpenedAt = 0;
+  var folderScrollListenersBound = false;
+  var folderTouchActive = false;
+  var folderTouchStartX = 0;
+  var folderTouchStartY = 0;
+  var folderTouchInBody = false;
+
+  function isFolderReducedMotion() {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+    } catch (_) {}
+    return Boolean(reducedMotion);
+  }
 
   function cancelSheetOpenRafs() {
     if (sheetOpenRaf1) {
@@ -1545,68 +1566,259 @@
     }
   }
 
-  function openSheet(folder) {
+  function clearSheetTransitionTimers() {
     if (sheetCloseTimer) {
       window.clearTimeout(sheetCloseTimer);
       sheetCloseTimer = null;
     }
+    if (sheetOpenDoneTimer) {
+      window.clearTimeout(sheetOpenDoneTimer);
+      sheetOpenDoneTimer = null;
+    }
+    if (sheetCloseTransitionHandler && sheet) {
+      sheet.removeEventListener("transitionend", sheetCloseTransitionHandler);
+      sheetCloseTransitionHandler = null;
+    }
     cancelSheetOpenRafs();
+  }
+
+  function resolveFolderOriginRect(originEl, folderId) {
+    var elRef = originEl;
+    if (!elRef || !document.contains(elRef)) {
+      elRef = null;
+      if (folderId && folderTiles) {
+        var tiles = folderTiles.querySelectorAll(".folder-tile");
+        for (var i = 0; i < tiles.length; i++) {
+          if (tiles[i].getAttribute("data-folder-id") === folderId) {
+            elRef = tiles[i];
+            break;
+          }
+        }
+      }
+    }
+    if (!elRef) return null;
+    var visualEl = elRef.querySelector ? (elRef.querySelector(".folder-card") || elRef) : elRef;
+    var rect = visualEl.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+    return rect;
+  }
+
+  function computeFolderFlipTransform(originRect, sheetRect) {
+    var dx = (originRect.left + originRect.width / 2) - (sheetRect.left + sheetRect.width / 2);
+    var dy = (originRect.top + originRect.height / 2) - (sheetRect.top + sheetRect.height / 2);
+    var sx = Math.max(0.14, Math.min(1, originRect.width / Math.max(1, sheetRect.width)));
+    var sy = Math.max(0.14, Math.min(1, originRect.height / Math.max(1, sheetRect.height)));
+    return "translate3d(" + dx.toFixed(2) + "px, " + dy.toFixed(2) + "px, 0) scale(" + sx.toFixed(4) + ", " + sy.toFixed(4) + ")";
+  }
+
+  function canSheetBodyScroll(deltaY) {
+    if (!sheetBody) return false;
+    var overflow = sheetBody.scrollHeight > sheetBody.clientHeight + 2;
+    if (!overflow) return false;
+    if (deltaY > 0) {
+      return sheetBody.scrollTop + sheetBody.clientHeight < sheetBody.scrollHeight - 1;
+    }
+    if (deltaY < 0) {
+      return sheetBody.scrollTop > 1;
+    }
+    return true;
+  }
+
+  function isWithinFolderGracePeriod() {
+    return (Date.now() - sheetOpenedAt) < FOLDER_SCROLL_GRACE_MS;
+  }
+
+  function onFolderWheel(ev) {
+    if (!sheet || sheet.hidden || sheet.classList.contains("closing")) return;
+    if (isWithinFolderGracePeriod()) return;
+    if (Math.abs(ev.deltaY || 0) < 4 && Math.abs(ev.deltaX || 0) < 4) return;
+    var inBody = Boolean(sheetBody && ev.target && sheetBody.contains(ev.target));
+    if (inBody && canSheetBodyScroll(ev.deltaY || 0)) return;
+    closeSheet(false);
+  }
+
+  function onFolderWindowScroll() {
+    if (!sheet || sheet.hidden || sheet.classList.contains("closing")) return;
+    if (isWithinFolderGracePeriod()) return;
+    closeSheet(false);
+  }
+
+  function onFolderTouchStart(ev) {
+    if (!sheet || sheet.hidden || sheet.classList.contains("closing")) return;
+    if (!ev.touches || ev.touches.length !== 1) {
+      folderTouchActive = false;
+      return;
+    }
+    var t = ev.touches[0];
+    folderTouchActive = true;
+    folderTouchStartX = t.clientX;
+    folderTouchStartY = t.clientY;
+    folderTouchInBody = Boolean(sheetBody && ev.target && sheetBody.contains(ev.target));
+  }
+
+  function onFolderTouchMove(ev) {
+    if (!folderTouchActive || !sheet || sheet.hidden || sheet.classList.contains("closing")) return;
+    if (isWithinFolderGracePeriod()) return;
+    if (!ev.touches || ev.touches.length !== 1) return;
+    var t = ev.touches[0];
+    var dx = t.clientX - folderTouchStartX;
+    var dy = t.clientY - folderTouchStartY;
+    var dist = Math.hypot(dx, dy);
+    if (dist < FOLDER_TOUCH_THRESHOLD_PX) return;
+    /* Arah geser jari ke atas (dy < 0) berarti scroll isi ke bawah (deltaY > 0) */
+    if (folderTouchInBody && canSheetBodyScroll(-dy)) return;
+    folderTouchActive = false;
+    closeSheet(false);
+  }
+
+  function onFolderTouchEnd() {
+    folderTouchActive = false;
+  }
+
+  function attachFolderScrollDismiss() {
+    if (folderScrollListenersBound) return;
+    folderScrollListenersBound = true;
+    window.addEventListener("wheel", onFolderWheel, { passive: true });
+    window.addEventListener("scroll", onFolderWindowScroll, { passive: true });
+    window.addEventListener("touchstart", onFolderTouchStart, { passive: true });
+    window.addEventListener("touchmove", onFolderTouchMove, { passive: true });
+    window.addEventListener("touchend", onFolderTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onFolderTouchEnd, { passive: true });
+  }
+
+  function detachFolderScrollDismiss() {
+    folderTouchActive = false;
+    if (!folderScrollListenersBound) return;
+    folderScrollListenersBound = false;
+    window.removeEventListener("wheel", onFolderWheel);
+    window.removeEventListener("scroll", onFolderWindowScroll);
+    window.removeEventListener("touchstart", onFolderTouchStart);
+    window.removeEventListener("touchmove", onFolderTouchMove);
+    window.removeEventListener("touchend", onFolderTouchEnd);
+    window.removeEventListener("touchcancel", onFolderTouchEnd);
+  }
+
+  function finalizeCloseSheet(skipRestoreFocus) {
+    clearSheetTransitionTimers();
+    detachFolderScrollDismiss();
+    isFolderTransitioning = false;
+    sheet.hidden = true;
+    if (folderOverlay) folderOverlay.hidden = true;
+    sheet.classList.remove("open", "closing", "is-flip-prep");
+    sheet.style.transform = "";
+    sheet.style.opacity = "";
+    sheetBody.textContent = "";
+    syncBackgroundInert();
+    if (!skipRestoreFocus) restoreFocus(focusReturn.sheet);
+  }
+
+  function openSheet(folder, originEl) {
+    clearSheetTransitionTimers();
+    detachFolderScrollDismiss();
+    isFolderTransitioning = true;
+    sheetOpenedAt = Date.now();
     currentFolder = folder;
-    focusReturn.sheet = document.activeElement;
+    activeFolderId = folder && folder.id ? String(folder.id) : "";
+    activeFolderOriginEl = originEl || null;
+    focusReturn.sheet = originEl || document.activeElement;
+
     sheetIcon.innerHTML = S.iconFor(folder.icon);
     sheetIcon.parentElement.setAttribute("data-color", folder.color);
     sheetTitle.textContent = typeof S.getLocalizedFolderName === "function" ? S.getLocalizedFolderName(folder) : folder.name;
     sheetSub.textContent = typeof S.getLocalizedFolderDesc === "function" ? S.getLocalizedFolderDesc(folder) : folder.desc;
     renderFolderBody(folder);
     resetWindowGeometry(sheet);
+    sheet.style.transform = "";
+    sheet.style.opacity = "";
     sheet.classList.remove("closing", "open");
+    sheet.classList.add("is-flip-prep");
+
     if (folderOverlay) {
       folderOverlay.classList.remove("open");
       folderOverlay.hidden = false;
     }
     sheet.hidden = false;
     syncBackgroundInert();
+
+    var useSimpleFade = isFolderReducedMotion();
+    var sheetRect = sheet.getBoundingClientRect();
+    lastSheetOpenRect = sheetRect && sheetRect.width > 0 && sheetRect.height > 0 ? sheetRect : null;
+    if (!useSimpleFade) {
+      var originRect = resolveFolderOriginRect(activeFolderOriginEl, activeFolderId);
+      if (originRect && lastSheetOpenRect) {
+        sheet.style.transform = computeFolderFlipTransform(originRect, lastSheetOpenRect);
+        sheet.style.opacity = "0.2";
+      }
+    }
+
     sheetOpenRaf1 = window.requestAnimationFrame(function () {
       sheetOpenRaf1 = 0;
       if (sheet.hidden) return;
       sheetOpenRaf2 = window.requestAnimationFrame(function () {
         sheetOpenRaf2 = 0;
         if (sheet.hidden) return;
+        sheet.classList.remove("is-flip-prep");
+        sheet.style.transform = "";
+        sheet.style.opacity = "";
         if (folderOverlay) folderOverlay.classList.add("open");
         sheet.classList.add("open");
+        attachFolderScrollDismiss();
+        if (useSimpleFade) {
+          isFolderTransitioning = false;
+        } else {
+          sheetOpenDoneTimer = window.setTimeout(function () {
+            sheetOpenDoneTimer = null;
+            isFolderTransitioning = false;
+          }, 290);
+        }
       });
     });
     sheetClose.focus();
   }
 
   function closeSheet(skipRestoreFocus, immediate) {
-    if (sheetCloseTimer) {
-      window.clearTimeout(sheetCloseTimer);
-      sheetCloseTimer = null;
-    }
-    cancelSheetOpenRafs();
+    detachFolderScrollDismiss();
     if (sheet.hidden) return;
-    if (folderOverlay) folderOverlay.classList.remove("open");
-    sheet.style.transform = "";
-    if (immediate || reducedMotion) {
-      sheet.hidden = true;
-      if (folderOverlay) folderOverlay.hidden = true;
-      sheet.classList.remove("open", "closing");
-      sheetBody.textContent = "";
-      syncBackgroundInert();
-      if (!skipRestoreFocus) restoreFocus(focusReturn.sheet);
+    if (!immediate && isFolderTransitioning && sheet.classList.contains("closing")) return;
+
+    clearSheetTransitionTimers();
+
+    if (immediate || isFolderReducedMotion()) {
+      if (folderOverlay) folderOverlay.classList.remove("open");
+      finalizeCloseSheet(skipRestoreFocus);
       return;
     }
+
+    var wasTransitioning = isFolderTransitioning;
+    isFolderTransitioning = true;
+    var sheetRect = wasTransitioning && lastSheetOpenRect ? lastSheetOpenRect : sheet.getBoundingClientRect();
+    var originRect = resolveFolderOriginRect(activeFolderOriginEl, activeFolderId);
+
+    if (folderOverlay) folderOverlay.classList.remove("open");
+    sheet.classList.remove("open", "is-flip-prep");
     sheet.classList.add("closing");
-    sheetCloseTimer = window.setTimeout(function () {
-      sheetCloseTimer = null;
-      sheet.hidden = true;
-      if (folderOverlay) folderOverlay.hidden = true;
-      sheet.classList.remove("open", "closing");
-      sheetBody.textContent = "";
-      syncBackgroundInert();
-      if (!skipRestoreFocus) restoreFocus(focusReturn.sheet);
-    }, 220);
+
+    if (originRect && sheetRect.width > 0 && sheetRect.height > 0) {
+      sheet.style.transform = computeFolderFlipTransform(originRect, sheetRect);
+      sheet.style.opacity = "0";
+    } else {
+      sheet.style.transform = "translate3d(0, 0, 0) scale(0.92)";
+      sheet.style.opacity = "0";
+    }
+
+    var closed = false;
+    function finishOnce() {
+      if (closed) return;
+      closed = true;
+      finalizeCloseSheet(skipRestoreFocus);
+    }
+
+    sheetCloseTransitionHandler = function (ev) {
+      if (ev.target !== sheet || ev.propertyName !== "transform") return;
+      finishOnce();
+    };
+    sheet.addEventListener("transitionend", sheetCloseTransitionHandler);
+    sheetCloseTimer = window.setTimeout(finishOnce, 290);
   }
 
   if (sheetClose) sheetClose.addEventListener("click", function () { closeSheet(false); });
