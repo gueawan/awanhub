@@ -1,0 +1,31 @@
+# AWAN Hub
+
+> Studio editing media & web tools berbasis browser: upscale, interpolasi FPS, hapus background, dan kompres file.
+
+- Situs utama: https://awanhub.my.id
+- Sitemap: https://awanhub.my.id/sitemap.xml
+- GitHub: https://github.com/gueawan
+- TikTok: https://tiktok.com/@gueawan_
+
+## Halaman Utama
+
+- [AWAN Hub](https://awanhub.my.id/): Studio editing media & web tools berbasis browser: upscale, interpolasi FPS, hapus background, dan kompres file.
+
+## Web Tools Publik
+
+- [Media Upscaler](https://awanhub.my.id/tools/media-upscaler.html): Perbesar dan pertajam resolusi foto serta video hingga 4x secara lokal di browser atau melalui Cloud GPU Google Colab dengan pratinjau Before/After.
+- [Interpolation](https://awanhub.my.id/tools/interpolation.html): Gandakan frame rate video (2x, 4x, hingga 8x FPS) agar gerakan lebih halus langsung di browser atau memakai Cloud GPU Practical-RIFE di Google Colab.
+- [Remove BG](https://awanhub.my.id/tools/remove-bg.html): Hapus atau ganti latar belakang foto dan video secara otomatis langsung di browser (dilengkapi kuas manual) atau lewat Cloud GPU BiRefNet di Google Colab.
+- [File Compressor](https://awanhub.my.id/tools/file-compressor.html): Kompres foto (JPG, PNG, WebP), video (MP4, WebM, MOV), dan dokumen PDF secara lokal di browser dengan preset ringan hingga target ukuran kustom.
+- [Video Compressor](https://awanhub.my.id/tools/video-compressor.html): Kompres ukuran video MP4 dengan preset kualitas CRF bergaya HandBrake secara lokal di browser menggunakan FFmpeg WASM.
+- [PDF Converter](https://awanhub.my.id/tools/pdf-converter.html): Konversi PDF dua arah langsung di browser: ubah foto dan teks menjadi PDF atau ekstrak halaman PDF menjadi gambar dan teks.
+- [Photo Booth](https://awanhub.my.id/tools/photo-booth.html): Studio photo strip interaktif langsung di browser dengan kamera webcam atau unggah galeri, filter real-time, bingkai, stiker, mode pasangan, dan unduh HD.
+- [All-in-One Downloader](https://awanhub.my.id/tools/universal-downloader.html): Unduh video HD tanpa watermark, audio MP3, dan thumbnail dari TikTok, Instagram, YouTube, X, Facebook, dan Pinterest.
+- [TikTok Downloader](https://awanhub.my.id/tools/tiktok-downloader.html): Unduh video TikTok HD tanpa watermark, versi standar, atau audio MP3 langsung di browser.
+- [TikTok Analyzer](https://awanhub.my.id/tools/tiktok-analyzer.html): Inspeksi statistik video TikTok, engagement rate, resolusi, bitrate, FPS asli atom MP4, dan deteksi metode patch.
+- [Awan Method Studio](https://awanhub.my.id/tools/awan-method-studio.html): Patcher video TikTok 1080p60 langsung di browser dengan metode OBX, Awan LFE, Nova, dan Awan LFE V2 tanpa mengirim file ke server.
+- [MP4 to MP3](https://awanhub.my.id/tools/mp4-to-mp3.html): Ekstrak audio MP3, M4A, atau WAV dari berkas video secara lokal di browser lengkap dengan pemutar pratinjau suara.
+- [SlowTime](https://awanhub.my.id/tools/slowtime.html): Pratinjau dan buat video slow motion halus (0.25x, 0.5x, dan 0.75x) dari berkas lokal atau tautan video langsung di browser.
+- [Sequence to Vid](https://awanhub.my.id/tools/sequence-to-vid.html): Gabungkan urutan gambar dari berkas ZIP menjadi video MP4 langsung di browser dengan pengaturan FPS dan bitrate.
+- [Beatmark](https://awanhub.my.id/tools/beat-mark.html): Konversi penanda beat After Effects (.xml atau .aepx) menjadi proyek XML Alight Motion langsung di browser.
+- [AM 5MB](https://awanhub.my.id/tools/am-5mb.html): Ganti aset media pada proyek XML Alight Motion dengan placeholder ringan agar siap diimpor di bawah batas 5 MB langsung di browser.
