@@ -10,7 +10,7 @@ const ANDROID_HEADERS = {
 
 function makeOrderId() {
   const digits = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join("");
-  return `FISH-${digits(4)}-${digits(4)}-${digits(4)}-${digits(5)}`;
+  return `AWAN-${digits(4)}-${digits(4)}-${digits(4)}-${digits(5)}`;
 }
 
 function extractCode(raw) {
