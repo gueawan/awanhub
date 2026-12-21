@@ -8,8 +8,8 @@ const ANDROID_HEADERS = {
   "user-agent": "dalvik/2.1.0 (linux; u; android 15; 23127pn0cc build/bp1a.250505.005)"
 };
 
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const SUPABASE_KEY = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || "").trim();
 
 function getClientIp(req) {
   const fwd = req.headers["x-forwarded-for"];
@@ -23,7 +23,13 @@ function getTodayWIB() {
 
 async function checkDailyLimit(ip) {
   const today = getTodayWIB();
-  if (!SUPABASE_URL || !SUPABASE_KEY) return { allowed: true, today };
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    console.error("[pregen] ENV Supabase kosong:", {
+      hasUrl: Boolean(SUPABASE_URL),
+      hasKey: Boolean(SUPABASE_KEY)
+    });
+    return { allowed: true, today };
+  }
 
   try {
     const url = `${SUPABASE_URL}/rest/v1/pregen_logs?ip=eq.${encodeURIComponent(ip)}&used_date=eq.${today}&select=ip`;
@@ -33,17 +39,25 @@ async function checkDailyLimit(ip) {
         Authorization: `Bearer ${SUPABASE_KEY}`
       }
     });
+    if (!res.ok) {
+      console.error("[pregen] Supabase select gagal:", res.status, await res.text());
+      return { allowed: true, today };
+    }
     const rows = await res.json();
     return { allowed: Array.isArray(rows) ? rows.length === 0 : true, today };
-  } catch {
+  } catch (err) {
+    console.error("[pregen] Supabase select error:", err.message);
     return { allowed: true, today };
   }
 }
 
 async function markDailyUsed(ip, today) {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    console.error("[pregen] Skip insert, ENV Supabase kosong.");
+    return;
+  }
   try {
-    await fetch(`${SUPABASE_URL}/rest/v1/pregen_logs`, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/pregen_logs`, {
       method: "POST",
       headers: {
         apikey: SUPABASE_KEY,
@@ -53,7 +67,14 @@ async function markDailyUsed(ip, today) {
       },
       body: JSON.stringify({ ip, used_date: today })
     });
-  } catch {}
+    if (!res.ok) {
+      console.error("[pregen] Supabase insert gagal:", res.status, await res.text());
+    } else {
+      console.log("[pregen] Supabase insert OK:", { ip, today });
+    }
+  } catch (err) {
+    console.error("[pregen] Supabase insert error:", err.message);
+  }
 }
 
 function makeOrderId() {
