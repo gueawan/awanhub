@@ -21,8 +21,16 @@ function getTodayWIB() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 }
 
+function getCutoffDateWIB(daysBack = 6) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysBack);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(d);
+}
+
 async function checkDailyLimit(ip) {
   const today = getTodayWIB();
+  const cutoff = getCutoffDateWIB(6); // Total 7 hari (hari ini + 6 hari ke belakang)
+
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     console.error("[pregen] ENV Supabase kosong:", {
       hasUrl: Boolean(SUPABASE_URL),
@@ -32,7 +40,7 @@ async function checkDailyLimit(ip) {
   }
 
   try {
-    const url = `${SUPABASE_URL}/rest/v1/pregen_logs?ip=eq.${encodeURIComponent(ip)}&used_date=eq.${today}&select=ip`;
+    const url = `${SUPABASE_URL}/rest/v1/pregen_logs?ip=eq.${encodeURIComponent(ip)}&used_date=gte.${cutoff}&select=used_date&order=used_date.desc&limit=1`;
     const res = await fetch(url, {
       headers: {
         apikey: SUPABASE_KEY,
@@ -137,7 +145,7 @@ export default async function handler(req, res) {
     const limit = await checkDailyLimit(ip);
     if (!limit.allowed) {
       return res.status(429).json({
-        error: "Kuota harian perangkat/IP kamu udah kepakai hari ini. Coba lagi besok ya."
+        error: "Kuota mingguan perangkat/IP kamu udah kepakai. Coba lagi 7 hari setelah pemakaian terakhir ya."
       });
     }
 
@@ -164,7 +172,7 @@ export default async function handler(req, res) {
         return res.status(upstream.status).json({ error: data?.error?.message || `Gagal mengirim link (${upstream.status})` });
       }
 
-      // Langsung kunci kuota harian begitu email berhasil terkirim
+      // Langsung kunci kuota mingguan begitu email berhasil terkirim
       await markDailyUsed(ip, limit.today);
 
       return res.status(200).json({ success: true, email });
