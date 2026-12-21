@@ -8,6 +8,54 @@ const ANDROID_HEADERS = {
   "user-agent": "dalvik/2.1.0 (linux; u; android 15; 23127pn0cc build/bp1a.250505.005)"
 };
 
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+
+function getClientIp(req) {
+  const fwd = req.headers["x-forwarded-for"];
+  if (typeof fwd === "string" && fwd.length > 0) return fwd.split(",")[0].trim();
+  return req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown";
+}
+
+function getTodayWIB() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+
+async function checkDailyLimit(ip) {
+  const today = getTodayWIB();
+  if (!SUPABASE_URL || !SUPABASE_KEY) return { allowed: true, today };
+
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/pregen_logs?ip=eq.${encodeURIComponent(ip)}&used_date=eq.${today}&select=ip`;
+    const res = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    const rows = await res.json();
+    return { allowed: Array.isArray(rows) ? rows.length === 0 : true, today };
+  } catch {
+    return { allowed: true, today };
+  }
+}
+
+async function markDailyUsed(ip, today) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/pregen_logs`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=ignore-duplicates"
+      },
+      body: JSON.stringify({ ip, used_date: today })
+    });
+  } catch {}
+}
+
 function makeOrderId() {
   const digits = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join("");
   return `AWAN-${digits(4)}-${digits(4)}-${digits(4)}-${digits(5)}`;
@@ -58,9 +106,18 @@ export default async function handler(req, res) {
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
   const { action, email, link } = body;
 
+  const ip = getClientIp(req);
+
   if (action === "send-link") {
     if (!email || typeof email !== "string" || !email.includes("@")) {
       return res.status(400).json({ error: "Format email tidak valid." });
+    }
+
+    const limit = await checkDailyLimit(ip);
+    if (!limit.allowed) {
+      return res.status(429).json({
+        error: "Kuota harian perangkat/IP kamu udah kepakai hari ini. Coba lagi besok ya."
+      });
     }
 
     try {
@@ -99,6 +156,13 @@ export default async function handler(req, res) {
     const code = extractCode(link);
     if (!code) {
       return res.status(400).json({ error: "Kode oobCode tidak ditemukan di URL. Salin link lengkap dari email." });
+    }
+
+    const limit = await checkDailyLimit(ip);
+    if (!limit.allowed) {
+      return res.status(429).json({
+        error: "Kuota harian perangkat/IP kamu udah kepakai hari ini. Coba lagi besok ya."
+      });
     }
 
     try {
@@ -144,6 +208,8 @@ export default async function handler(req, res) {
       if (!accepted) {
         return res.status(400).json({ error: `Server menolak aktivasi (${verifyData?.result?.status || "gagal"})` });
       }
+
+      await markDailyUsed(ip, limit.today);
 
       return res.status(200).json({
         success: true,
