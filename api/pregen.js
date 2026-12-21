@@ -163,6 +163,10 @@ export default async function handler(req, res) {
       if (!upstream.ok) {
         return res.status(upstream.status).json({ error: data?.error?.message || `Gagal mengirim link (${upstream.status})` });
       }
+
+      // Langsung kunci kuota harian begitu email berhasil terkirim
+      await markDailyUsed(ip, limit.today);
+
       return res.status(200).json({ success: true, email });
     } catch (err) {
       return res.status(500).json({ error: err.message || "Gagal menghubungi auth server." });
@@ -177,13 +181,6 @@ export default async function handler(req, res) {
     const code = extractCode(link);
     if (!code) {
       return res.status(400).json({ error: "Kode oobCode tidak ditemukan di URL. Salin link lengkap dari email." });
-    }
-
-    const limit = await checkDailyLimit(ip);
-    if (!limit.allowed) {
-      return res.status(429).json({
-        error: "Kuota harian perangkat/IP kamu udah kepakai hari ini. Coba lagi besok ya."
-      });
     }
 
     try {
@@ -229,8 +226,6 @@ export default async function handler(req, res) {
       if (!accepted) {
         return res.status(400).json({ error: `Server menolak aktivasi (${verifyData?.result?.status || "gagal"})` });
       }
-
-      await markDailyUsed(ip, limit.today);
 
       return res.status(200).json({
         success: true,
