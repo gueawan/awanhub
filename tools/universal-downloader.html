@@ -95,7 +95,7 @@
       -webkit-font-smoothing: antialiased;
     }
     [hidden] { display: none !important; }
-    button, input, select { font: inherit; color: inherit; }
+    button, input, select { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
     :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
 
     /* Lock screen saat alat dikunci di hub */
@@ -302,7 +302,9 @@
     }
     .preset-btn strong { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
     .preset-btn span { font-size: 12px; color: var(--text-2); line-height: 1.35; }
-    .preset-btn:hover { border-color: var(--primary); }
+    @media (hover: hover) and (pointer: fine) {
+      .preset-btn:hover { border-color: var(--primary); }
+    }
     .preset-btn[aria-pressed="true"] {
       background: var(--primary-container);
       color: var(--on-primary-container);
@@ -338,7 +340,9 @@
       white-space: nowrap;
       transition: transform .15s var(--ease-spring), opacity .15s var(--ease), background-color .15s var(--ease);
     }
-    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    }
     .btn:disabled { opacity: .55; cursor: not-allowed; }
     .btn-secondary {
       background: var(--surface-2);
@@ -352,9 +356,11 @@
       border: 2px solid var(--border);
       box-shadow: 3px 3px 0 var(--border);
     }
-    [data-theme="brutalist"] .btn:hover:not(:disabled) {
-      transform: translate(1px, 1px);
-      box-shadow: 2px 2px 0 var(--border);
+    @media (hover: hover) and (pointer: fine) {
+      [data-theme="brutalist"] .btn:hover:not(:disabled) {
+        transform: translate(1px, 1px);
+        box-shadow: 2px 2px 0 var(--border);
+      }
     }
 
     .submit-row {
@@ -474,8 +480,80 @@
     .status-head {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       font-weight: 800;
+    }
+    .media-type-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    [data-theme="brutalist"] .media-type-badge {
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+    }
+    .fallback-thumb-box {
+      margin-top: 6px;
+      padding: 12px 14px;
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      color: var(--text);
+      display: grid;
+      gap: 10px;
+    }
+    [data-theme="brutalist"] .fallback-thumb-box {
+      border: 2px solid var(--border);
+      border-radius: 6px;
+    }
+    .fallback-thumb-head {
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .fallback-thumb-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .fallback-thumb-img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: clamp(160px, 32vh, 260px);
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+      background: var(--surface-2);
+    }
+    .dl-inline-error {
+      margin: 6px 0 0;
+      padding: 9px 12px;
+      border-radius: var(--r-sm);
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .picker-item-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--text-2);
     }
     .spinner {
       width: 18px;
@@ -636,7 +714,7 @@
             <div class="api-drawer-row">
               <input id="api-endpoint-input" class="url-input" type="text" placeholder="/api/universal-resolve">
               <button type="button" class="btn btn-small" id="save-api-btn">Simpan Endpoint</button>
-              <button type="button" class="btn btn-secondary btn-small" id="reset-api-btn">Reset Bawaan</button>
+              <button type="button" class="btn btn-secondary btn-small" id="reset-api-btn">Atur Ulang Bawaan</button>
             </div>
           </div>
           <p class="api-note">Secara bawaan, permintaan diproses di sisi server AWAN Hub dengan rotasi otomatis instance Cobalt aktif dan jalur cadangan langsung tanpa blokir CORS. Kamu tetap bisa mengganti ke endpoint pribadi jika diinginkan.</p>
@@ -662,7 +740,7 @@
               <span>Ekstrak suara atau musik saja</span>
             </button>
             <button type="button" class="preset-btn" data-preset="thumb" aria-pressed="false">
-              <strong>Unduh Thumbnail / Cover</strong>
+              <strong>Unduh Sampul / Thumbnail</strong>
               <span>Ambil gambar sampul resolusi tinggi</span>
             </button>
           </div>
@@ -699,6 +777,7 @@
   <script>
     (function () {
       var DEFAULT_ENDPOINT = "/api/universal-resolve";
+      var DOWNLOAD_PROXY = "/api/universal-download";
       var ENDPOINT_KEY = "awan-udl-endpoint-v1";
       var HISTORY_KEY = "awan-udl-history-v1";
 
@@ -809,8 +888,161 @@
         "1080": "Resolusi 1080p",
         "720": "Resolusi 720p",
         "audio": "Audio MP3",
-        "thumb": "Thumbnail / Cover"
+        "thumb": "Sampul / Thumbnail"
       };
+
+      function getExpectedKindForPreset(preset) {
+        if (preset === "audio") return "audio";
+        if (preset === "thumb") return "image";
+        return "video";
+      }
+
+      function inferClientMediaType(urlStr, filename, mimeType, declaredType) {
+        var mime = String(mimeType || "").toLowerCase().split(";")[0].trim();
+        if (mime.indexOf("video/") === 0) return "video";
+        if (mime.indexOf("audio/") === 0) return "audio";
+        if (mime.indexOf("image/") === 0) return "image";
+
+        var decl = String(declaredType || "").toLowerCase().trim();
+        if (decl === "video") return "video";
+        if (decl === "audio") return "audio";
+        if (decl === "image" || decl === "photo") return "image";
+
+        var fn = String(filename || "").toLowerCase();
+        if (/\.(mp4|webm|mov|m4v|mkv|m3u8)(\?|#|$)/.test(fn)) return "video";
+        if (/\.(mp3|m4a|ogg|wav|opus|aac|flac)(\?|#|$)/.test(fn)) return "audio";
+        if (/\.(jpe?g|png|webp|gif|avif|bmp)(\?|#|$)/.test(fn)) return "image";
+
+        try {
+          var u = new URL(String(urlStr || ""));
+          var p = u.pathname.toLowerCase();
+          if (/\.(mp4|webm|mov|m4v|mkv|m3u8)$/.test(p)) return "video";
+          if (/\.(mp3|m4a|ogg|wav|opus|aac|flac)$/.test(p)) return "audio";
+          if (/\.(jpe?g|png|webp|gif|avif|bmp)$/.test(p)) return "image";
+          var mt = (u.searchParams.get("mime_type") || u.searchParams.get("mime") || "").toLowerCase();
+          if (mt.indexOf("video") !== -1) return "video";
+          if (mt.indexOf("audio") !== -1) return "audio";
+          if (mt.indexOf("image") !== -1) return "image";
+          var fmt = (u.searchParams.get("format") || "").toLowerCase();
+          if (fmt === "jpg" || fmt === "jpeg" || fmt === "png" || fmt === "webp") return "image";
+        } catch (e) {}
+        return "unknown";
+      }
+
+      function getMediaBadgeLabel(actualKind, expectedKind, preset) {
+        var resolved = actualKind !== "unknown" ? actualKind : expectedKind;
+        if (resolved === "image") return "Gambar Sampul";
+        if (resolved === "audio") return "Audio MP3";
+        if (preset === "1080") return "Video 1080p";
+        if (preset === "720") return "Video 720p";
+        if (preset === "hd-no-wm") return "Video HD";
+        return "Video MP4";
+      }
+
+      function buildProxyDownloadUrl(mediaUrl, filename, expect) {
+        var params = new URLSearchParams();
+        params.set("url", mediaUrl);
+        if (filename) params.set("filename", filename);
+        if (expect) params.set("expect", expect);
+        return DOWNLOAD_PROXY + "?" + params.toString();
+      }
+
+      function describeDownloadProxyError(status, code, expect) {
+        if (code === "mime_mismatch") {
+          if (expect === "video") {
+            return "Berkas dari server sumber berupa gambar atau halaman web, bukan video. Unduhan dibatalkan agar tidak salah format.";
+          }
+          if (expect === "audio") {
+            return "Berkas dari server sumber berupa gambar atau halaman web, bukan audio. Unduhan dibatalkan.";
+          }
+          return "Format berkas dari server sumber tidak sesuai. Coba proses ulang tautan.";
+        }
+        if (code === "download_timeout" || status === 504) {
+          return "Waktu tunggu unduhan dari server media habis. Coba klik unduh lagi.";
+        }
+        if (code === "invalid_url" || status === 400) {
+          return "Tautan unduhan tidak valid. Coba proses ulang tautan media.";
+        }
+        if (status === 403 || code === "http_403" || code === "blocked_redirect") {
+          return "Server media menolak permintaan unduhan (HTTP 403). Tautan sementara mungkin sudah kedaluwarsa, silakan proses ulang.";
+        }
+        if (status === 404 || code === "http_404") {
+          return "Berkas media atau layanan unduhan tidak ditemukan (HTTP 404). Silakan proses ulang tautan.";
+        }
+        if (status === 410 || code === "http_410") {
+          return "Tautan media sudah kedaluwarsa (HTTP 410). Klik Proses Unduhan lagi untuk mengambil tautan baru.";
+        }
+        return "Gagal memulai unduhan berkas (HTTP " + (status || 0) + "). Coba klik lagi atau proses ulang tautan.";
+      }
+
+      function showInlineDownloadError(containerEl, message) {
+        if (!containerEl) return;
+        containerEl.textContent = message;
+        containerEl.hidden = false;
+      }
+
+      function triggerProxyDownload(btnEl, mediaUrl, filename, expect, inlineErrEl) {
+        var safeUrl = safeHttpUrl(mediaUrl);
+        if (!safeUrl) {
+          showInlineDownloadError(inlineErrEl, "Tautan berkas tidak valid untuk diunduh.");
+          return;
+        }
+        if (btnEl && btnEl.disabled) return;
+        if (inlineErrEl) {
+          inlineErrEl.hidden = true;
+          inlineErrEl.textContent = "";
+        }
+
+        var origText = btnEl ? (btnEl.dataset.origLabel || btnEl.textContent) : "";
+        if (btnEl) {
+          btnEl.dataset.origLabel = origText;
+          btnEl.disabled = true;
+          btnEl.textContent = "Menyiapkan unduhan...";
+        }
+
+        var proxyUrl = buildProxyDownloadUrl(safeUrl, filename || "", expect || "");
+
+        fetch(proxyUrl, { method: "HEAD", cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) {
+              var errCode = res.headers.get("x-awan-error-code") || "";
+              throw { status: res.status, code: errCode };
+            }
+            var mediaMime = String(res.headers.get("x-awan-media-type") || "").toLowerCase();
+            if ((expect === "video" || expect === "audio") && (mediaMime.indexOf("image/") === 0 || mediaMime.indexOf("text/html") === 0)) {
+              throw { status: 422, code: "mime_mismatch" };
+            }
+
+            /* Memicu unduhan langsung ke perangkat lewat header Content-Disposition: attachment tanpa membuka tab baru */
+            var link = document.createElement("a");
+            link.href = proxyUrl;
+            link.download = filename || "awan-media";
+            link.rel = "noopener noreferrer";
+            link.style.display = "none";
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(function () {
+              if (link.parentNode) link.parentNode.removeChild(link);
+            }, 400);
+
+            if (btnEl) {
+              btnEl.textContent = "Unduhan dimulai...";
+              setTimeout(function () {
+                btnEl.disabled = false;
+                btnEl.textContent = origText;
+              }, 1800);
+            }
+          })
+          .catch(function (err) {
+            if (btnEl) {
+              btnEl.disabled = false;
+              btnEl.textContent = origText;
+            }
+            var status = err && err.status ? err.status : 0;
+            var code = err && err.code ? err.code : "";
+            showInlineDownloadError(inlineErrEl, describeDownloadProxyError(status, code, expect));
+          });
+      }
 
       function detectPlatform(rawUrl) {
         var text = String(rawUrl || "").trim();
@@ -1104,19 +1336,37 @@
         var errCode = info.code ? String(info.code) : "";
         var detailText = info.detail ? String(info.detail) : "";
         var attempted = Array.isArray(info.attempted) ? info.attempted : [];
+        var fallbackThumb = info.fallbackThumb && typeof info.fallbackThumb === "object" ? info.fallbackThumb : null;
+        var safeFallbackUrl = fallbackThumb ? safeHttpUrl(fallbackThumb.url) : "";
+        var fallbackFilename = (fallbackThumb && fallbackThumb.filename) ? String(fallbackThumb.filename) : "sampul-media.jpg";
 
         var statusLabel = "";
-        if (httpStatus === 404) statusLabel = "HTTP 404 Not Found";
-        else if (httpStatus === 403) statusLabel = "HTTP 403 Blocked";
-        else if (httpStatus === 429) statusLabel = "HTTP 429 Rate Limit";
-        else if (httpStatus === 401) statusLabel = "HTTP 401 Unauthorized";
-        else if (httpStatus === 504) statusLabel = "HTTP 504 Timeout";
+        if (httpStatus === 422) statusLabel = "HTTP 422 Media Tidak Tersedia";
+        else if (httpStatus === 404) statusLabel = "HTTP 404 Tidak Ditemukan";
+        else if (httpStatus === 403) statusLabel = "HTTP 403 Diblokir";
+        else if (httpStatus === 429) statusLabel = "HTTP 429 Batas Permintaan";
+        else if (httpStatus === 401) statusLabel = "HTTP 401 Tidak Diizinkan";
+        else if (httpStatus === 504) statusLabel = "HTTP 504 Waktu Habis";
         else if (httpStatus >= 400) statusLabel = "HTTP " + httpStatus;
         else if (errCode) statusLabel = errCode;
 
+        var fallbackHtml = "";
+        if (safeFallbackUrl) {
+          fallbackHtml =
+            '<div class="fallback-thumb-box">' +
+              '<p class="fallback-thumb-head">Sampul / Thumbnail Tersedia</p>' +
+              '<p class="fallback-thumb-desc">Berkas video atau audio asli tidak tersedia dari tautan ini, tetapi gambar sampulnya tetap bisa kamu unduh secara terpisah.</p>' +
+              '<img class="fallback-thumb-img" src="' + esc(safeFallbackUrl) + '" alt="Pratinjau sampul media" referrerpolicy="no-referrer">' +
+              '<div class="result-actions">' +
+                '<button type="button" class="btn btn-secondary btn-small" id="download-fallback-thumb-btn">Unduh Sampul / Thumbnail Saja</button>' +
+              "</div>" +
+              '<p class="dl-inline-error" id="fallback-dl-err" role="alert" hidden></p>' +
+            "</div>";
+        }
+
         var diagHtml = "";
         if (attempted.length || detailText || errCode) {
-          diagHtml += '<details class="error-diag" open><summary>Detail Error Server &amp; Provider</summary>';
+          diagHtml += '<details class="error-diag"><summary>Detail Galat Server &amp; Penyedia</summary>';
           if (attempted.length) {
             diagHtml += "<ul>";
             attempted.forEach(function (item) {
@@ -1135,14 +1385,24 @@
         }
 
         resultBox.innerHTML =
-          '<div class="status-box is-error">' +
+          '<div class="status-box is-error" role="alert">' +
             '<div class="status-head"><span>Gagal Memproses Unduhan</span>' +
               (statusLabel ? '<span class="error-badge">' + esc(statusLabel) + "</span>" : "") +
             "</div>" +
             '<p style="margin:0;font-size:13.5px;">' + esc(message) + "</p>" +
+            fallbackHtml +
             diagHtml +
             (showEndpointHint ? '<div class="result-actions"><button type="button" class="btn btn-secondary btn-small" id="open-api-from-err">Ganti URL Endpoint API</button></div>' : "") +
           "</div>";
+
+        var fbBtn = document.getElementById("download-fallback-thumb-btn");
+        var fbErr = document.getElementById("fallback-dl-err");
+        if (fbBtn && safeFallbackUrl) {
+          fbBtn.addEventListener("click", function () {
+            triggerProxyDownload(fbBtn, safeFallbackUrl, fallbackFilename, "image", fbErr);
+          });
+        }
+
         var errBtn = document.getElementById("open-api-from-err");
         if (errBtn) {
           errBtn.addEventListener("click", function () {
@@ -1159,21 +1419,89 @@
           renderError("Tautan hasil dari server tidak valid.", true);
           return;
         }
+        var metaObj = extraMeta && typeof extraMeta === "object" ? extraMeta : {};
+        var presetUsed = metaObj.preset || selectedPreset;
+        var expectedKind = getExpectedKindForPreset(presetUsed);
+        var actualKind = inferClientMediaType(safeDl, filename, metaObj.mimeType, metaObj.mediaType);
+
+        /* Validasi ketat sisi klien: dilarang menampilkan gambar sebagai Video/Audio */
+        if (expectedKind === "video" && actualKind === "image") {
+          renderError(
+            "Video tidak bisa diambil dari tautan ini. Server hanya menemukan gambar sampul, bukan berkas video.",
+            true,
+            {
+              httpStatus: 422,
+              code: "image_returned_for_video",
+              fallbackThumb: {
+                url: safeDl,
+                filename: filename || "sampul-media.jpg",
+                mediaType: "image",
+                mimeType: metaObj.mimeType || "image/jpeg"
+              }
+            }
+          );
+          return;
+        }
+        if (expectedKind === "audio" && actualKind === "image") {
+          renderError(
+            "Audio tidak bisa diambil dari tautan ini. Server hanya menemukan gambar sampul, bukan berkas audio.",
+            true,
+            {
+              httpStatus: 422,
+              code: "image_returned_for_audio",
+              fallbackThumb: {
+                url: safeDl,
+                filename: filename || "sampul-media.jpg",
+                mediaType: "image",
+                mimeType: metaObj.mimeType || "image/jpeg"
+              }
+            }
+          );
+          return;
+        }
+
         var safeThumb = extraThumb ? safeHttpUrl(extraThumb) : "";
-        var safeAudio = extraMeta && extraMeta.audio ? safeHttpUrl(extraMeta.audio) : "";
-        var providerNote = extraMeta && extraMeta.provider ? String(extraMeta.provider) : "";
+        var safeAudio = metaObj.audio ? safeHttpUrl(metaObj.audio) : "";
+        var providerNote = metaObj.provider ? String(metaObj.provider) : "";
+        var mimeNote = metaObj.mimeType ? String(metaObj.mimeType) : "";
+        var downloadExpect = actualKind !== "unknown" ? actualKind : expectedKind;
+        var badgeLabel = getMediaBadgeLabel(actualKind, expectedKind, presetUsed);
+        var safeFilename = filename || (downloadExpect === "audio" ? "awan-audio.mp3" : (downloadExpect === "image" ? "awan-sampul.jpg" : "awan-video.mp4"));
+
+        var metaParts = [];
+        if (safeFilename) metaParts.push("Nama berkas: " + safeFilename);
+        if (mimeNote) metaParts.push("Format: " + mimeNote);
+        if (providerNote) metaParts.push("Jalur: " + providerNote);
+
         resultPanel.hidden = false;
         resultBox.innerHTML =
-          '<div class="status-box is-success">' +
-            '<div class="status-head"><span>' + esc(title) + "</span></div>" +
-            (filename ? '<p style="margin:0;font-size:13px;color:var(--text-2);">Nama berkas: ' + esc(filename) + (providerNote ? " | Jalur: " + esc(providerNote) : "") + "</p>" : (providerNote ? '<p style="margin:0;font-size:13px;color:var(--text-2);">Jalur resolver: ' + esc(providerNote) + "</p>" : "")) +
+          '<div class="status-box is-success" role="status">' +
+            '<div class="status-head"><span>' + esc(title) + '</span><span class="media-type-badge">' + esc(badgeLabel) + "</span></div>" +
+            (metaParts.length ? '<p style="margin:0;font-size:13px;color:var(--text-2);">' + esc(metaParts.join(" | ")) + "</p>" : "") +
             (safeThumb ? '<img src="' + esc(safeThumb) + '" alt="Pratinjau sampul" referrerpolicy="no-referrer" style="width:auto;height:auto;max-width:100%;max-height:clamp(220px,42vh,360px);object-fit:contain;border-radius:12px;margin:4px auto 0;display:block;">' : "") +
             '<div class="result-actions">' +
-              '<a class="btn" href="' + esc(safeDl) + '" target="_blank" rel="noopener noreferrer" download="' + esc(filename || "awan-media") + '">Unduh Sekarang</a>' +
-              (safeAudio && selectedPreset !== "audio" ? '<a class="btn btn-secondary" href="' + esc(safeAudio) + '" target="_blank" rel="noopener noreferrer" download="audio.mp3">Unduh Audio MP3</a>' : "") +
+              '<button type="button" class="btn" id="primary-download-btn">Unduh Sekarang</button>' +
+              (safeAudio && presetUsed !== "audio" ? '<button type="button" class="btn btn-secondary" id="audio-download-btn">Unduh Audio MP3</button>' : "") +
               '<button type="button" class="btn btn-secondary" id="copy-result-url">Salin Tautan Hasil</button>' +
             "</div>" +
+            '<p class="dl-inline-error" id="primary-dl-err" role="alert" hidden></p>' +
           "</div>";
+
+        var primaryBtn = document.getElementById("primary-download-btn");
+        var primaryErr = document.getElementById("primary-dl-err");
+        if (primaryBtn) {
+          primaryBtn.addEventListener("click", function () {
+            triggerProxyDownload(primaryBtn, safeDl, safeFilename, downloadExpect, primaryErr);
+          });
+        }
+
+        var audioBtn = document.getElementById("audio-download-btn");
+        if (audioBtn && safeAudio) {
+          audioBtn.addEventListener("click", function () {
+            triggerProxyDownload(audioBtn, safeAudio, "awan-audio.mp3", "audio", primaryErr);
+          });
+        }
+
         var copyBtn = document.getElementById("copy-result-url");
         if (copyBtn) {
           copyBtn.addEventListener("click", function () {
@@ -1186,28 +1514,95 @@
         }
       }
 
-      function renderPickerResult(items, audioUrl) {
-        resultPanel.hidden = false;
-        var html =
-          '<div class="status-box is-success">' +
-            '<div class="status-head"><span>Ditemukan ' + items.length + " Media Siap Unduh</span></div>" +
-            '<div class="picker-grid">';
+      function renderPickerResult(items, audioUrl, requestedPreset) {
+        var presetUsed = requestedPreset || selectedPreset;
+        var expectedKind = getExpectedKindForPreset(presetUsed);
+        var normalized = [];
+        var firstImageItem = null;
+
         items.forEach(function (it, idx) {
           var safeItem = safeHttpUrl(it && it.url);
           if (!safeItem) return;
-          var safeThumb = safeHttpUrl((it && it.thumb) || (it && it.type === "photo" ? it.url : ""));
+          var itemKind = inferClientMediaType(safeItem, it && it.filename, it && it.mimeType, it && (it.mediaType || it.type));
+          if (itemKind === "image" && !firstImageItem) {
+            firstImageItem = {
+              url: safeItem,
+              filename: (it && it.filename) || ("sampul-" + (idx + 1) + ".jpg"),
+              mediaType: "image",
+              mimeType: (it && it.mimeType) || "image/jpeg"
+            };
+          }
+          if (expectedKind === "video" && itemKind === "image") {
+            return;
+          }
+          if (expectedKind === "audio" && itemKind === "image") {
+            return;
+          }
+          normalized.push({
+            url: safeItem,
+            thumb: safeHttpUrl((it && it.thumb) || (itemKind === "image" ? safeItem : "")),
+            kind: itemKind !== "unknown" ? itemKind : expectedKind,
+            filename: (it && it.filename) || ("awan-media-" + (idx + 1) + (itemKind === "image" ? ".jpg" : ".mp4"))
+          });
+        });
+
+        if (!normalized.length) {
+          renderError(
+            expectedKind === "audio"
+              ? "Audio tidak tersedia dari tautan ini karena postingan hanya berisi foto."
+              : "Postingan ini hanya berisi gambar, bukan video. Pilih mode Unduh Sampul / Thumbnail atau gunakan tombol di bawah untuk menyimpan gambar sampul.",
+            false,
+            {
+              httpStatus: 422,
+              code: "photo_only_post",
+              fallbackThumb: firstImageItem
+            }
+          );
+          return;
+        }
+
+        resultPanel.hidden = false;
+        var html =
+          '<div class="status-box is-success" role="status">' +
+            '<div class="status-head"><span>Ditemukan ' + normalized.length + ' Media Siap Unduh</span><span class="media-type-badge">' + esc(expectedKind === "image" ? "Gambar Sampul" : "Video") + "</span></div>" +
+            '<div class="picker-grid">';
+        normalized.forEach(function (it, idx) {
+          var tagLabel = it.kind === "image" ? "Gambar" : (it.kind === "audio" ? "Audio" : "Video");
           html +=
             '<div class="picker-card">' +
-              (safeThumb ? '<img src="' + esc(safeThumb) + '" alt="Media ' + (idx + 1) + '" referrerpolicy="no-referrer">' : "") +
-              '<a class="btn btn-small" href="' + esc(safeItem) + '" target="_blank" rel="noopener noreferrer" download>Unduh #' + (idx + 1) + "</a>" +
+              (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="Media ' + (idx + 1) + '" referrerpolicy="no-referrer">' : "") +
+              '<span class="picker-item-tag">' + esc(tagLabel) + " #" + (idx + 1) + "</span>" +
+              '<button type="button" class="btn btn-small" data-picker-idx="' + idx + '">Unduh #' + (idx + 1) + "</button>" +
             "</div>";
         });
         html += "</div>";
-        if (audioUrl && safeHttpUrl(audioUrl)) {
-          html += '<div class="result-actions"><a class="btn btn-secondary btn-small" href="' + esc(safeHttpUrl(audioUrl)) + '" target="_blank" rel="noopener noreferrer" download>Unduh Audio Terpisah</a></div>';
+        var safeAudio = audioUrl ? safeHttpUrl(audioUrl) : "";
+        if (safeAudio) {
+          html += '<div class="result-actions"><button type="button" class="btn btn-secondary btn-small" id="picker-audio-btn">Unduh Audio Terpisah</button></div>';
         }
+        html += '<p class="dl-inline-error" id="picker-dl-err" role="alert" hidden></p>';
         html += "</div>";
         resultBox.innerHTML = html;
+
+        var pickerErr = document.getElementById("picker-dl-err");
+        var pickerBtns = resultBox.querySelectorAll("[data-picker-idx]");
+        for (var i = 0; i < pickerBtns.length; i++) {
+          (function (btn) {
+            var idx = Number(btn.getAttribute("data-picker-idx"));
+            var entry = normalized[idx];
+            if (!entry) return;
+            btn.addEventListener("click", function () {
+              triggerProxyDownload(btn, entry.url, entry.filename, entry.kind, pickerErr);
+            });
+          })(pickerBtns[i]);
+        }
+
+        var pickerAudioBtn = document.getElementById("picker-audio-btn");
+        if (pickerAudioBtn && safeAudio) {
+          pickerAudioBtn.addEventListener("click", function () {
+            triggerProxyDownload(pickerAudioBtn, safeAudio, "awan-audio.mp3", "audio", pickerErr);
+          });
+        }
       }
 
       function buildCobaltPayload(cleanUrl, preset) {
@@ -1244,30 +1639,47 @@
 
         saveHistoryEntry(info.cleanUrl, info.name, selectedPreset);
 
-        /* Shortcut thumbnail HD langsung untuk YouTube */
+        /* Shortcut thumbnail HD langsung untuk YouTube (tetap lewat proxy agar langsung terunduh) */
         if (selectedPreset === "thumb" && info.id === "youtube") {
           var ytId = extractYouTubeId(info.cleanUrl);
           if (ytId) {
             var maxThumb = "https://i.ytimg.com/vi/" + encodeURIComponent(ytId) + "/maxresdefault.jpg";
             var hqThumb = "https://i.ytimg.com/vi/" + encodeURIComponent(ytId) + "/hqdefault.jpg";
+            var hdName = "youtube-" + ytId + "-hd.jpg";
+            var hqName = "youtube-" + ytId + "-hq.jpg";
             resultPanel.hidden = false;
             resultBox.innerHTML =
-              '<div class="status-box is-success">' +
-                '<div class="status-head"><span>Thumbnail YouTube Siap Diunduh</span></div>' +
-                '<img src="' + esc(maxThumb) + '" onerror="this.src=\'' + esc(hqThumb) + '\'" alt="Thumbnail YouTube" referrerpolicy="no-referrer" style="width:auto;height:auto;max-width:100%;max-height:clamp(220px,42vh,360px);object-fit:contain;border-radius:12px;margin:0 auto;display:block;">' +
+              '<div class="status-box is-success" role="status">' +
+                '<div class="status-head"><span>Sampul YouTube Siap Diunduh</span><span class="media-type-badge">Gambar Sampul</span></div>' +
+                '<img src="' + esc(maxThumb) + '" onerror="this.src=\'' + esc(hqThumb) + '\'" alt="Pratinjau sampul YouTube" referrerpolicy="no-referrer" style="width:auto;height:auto;max-width:100%;max-height:clamp(220px,42vh,360px);object-fit:contain;border-radius:12px;margin:0 auto;display:block;">' +
                 '<div class="result-actions">' +
-                  '<a class="btn" href="' + esc(maxThumb) + '" target="_blank" rel="noopener noreferrer" download="thumbnail-hd.jpg">Unduh Thumbnail HD</a>' +
-                  '<a class="btn btn-secondary" href="' + esc(hqThumb) + '" target="_blank" rel="noopener noreferrer" download="thumbnail-sd.jpg">Alternatif HQ</a>' +
+                  '<button type="button" class="btn" id="yt-thumb-hd-btn">Unduh Sampul HD</button>' +
+                  '<button type="button" class="btn btn-secondary" id="yt-thumb-hq-btn">Alternatif HQ</button>' +
                 "</div>" +
+                '<p class="dl-inline-error" id="yt-thumb-err" role="alert" hidden></p>' +
               "</div>";
+            var ytHdBtn = document.getElementById("yt-thumb-hd-btn");
+            var ytHqBtn = document.getElementById("yt-thumb-hq-btn");
+            var ytErr = document.getElementById("yt-thumb-err");
+            if (ytHdBtn) {
+              ytHdBtn.addEventListener("click", function () {
+                triggerProxyDownload(ytHdBtn, maxThumb, hdName, "image", ytErr);
+              });
+            }
+            if (ytHqBtn) {
+              ytHqBtn.addEventListener("click", function () {
+                triggerProxyDownload(ytHqBtn, hqThumb, hqName, "image", ytErr);
+              });
+            }
             return;
           }
         }
 
+        var submittedPreset = selectedPreset;
         processBtn.disabled = true;
         renderLoading(info.name);
 
-        var bodyData = buildCobaltPayload(info.cleanUrl, selectedPreset);
+        var bodyData = buildCobaltPayload(info.cleanUrl, submittedPreset);
 
         fetch(apiEndpoint, {
           method: "POST",
@@ -1299,20 +1711,37 @@
             var d = result.data || {};
             if (d.status === "tunnel" || d.status === "redirect") {
               renderSuccessSingle(
-                "Tautan Siap Diunduh (" + info.name + " - " + (PRESET_LABELS[selectedPreset] || selectedPreset) + ")",
+                "Tautan Siap Diunduh (" + info.name + " - " + (PRESET_LABELS[submittedPreset] || submittedPreset) + ")",
                 d.url,
                 d.filename || "",
                 d.thumb || "",
-                { provider: d.provider || "", audio: d.audio || "" }
+                {
+                  provider: d.provider || "",
+                  audio: d.audio || "",
+                  mediaType: d.mediaType || "",
+                  mimeType: d.mimeType || "",
+                  preset: submittedPreset
+                }
               );
               return;
             }
             if (d.status === "picker" && Array.isArray(d.picker) && d.picker.length) {
-              if (selectedPreset === "thumb") {
+              if (submittedPreset === "thumb") {
                 var firstThumb = d.picker[0].thumb || d.picker[0].url;
-                renderSuccessSingle("Sampul / Thumbnail Ditemukan (" + info.name + ")", firstThumb, "cover.jpg", firstThumb, { provider: d.provider || "" });
+                renderSuccessSingle(
+                  "Sampul / Thumbnail Ditemukan (" + info.name + ")",
+                  firstThumb,
+                  "sampul-media.jpg",
+                  firstThumb,
+                  {
+                    provider: d.provider || "",
+                    mediaType: "image",
+                    mimeType: "image/jpeg",
+                    preset: "thumb"
+                  }
+                );
               } else {
-                renderPickerResult(d.picker, d.audio || "");
+                renderPickerResult(d.picker, d.audio || "", submittedPreset);
               }
               return;
             }
@@ -1328,26 +1757,27 @@
               httpStatus: errStatus,
               code: errCode,
               detail: errDetail,
-              attempted: Array.isArray(d.attempted) ? d.attempted : []
+              attempted: Array.isArray(d.attempted) ? d.attempted : [],
+              fallbackThumb: d.fallbackThumb || null
             };
             if (errMsg) {
-              renderError(errMsg, true, meta);
+              renderError(errMsg, !d.fallbackThumb, meta);
             } else if (result.status === 404) {
-              renderError("Endpoint API tidak ditemukan di server (HTTP 404 Not Found pada " + apiEndpoint + "). Pastikan fungsi serverless api/universal-resolve.js ter-deploy di Vercel.", true, meta);
+              renderError("Endpoint API tidak ditemukan di server (HTTP 404 pada " + apiEndpoint + "). Pastikan fungsi serverless api/universal-resolve.js terpasang di server.", true, meta);
             } else if (result.status === 429 || errCode.indexOf("rate") !== -1) {
-              renderError("Server resolver membatasi permintaan sementara (HTTP 429 Rate Limit). Coba lagi beberapa saat atau atur endpoint cadangan di Pengaturan API.", true, meta);
+              renderError("Server resolver membatasi permintaan sementara (HTTP 429). Coba lagi beberapa saat atau atur endpoint cadangan di Pengaturan API.", true, meta);
             } else if (errCode.indexOf("auth") !== -1 || errCode.indexOf("jwt") !== -1 || result.status === 401 || result.status === 403) {
-              renderError("Permintaan ditolak atau memerlukan autentikasi (HTTP " + (result.status || 403) + " Blocked). Cek detail provider di bawah atau atur endpoint di Pengaturan API.", true, meta);
+              renderError("Permintaan ditolak atau memerlukan autentikasi (HTTP " + (result.status || 403) + "). Cek detail penyedia di bawah atau atur endpoint di Pengaturan API.", true, meta);
             } else if (result.status >= 500) {
-              renderError("Server resolver mengembalikan gangguan (HTTP " + result.status + (result.statusText ? " " + result.statusText : "") + "). Cek detail di bawah untuk melacak penyebabnya.", true, meta);
+              renderError("Server resolver mengalami gangguan sementara (HTTP " + result.status + (result.statusText ? " " + result.statusText : "") + "). Cek detail di bawah untuk melacak penyebabnya.", true, meta);
             } else {
               renderError("Server tidak dapat memproses tautan ini saat ini (HTTP " + (result.status || 0) + (errCode ? " / " + errCode : "") + ").", true, meta);
             }
           })
           .catch(function (err) {
             processBtn.disabled = false;
-            var netMsg = err && err.message ? err.message : "Network error";
-            renderError("Tidak dapat terhubung ke endpoint resolver (" + apiEndpoint + "). Pastikan koneksi aktif atau tekan Reset Bawaan di Pengaturan API.", true, {
+            var netMsg = err && err.message ? err.message : "Gangguan jaringan";
+            renderError("Tidak dapat terhubung ke endpoint resolver (" + apiEndpoint + "). Pastikan koneksi aktif atau tekan Atur Ulang Bawaan di Pengaturan API.", true, {
               code: "network_error",
               detail: netMsg
             });
@@ -1359,7 +1789,12 @@
         detectPlatform: detectPlatform,
         extractYouTubeId: extractYouTubeId,
         safeEndpointUrl: safeEndpointUrl,
-        DEFAULT_ENDPOINT: DEFAULT_ENDPOINT
+        getExpectedKindForPreset: getExpectedKindForPreset,
+        inferClientMediaType: inferClientMediaType,
+        getMediaBadgeLabel: getMediaBadgeLabel,
+        buildProxyDownloadUrl: buildProxyDownloadUrl,
+        DEFAULT_ENDPOINT: DEFAULT_ENDPOINT,
+        DOWNLOAD_PROXY: DOWNLOAD_PROXY
       };
     })();
   </script>

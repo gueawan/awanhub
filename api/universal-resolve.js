@@ -1,21 +1,18 @@
-/* ============================================================
-   Vercel Serverless Function: /api/universal-resolve
-   Memproses permintaan unduhan All-in-One Downloader dari sisi
-   server agar bebas blokir CORS browser, dengan jalur resolver
-   multi-provider aktif (TikWM, FxTwitter, Piped, Invidious,
-   Pinterest/Instagram/Facebook parser, serta rotasi Cobalt)
-   dan pelaporan diagnostik status HTTP asli per provider.
-   ============================================================ */
+/* Vercel Serverless Function: /api/universal-resolve
+ * Resolver All-in-One Downloader sisi server dengan validasi ketat tipe media
+ * (video / audio / thumbnail) dan pelaporan galat Bahasa Indonesia yang jujur.
+ */
 
 const FETCH_TIMEOUT_MS = 5000;
 const DIRECT_FALLBACK_TIMEOUT_MS = 6500;
+const PROBE_TIMEOUT_MS = 3500;
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36";
 
 const BROWSER_HTML_HEADERS = {
   "User-Agent": USER_AGENT,
   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-  "Accept-Language": "en-US,en;q=0.9,id;q=0.8",
+  "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
   "Sec-Fetch-Dest": "document",
   "Sec-Fetch-Mode": "navigate",
   "Sec-Fetch-Site": "none",
@@ -25,7 +22,7 @@ const BROWSER_HTML_HEADERS = {
 const JSON_API_HEADERS = {
   "User-Agent": USER_AGENT,
   Accept: "application/json",
-  "Accept-Language": "en-US,en;q=0.9,id;q=0.8"
+  "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7"
 };
 
 const DEFAULT_COBALT_INSTANCES = [
@@ -84,7 +81,6 @@ export function isAllowedPublicUrl(raw) {
   const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   if (!host || !host.includes(".")) return false;
 
-  /* Tolak semua alamat IP mentah (IPv4 maupun IPv6) dan host internal/loopback */
   if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(":") || /^\d+$/.test(host)) {
     return false;
   }
@@ -125,9 +121,17 @@ export function detectMediaPlatform(urlStr) {
     if (/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/.test(host)) return "facebook";
     if (/(^|\.)(pinterest\.com|pin\.it)$/.test(host)) return "pinterest";
   } catch {
-    // Abaikan
+    // Abaikan URL tidak valid
   }
   return "web";
+}
+
+export function resolveRequestedKind(preset, downloadMode) {
+  const p = String(preset || "").toLowerCase();
+  const dm = String(downloadMode || "").toLowerCase();
+  if (p === "thumb" || p === "thumbnail" || p === "cover") return "thumbnail";
+  if (p === "audio" || dm === "audio") return "audio";
+  return "video";
 }
 
 export function buildCobaltRequestBody(cleanUrl, options = {}) {
@@ -151,17 +155,18 @@ export function buildCobaltRequestBody(cleanUrl, options = {}) {
 
 function formatHttpStatusLabel(status, extraCode = "") {
   const s = Number(status) || 0;
-  let base = s ? `HTTP ${s}` : "Error";
-  if (s === 400) base = "HTTP 400 Bad Request";
-  else if (s === 401) base = "HTTP 401 Unauthorized";
-  else if (s === 403) base = "HTTP 403 Blocked";
-  else if (s === 404) base = "HTTP 404 Not Found";
-  else if (s === 410) base = "HTTP 410 Gone";
-  else if (s === 429) base = "HTTP 429 Rate Limit";
-  else if (s === 500) base = "HTTP 500 Server Error";
-  else if (s === 502) base = "HTTP 502 Bad Gateway";
-  else if (s === 503) base = "HTTP 503 Unavailable";
-  else if (s === 504) base = "HTTP 504 Gateway Timeout";
+  let base = s ? `HTTP ${s}` : "Galat";
+  if (s === 400) base = "HTTP 400 Permintaan Tidak Valid";
+  else if (s === 401) base = "HTTP 401 Butuh Autentikasi";
+  else if (s === 403) base = "HTTP 403 Diblokir";
+  else if (s === 404) base = "HTTP 404 Tidak Ditemukan";
+  else if (s === 410) base = "HTTP 410 Tautan Kedaluwarsa";
+  else if (s === 422) base = "HTTP 422 Format Tidak Sesuai";
+  else if (s === 429) base = "HTTP 429 Batas Permintaan";
+  else if (s === 500) base = "HTTP 500 Galat Server";
+  else if (s === 502) base = "HTTP 502 Gangguan Gateway";
+  else if (s === 503) base = "HTTP 503 Layanan Tidak Tersedia";
+  else if (s === 504) base = "HTTP 504 Waktu Habis";
   const cleanExtra = String(extraCode || "").trim();
   if (cleanExtra && cleanExtra !== `http_${s}`) {
     return `${base} (${cleanExtra})`;
@@ -172,11 +177,11 @@ function formatHttpStatusLabel(status, extraCode = "") {
 function formatFetchError(err, timeoutMs) {
   const isTimeout = err && (err.name === "AbortError" || err.name === "TimeoutError");
   if (isTimeout) {
-    return { status: 504, code: "timeout", reason: `Timeout (${timeoutMs}ms)` };
+    return { status: 504, code: "timeout", reason: `Waktu habis (${timeoutMs}ms)` };
   }
   const causeCode = err && err.cause && err.cause.code ? String(err.cause.code) : "";
   const msg = causeCode || (err && err.message ? String(err.message).slice(0, 80) : "fetch_failed");
-  return { status: 0, code: "network_error", reason: `Network Error (${msg})` };
+  return { status: 0, code: "network_error", reason: `Gangguan jaringan (${msg})` };
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS, fetchFn = fetch) {
@@ -203,12 +208,13 @@ function unescapeHtmlAndJsonUrl(raw) {
   return String(raw)
     .replace(/\\u0026/gi, "&")
     .replace(/\\u002F/gi, "/")
+    .replace(/\\u003D/gi, "=")
     .replace(/\\\//g, "/")
     .replace(/&amp;/gi, "&")
     .trim();
 }
 
-function sanitizeFilename(name, fallback) {
+export function sanitizeFilename(name, fallback) {
   const clean = String(name || "")
     .replace(/[^\w.\- ()]+/g, "_")
     .replace(/\s+/g, "_")
@@ -258,6 +264,306 @@ function pickBestStreamByPreset(streams, preset) {
   return (within && within.item) || sorted[0].item;
 }
 
+/* ---------- Validasi Ketat Tipe Media (Anti Silent Fallback ke Gambar) ---------- */
+
+const IMAGE_EXT_RE = /\.(?:jpe?g|png|webp|avif|gif|bmp|heic|heif|svg)(?:$|[?#])/i;
+const VIDEO_EXT_RE = /\.(?:mp4|webm|mov|m4v|mkv)(?:$|[?#])/i;
+const AUDIO_EXT_RE = /\.(?:mp3|m4a|aac|ogg|opus|wav|flac)(?:$|[?#])/i;
+
+export function inferMediaKindFromUrl(urlStr, filename = "", mimeHint = "") {
+  const mime = String(mimeHint || "").toLowerCase().split(";")[0].trim();
+  if (mime.startsWith("image/")) return "image";
+  if (mime.startsWith("video/")) return "video";
+  if (mime.startsWith("audio/")) return "audio";
+
+  const rawUrl = String(urlStr || "").trim();
+  const fn = String(filename || "").trim();
+
+  let pathname = "";
+  let host = "";
+  let search = "";
+  try {
+    const parsed = new URL(rawUrl);
+    pathname = parsed.pathname.toLowerCase();
+    host = parsed.hostname.toLowerCase();
+    search = parsed.search.toLowerCase();
+  } catch {
+    pathname = rawUrl.toLowerCase();
+  }
+
+  /* Cek pola URL yang pasti gambar terlebih dahulu */
+  if (
+    IMAGE_EXT_RE.test(pathname) ||
+    /[?&](?:format|fm|ext)=(?:jpe?g|png|webp|avif|gif)\b/i.test(search) ||
+    /[?&](?:mime|mime_type)=image/i.test(search)
+  ) {
+    return "image";
+  }
+  if (/^i\.ytimg\.com$|^i\.pinimg\.com$|^pbs\.twimg\.com$/i.test(host) && !pathname.includes("/video")) {
+    return "image";
+  }
+  if (IMAGE_EXT_RE.test(fn) && !VIDEO_EXT_RE.test(pathname) && !AUDIO_EXT_RE.test(pathname)) {
+    return "image";
+  }
+
+  /* Cek pola URL audio */
+  if (AUDIO_EXT_RE.test(pathname) || /[?&](?:mime|mime_type)=audio/i.test(search)) {
+    return "audio";
+  }
+  if (AUDIO_EXT_RE.test(fn) && !VIDEO_EXT_RE.test(pathname)) {
+    return "audio";
+  }
+
+  /* Cek pola URL video */
+  if (
+    VIDEO_EXT_RE.test(pathname) ||
+    /[?&](?:mime|mime_type)=video/i.test(search) ||
+    /video\.twimg\.com|v\d*\.pinimg\.com\/videos\/|tikwm\.com\/video\/media|videoplayback/i.test(rawUrl)
+  ) {
+    return "video";
+  }
+  if (VIDEO_EXT_RE.test(fn)) {
+    return "video";
+  }
+
+  return "unknown";
+}
+
+function defaultMimeForKind(kind, urlStr = "", filename = "") {
+  const combined = `${urlStr} ${filename}`.toLowerCase();
+  if (kind === "image") {
+    if (/\.png\b/.test(combined)) return "image/png";
+    if (/\.webp\b/.test(combined)) return "image/webp";
+    return "image/jpeg";
+  }
+  if (kind === "audio") {
+    if (/\.m4a\b/.test(combined)) return "audio/mp4";
+    if (/\.webm\b/.test(combined)) return "audio/webm";
+    if (/\.wav\b/.test(combined)) return "audio/wav";
+    if (/\.ogg\b/.test(combined)) return "audio/ogg";
+    return "audio/mpeg";
+  }
+  if (/\.webm\b/.test(combined)) return "video/webm";
+  return "video/mp4";
+}
+
+async function probeMediaContentType(url, fetchFn, timeoutMs = PROBE_TIMEOUT_MS) {
+  if (!isAllowedPublicUrl(url)) return "";
+  try {
+    const headRes = await fetchWithTimeout(
+      url,
+      { method: "HEAD", headers: { "User-Agent": USER_AGENT, Accept: "*/*" }, redirect: "follow" },
+      timeoutMs,
+      fetchFn
+    );
+    const ct = String((headRes.headers && headRes.headers.get("content-type")) || "").toLowerCase().split(";")[0].trim();
+    if (headRes.ok && ct) return ct;
+    if (headRes.status === 405 || headRes.status === 403 || !ct) {
+      const rangeRes = await fetchWithTimeout(
+        url,
+        {
+          method: "GET",
+          headers: { "User-Agent": USER_AGENT, Accept: "*/*", Range: "bytes=0-0" },
+          redirect: "follow"
+        },
+        timeoutMs,
+        fetchFn
+      );
+      const rct = String((rangeRes.headers && rangeRes.headers.get("content-type")) || "").toLowerCase().split(";")[0].trim();
+      if (rangeRes.body && typeof rangeRes.body.cancel === "function") {
+        rangeRes.body.cancel().catch(() => {});
+      }
+      if ((rangeRes.ok || rangeRes.status === 206) && rct) return rct;
+    }
+  } catch {
+    // Abaikan jika probe jaringan gagal; fallback ke inferensi URL/ekstensi
+  }
+  return "";
+}
+
+function recordThumb(ctx, thumbUrl, platform) {
+  const safe = sanitizeMediaUrl(thumbUrl);
+  if (!safe) return;
+  if (!ctx.fallbackThumb) {
+    ctx.fallbackThumb = {
+      url: safe,
+      filename: `${platform || "awan"}_sampul.jpg`,
+      mediaType: "image",
+      mimeType: defaultMimeForKind("image", safe)
+    };
+  }
+}
+
+export async function validateResolvedCandidate(candidate, requestedKind, ctx, fetchFn, skipProbe = false) {
+  if (!candidate || typeof candidate !== "object") return null;
+
+  if (candidate.thumb) {
+    recordThumb(ctx, candidate.thumb, ctx.platform);
+  }
+
+  /* Validasi mode picker (carousel / multi-media) */
+  if (candidate.status === "picker" && Array.isArray(candidate.picker)) {
+    const normalizedItems = candidate.picker
+      .map((item) => {
+        const safeUrl = sanitizeMediaUrl(item && item.url);
+        if (!safeUrl) return null;
+        const inferred = inferMediaKindFromUrl(safeUrl, "", "");
+        const declared = item && item.type === "photo" ? "image" : (item && item.type === "video" ? "video" : inferred);
+        const finalType = inferred === "image" ? "image" : (declared === "image" ? "image" : "video");
+        const safeThumb = sanitizeMediaUrl(item && item.thumb) || (finalType === "image" ? safeUrl : "");
+        if (safeThumb) recordThumb(ctx, safeThumb, ctx.platform);
+        return {
+          type: finalType === "image" ? "photo" : "video",
+          mediaType: finalType,
+          mimeType: defaultMimeForKind(finalType, safeUrl),
+          url: safeUrl,
+          thumb: safeThumb
+        };
+      })
+      .filter(Boolean);
+
+    if (requestedKind === "thumbnail") {
+      const firstThumb = (normalizedItems[0] && (normalizedItems[0].thumb || normalizedItems[0].url)) || (ctx.fallbackThumb && ctx.fallbackThumb.url);
+      if (!firstThumb) return null;
+      return {
+        status: "redirect",
+        url: firstThumb,
+        thumb: firstThumb,
+        filename: `${ctx.platform || "media"}_sampul.jpg`,
+        mediaType: "image",
+        mimeType: defaultMimeForKind("image", firstThumb),
+        provider: candidate.provider || "Resolver",
+        source: candidate.source || "picker-thumb"
+      };
+    }
+
+    if (requestedKind === "audio") {
+      const audioUrl = sanitizeMediaUrl(candidate.audio);
+      if (audioUrl && inferMediaKindFromUrl(audioUrl) !== "image") {
+        return {
+          status: "redirect",
+          url: audioUrl,
+          thumb: (ctx.fallbackThumb && ctx.fallbackThumb.url) || "",
+          filename: sanitizeFilename(candidate.filename, `${ctx.platform || "media"}_audio.mp3`),
+          mediaType: "audio",
+          mimeType: defaultMimeForKind("audio", audioUrl),
+          provider: candidate.provider || "Resolver",
+          source: candidate.source || "picker-audio"
+        };
+      }
+      ctx.photoOnlyDetected = normalizedItems.length > 0 && normalizedItems.every((i) => i.mediaType === "image");
+      return null;
+    }
+
+    /* requestedKind === "video": HANYA terima item video asli */
+    const videoItems = normalizedItems.filter((i) => i.mediaType === "video");
+    if (videoItems.length === 0) {
+      if (normalizedItems.length > 0) ctx.photoOnlyDetected = true;
+      return null;
+    }
+    if (videoItems.length === 1) {
+      return {
+        status: "redirect",
+        url: videoItems[0].url,
+        thumb: videoItems[0].thumb || (ctx.fallbackThumb && ctx.fallbackThumb.url) || "",
+        audio: sanitizeMediaUrl(candidate.audio),
+        filename: sanitizeFilename(candidate.filename, `${ctx.platform || "media"}_video.mp4`),
+        mediaType: "video",
+        mimeType: videoItems[0].mimeType,
+        provider: candidate.provider || "Resolver",
+        source: candidate.source || "picker-video"
+      };
+    }
+    return {
+      status: "picker",
+      picker: videoItems,
+      audio: sanitizeMediaUrl(candidate.audio),
+      mediaType: "video",
+      provider: candidate.provider || "Resolver",
+      source: candidate.source || "picker-video"
+    };
+  }
+
+  /* Validasi mode single redirect / tunnel */
+  const safeUrl = sanitizeMediaUrl(candidate.url);
+  if (!safeUrl) return null;
+
+  const inferred = inferMediaKindFromUrl(safeUrl, candidate.filename || "", candidate.mimeType || "");
+  let probedMime = String(candidate.mimeType || "").toLowerCase().split(";")[0].trim();
+
+  if (requestedKind === "thumbnail") {
+    if (inferred === "video" || inferred === "audio") {
+      return null;
+    }
+    if (!probedMime) probedMime = defaultMimeForKind("image", safeUrl, candidate.filename);
+    return {
+      ...candidate,
+      url: safeUrl,
+      thumb: sanitizeMediaUrl(candidate.thumb) || safeUrl,
+      mediaType: "image",
+      mimeType: probedMime
+    };
+  }
+
+  if (requestedKind === "video") {
+    if (inferred === "image") {
+      recordThumb(ctx, safeUrl, ctx.platform);
+      ctx.photoOnlyDetected = true;
+      return null;
+    }
+    if (inferred === "audio") {
+      return null;
+    }
+    if (!skipProbe && (inferred === "unknown" || candidate.source === "cobalt")) {
+      probedMime = await probeMediaContentType(safeUrl, fetchFn, PROBE_TIMEOUT_MS);
+      if (probedMime.startsWith("image/")) {
+        recordThumb(ctx, safeUrl, ctx.platform);
+        ctx.photoOnlyDetected = true;
+        return null;
+      }
+      if (probedMime.startsWith("text/html") || probedMime.startsWith("application/json")) {
+        return null;
+      }
+    }
+    const finalMime = probedMime && probedMime.startsWith("video/")
+      ? probedMime
+      : defaultMimeForKind("video", safeUrl, candidate.filename);
+    return {
+      ...candidate,
+      url: safeUrl,
+      mediaType: "video",
+      mimeType: finalMime
+    };
+  }
+
+  /* requestedKind === "audio" */
+  if (inferred === "image") {
+    recordThumb(ctx, safeUrl, ctx.platform);
+    ctx.photoOnlyDetected = true;
+    return null;
+  }
+  if (!skipProbe && (inferred === "unknown" || candidate.source === "cobalt")) {
+    probedMime = await probeMediaContentType(safeUrl, fetchFn, PROBE_TIMEOUT_MS);
+    if (probedMime.startsWith("image/")) {
+      recordThumb(ctx, safeUrl, ctx.platform);
+      ctx.photoOnlyDetected = true;
+      return null;
+    }
+    if (probedMime.startsWith("text/html") || probedMime.startsWith("application/json")) {
+      return null;
+    }
+  }
+  const finalAudioMime = probedMime && (probedMime.startsWith("audio/") || probedMime.startsWith("video/"))
+    ? probedMime
+    : defaultMimeForKind("audio", safeUrl, candidate.filename);
+  return {
+    ...candidate,
+    url: safeUrl,
+    mediaType: "audio",
+    mimeType: finalAudioMime
+  };
+}
+
 /* ---------- 1. Cobalt Multi-Instance Resolver ---------- */
 
 async function probeSingleCobaltInstance(endpoint, body, fetchFn, timeoutMs, outerSignal) {
@@ -275,7 +581,7 @@ async function probeSingleCobaltInstance(endpoint, body, fetchFn, timeoutMs, out
   if (outerSignal) {
     if (outerSignal.aborted) {
       clearTimeout(timer);
-      return { ok: false, provider: hostLabel, status: 0, code: "aborted", reason: "Aborted" };
+      return { ok: false, provider: hostLabel, status: 0, code: "aborted", reason: "Dibatalkan" };
     }
     outerSignal.addEventListener("abort", onOuterAbort, { once: true });
   }
@@ -390,7 +696,7 @@ async function tryCobaltInstances(cleanUrl, body, instances, fetchFn, timeoutMs)
             provider: probe.provider,
             status: probe.status || 0,
             code: probe.code || "error",
-            reason: probe.reason || "Error"
+            reason: probe.reason || "Galat"
           });
           remaining -= 1;
           if (remaining === 0) {
@@ -400,7 +706,7 @@ async function tryCobaltInstances(cleanUrl, body, instances, fetchFn, timeoutMs)
         })
         .catch(() => {
           if (settled) return;
-          attempted.push({ provider: "cobalt", status: 0, code: "unexpected_error", reason: "Unexpected Error" });
+          attempted.push({ provider: "cobalt", status: 0, code: "unexpected_error", reason: "Galat tak terduga" });
           remaining -= 1;
           if (remaining === 0) {
             settled = true;
@@ -413,7 +719,7 @@ async function tryCobaltInstances(cleanUrl, body, instances, fetchFn, timeoutMs)
 
 /* ---------- 2. TikTok Direct Resolvers (TikWM + Retry, TiklyDown, oEmbed) ---------- */
 
-async function tryTikTokDirectFallback(cleanUrl, preset, downloadMode, fetchFn, timeoutMs, attempted) {
+async function tryTikTokDirectFallback(cleanUrl, preset, requestedKind, ctx, fetchFn, timeoutMs, attempted) {
   const tikwmOrigin = "https://www.tikwm.com";
   let tikwmLastErr = null;
 
@@ -442,54 +748,68 @@ async function tryTikTokDirectFallback(cleanUrl, preset, downloadMode, fetchFn, 
       if (json && json.code === 0 && json.data) {
         const d = json.data;
         const author = sanitizeFilename((d.author && d.author.unique_id) || "tiktok", "tiktok");
-        const cover = sanitizeMediaUrl(d.cover || d.origin_cover || d.ai_dynamic_cover, tikwmOrigin);
+        const cover = sanitizeMediaUrl(d.origin_cover || d.cover || d.ai_dynamic_cover, tikwmOrigin);
         const music = sanitizeMediaUrl(d.music || (d.music_info && d.music_info.play), tikwmOrigin);
         const hdPlay = sanitizeMediaUrl(d.hdplay || d.play, tikwmOrigin);
         const sdPlay = sanitizeMediaUrl(d.play || d.hdplay, tikwmOrigin);
+        if (cover) recordThumb(ctx, cover, "tiktok");
 
-        if (preset === "thumb" && cover) {
-          return {
-            status: "redirect",
-            url: cover,
-            thumb: cover,
-            title: String(d.title || ""),
-            filename: `${author}_cover.jpg`,
-            provider: "TikWM (Direct Server)",
-            source: "tikwm-fallback"
-          };
-        }
-        if ((preset === "audio" || downloadMode === "audio") && music) {
-          return {
-            status: "redirect",
-            url: music,
-            thumb: cover,
-            title: String((d.music_info && d.music_info.title) || d.title || ""),
-            filename: `${author}_audio.mp3`,
-            provider: "TikWM (Direct Server)",
-            source: "tikwm-fallback"
-          };
-        }
-        if (Array.isArray(d.images) && d.images.length > 0) {
-          const items = d.images
-            .map((imgUrl) => {
-              const safe = sanitizeMediaUrl(imgUrl, tikwmOrigin);
-              return safe ? { type: "photo", url: safe, thumb: safe } : null;
-            })
-            .filter(Boolean);
-          if (items.length > 0) {
+        if (requestedKind === "thumbnail") {
+          if (cover) {
             return {
-              status: "picker",
-              picker: items,
-              audio: music,
+              status: "redirect",
+              url: cover,
               thumb: cover,
               title: String(d.title || ""),
-              provider: "TikWM (Direct Server)",
+              filename: `${author}_sampul.jpg`,
+              mediaType: "image",
+              mimeType: "image/jpeg",
+              provider: "TikWM (Server Langsung)",
               source: "tikwm-fallback"
             };
           }
+          break;
         }
+
+        if (requestedKind === "audio") {
+          if (music) {
+            return {
+              status: "redirect",
+              url: music,
+              thumb: cover,
+              title: String((d.music_info && d.music_info.title) || d.title || ""),
+              filename: `${author}_audio.mp3`,
+              mediaType: "audio",
+              mimeType: "audio/mpeg",
+              provider: "TikWM (Server Langsung)",
+              source: "tikwm-fallback"
+            };
+          }
+          tikwmLastErr = {
+            provider: "tikwm.com",
+            status: 422,
+            code: "no_audio_found",
+            reason: "HTTP 422 (Stream audio tidak ditemukan pada postingan TikTok ini)"
+          };
+          break;
+        }
+
+        /* requestedKind === "video" */
+        if (Array.isArray(d.images) && d.images.length > 0 && !hdPlay && !sdPlay) {
+          const firstPhoto = sanitizeMediaUrl(d.images[0], tikwmOrigin);
+          if (firstPhoto) recordThumb(ctx, firstPhoto, "tiktok");
+          ctx.photoOnlyDetected = true;
+          tikwmLastErr = {
+            provider: "tikwm.com",
+            status: 422,
+            code: "photo_only_post",
+            reason: "HTTP 422 (Postingan TikTok ini berupa slide foto, bukan video)"
+          };
+          break;
+        }
+
         const chosenVideo = preset === "720" ? (sdPlay || hdPlay) : (hdPlay || sdPlay);
-        if (chosenVideo) {
+        if (chosenVideo && inferMediaKindFromUrl(chosenVideo) !== "image") {
           return {
             status: "redirect",
             url: chosenVideo,
@@ -497,26 +817,28 @@ async function tryTikTokDirectFallback(cleanUrl, preset, downloadMode, fetchFn, 
             audio: music,
             title: String(d.title || ""),
             filename: `${author}_nowm.mp4`,
-            provider: "TikWM (Direct Server)",
+            mediaType: "video",
+            mimeType: "video/mp4",
+            provider: "TikWM (Server Langsung)",
             source: "tikwm-fallback"
           };
         }
         tikwmLastErr = {
           provider: "tikwm.com",
-          status: 404,
-          code: "no_media_found",
-          reason: "HTTP 404 (Media tidak ditemukan di respons TikWM)"
+          status: 422,
+          code: "no_video_found",
+          reason: "HTTP 422 (Stream video tidak ditemukan di respons TikWM)"
         };
         break;
       }
 
-      const apiMsg = String((json && json.msg) || "invalid_response");
+      const apiMsg = String((json && json.msg) || "respons_tidak_valid");
       const isRate = /1\s*request|limit|frequent/i.test(apiMsg);
       tikwmLastErr = {
         provider: "tikwm.com",
         status: isRate ? 429 : 400,
         code: isRate ? "rate_limit" : "api_error",
-        reason: isRate ? `HTTP 429 Rate Limit (${apiMsg})` : `API Error (${apiMsg})`
+        reason: isRate ? `HTTP 429 Batas Permintaan (${apiMsg})` : `Galat API (${apiMsg})`
       };
       if (attempt === 0 && isRate) {
         await new Promise((r) => setTimeout(r, 1100));
@@ -544,47 +866,54 @@ async function tryTikTokDirectFallback(cleanUrl, preset, downloadMode, fetchFn, 
       if (fb && typeof fb === "object") {
         const video = fb.video && typeof fb.video === "object" ? fb.video : {};
         const music = fb.music && typeof fb.music === "object" ? fb.music : {};
-        const cover = sanitizeMediaUrl(video.cover || video.origin_cover || fb.cover);
+        const cover = sanitizeMediaUrl(video.origin_cover || video.cover || fb.cover);
         const audioUrl = sanitizeMediaUrl(music.play_url || music.play || fb.music);
         const noWm = sanitizeMediaUrl(video.noWatermarkHd || video.noWatermark || video.no_watermark || fb.play);
+        if (cover) recordThumb(ctx, cover, "tiktok");
 
-        if (preset === "thumb" && cover) {
+        if (requestedKind === "thumbnail" && cover) {
           return {
             status: "redirect",
             url: cover,
             thumb: cover,
-            filename: "tiktok_cover.jpg",
-            provider: "TiklyDown (Direct Server)",
+            filename: "tiktok_sampul.jpg",
+            mediaType: "image",
+            mimeType: "image/jpeg",
+            provider: "TiklyDown (Server Langsung)",
             source: "tiklydown-fallback"
           };
         }
-        if ((preset === "audio" || downloadMode === "audio") && audioUrl) {
+        if (requestedKind === "audio" && audioUrl) {
           return {
             status: "redirect",
             url: audioUrl,
             thumb: cover,
             filename: "tiktok_audio.mp3",
-            provider: "TiklyDown (Direct Server)",
+            mediaType: "audio",
+            mimeType: "audio/mpeg",
+            provider: "TiklyDown (Server Langsung)",
             source: "tiklydown-fallback"
           };
         }
-        if (noWm) {
+        if (requestedKind === "video" && noWm && inferMediaKindFromUrl(noWm) !== "image") {
           return {
             status: "redirect",
             url: noWm,
             thumb: cover,
             audio: audioUrl,
             filename: "tiktok_nowm.mp4",
-            provider: "TiklyDown (Direct Server)",
+            mediaType: "video",
+            mimeType: "video/mp4",
+            provider: "TiklyDown (Server Langsung)",
             source: "tiklydown-fallback"
           };
         }
       }
       attempted.push({
         provider: "api.tiklydown.eu.org",
-        status: 404,
+        status: 422,
         code: "no_media_found",
-        reason: "HTTP 404 (Media tidak tersedia)"
+        reason: "HTTP 422 (Media sesuai format tidak tersedia)"
       });
     } else {
       attempted.push({
@@ -598,7 +927,7 @@ async function tryTikTokDirectFallback(cleanUrl, preset, downloadMode, fetchFn, 
     attempted.push({ provider: "api.tiklydown.eu.org", ...formatFetchError(err, timeoutMs) });
   }
 
-  if (preset === "thumb") {
+  if (requestedKind === "thumbnail") {
     try {
       const oeRes = await fetchWithTimeout(
         `https://www.tiktok.com/oembed?url=${encodeURIComponent(cleanUrl)}`,
@@ -615,7 +944,9 @@ async function tryTikTokDirectFallback(cleanUrl, preset, downloadMode, fetchFn, 
             url: thumbUrl,
             thumb: thumbUrl,
             title: String((oe && oe.title) || ""),
-            filename: "tiktok_cover.jpg",
+            filename: "tiktok_sampul.jpg",
+            mediaType: "image",
+            mimeType: "image/jpeg",
             provider: "TikTok oEmbed",
             source: "tiktok-oembed-fallback"
           };
@@ -638,7 +969,7 @@ async function tryTikTokDirectFallback(cleanUrl, preset, downloadMode, fetchFn, 
 
 /* ---------- 3. X / Twitter Direct Resolvers (FxTwitter + VxTwitter) ---------- */
 
-async function tryXTwitterDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, attempted) {
+async function tryXTwitterDirectFallback(cleanUrl, requestedKind, ctx, fetchFn, timeoutMs, attempted) {
   const u = (() => {
     try {
       return new URL(cleanUrl);
@@ -669,70 +1000,69 @@ async function tryXTwitterDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, a
       const tweet = json && json.tweet;
       const media = tweet && tweet.media;
       if (media) {
-        const videos = Array.isArray(media.videos) ? media.videos : [];
-        const photos = Array.isArray(media.photos) ? media.photos : [];
+        const videos = (Array.isArray(media.videos) ? media.videos : [])
+          .map((v) => ({
+            url: sanitizeMediaUrl(v && v.url),
+            thumb: sanitizeMediaUrl(v && v.thumbnail_url)
+          }))
+          .filter((v) => Boolean(v.url) && inferMediaKindFromUrl(v.url) !== "image");
+        const photos = (Array.isArray(media.photos) ? media.photos : [])
+          .map((p) => sanitizeMediaUrl(p && p.url))
+          .filter(Boolean);
 
-        if (preset === "thumb") {
-          const thumb = sanitizeMediaUrl(
-            (videos[0] && videos[0].thumbnail_url) || (photos[0] && photos[0].url)
-          );
-          if (thumb) {
+        const bestThumb = (videos[0] && videos[0].thumb) || photos[0] || "";
+        if (bestThumb) recordThumb(ctx, bestThumb, "x");
+
+        if (requestedKind === "thumbnail") {
+          if (bestThumb) {
             return {
               status: "redirect",
-              url: thumb,
-              thumb,
-              filename: `x_${statusId}_thumb.jpg`,
+              url: bestThumb,
+              thumb: bestThumb,
+              filename: `x_${statusId}_sampul.jpg`,
+              mediaType: "image",
+              mimeType: defaultMimeForKind("image", bestThumb),
               provider: "FxTwitter API",
               source: "fxtwitter-fallback"
             };
           }
-        }
-
-        if (videos.length === 1 && sanitizeMediaUrl(videos[0].url)) {
+        } else if (videos.length === 1) {
           return {
             status: "redirect",
-            url: sanitizeMediaUrl(videos[0].url),
-            thumb: sanitizeMediaUrl(videos[0].thumbnail_url),
-            filename: `x_${statusId}.mp4`,
+            url: videos[0].url,
+            thumb: videos[0].thumb || bestThumb,
+            filename: requestedKind === "audio" ? `x_${statusId}_audio.mp4` : `x_${statusId}.mp4`,
+            mediaType: requestedKind === "audio" ? "audio" : "video",
+            mimeType: "video/mp4",
             provider: "FxTwitter API",
             source: "fxtwitter-fallback"
           };
-        }
-
-        const allItems = [];
-        for (const v of videos) {
-          const safe = sanitizeMediaUrl(v && v.url);
-          if (safe) allItems.push({ type: "video", url: safe, thumb: sanitizeMediaUrl(v.thumbnail_url) });
-        }
-        for (const p of photos) {
-          const safe = sanitizeMediaUrl(p && p.url);
-          if (safe) allItems.push({ type: "photo", url: safe, thumb: safe });
-        }
-        if (allItems.length === 1) {
-          return {
-            status: "redirect",
-            url: allItems[0].url,
-            thumb: allItems[0].thumb,
-            filename: `x_${statusId}.${allItems[0].type === "photo" ? "jpg" : "mp4"}`,
-            provider: "FxTwitter API",
-            source: "fxtwitter-fallback"
-          };
-        }
-        if (allItems.length > 1) {
+        } else if (videos.length > 1) {
           return {
             status: "picker",
-            picker: allItems,
+            picker: videos.map((v) => ({ type: "video", url: v.url, thumb: v.thumb })),
+            mediaType: "video",
             provider: "FxTwitter API",
             source: "fxtwitter-fallback"
           };
+        } else if (photos.length > 0) {
+          ctx.photoOnlyDetected = true;
+          attempted.push({
+            provider: "api.fxtwitter.com",
+            status: 422,
+            code: "photo_only_post",
+            reason: "HTTP 422 (Postingan X hanya berisi gambar, tidak ada video)"
+          });
         }
       }
-      attempted.push({
-        provider: "api.fxtwitter.com",
-        status: 404,
-        code: "no_media_in_post",
-        reason: "HTTP 404 (Postingan X tidak memiliki media video/foto)"
-      });
+      if (!ctx.photoOnlyDetected) {
+        attempted.push({
+          provider: "api.fxtwitter.com",
+          status: 404,
+          code: "no_media_in_post",
+          reason: "HTTP 404 (Postingan X tidak memiliki media video atau foto)"
+        });
+      }
     } else {
       attempted.push({
         provider: "api.fxtwitter.com",
@@ -760,33 +1090,53 @@ async function tryXTwitterDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, a
             thumb: sanitizeMediaUrl(m && (m.thumbnail_url || m.url))
           }))
           .filter((item) => Boolean(item.url));
-        if (preset === "thumb" && items[0] && items[0].thumb) {
+        const bestThumb = (items[0] && items[0].thumb) || "";
+        if (bestThumb) recordThumb(ctx, bestThumb, "x");
+
+        if (requestedKind === "thumbnail" && bestThumb) {
           return {
             status: "redirect",
-            url: items[0].thumb,
-            thumb: items[0].thumb,
-            filename: `x_${statusId}_thumb.jpg`,
+            url: bestThumb,
+            thumb: bestThumb,
+            filename: `x_${statusId}_sampul.jpg`,
+            mediaType: "image",
+            mimeType: defaultMimeForKind("image", bestThumb),
             provider: "VxTwitter API",
             source: "vxtwitter-fallback"
           };
         }
-        if (items.length === 1) {
+
+        const videoItems = items.filter((i) => i.type === "video" && inferMediaKindFromUrl(i.url) !== "image");
+        if (videoItems.length === 1) {
           return {
             status: "redirect",
-            url: items[0].url,
-            thumb: items[0].thumb,
-            filename: `x_${statusId}.${items[0].type === "photo" ? "jpg" : "mp4"}`,
+            url: videoItems[0].url,
+            thumb: videoItems[0].thumb || bestThumb,
+            filename: requestedKind === "audio" ? `x_${statusId}_audio.mp4` : `x_${statusId}.mp4`,
+            mediaType: requestedKind === "audio" ? "audio" : "video",
+            mimeType: "video/mp4",
             provider: "VxTwitter API",
             source: "vxtwitter-fallback"
           };
         }
-        if (items.length > 1) {
+        if (videoItems.length > 1) {
           return {
             status: "picker",
-            picker: items,
+            picker: videoItems,
+            mediaType: "video",
             provider: "VxTwitter API",
             source: "vxtwitter-fallback"
           };
+        }
+        if (items.length > 0) {
+          ctx.photoOnlyDetected = true;
+          attempted.push({
+            provider: "api.vxtwitter.com",
+            status: 422,
+            code: "photo_only_post",
+            reason: "HTTP 422 (Postingan X hanya berisi gambar, bukan video)"
+          });
+          return null;
         }
       }
       attempted.push({
@@ -810,18 +1160,28 @@ async function tryXTwitterDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, a
   return null;
 }
 
-/* ---------- 4. YouTube Direct Resolvers (Piped + Invidious) ---------- */
+/* ---------- 4. YouTube Direct Resolvers (Thumbnail HD, Piped, Invidious) ---------- */
 
-function tryYouTubeThumbFallback(cleanUrl, preset) {
-  if (preset !== "thumb") return null;
+async function tryYouTubeThumbFallback(cleanUrl, fetchFn, timeoutMs) {
   const ytId = extractYouTubeId(cleanUrl);
   if (!ytId) return null;
-  const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg`;
+  const maxres = `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/maxresdefault.jpg`;
+  const hq = `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
+  let chosen = maxres;
+  try {
+    const head = await fetchWithTimeout(maxres, { method: "HEAD", headers: { "User-Agent": USER_AGENT } }, Math.min(timeoutMs, 3000), fetchFn);
+    if (!head.ok) chosen = hq;
+  } catch {
+    chosen = maxres;
+  }
   return {
     status: "redirect",
-    url: thumb,
-    thumb,
+    url: chosen,
+    thumb: chosen,
+    altThumb: hq,
     filename: `youtube_${ytId}_thumbnail.jpg`,
+    mediaType: "image",
+    mimeType: "image/jpeg",
     provider: "YouTube Direct Thumbnail",
     source: "youtube-thumb-fallback"
   };
@@ -861,7 +1221,7 @@ async function getDynamicInvidiousInstances(fetchFn) {
   return merged;
 }
 
-async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn, timeoutMs, attempted) {
+async function tryYouTubeDirectFallback(cleanUrl, preset, requestedKind, ctx, fetchFn, timeoutMs, attempted) {
   const ytId = extractYouTubeId(cleanUrl);
   if (!ytId) {
     attempted.push({
@@ -874,7 +1234,8 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
   }
 
   const fallbackThumb = `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
-  const wantsAudio = preset === "audio" || downloadMode === "audio";
+  recordThumb(ctx, fallbackThumb, "youtube");
+  const wantsAudio = requestedKind === "audio";
 
   /* Jalur 1: Piped API publik aktif */
   for (const base of DEFAULT_PIPED_INSTANCES) {
@@ -907,6 +1268,8 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
       }
       const titleSlug = sanitizeFilename(data.title || `youtube_${ytId}`, `youtube_${ytId}`);
       const thumb = sanitizeMediaUrl(data.thumbnailUrl) || fallbackThumb;
+      if (thumb) recordThumb(ctx, thumb, "youtube");
+
       const audioStreams = Array.isArray(data.audioStreams)
         ? data.audioStreams
           .filter((s) => s && sanitizeMediaUrl(s.url))
@@ -915,13 +1278,15 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
       const bestAudioUrl = audioStreams[0] ? sanitizeMediaUrl(audioStreams[0].url) : "";
 
       if (wantsAudio && bestAudioUrl) {
-        const ext = String(audioStreams[0].mimeType || "").includes("mp4") ? "m4a" : "webm";
+        const isMp4Audio = String(audioStreams[0].mimeType || "").includes("mp4");
         return {
           status: "redirect",
           url: bestAudioUrl,
           thumb,
           title: String(data.title || ""),
-          filename: `${titleSlug}.${ext}`,
+          filename: `${titleSlug}.${isMp4Audio ? "m4a" : "webm"}`,
+          mediaType: "audio",
+          mimeType: isMp4Audio ? "audio/mp4" : "audio/webm",
           provider: `Piped (${hostLabel})`,
           source: "piped-fallback"
         };
@@ -941,6 +1306,8 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
           audio: bestAudioUrl,
           title: String(data.title || ""),
           filename: `${titleSlug}.mp4`,
+          mediaType: "video",
+          mimeType: "video/mp4",
           provider: `Piped (${hostLabel})`,
           source: "piped-fallback"
         };
@@ -959,7 +1326,7 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
     }
   }
 
-  /* Jalur 2: Invidious API publik aktif (statis + penemuan otomatis sehat) */
+  /* Jalur 2: Invidious API publik aktif */
   const invInstances = await getDynamicInvidiousInstances(fetchFn);
   for (const base of invInstances) {
     const hostLabel = base.replace(/^https?:\/\//i, "");
@@ -993,6 +1360,7 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
       const thumb = sanitizeMediaUrl(
         data.videoThumbnails && data.videoThumbnails[0] && data.videoThumbnails[0].url
       ) || fallbackThumb;
+      if (thumb) recordThumb(ctx, thumb, "youtube");
 
       const audioStreams = Array.isArray(data.adaptiveFormats)
         ? data.adaptiveFormats
@@ -1003,13 +1371,15 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
       const bestAudioUrl = bestMp4Audio ? sanitizeMediaUrl(bestMp4Audio.url) : "";
 
       if (wantsAudio && bestAudioUrl) {
-        const ext = String(bestMp4Audio.type || "").includes("audio/mp4") ? "m4a" : "webm";
+        const isMp4Audio = String(bestMp4Audio.type || "").includes("audio/mp4");
         return {
           status: "redirect",
           url: bestAudioUrl,
           thumb,
           title: String(data.title || ""),
-          filename: `${titleSlug}.${ext}`,
+          filename: `${titleSlug}.${isMp4Audio ? "m4a" : "webm"}`,
+          mediaType: "audio",
+          mimeType: isMp4Audio ? "audio/mp4" : "audio/webm",
           provider: `Invidious (${hostLabel})`,
           source: "invidious-fallback"
         };
@@ -1019,7 +1389,7 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
         ? data.formatStreams.filter((s) => s && sanitizeMediaUrl(s.url) && /mp4/i.test(String(s.container || s.type || "")))
         : [];
       const chosen = pickBestStreamByPreset(muxed, preset);
-      if (chosen && sanitizeMediaUrl(chosen.url)) {
+      if (!wantsAudio && chosen && sanitizeMediaUrl(chosen.url)) {
         return {
           status: "redirect",
           url: sanitizeMediaUrl(chosen.url),
@@ -1027,6 +1397,8 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
           audio: bestAudioUrl,
           title: String(data.title || ""),
           filename: `${titleSlug}.mp4`,
+          mediaType: "video",
+          mimeType: "video/mp4",
           provider: `Invidious (${hostLabel})`,
           source: "invidious-fallback"
         };
@@ -1046,9 +1418,9 @@ async function tryYouTubeDirectFallback(cleanUrl, preset, downloadMode, fetchFn,
   return null;
 }
 
-/* ---------- 5. Pinterest, Instagram & Facebook Direct HTML/Embed Parsers ---------- */
+/* ---------- 5. Pinterest Direct Parser (Anti Silent Fallback ke Gambar) ---------- */
 
-async function tryPinterestDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, attempted) {
+async function tryPinterestDirectFallback(cleanUrl, requestedKind, ctx, fetchFn, timeoutMs, attempted) {
   try {
     const res = await fetchWithTimeout(
       cleanUrl,
@@ -1069,43 +1441,61 @@ async function tryPinterestDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, 
     const ogImage = extractMetaContent(html, "og:image");
     const origImgMatch = html.match(/https:\/\/i\.pinimg\.com\/originals\/[^"'\\\s<>]+/i);
     const bestImg = sanitizeMediaUrl(origImgMatch ? unescapeHtmlAndJsonUrl(origImgMatch[0]) : ogImage);
+    if (bestImg) recordThumb(ctx, bestImg, "pinterest");
 
-    const mp4Matches = html.match(/https:\/\/v\d*\.pinimg\.com\/videos\/[^"'\\\s<>]+\.mp4/gi) || [];
+    const mp4Matches = html.match(/https:\\?\/\\?\/v\d*\.pinimg\.com\\?\/videos\\?\/[^"'\\\s<>]+\.mp4/gi) || [];
     const ogVideo = extractMetaContent(html, "og:video") || extractMetaContent(html, "og:video:secure_url");
-    const bestVideo = sanitizeMediaUrl(
+    const candidateVideo = sanitizeMediaUrl(
       (mp4Matches[0] ? unescapeHtmlAndJsonUrl(mp4Matches[0]) : "") || ogVideo
     );
+    const bestVideo = candidateVideo && inferMediaKindFromUrl(candidateVideo) !== "image" ? candidateVideo : "";
 
-    if (preset === "thumb" && bestImg) {
-      return {
-        status: "redirect",
-        url: bestImg,
-        thumb: bestImg,
-        filename: "pinterest_image.jpg",
-        provider: "Pinterest Direct",
-        source: "pinterest-direct"
-      };
+    if (requestedKind === "thumbnail") {
+      if (bestImg) {
+        return {
+          status: "redirect",
+          url: bestImg,
+          thumb: bestImg,
+          filename: "pinterest_sampul.jpg",
+          mediaType: "image",
+          mimeType: defaultMimeForKind("image", bestImg),
+          provider: "Pinterest Direct",
+          source: "pinterest-direct"
+        };
+      }
+      attempted.push({
+        provider: "pinterest.com",
+        status: 404,
+        code: "no_thumb_found",
+        reason: "HTTP 404 (Gambar sampul Pin tidak ditemukan)"
+      });
+      return null;
     }
+
     if (bestVideo) {
       return {
         status: "redirect",
         url: bestVideo,
         thumb: bestImg,
-        filename: "pinterest_video.mp4",
+        filename: requestedKind === "audio" ? "pinterest_audio.mp4" : "pinterest_video.mp4",
+        mediaType: requestedKind === "audio" ? "audio" : "video",
+        mimeType: "video/mp4",
         provider: "Pinterest Direct",
         source: "pinterest-direct"
       };
     }
+
     if (bestImg) {
-      return {
-        status: "redirect",
-        url: bestImg,
-        thumb: bestImg,
-        filename: "pinterest_image.jpg",
-        provider: "Pinterest Direct",
-        source: "pinterest-direct"
-      };
+      ctx.photoOnlyDetected = true;
+      attempted.push({
+        provider: "pinterest.com",
+        status: 422,
+        code: "photo_only_post",
+        reason: "HTTP 422 (Pin Pinterest ini hanya berupa gambar, tidak mengandung video)"
+      });
+      return null;
     }
+
     attempted.push({
       provider: "pinterest.com",
       status: 404,
@@ -1118,93 +1508,277 @@ async function tryPinterestDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, 
   return null;
 }
 
-async function tryInstagramDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, attempted) {
+/* ---------- 6. Instagram Multi-Strategy Extractor (GraphQL + Embed + Page, Anti Image-as-Video) ---------- */
+
+function extractInstagramVideoFromJsonObject(node, videoUrls, thumbUrls) {
+  if (!node || typeof node !== "object") return;
+  if (typeof node.video_url === "string") {
+    const u = sanitizeMediaUrl(unescapeHtmlAndJsonUrl(node.video_url));
+    if (u && inferMediaKindFromUrl(u) !== "image") videoUrls.push(u);
+  }
+  if (Array.isArray(node.video_versions)) {
+    for (const v of node.video_versions) {
+      const u = sanitizeMediaUrl(unescapeHtmlAndJsonUrl(v && v.url));
+      if (u && inferMediaKindFromUrl(u) !== "image") videoUrls.push(u);
+    }
+  }
+  if (typeof node.display_url === "string") {
+    const t = sanitizeMediaUrl(unescapeHtmlAndJsonUrl(node.display_url));
+    if (t) thumbUrls.push(t);
+  }
+  if (node.image_versions2 && Array.isArray(node.image_versions2.candidates)) {
+    for (const c of node.image_versions2.candidates) {
+      const t = sanitizeMediaUrl(unescapeHtmlAndJsonUrl(c && c.url));
+      if (t) thumbUrls.push(t);
+    }
+  }
+  const sidecar = node.edge_sidecar_to_children && Array.isArray(node.edge_sidecar_to_children.edges)
+    ? node.edge_sidecar_to_children.edges
+    : [];
+  for (const edge of sidecar) {
+    if (edge && edge.node) extractInstagramVideoFromJsonObject(edge.node, videoUrls, thumbUrls);
+  }
+  if (Array.isArray(node.carousel_media)) {
+    for (const item of node.carousel_media) {
+      extractInstagramVideoFromJsonObject(item, videoUrls, thumbUrls);
+    }
+  }
+}
+
+function extractInstagramMediaFromHtml(html) {
+  const videoCandidates = [];
+  const thumbCandidates = [];
+
+  const videoRegexes = [
+    /"video_url"\s*:\s*"([^"]+)"/gi,
+    /"video_versions"\s*:\s*\[\s*\{[^}]*"url"\s*:\s*"([^"]+)"/gi,
+    /src="(https:\/\/[^"]*(?:cdninstagram|fbcdn)[^"]*\.mp4[^"]*)"/gi,
+    /"(https:\\?\/\\?\/[^"]*(?:cdninstagram|fbcdn)[^"]*\.mp4[^"]*)"/gi
+  ];
+  for (const rx of videoRegexes) {
+    let match;
+    while ((match = rx.exec(html)) !== null) {
+      const u = sanitizeMediaUrl(unescapeHtmlAndJsonUrl(match[1]));
+      if (u && inferMediaKindFromUrl(u) !== "image" && !videoCandidates.includes(u)) {
+        videoCandidates.push(u);
+      }
+    }
+  }
+
+  const ogVideo = sanitizeMediaUrl(extractMetaContent(html, "og:video:secure_url") || extractMetaContent(html, "og:video"));
+  if (ogVideo && inferMediaKindFromUrl(ogVideo) !== "image" && !videoCandidates.includes(ogVideo)) {
+    videoCandidates.push(ogVideo);
+  }
+
+  const thumbRegexes = [
+    /"display_url"\s*:\s*"([^"]+)"/gi,
+    /class="EmbeddedMediaImage"[^>]+src="([^"]+)"/gi
+  ];
+  for (const rx of thumbRegexes) {
+    let match;
+    while ((match = rx.exec(html)) !== null) {
+      const t = sanitizeMediaUrl(unescapeHtmlAndJsonUrl(match[1]));
+      if (t && !thumbCandidates.includes(t)) thumbCandidates.push(t);
+    }
+  }
+  const ogImg = sanitizeMediaUrl(extractMetaContent(html, "og:image"));
+  if (ogImg && !thumbCandidates.includes(ogImg)) thumbCandidates.push(ogImg);
+
+  return { videoCandidates, thumbCandidates };
+}
+
+async function tryInstagramDirectFallback(cleanUrl, requestedKind, ctx, fetchFn, timeoutMs, attempted) {
   const m = cleanUrl.match(/instagram\.com\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
   if (!m) {
     attempted.push({
-      provider: "instagram-embed",
+      provider: "instagram-parser",
       status: 400,
       code: "invalid_instagram_url",
-      reason: "HTTP 400 (Gunakan tautan post/reel Instagram publik)"
+      reason: "HTTP 400 (Gunakan tautan post atau Reel Instagram publik)"
     });
     return null;
   }
   const kind = m[1].toLowerCase() === "reels" ? "reel" : m[1].toLowerCase();
   const shortcode = m[2];
-  const embedUrl = `https://www.instagram.com/${kind}/${encodeURIComponent(shortcode)}/embed/captioned/`;
+  const isReelUrl = kind === "reel" || kind === "tv";
 
-  try {
-    const res = await fetchWithTimeout(
-      embedUrl,
-      { headers: BROWSER_HTML_HEADERS, redirect: "follow" },
-      timeoutMs,
-      fetchFn
-    );
-    if (!res.ok) {
+  /* Strategi 1: Instagram GraphQL Public Query (paling akurat untuk video_url Reel/Post) */
+  const gqlDocIds = ["8845758582119845", "10015901848480474"];
+  for (const docId of gqlDocIds) {
+    try {
+      const params = new URLSearchParams({
+        variables: JSON.stringify({ shortcode }),
+        doc_id: docId
+      });
+      const res = await fetchWithTimeout(
+        "https://www.instagram.com/graphql/query",
+        {
+          method: "POST",
+          headers: {
+            "User-Agent": USER_AGENT,
+            Accept: "*/*",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-IG-App-ID": "936619743392459",
+            "X-ASBD-ID": "129477",
+            "X-FB-LSD": "AVqbxe3J_YA",
+            Origin: "https://www.instagram.com",
+            Referer: `https://www.instagram.com/${kind}/${shortcode}/`
+          },
+          body: params.toString()
+        },
+        Math.min(timeoutMs, 5000),
+        fetchFn
+      );
+      if (res.ok) {
+        const json = await res.json().catch(() => null);
+        const mediaNode =
+          (json && json.data && (json.data.xdt_shortcode_media || json.data.shortcode_media)) || null;
+        if (mediaNode) {
+          const videos = [];
+          const thumbs = [];
+          extractInstagramVideoFromJsonObject(mediaNode, videos, thumbs);
+          const bestThumb = thumbs[0] || "";
+          if (bestThumb) recordThumb(ctx, bestThumb, "instagram");
+
+          if (requestedKind === "thumbnail" && bestThumb) {
+            return {
+              status: "redirect",
+              url: bestThumb,
+              thumb: bestThumb,
+              filename: `instagram_${shortcode}_sampul.jpg`,
+              mediaType: "image",
+              mimeType: defaultMimeForKind("image", bestThumb),
+              provider: "Instagram GraphQL",
+              source: "instagram-graphql"
+            };
+          }
+          if (videos.length === 1) {
+            return {
+              status: "redirect",
+              url: videos[0],
+              thumb: bestThumb,
+              filename: requestedKind === "audio" ? `instagram_${shortcode}_audio.mp4` : `instagram_${shortcode}.mp4`,
+              mediaType: requestedKind === "audio" ? "audio" : "video",
+              mimeType: "video/mp4",
+              provider: "Instagram GraphQL",
+              source: "instagram-graphql"
+            };
+          }
+          if (videos.length > 1) {
+            return {
+              status: "picker",
+              picker: videos.map((v) => ({ type: "video", url: v, thumb: bestThumb })),
+              mediaType: "video",
+              provider: "Instagram GraphQL",
+              source: "instagram-graphql"
+            };
+          }
+          if (bestThumb && !mediaNode.is_video && !isReelUrl) {
+            ctx.photoOnlyDetected = true;
+          }
+          attempted.push({
+            provider: "instagram.com/graphql",
+            status: 422,
+            code: mediaNode.is_video || isReelUrl ? "video_url_missing" : "photo_only_post",
+            reason: mediaNode.is_video || isReelUrl
+              ? "HTTP 422 (URL video tidak disertakan pada respons GraphQL)"
+              : "HTTP 422 (Postingan Instagram ini hanya berisi foto, bukan video)"
+          });
+          break;
+        }
+      } else {
+        attempted.push({
+          provider: "instagram.com/graphql",
+          status: res.status,
+          code: `http_${res.status}`,
+          reason: formatHttpStatusLabel(res.status)
+        });
+      }
+    } catch (err) {
+      attempted.push({ provider: "instagram.com/graphql", ...formatFetchError(err, timeoutMs) });
+    }
+  }
+
+  /* Strategi 2: Instagram Direct Embed (/embed/captioned/ & /embed/) */
+  const embedUrls = [
+    `https://www.instagram.com/${kind}/${encodeURIComponent(shortcode)}/embed/captioned/`,
+    `https://www.instagram.com/${kind}/${encodeURIComponent(shortcode)}/embed/`
+  ];
+
+  for (const embedUrl of embedUrls) {
+    try {
+      const res = await fetchWithTimeout(
+        embedUrl,
+        { headers: BROWSER_HTML_HEADERS, redirect: "follow" },
+        timeoutMs,
+        fetchFn
+      );
+      if (!res.ok) {
+        attempted.push({
+          provider: "instagram.com/embed",
+          status: res.status,
+          code: `http_${res.status}`,
+          reason: formatHttpStatusLabel(res.status)
+        });
+        continue;
+      }
+      const html = await res.text();
+      const { videoCandidates, thumbCandidates } = extractInstagramMediaFromHtml(html);
+      const bestVideo = videoCandidates[0] || "";
+      const bestThumb = thumbCandidates[0] || "";
+      if (bestThumb) recordThumb(ctx, bestThumb, "instagram");
+
+      if (requestedKind === "thumbnail" && bestThumb) {
+        return {
+          status: "redirect",
+          url: bestThumb,
+          thumb: bestThumb,
+          filename: `instagram_${shortcode}_sampul.jpg`,
+          mediaType: "image",
+          mimeType: defaultMimeForKind("image", bestThumb),
+          provider: "Instagram Direct Embed",
+          source: "instagram-embed"
+        };
+      }
+
+      if (bestVideo) {
+        return {
+          status: "redirect",
+          url: bestVideo,
+          thumb: bestThumb,
+          filename: requestedKind === "audio" ? `instagram_${shortcode}_audio.mp4` : `instagram_${shortcode}.mp4`,
+          mediaType: requestedKind === "audio" ? "audio" : "video",
+          mimeType: "video/mp4",
+          provider: "Instagram Direct Embed",
+          source: "instagram-embed"
+        };
+      }
+
+      /* DILARANG silent fallback ke bestThumb saat user meminta video/audio! */
+      const isBlocked = /login|checkpoint|challenge/i.test(html) && !bestThumb;
+      if (bestThumb && !isReelUrl && !/Watch on Instagram|video_url|is_video\\":true/i.test(html)) {
+        ctx.photoOnlyDetected = true;
+      }
       attempted.push({
         provider: "instagram.com/embed",
-        status: res.status,
-        code: `http_${res.status}`,
-        reason: formatHttpStatusLabel(res.status)
+        status: isBlocked ? 403 : 422,
+        code: isBlocked ? "login_required" : "no_video_in_embed",
+        reason: isBlocked
+          ? "HTTP 403 Diblokir (Instagram meminta login atau membatasi IP server)"
+          : "HTTP 422 (Embed publik Instagram hanya memuat sampul gambar, tanpa URL video)"
       });
-      return null;
+      break;
+    } catch (err) {
+      attempted.push({ provider: "instagram.com/embed", ...formatFetchError(err, timeoutMs) });
     }
-    const html = await res.text();
-    const videoMatch = html.match(/"video_url"\s*:\s*"([^"]+)"/i) || html.match(/src="(https:\/\/[^"]*cdninstagram\.com[^"]*\.mp4[^"]*)"/i);
-    const imgMatch =
-      html.match(/"display_url"\s*:\s*"([^"]+)"/i) ||
-      html.match(/class="EmbeddedMediaImage"[^>]+src="([^"]+)"/i);
-
-    const videoUrl = sanitizeMediaUrl(videoMatch ? unescapeHtmlAndJsonUrl(videoMatch[1]) : "");
-    const imageUrl = sanitizeMediaUrl(imgMatch ? unescapeHtmlAndJsonUrl(imgMatch[1]) : extractMetaContent(html, "og:image"));
-
-    if (preset === "thumb" && imageUrl) {
-      return {
-        status: "redirect",
-        url: imageUrl,
-        thumb: imageUrl,
-        filename: `instagram_${shortcode}_cover.jpg`,
-        provider: "Instagram Direct Embed",
-        source: "instagram-embed"
-      };
-    }
-    if (videoUrl) {
-      return {
-        status: "redirect",
-        url: videoUrl,
-        thumb: imageUrl,
-        filename: `instagram_${shortcode}.mp4`,
-        provider: "Instagram Direct Embed",
-        source: "instagram-embed"
-      };
-    }
-    if (imageUrl) {
-      return {
-        status: "redirect",
-        url: imageUrl,
-        thumb: imageUrl,
-        filename: `instagram_${shortcode}.jpg`,
-        provider: "Instagram Direct Embed",
-        source: "instagram-embed"
-      };
-    }
-
-    const blockedHint = /login|checkpoint|challenge/i.test(html) ? 403 : 404;
-    attempted.push({
-      provider: "instagram.com/embed",
-      status: blockedHint,
-      code: blockedHint === 403 ? "login_required" : "no_media_found",
-      reason: blockedHint === 403
-        ? "HTTP 403 Blocked (Instagram meminta login / membatasi IP server)"
-        : "HTTP 404 (Media tidak tersedia di embed publik)"
-    });
-  } catch (err) {
-    attempted.push({ provider: "instagram.com/embed", ...formatFetchError(err, timeoutMs) });
   }
+
   return null;
 }
 
-async function tryFacebookDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, attempted) {
+/* ---------- 7. Facebook Direct Parser (Anti Silent Fallback ke Gambar) ---------- */
+
+async function tryFacebookDirectFallback(cleanUrl, requestedKind, preset, ctx, fetchFn, timeoutMs, attempted) {
   try {
     const res = await fetchWithTimeout(
       cleanUrl,
@@ -1228,30 +1802,48 @@ async function tryFacebookDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, a
     const sdMatch =
       html.match(/"browser_native_sd_url"\s*:\s*"([^"]+)"/i) ||
       html.match(/"playable_url"\s*:\s*"([^"]+)"/i);
-    const ogVideo = extractMetaContent(html, "og:video") || extractMetaContent(html, "og:video:secure_url");
+    const ogVideo = extractMetaContent(html, "og:video:secure_url") || extractMetaContent(html, "og:video");
     const ogImage = extractMetaContent(html, "og:image");
 
     const hdUrl = sanitizeMediaUrl(hdMatch ? unescapeHtmlAndJsonUrl(hdMatch[1]) : "");
     const sdUrl = sanitizeMediaUrl(sdMatch ? unescapeHtmlAndJsonUrl(sdMatch[1]) : "");
-    const chosenVideo = preset === "720" ? (sdUrl || hdUrl || sanitizeMediaUrl(ogVideo)) : (hdUrl || sdUrl || sanitizeMediaUrl(ogVideo));
+    const rawVideo = preset === "720"
+      ? (sdUrl || hdUrl || sanitizeMediaUrl(ogVideo))
+      : (hdUrl || sdUrl || sanitizeMediaUrl(ogVideo));
+    const chosenVideo = rawVideo && inferMediaKindFromUrl(rawVideo) !== "image" ? rawVideo : "";
     const thumbUrl = sanitizeMediaUrl(ogImage);
+    if (thumbUrl) recordThumb(ctx, thumbUrl, "facebook");
 
-    if (preset === "thumb" && thumbUrl) {
-      return {
-        status: "redirect",
-        url: thumbUrl,
-        thumb: thumbUrl,
-        filename: "facebook_cover.jpg",
-        provider: "Facebook Direct",
-        source: "facebook-direct"
-      };
+    if (requestedKind === "thumbnail") {
+      if (thumbUrl) {
+        return {
+          status: "redirect",
+          url: thumbUrl,
+          thumb: thumbUrl,
+          filename: "facebook_sampul.jpg",
+          mediaType: "image",
+          mimeType: defaultMimeForKind("image", thumbUrl),
+          provider: "Facebook Direct",
+          source: "facebook-direct"
+        };
+      }
+      attempted.push({
+        provider: "facebook.com",
+        status: 404,
+        code: "no_thumb_found",
+        reason: "HTTP 404 (Sampul gambar publik tidak ditemukan)"
+      });
+      return null;
     }
+
     if (chosenVideo) {
       return {
         status: "redirect",
         url: chosenVideo,
         thumb: thumbUrl,
-        filename: "facebook_video.mp4",
+        filename: requestedKind === "audio" ? "facebook_audio.mp4" : "facebook_video.mp4",
+        mediaType: requestedKind === "audio" ? "audio" : "video",
+        mimeType: "video/mp4",
         provider: "Facebook Direct",
         source: "facebook-direct"
       };
@@ -1260,11 +1852,11 @@ async function tryFacebookDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, a
     const blocked = /login|checkpoint|must log in/i.test(html);
     attempted.push({
       provider: "facebook.com",
-      status: blocked ? 403 : 404,
-      code: blocked ? "login_required" : "no_media_found",
+      status: blocked ? 403 : 422,
+      code: blocked ? "login_required" : "no_video_found",
       reason: blocked
-        ? "HTTP 403 Blocked (Facebook membatasi akses IP server / butuh login)"
-        : "HTTP 404 (Stream video publik tidak ditemukan)"
+        ? "HTTP 403 Diblokir (Facebook membatasi akses IP server atau butuh login)"
+        : "HTTP 422 (Stream video publik Facebook tidak ditemukan)"
     });
   } catch (err) {
     attempted.push({ provider: "facebook.com", ...formatFetchError(err, timeoutMs) });
@@ -1272,61 +1864,71 @@ async function tryFacebookDirectFallback(cleanUrl, preset, fetchFn, timeoutMs, a
   return null;
 }
 
-/* ---------- 6. Ringkasan Error Diagnostik Asli ---------- */
+/* ---------- 8. Ringkasan Galat Diagnostik Jujur (Bahasa Indonesia) ---------- */
 
-function buildUpstreamErrorSummary(platform, attempted) {
+function buildUpstreamErrorSummary(platform, requestedKind, ctx, attempted) {
   const statuses = attempted.map((a) => Number(a && a.status) || 0).filter(Boolean);
-  const hasNoMediaInPost = attempted.some((a) => String(a && a.code || "") === "no_media_in_post");
+  const hasNoMediaInPost = attempted.some((a) => String((a && a.code) || "") === "no_media_in_post");
   const has429 = statuses.includes(429);
-  const has403 = statuses.includes(403);
-  const has404 = statuses.includes(404);
-  const hasJwtAuth = attempted.some((a) => /jwt|auth/i.test(String(a && a.code || "")));
-  const hasTimeout = attempted.some((a) => String(a && a.code || "") === "timeout");
+  const hasTimeout = statuses.every((s) => s === 504) && statuses.length > 0;
+  const fallbackThumb = ctx && ctx.fallbackThumb ? ctx.fallbackThumb : null;
+  const photoOnly = Boolean(ctx && ctx.photoOnlyDetected);
 
-  let dominantStatus = 502;
-  let code = "upstream_unavailable";
-  let headline = "Semua provider gagal memproses tautan ini";
+  let httpStatus = 422;
+  let code = "media_extract_failed";
+  let message = "Video tidak bisa diambil dari tautan ini. Coba ulangi atau pastikan postingan bersifat publik.";
 
-  if (hasNoMediaInPost) {
-    dominantStatus = 404;
-    code = "no_media_in_post";
-    headline = "Postingan ditemukan tetapi tidak berisi media video atau foto (HTTP 404 Not Found)";
-  } else if (has429) {
-    dominantStatus = 429;
-    code = "upstream_rate_limited";
-    headline = "Provider resolver membatasi permintaan sementara (HTTP 429 Rate Limit)";
-  } else if (has403) {
-    dominantStatus = 403;
-    code = "upstream_blocked";
-    headline = "Provider memblokir akses dari IP server atau konten butuh login (HTTP 403 Blocked)";
-  } else if (has404 && !hasJwtAuth) {
-    dominantStatus = 404;
-    code = "media_not_found";
-    headline = "Media tidak ditemukan atau bersifat privat (HTTP 404 Not Found)";
-  } else if (hasJwtAuth) {
-    dominantStatus = 502;
-    code = "upstream_auth_required";
-    headline = "Instance Cobalt publik memerlukan autentikasi Turnstile/API Key dan jalur cadangan belum mengembalikan media";
-  } else if (hasTimeout) {
-    dominantStatus = 504;
-    code = "upstream_timeout";
-    headline = "Waktu tunggu provider habis (HTTP 504 Timeout)";
+  if (requestedKind === "thumbnail") {
+    httpStatus = has429 ? 429 : 404;
+    code = "thumbnail_not_found";
+    message = "Sampul atau thumbnail tidak bisa diambil dari tautan ini. Pastikan postingan bersifat publik.";
+  } else if (requestedKind === "audio") {
+    httpStatus = has429 ? 429 : 422;
+    code = photoOnly ? "photo_only_post" : "audio_extract_failed";
+    message = photoOnly
+      ? "Tautan ini hanya berisi gambar dan tidak memiliki trek audio. Gunakan tombol di bawah jika ingin mengunduh sampulnya saja."
+      : "Audio tidak bisa diambil dari tautan ini. Coba ulangi atau pastikan postingan berisi video atau audio publik.";
+  } else {
+    /* requestedKind === "video" */
+    if (photoOnly) {
+      httpStatus = 422;
+      code = "photo_only_post";
+      message = "Tautan ini hanya berisi foto/gambar dan tidak memiliki video. Gunakan tombol di bawah jika ingin mengunduh gambar sampulnya saja.";
+    } else if (hasNoMediaInPost) {
+      httpStatus = 404;
+      code = "no_media_in_post";
+      message = "Postingan ditemukan tetapi tidak memiliki video atau media yang bisa diunduh.";
+    } else if (has429 && !fallbackThumb) {
+      httpStatus = 429;
+      code = "upstream_rate_limited";
+      message = "Server penyedia sedang membatasi permintaan sementara (HTTP 429). Coba lagi beberapa saat.";
+    } else if (hasTimeout && !fallbackThumb) {
+      httpStatus = 504;
+      code = "upstream_timeout";
+      message = "Waktu tunggu server penyedia habis (HTTP 504). Coba ulangi beberapa saat lagi.";
+    } else {
+      httpStatus = 422;
+      code = "video_extract_failed";
+      message = "Video tidak bisa diambil dari tautan ini. Coba ulangi atau pastikan postingan bersifat publik.";
+    }
   }
 
   const detail = attempted
-    .map((item) => `${item.provider}: ${item.reason || item.code || "error"}`)
+    .map((item) => `${item.provider}: ${item.reason || item.code || "galat"}`)
     .join(" | ");
 
   return {
-    httpStatus: dominantStatus,
+    httpStatus,
     body: {
       status: "error",
       platform,
-      httpStatus: dominantStatus,
+      requestedKind,
+      httpStatus,
+      fallbackThumb,
       error: {
         code,
-        httpStatus: dominantStatus,
-        message: `${headline}. Cek detail provider di bawah atau gunakan endpoint custom di Pengaturan API.`,
+        httpStatus,
+        message,
         detail
       },
       triedCount: attempted.length,
@@ -1338,6 +1940,7 @@ function buildUpstreamErrorSummary(platform, attempted) {
 export async function resolveUniversalMedia(payload, deps = {}) {
   const fetchFn = deps.fetchFn || fetch;
   const timeoutMs = Number(deps.timeoutMs) > 0 ? Number(deps.timeoutMs) : FETCH_TIMEOUT_MS;
+  const skipProbe = Boolean(deps.skipProbe);
   const rawUrl = String((payload && payload.url) || "").trim();
 
   if (!isAllowedPublicUrl(rawUrl)) {
@@ -1349,7 +1952,7 @@ export async function resolveUniversalMedia(payload, deps = {}) {
         error: {
           code: "invalid_url",
           httpStatus: 400,
-          message: "HTTP 400: Tautan URL tidak valid atau tidak diizinkan. Gunakan tautan publik https:// dari media sosial."
+          message: "Tautan URL tidak valid atau tidak diizinkan. Gunakan tautan publik https:// dari media sosial."
         }
       }
     };
@@ -1357,47 +1960,66 @@ export async function resolveUniversalMedia(payload, deps = {}) {
 
   const preset = String((payload && payload.preset) || "hd-no-wm").toLowerCase();
   const cobaltBody = buildCobaltRequestBody(rawUrl, payload);
+  const requestedKind = resolveRequestedKind(preset, cobaltBody.downloadMode);
   const platform = detectMediaPlatform(rawUrl);
+  const ctx = { platform, fallbackThumb: null, photoOnlyDetected: false };
 
-  /* Shortcut thumbnail YouTube tanpa membebani server upstream */
-  if (platform === "youtube" && preset === "thumb") {
-    const ytThumb = tryYouTubeThumbFallback(rawUrl, preset);
+  /* Shortcut thumbnail YouTube resolusi tertinggi */
+  if (platform === "youtube" && requestedKind === "thumbnail") {
+    const ytThumb = await tryYouTubeThumbFallback(rawUrl, fetchFn, timeoutMs);
     if (ytThumb) return { httpStatus: 200, body: ytThumb };
   }
 
   const directTimeoutMs = Number(deps.timeoutMs) > 0 ? Number(deps.timeoutMs) : DIRECT_FALLBACK_TIMEOUT_MS;
   const fallbackAttempted = [];
 
-  /* 1. Jalur resolver langsung sesuai platform (cepat & tahan terhadap pembatasan JWT Cobalt publik) */
+  /* 1. Jalur ekstraktor langsung per platform */
+  let directCandidate = null;
   if (platform === "tiktok") {
-    const ttResult = await tryTikTokDirectFallback(rawUrl, preset, cobaltBody.downloadMode, fetchFn, directTimeoutMs, fallbackAttempted);
-    if (ttResult) return { httpStatus: 200, body: ttResult };
+    directCandidate = await tryTikTokDirectFallback(rawUrl, preset, requestedKind, ctx, fetchFn, directTimeoutMs, fallbackAttempted);
   } else if (platform === "x") {
-    const xResult = await tryXTwitterDirectFallback(rawUrl, preset, fetchFn, directTimeoutMs, fallbackAttempted);
-    if (xResult) return { httpStatus: 200, body: xResult };
+    directCandidate = await tryXTwitterDirectFallback(rawUrl, requestedKind, ctx, fetchFn, directTimeoutMs, fallbackAttempted);
   } else if (platform === "youtube") {
-    const ytResult = await tryYouTubeDirectFallback(rawUrl, preset, cobaltBody.downloadMode, fetchFn, directTimeoutMs, fallbackAttempted);
-    if (ytResult) return { httpStatus: 200, body: ytResult };
+    directCandidate = await tryYouTubeDirectFallback(rawUrl, preset, requestedKind, ctx, fetchFn, directTimeoutMs, fallbackAttempted);
   } else if (platform === "pinterest") {
-    const pinResult = await tryPinterestDirectFallback(rawUrl, preset, fetchFn, directTimeoutMs, fallbackAttempted);
-    if (pinResult) return { httpStatus: 200, body: pinResult };
+    directCandidate = await tryPinterestDirectFallback(rawUrl, requestedKind, ctx, fetchFn, directTimeoutMs, fallbackAttempted);
   } else if (platform === "instagram") {
-    const igResult = await tryInstagramDirectFallback(rawUrl, preset, fetchFn, directTimeoutMs, fallbackAttempted);
-    if (igResult) return { httpStatus: 200, body: igResult };
+    directCandidate = await tryInstagramDirectFallback(rawUrl, requestedKind, ctx, fetchFn, directTimeoutMs, fallbackAttempted);
   } else if (platform === "facebook") {
-    const fbResult = await tryFacebookDirectFallback(rawUrl, preset, fetchFn, directTimeoutMs, fallbackAttempted);
-    if (fbResult) return { httpStatus: 200, body: fbResult };
+    directCandidate = await tryFacebookDirectFallback(rawUrl, requestedKind, preset, ctx, fetchFn, directTimeoutMs, fallbackAttempted);
   }
 
-  /* 2. Rotasi paralel instance Cobalt (mendukung env COBALT_INSTANCES & COBALT_API_KEY di Vercel) */
+  if (directCandidate) {
+    const validatedDirect = await validateResolvedCandidate(directCandidate, requestedKind, ctx, fetchFn, skipProbe);
+    if (validatedDirect) {
+      return { httpStatus: 200, body: validatedDirect };
+    }
+    fallbackAttempted.push({
+      provider: directCandidate.provider || platform,
+      status: 422,
+      code: "media_type_mismatch",
+      reason: `HTTP 422 (Hasil bukan ${requestedKind === "audio" ? "audio" : (requestedKind === "thumbnail" ? "gambar" : "video")} yang valid)`
+    });
+  }
+
+  /* 2. Rotasi paralel instance Cobalt (dengan validasi ketat anti gambar saat minta video/audio) */
   const instances = getCobaltInstances(deps.envInstances);
   const cobaltAttempt = await tryCobaltInstances(rawUrl, cobaltBody, instances, fetchFn, timeoutMs);
-  if (cobaltAttempt.ok) {
-    return { httpStatus: 200, body: cobaltAttempt.result };
+  if (cobaltAttempt.ok && cobaltAttempt.result) {
+    const validatedCobalt = await validateResolvedCandidate(cobaltAttempt.result, requestedKind, ctx, fetchFn, skipProbe);
+    if (validatedCobalt) {
+      return { httpStatus: 200, body: validatedCobalt };
+    }
+    cobaltAttempt.attempted.push({
+      provider: cobaltAttempt.result.provider || "cobalt",
+      status: 422,
+      code: "media_type_mismatch",
+      reason: `HTTP 422 (Respons Cobalt bukan ${requestedKind === "audio" ? "audio" : (requestedKind === "thumbnail" ? "gambar" : "video")} yang valid)`
+    });
   }
 
   const allAttempted = fallbackAttempted.concat(cobaltAttempt.attempted);
-  return buildUpstreamErrorSummary(platform, allAttempted);
+  return buildUpstreamErrorSummary(platform, requestedKind, ctx, allAttempted);
 }
 
 function sendJson(res, status, data) {
@@ -1458,7 +2080,7 @@ export default async function handler(req, res) {
       error: {
         code: "method_not_allowed",
         httpStatus: 405,
-        message: "HTTP 405 Method Not Allowed: Gunakan metode POST untuk memproses unduhan."
+        message: "Metode tidak diizinkan. Gunakan metode POST untuk memproses unduhan."
       }
     });
   }
@@ -1471,7 +2093,7 @@ export default async function handler(req, res) {
       error: {
         code: "invalid_body",
         httpStatus: 400,
-        message: "HTTP 400 Bad Request: Format permintaan JSON tidak valid."
+        message: "Format permintaan JSON tidak valid."
       }
     });
   }
@@ -1480,14 +2102,14 @@ export default async function handler(req, res) {
     const resolved = await resolveUniversalMedia(body);
     return sendJson(res, resolved.httpStatus, resolved.body);
   } catch (err) {
-    const detail = err && err.message ? String(err.message).slice(0, 200) : "Unknown server exception";
+    const detail = err && err.message ? String(err.message).slice(0, 200) : "Galat internal server";
     return sendJson(res, 500, {
       status: "error",
       httpStatus: 500,
       error: {
         code: "server_error",
         httpStatus: 500,
-        message: `HTTP 500 Internal Server Error: ${detail}`,
+        message: `Terjadi gangguan pada server resolver (${detail}).`,
         detail
       }
     });
