@@ -3,15 +3,22 @@
   var S = window.AwanStore;
   if (!S) return;
 
-  var theme = S.loadTheme();
-  var scheme = S.loadScheme();
-  var palette = S.loadPalette();
-  S.applyTheme(theme, scheme);
-  S.applyPalette(palette, scheme);
+  function syncHubAppearance() {
+    var nextTheme = S.loadTheme();
+    var nextScheme = S.loadScheme();
+    var nextPalette = S.loadPalette();
+    S.applyTheme(nextTheme, nextScheme);
+    S.applyPalette(nextPalette, nextScheme);
+  }
+  syncHubAppearance();
   if (typeof S.applyI18n === "function") S.applyI18n();
   window.addEventListener("storage", function (ev) {
-    if (ev && ev.key === "awan-lang" && typeof S.applyI18n === "function") {
+    if (!ev) return;
+    if (ev.key === "awan-lang" && typeof S.applyI18n === "function") {
       S.applyI18n();
+    }
+    if (ev.key === S.THEME_KEY || ev.key === S.SCHEME_KEY || ev.key === S.PALETTE_KEY) {
+      syncHubAppearance();
     }
   });
 
@@ -27,6 +34,17 @@
   var securityLogoutBtn = document.getElementById("admin-security-logout-btn");
   var authStatusBadge = document.getElementById("admin-auth-status-badge");
   var authEmailInput = document.getElementById("admin-auth-email");
+  var sidebarAuthStatus = document.getElementById("sidebar-auth-status");
+  var sidebarAuthEmail = document.getElementById("sidebar-auth-email");
+  var dirtyBadge = document.getElementById("admin-dirty-badge");
+  var adminMenuBtn = document.getElementById("admin-menu-btn");
+  var adminSidebar = document.getElementById("admin-sidebar");
+  var adminSidebarBackdrop = document.getElementById("admin-sidebar-backdrop");
+  var adminSidebarClose = document.getElementById("admin-sidebar-close");
+  var dataBanner = document.getElementById("admin-data-banner");
+  var dataBannerText = document.getElementById("admin-data-banner-text");
+  var retryLoadBtn = document.getElementById("admin-retry-load-btn");
+  var itemDrawerBackdrop = document.getElementById("item-drawer-backdrop");
   var toastEl = document.getElementById("admin-toast");
 
   var savePreviewBtn = document.getElementById("save-preview-btn");
@@ -149,13 +167,19 @@
     document.getElementById("override-lang-label-2")
   ];
 
-  /* Navigasi sidebar */
+  /* Navigasi sidebar & sub-tab Umum */
   var adminNavBtns = Array.prototype.slice.call(document.querySelectorAll("[data-admin-tab]"));
   var adminTabPanels = {
     general: document.getElementById("panel-general"),
     content: document.getElementById("panel-content"),
     "about-help": document.getElementById("panel-about-help"),
     data: document.getElementById("panel-data")
+  };
+  var generalSubtabBtns = Array.prototype.slice.call(document.querySelectorAll("[data-general-subtab]"));
+  var generalSubpanels = {
+    profile: document.getElementById("subpanel-profile"),
+    texts: document.getElementById("subpanel-texts"),
+    api: document.getElementById("subpanel-api")
   };
   var sidebarFolderCount = document.getElementById("sidebar-folder-count");
   var sidebarAppCount = document.getElementById("sidebar-app-count");
@@ -216,8 +240,115 @@
   var isAutoTranslating = false;
 
   var ADMIN_TAB_STORAGE_KEY = "awan-admin-tab";
+  var ADMIN_SUBTAB_STORAGE_KEY = "awan-admin-general-subtab";
+  var mobileSidebarOpen = false;
+  var itemDrawerOpen = false;
+  var itemDrawerCloseTimer = null;
+  var sidebarCloseTimer = null;
+  var lastItemDrawerTrigger = null;
   var TARGET_LANG_LIST = (S.LANGS || []).filter(function (l) {
     return l && l.code && l.code !== "auto" && l.code !== "id";
+  });
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function syncOverlayScrollLock() {
+    document.body.classList.toggle("is-overlay-open", !!(mobileSidebarOpen || itemDrawerOpen));
+  }
+
+  function openMobileSidebar() {
+    if (!adminSidebar) return;
+    if (sidebarCloseTimer) {
+      window.clearTimeout(sidebarCloseTimer);
+      sidebarCloseTimer = null;
+    }
+    mobileSidebarOpen = true;
+    if (adminSidebarBackdrop) {
+      adminSidebarBackdrop.hidden = false;
+      adminSidebarBackdrop.setAttribute("aria-hidden", "false");
+    }
+    if (adminMenuBtn) adminMenuBtn.setAttribute("aria-expanded", "true");
+    syncOverlayScrollLock();
+    window.requestAnimationFrame(function () {
+      adminSidebar.classList.add("is-open");
+      if (adminSidebarBackdrop) adminSidebarBackdrop.classList.add("is-open");
+    });
+    if (adminSidebarClose) adminSidebarClose.focus();
+  }
+
+  function closeMobileSidebar(returnFocus) {
+    if (!adminSidebar || !mobileSidebarOpen) return;
+    mobileSidebarOpen = false;
+    adminSidebar.classList.remove("is-open");
+    if (adminSidebarBackdrop) {
+      adminSidebarBackdrop.classList.remove("is-open");
+      adminSidebarBackdrop.setAttribute("aria-hidden", "true");
+    }
+    if (adminMenuBtn) adminMenuBtn.setAttribute("aria-expanded", "false");
+    syncOverlayScrollLock();
+    var hideBackdrop = function () {
+      if (!mobileSidebarOpen && adminSidebarBackdrop) adminSidebarBackdrop.hidden = true;
+    };
+    if (prefersReducedMotion()) {
+      hideBackdrop();
+    } else {
+      sidebarCloseTimer = window.setTimeout(hideBackdrop, 230);
+    }
+    if (returnFocus && adminMenuBtn) adminMenuBtn.focus();
+  }
+
+  if (adminMenuBtn) {
+    adminMenuBtn.addEventListener("click", function () {
+      if (mobileSidebarOpen) closeMobileSidebar(false);
+      else openMobileSidebar();
+    });
+  }
+  if (adminSidebarClose) {
+    adminSidebarClose.addEventListener("click", function () { closeMobileSidebar(true); });
+  }
+  if (adminSidebarBackdrop) {
+    adminSidebarBackdrop.addEventListener("click", function () { closeMobileSidebar(true); });
+  }
+
+  function switchGeneralSubtab(subKey, persist) {
+    var key = generalSubpanels[subKey] ? subKey : "profile";
+    generalSubtabBtns.forEach(function (btn) {
+      var isActive = btn.getAttribute("data-general-subtab") === key;
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      btn.classList.toggle("is-active", isActive);
+    });
+    Object.keys(generalSubpanels).forEach(function (k) {
+      var panel = generalSubpanels[k];
+      if (panel) panel.hidden = k !== key;
+    });
+    if (persist !== false) {
+      try { sessionStorage.setItem(ADMIN_SUBTAB_STORAGE_KEY, key); } catch (e) {}
+    }
+  }
+
+  generalSubtabBtns.forEach(function (btn, idx) {
+    btn.addEventListener("click", function () {
+      switchGeneralSubtab(btn.getAttribute("data-general-subtab"), true);
+    });
+    btn.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        var next = generalSubtabBtns[(idx + 1) % generalSubtabBtns.length];
+        if (next) {
+          switchGeneralSubtab(next.getAttribute("data-general-subtab"), true);
+          next.focus();
+        }
+      } else if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        var prev = generalSubtabBtns[(idx - 1 + generalSubtabBtns.length) % generalSubtabBtns.length];
+        if (prev) {
+          switchGeneralSubtab(prev.getAttribute("data-general-subtab"), true);
+          prev.focus();
+        }
+      }
+    });
   });
 
   function switchAdminTab(tabKey, persist) {
@@ -235,6 +366,7 @@
     if (persist !== false) {
       try { sessionStorage.setItem(ADMIN_TAB_STORAGE_KEY, key); } catch (e) {}
     }
+    if (mobileSidebarOpen) closeMobileSidebar(false);
     if (key === "data") renderExportTray();
     if (key === "about-help") renderTranslationsSection();
   }
@@ -330,12 +462,12 @@
 
   function markDirty() {
     dirty = true;
-    if (saveLocalBtn) saveLocalBtn.textContent = "Simpan Lokal (Belum Disimpan)";
+    if (dirtyBadge) dirtyBadge.hidden = false;
   }
 
   function markSaved() {
     dirty = false;
-    if (saveLocalBtn) saveLocalBtn.textContent = "Simpan Lokal";
+    if (dirtyBadge) dirtyBadge.hidden = true;
   }
 
   /* Pemotong foto (Canvas, maks 3 MB) */
@@ -1031,8 +1163,8 @@
     var upBtn = document.createElement("button");
     upBtn.type = "button";
     upBtn.className = "btn-order";
-    upBtn.textContent = "Naik";
-    upBtn.title = "Pindahkan ke atas";
+    upBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
+    upBtn.title = "Naikkan urutan";
     upBtn.setAttribute("aria-label", "Naikkan " + labelPrefix);
     upBtn.disabled = index <= 0;
     upBtn.addEventListener("click", function () { onMove(-1); });
@@ -1040,8 +1172,8 @@
     var downBtn = document.createElement("button");
     downBtn.type = "button";
     downBtn.className = "btn-order";
-    downBtn.textContent = "Turun";
-    downBtn.title = "Pindahkan ke bawah";
+    downBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+    downBtn.title = "Turunkan urutan";
     downBtn.setAttribute("aria-label", "Turunkan " + labelPrefix);
     downBtn.disabled = index >= total - 1;
     downBtn.addEventListener("click", function () { onMove(1); });
@@ -1068,7 +1200,7 @@
       });
       var noBtn = document.createElement("button");
       noBtn.type = "button";
-      noBtn.className = "btn btn-secondary btn-small";
+      noBtn.className = "btn btn-ghost btn-small";
       noBtn.textContent = "Batal";
       noBtn.addEventListener("click", function () {
         confirmDeleteKey = "";
@@ -1083,7 +1215,7 @@
 
     var delBtn = document.createElement("button");
     delBtn.type = "button";
-    delBtn.className = "btn btn-danger btn-small";
+    delBtn.className = "btn btn-ghost-danger btn-small";
     delBtn.textContent = "Hapus";
     delBtn.setAttribute("aria-label", "Hapus " + itemLabel);
     delBtn.addEventListener("click", function () {
@@ -1185,7 +1317,7 @@
 
           var delBtn = document.createElement("button");
           delBtn.type = "button";
-          delBtn.className = "btn btn-danger btn-small";
+          delBtn.className = "btn btn-ghost-danger btn-small";
           delBtn.textContent = "Hapus";
           delBtn.addEventListener("click", function () {
             siteConfig.gallery.splice(idx, 1);
@@ -1700,323 +1832,448 @@
     { id: "folder", label: "Folder" }
   ];
 
-  function createSvgIconPicker(mountEl, hiddenInput, defaultIcon) {
-    if (!mountEl || !hiddenInput) {
-      return { syncFromValue: function () {} };
+  /* Modal Picker Ikon SVG bersama (Galeri, Paste SVG + Auto-Fix, Upload) */
+  var svgPickerDialog = document.getElementById("svg-picker-dialog");
+  var svgPickerCloseBtn = document.getElementById("svg-picker-close");
+  var svgPickerCancelBtn = document.getElementById("svg-picker-cancel");
+  var svgPickerApplyBtn = document.getElementById("svg-picker-apply");
+  var svgModeTabBtns = Array.prototype.slice.call(document.querySelectorAll("[data-svg-mode]"));
+  var svgModePanes = {
+    gallery: document.getElementById("svg-pane-gallery"),
+    paste: document.getElementById("svg-pane-paste"),
+    upload: document.getElementById("svg-pane-upload")
+  };
+  var svgGallerySearch = document.getElementById("svg-gallery-search");
+  var svgGalleryCats = document.getElementById("svg-gallery-cats");
+  var svgGalleryGrid = document.getElementById("svg-gallery-grid");
+  var svgColorModeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-svg-color-mode]"));
+  var svgUploadColorBtns = Array.prototype.slice.call(document.querySelectorAll("[data-svg-upload-color]"));
+  var svgPasteTextarea = document.getElementById("svg-paste-textarea");
+  var svgPasteMsg = document.getElementById("svg-paste-msg");
+  var svgPreviewSurface = document.getElementById("svg-preview-surface");
+  var svgPreviewBadge = document.getElementById("svg-preview-badge");
+  var svgFixMeta = document.getElementById("svg-fix-meta");
+  var svgUploadInput = document.getElementById("svg-upload-input");
+  var svgUploadStatus = document.getElementById("svg-upload-status");
+  var svgUploadPreviewRow = document.getElementById("svg-upload-preview-row");
+  var svgUploadPreviewSurface = document.getElementById("svg-upload-preview-surface");
+  var svgUploadPreviewBadge = document.getElementById("svg-upload-preview-badge");
+  var svgUploadMsg = document.getElementById("svg-upload-msg");
+  var svgDraftIconEl = document.getElementById("svg-picker-draft-icon");
+  var svgDraftLabelEl = document.getElementById("svg-picker-draft-label");
+
+  bindAdminDropzone(svgUploadInput, svgUploadStatus);
+
+  function describeSvgValue(val, fallbackKey) {
+    var v = val || fallbackKey || "tool";
+    if (S.isCustomSvgString(v)) {
+      var isOriginal = /data-color-mode\s*=\s*["']original["']/i.test(v);
+      return {
+        title: "SVG Kustom",
+        sub: isOriginal ? "Warna asli dipertahankan" : "Ikut warna tema (monokrom)"
+      };
     }
-    var fallbackKey = defaultIcon || "tool";
-    var activeTab = "gallery";
-    var activeCat = "all";
-    var searchTerm = "";
+    var gal = S.SVG_GALLERY || [];
+    for (var i = 0; i < gal.length; i++) {
+      if (gal[i].id === v) {
+        return { title: gal[i].label, sub: "Ikon galeri · ikut warna tema" };
+      }
+    }
+    return { title: v, sub: "Ikon bawaan · ikut warna tema" };
+  }
 
-    mountEl.innerHTML = "";
-    var root = document.createElement("div");
-    root.className = "svg-picker";
+  var svgModalState = {
+    mode: "gallery",
+    cat: "all",
+    search: "",
+    pasteColorMode: "mono",
+    uploadColorMode: "mono",
+    lastUploadedRaw: "",
+    lastUploadedName: "",
+    draftValue: "tool",
+    fallbackKey: "tool",
+    onSelect: null,
+    returnFocusEl: null
+  };
 
-    var head = document.createElement("div");
-    head.className = "svg-picker-head";
+  function runSvgAutoFix(raw, colorMode) {
+    if (typeof S.fixCustomSvg === "function") {
+      return S.fixCustomSvg(raw, { colorMode: colorMode });
+    }
+    var clean = S.sanitizeCustomSvg(raw, { colorMode: colorMode });
+    return { svg: clean, viewBox: "0 0 24 24", isOutline: /fill="none"/.test(clean), colorMode: colorMode, fixes: [] };
+  }
 
-    var prevWrap = document.createElement("div");
-    prevWrap.className = "svg-picker-preview-wrap";
-    var prevBox = document.createElement("span");
-    prevBox.className = "svg-preview-box";
-    prevBox.setAttribute("aria-hidden", "true");
-    var prevMeta = document.createElement("div");
-    prevMeta.className = "svg-preview-meta";
-    var prevTitle = document.createElement("strong");
-    var prevSub = document.createElement("span");
-    prevSub.textContent = "Otomatis mengikuti warna tema AWAN Hub";
-    prevMeta.appendChild(prevTitle);
-    prevMeta.appendChild(prevSub);
-    prevWrap.appendChild(prevBox);
-    prevWrap.appendChild(prevMeta);
-
-    var tabs = document.createElement("div");
-    tabs.className = "svg-picker-tabs";
-    tabs.setAttribute("role", "tablist");
-    var tabDefs = [
-      { id: "gallery", label: "Galeri Ikon SVG" },
-      { id: "upload", label: "Unggah File .svg" },
-      { id: "custom", label: "Monogram / Paste SVG" }
-    ];
-    var tabBtns = {};
-    tabDefs.forEach(function (td) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "svg-tab-btn";
-      b.setAttribute("role", "tab");
-      b.setAttribute("data-svg-tab", td.id);
-      b.setAttribute("aria-selected", td.id === activeTab ? "true" : "false");
-      b.textContent = td.label;
-      b.addEventListener("click", function () {
-        activeTab = td.id;
-        Object.keys(tabBtns).forEach(function (k) {
-          tabBtns[k].setAttribute("aria-selected", k === activeTab ? "true" : "false");
-        });
-        panelGallery.hidden = activeTab !== "gallery";
-        panelUpload.hidden = activeTab !== "upload";
-        panelCustom.hidden = activeTab !== "custom";
+  function updateSvgDraftSummary() {
+    var val = svgModalState.draftValue || svgModalState.fallbackKey || "tool";
+    var info = describeSvgValue(val, svgModalState.fallbackKey);
+    if (svgDraftIconEl) svgDraftIconEl.innerHTML = S.iconFor(val);
+    if (svgDraftLabelEl) svgDraftLabelEl.textContent = info.title + " (" + info.sub + ")";
+    if (svgGalleryGrid) {
+      svgGalleryGrid.querySelectorAll(".svg-icon-tile").forEach(function (tile) {
+        tile.setAttribute("aria-pressed", tile.getAttribute("data-icon-id") === val ? "true" : "false");
       });
-      tabBtns[td.id] = b;
-      tabs.appendChild(b);
+    }
+  }
+
+  function switchSvgModalTab(mode) {
+    svgModalState.mode = svgModePanes[mode] ? mode : "gallery";
+    svgModeTabBtns.forEach(function (btn) {
+      var active = btn.getAttribute("data-svg-mode") === svgModalState.mode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
     });
+    Object.keys(svgModePanes).forEach(function (k) {
+      if (svgModePanes[k]) svgModePanes[k].hidden = k !== svgModalState.mode;
+    });
+  }
 
-    head.appendChild(prevWrap);
-    head.appendChild(tabs);
-    root.appendChild(head);
+  function setPasteColorMode(mode) {
+    svgModalState.pasteColorMode = mode === "original" ? "original" : "mono";
+    svgColorModeBtns.forEach(function (btn) {
+      var active = btn.getAttribute("data-svg-color-mode") === svgModalState.pasteColorMode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (svgPasteTextarea && svgPasteTextarea.value.trim()) {
+      processPasteSvgLive();
+    }
+  }
 
-    /* Galeri ikon SVG */
-    var panelGallery = document.createElement("div");
-    panelGallery.style.display = "grid";
-    panelGallery.style.gap = "8px";
+  function setUploadColorMode(mode) {
+    svgModalState.uploadColorMode = mode === "original" ? "original" : "mono";
+    svgUploadColorBtns.forEach(function (btn) {
+      var active = btn.getAttribute("data-svg-upload-color") === svgModalState.uploadColorMode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (svgModalState.lastUploadedRaw) {
+      processUploadedSvg(svgModalState.lastUploadedRaw, svgModalState.lastUploadedName);
+    }
+  }
 
-    var searchInput = document.createElement("input");
-    searchInput.type = "search";
-    searchInput.placeholder = "Cari ikon (contoh: kamera, ai, tiktok, game, folder)...";
-    searchInput.setAttribute("data-svg-search", "1");
+  function renderSvgPreviewBoxes(surfaceEl, badgeEl, svgMarkup) {
+    var html = svgMarkup || "";
+    if (surfaceEl) surfaceEl.innerHTML = html;
+    if (badgeEl) badgeEl.innerHTML = html;
+  }
 
-    var catRow = document.createElement("div");
-    catRow.className = "svg-gallery-cats";
+  function processPasteSvgLive() {
+    if (!svgPasteTextarea) return;
+    var raw = svgPasteTextarea.value.trim();
+    if (!raw) {
+      renderSvgPreviewBoxes(svgPreviewSurface, svgPreviewBadge, "");
+      if (svgPasteMsg) {
+        svgPasteMsg.textContent = "Tempel kode <svg> dari Heroicons, Tabler, Figma, atau logo brand. Auto-fix berjalan otomatis.";
+        svgPasteMsg.classList.remove("is-error");
+      }
+      if (svgFixMeta) svgFixMeta.textContent = "Belum ada kode SVG ditempel.";
+      return;
+    }
+
+    var res = runSvgAutoFix(raw, svgModalState.pasteColorMode);
+    if (!res || !res.svg) {
+      renderSvgPreviewBoxes(svgPreviewSurface, svgPreviewBadge, "");
+      if (svgPasteMsg) {
+        svgPasteMsg.textContent = "Kode SVG tidak valid. Pastikan diawali <svg ...> dan berisi elemen vektor (path/circle/rect/dll).";
+        svgPasteMsg.classList.add("is-error");
+      }
+      if (svgFixMeta) svgFixMeta.textContent = "Menunggu tag <svg> yang valid...";
+      return;
+    }
+
+    svgModalState.draftValue = res.svg;
+    renderSvgPreviewBoxes(svgPreviewSurface, svgPreviewBadge, res.svg);
+    if (svgPasteMsg) {
+      svgPasteMsg.textContent = "Auto-fix aktif. Ikon siap dipakai dan aman dari blok hitam solid.";
+      svgPasteMsg.classList.remove("is-error");
+    }
+    if (svgFixMeta) {
+      var modeTxt = res.isOutline ? 'Outline (fill="none")' : "Solid / Fill";
+      var colorTxt = res.colorMode === "original" ? "Warna asli" : "Monokrom (currentColor)";
+      var extra = res.fixes && res.fixes.length ? (" · " + res.fixes.join(", ")) : "";
+      svgFixMeta.textContent = "viewBox " + res.viewBox + " · " + modeTxt + " · " + colorTxt + extra;
+    }
+    updateSvgDraftSummary();
+  }
+
+  function processUploadedSvg(rawText, fileName) {
+    var res = runSvgAutoFix(rawText, svgModalState.uploadColorMode);
+    if (!res || !res.svg) {
+      if (svgUploadPreviewRow) svgUploadPreviewRow.hidden = false;
+      renderSvgPreviewBoxes(svgUploadPreviewSurface, svgUploadPreviewBadge, "");
+      if (svgUploadMsg) {
+        svgUploadMsg.textContent = "Berkas SVG tidak valid atau tidak berisi elemen vektor yang didukung.";
+        svgUploadMsg.classList.add("is-error");
+      }
+      return;
+    }
+    svgModalState.draftValue = res.svg;
+    if (svgUploadPreviewRow) svgUploadPreviewRow.hidden = false;
+    renderSvgPreviewBoxes(svgUploadPreviewSurface, svgUploadPreviewBadge, res.svg);
+    if (svgUploadMsg) {
+      svgUploadMsg.classList.remove("is-error");
+      var modeLabel = res.isOutline ? 'outline (fill="none")' : "solid";
+      svgUploadMsg.textContent = '"' + (fileName || "ikon.svg") + '" siap dipakai · viewBox ' + res.viewBox + " · " + modeLabel + ".";
+    }
+    if (svgUploadStatus) setDropStatus(svgUploadStatus, "Terpilih: " + (fileName || "ikon.svg"), true);
+    updateSvgDraftSummary();
+  }
+
+  function renderSvgModalCats() {
+    if (!svgGalleryCats) return;
+    svgGalleryCats.innerHTML = "";
     SVG_CATS.forEach(function (cat) {
       var cb = document.createElement("button");
       cb.type = "button";
       cb.className = "svg-cat-btn";
       cb.setAttribute("data-svg-cat", cat.id);
-      cb.setAttribute("aria-pressed", cat.id === activeCat ? "true" : "false");
+      cb.setAttribute("aria-pressed", cat.id === svgModalState.cat ? "true" : "false");
       cb.textContent = cat.label;
       cb.addEventListener("click", function () {
-        activeCat = cat.id;
-        catRow.querySelectorAll(".svg-cat-btn").forEach(function (btn) {
-          btn.setAttribute("aria-pressed", btn === cb ? "true" : "false");
-        });
-        renderGallery();
+        svgModalState.cat = cat.id;
+        renderSvgModalCats();
+        renderSvgModalGallery();
       });
-      catRow.appendChild(cb);
+      svgGalleryCats.appendChild(cb);
+    });
+  }
+
+  function renderSvgModalGallery() {
+    if (!svgGalleryGrid) return;
+    var gal = S.SVG_GALLERY || [];
+    var q = svgModalState.search.trim().toLowerCase();
+    svgGalleryGrid.innerHTML = "";
+    var curVal = svgModalState.draftValue || svgModalState.fallbackKey;
+    var shown = 0;
+
+    gal.forEach(function (item) {
+      if (svgModalState.cat !== "all" && item.category !== svgModalState.cat) return;
+      if (q) {
+        var hay = (item.label + " " + item.id + " " + (item.keywords || "") + " " + item.category).toLowerCase();
+        if (hay.indexOf(q) === -1) return;
+      }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "svg-icon-tile";
+      btn.setAttribute("data-icon-id", item.id);
+      btn.setAttribute("aria-pressed", curVal === item.id ? "true" : "false");
+      btn.innerHTML = S.iconFor(item.id) + "<span>" + S.esc(item.label) + "</span>";
+      btn.addEventListener("click", function () {
+        svgModalState.draftValue = item.id;
+        updateSvgDraftSummary();
+      });
+      btn.addEventListener("dblclick", function () {
+        svgModalState.draftValue = item.id;
+        commitSvgModalSelection();
+      });
+      svgGalleryGrid.appendChild(btn);
+      shown++;
     });
 
-    var grid = document.createElement("div");
-    grid.className = "svg-picker-grid";
+    if (!shown) {
+      var empty = document.createElement("p");
+      empty.className = "svg-picker-msg";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = "Tidak ada ikon yang cocok dengan pencarian.";
+      svgGalleryGrid.appendChild(empty);
+    }
+  }
 
-    panelGallery.appendChild(searchInput);
-    panelGallery.appendChild(catRow);
-    panelGallery.appendChild(grid);
+  function closeSvgModal() {
+    if (svgPickerDialog && svgPickerDialog.open) {
+      svgPickerDialog.close();
+    }
+    if (svgModalState.returnFocusEl && typeof svgModalState.returnFocusEl.focus === "function") {
+      svgModalState.returnFocusEl.focus();
+    }
+  }
 
-    /* Unggah file .svg */
-    var panelUpload = document.createElement("div");
-    panelUpload.hidden = true;
-    panelUpload.style.display = "grid";
-    panelUpload.style.gap = "8px";
-    var uploadInput = document.createElement("input");
-    uploadInput.type = "file";
-    uploadInput.accept = ".svg,image/svg+xml";
-    uploadInput.setAttribute("data-svg-file", "1");
-    var uploadMsg = document.createElement("p");
-    uploadMsg.className = "svg-picker-msg";
-    uploadMsg.textContent = "Pilih berkas .svg lokal. Kode otomatis dibersihkan dan warnanya diubah ke currentColor agar selaras tema.";
-    panelUpload.appendChild(uploadInput);
-    panelUpload.appendChild(uploadMsg);
+  function commitSvgModalSelection() {
+    var chosen = svgModalState.draftValue || svgModalState.fallbackKey || "tool";
+    if (typeof svgModalState.onSelect === "function") {
+      svgModalState.onSelect(chosen);
+    }
+    closeSvgModal();
+  }
 
-    /* Monogram / paste SVG */
-    var panelCustom = document.createElement("div");
-    panelCustom.hidden = true;
-    panelCustom.style.display = "grid";
-    panelCustom.style.gap = "10px";
+  function openSvgModal(opts) {
+    if (!svgPickerDialog) return;
+    var val = (opts && opts.value) || (opts && opts.defaultIcon) || "tool";
+    svgModalState.fallbackKey = (opts && opts.defaultIcon) || "tool";
+    svgModalState.draftValue = val;
+    svgModalState.onSelect = opts && opts.onSelect;
+    svgModalState.returnFocusEl = (opts && opts.returnFocusEl) || document.activeElement;
+    svgModalState.cat = "all";
+    svgModalState.search = "";
+    svgModalState.lastUploadedRaw = "";
+    svgModalState.lastUploadedName = "";
 
-    var monoRow = document.createElement("div");
-    monoRow.className = "svg-monogram-row";
+    if (svgGallerySearch) svgGallerySearch.value = "";
+    if (svgUploadPreviewRow) svgUploadPreviewRow.hidden = true;
+    if (svgUploadStatus) setDropStatus(svgUploadStatus, "Belum ada file .svg dipilih", false);
+    renderSvgModalCats();
+    renderSvgModalGallery();
 
-    var monoTextWrap = document.createElement("div");
-    monoTextWrap.className = "field";
-    var monoTextLbl = document.createElement("label");
-    monoTextLbl.textContent = "Huruf Monogram (1-3)";
-    var monoTextInput = document.createElement("input");
-    monoTextInput.type = "text";
-    monoTextInput.maxLength = 3;
-    monoTextInput.placeholder = "AM / BG / AI";
-    monoTextInput.setAttribute("data-svg-monogram-text", "1");
-    monoTextWrap.appendChild(monoTextLbl);
-    monoTextWrap.appendChild(monoTextInput);
-
-    var monoShapeWrap = document.createElement("div");
-    monoShapeWrap.className = "field";
-    var monoShapeLbl = document.createElement("label");
-    monoShapeLbl.textContent = "Bentuk Bingkai";
-    var monoShapeSel = document.createElement("select");
-    monoShapeSel.setAttribute("data-svg-monogram-shape", "1");
-    monoShapeSel.innerHTML =
-      '<option value="squircle">Squircle</option>' +
-      '<option value="circle">Lingkaran</option>' +
-      '<option value="rounded">Kotak Rounded</option>';
-    monoShapeWrap.appendChild(monoShapeLbl);
-    monoShapeWrap.appendChild(monoShapeSel);
-
-    var monoApplyBtn = document.createElement("button");
-    monoApplyBtn.type = "button";
-    monoApplyBtn.className = "btn btn-secondary btn-small";
-    monoApplyBtn.setAttribute("data-svg-monogram-btn", "1");
-    monoApplyBtn.textContent = "Buat Monogram";
-
-    monoRow.appendChild(monoTextWrap);
-    monoRow.appendChild(monoShapeWrap);
-    monoRow.appendChild(monoApplyBtn);
-
-    var pasteWrap = document.createElement("div");
-    pasteWrap.className = "field";
-    var pasteLbl = document.createElement("label");
-    pasteLbl.textContent = "Atau Tempel Kode SVG (<svg>...</svg>)";
-    var pasteArea = document.createElement("textarea");
-    pasteArea.rows = 3;
-    pasteArea.placeholder = '<svg viewBox="0 0 24 24">...</svg>';
-    pasteArea.setAttribute("data-svg-paste", "1");
-    pasteWrap.appendChild(pasteLbl);
-    pasteWrap.appendChild(pasteArea);
-
-    var pasteRow = document.createElement("div");
-    pasteRow.className = "btn-row";
-    var pasteBtn = document.createElement("button");
-    pasteBtn.type = "button";
-    pasteBtn.className = "btn btn-secondary btn-small";
-    pasteBtn.setAttribute("data-svg-paste-btn", "1");
-    pasteBtn.textContent = "Terapkan Kode SVG";
-    var customMsg = document.createElement("p");
-    customMsg.className = "svg-picker-msg";
-    customMsg.textContent = "Kode SVG akan dibersihkan otomatis dan disinkronkan dengan warna tema.";
-    pasteRow.appendChild(pasteBtn);
-
-    panelCustom.appendChild(monoRow);
-    panelCustom.appendChild(pasteWrap);
-    panelCustom.appendChild(pasteRow);
-    panelCustom.appendChild(customMsg);
-
-    root.appendChild(panelGallery);
-    root.appendChild(panelUpload);
-    root.appendChild(panelCustom);
-    mountEl.appendChild(root);
-
-    function setPickerMsg(el, text, isErr) {
-      el.textContent = text;
-      el.classList.toggle("is-error", !!isErr);
+    if (S.isCustomSvgString(val)) {
+      var isOrig = /data-color-mode\s*=\s*["']original["']/i.test(val);
+      svgModalState.pasteColorMode = isOrig ? "original" : "mono";
+      if (svgPasteTextarea) svgPasteTextarea.value = val;
+      setPasteColorMode(svgModalState.pasteColorMode);
+      switchSvgModalTab("paste");
+    } else {
+      if (svgPasteTextarea) svgPasteTextarea.value = "";
+      setPasteColorMode("mono");
+      renderSvgPreviewBoxes(svgPreviewSurface, svgPreviewBadge, "");
+      if (svgFixMeta) svgFixMeta.textContent = "Belum ada kode SVG ditempel.";
+      switchSvgModalTab("gallery");
     }
 
-    function updatePreview() {
-      var val = hiddenInput.value || fallbackKey;
-      prevBox.innerHTML = S.iconFor(val);
-      if (S.isCustomSvgString(val)) {
-        prevTitle.textContent = "Logo SVG Kustom Aktif";
-      } else {
-        var found = null;
-        var gal = S.SVG_GALLERY || [];
-        for (var i = 0; i < gal.length; i++) {
-          if (gal[i].id === val) { found = gal[i]; break; }
-        }
-        prevTitle.textContent = found ? ("Galeri: " + found.label) : ("Ikon: " + val);
-      }
-      grid.querySelectorAll(".svg-icon-tile").forEach(function (tile) {
-        tile.setAttribute("aria-pressed", tile.getAttribute("data-icon-id") === val ? "true" : "false");
-      });
+    updateSvgDraftSummary();
+    if (!svgPickerDialog.open) {
+      svgPickerDialog.showModal();
     }
+  }
 
-    function renderGallery() {
-      var gal = S.SVG_GALLERY || [];
-      var q = searchTerm.trim().toLowerCase();
-      grid.innerHTML = "";
-      var curVal = hiddenInput.value || fallbackKey;
-      var shown = 0;
-      gal.forEach(function (item) {
-        if (activeCat !== "all" && item.category !== activeCat) return;
-        if (q) {
-          var hay = (item.label + " " + item.id + " " + (item.keywords || "") + " " + item.category).toLowerCase();
-          if (hay.indexOf(q) === -1) return;
-        }
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "svg-icon-tile";
-        btn.setAttribute("data-icon-id", item.id);
-        btn.setAttribute("aria-pressed", curVal === item.id ? "true" : "false");
-        btn.innerHTML = S.iconFor(item.id) + "<span>" + S.esc(item.label) + "</span>";
-        btn.addEventListener("click", function () {
-          hiddenInput.value = item.id;
-          updatePreview();
-        });
-        grid.appendChild(btn);
-        shown++;
-      });
-      if (!shown) {
-        var empty = document.createElement("p");
-        empty.className = "svg-picker-msg";
-        empty.style.gridColumn = "1 / -1";
-        empty.textContent = "Tidak ada ikon yang cocok dengan pencarian.";
-        grid.appendChild(empty);
-      }
-    }
-
-    searchInput.addEventListener("input", function () {
-      searchTerm = searchInput.value || "";
-      renderGallery();
+  svgModeTabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchSvgModalTab(btn.getAttribute("data-svg-mode"));
     });
+  });
 
-    uploadInput.addEventListener("change", function () {
-      var file = uploadInput.files && uploadInput.files[0];
+  svgColorModeBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setPasteColorMode(btn.getAttribute("data-svg-color-mode"));
+    });
+  });
+
+  svgUploadColorBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setUploadColorMode(btn.getAttribute("data-svg-upload-color"));
+    });
+  });
+
+  if (svgGallerySearch) {
+    svgGallerySearch.addEventListener("input", function () {
+      svgModalState.search = svgGallerySearch.value || "";
+      renderSvgModalGallery();
+    });
+  }
+
+  if (svgPasteTextarea) {
+    svgPasteTextarea.addEventListener("input", processPasteSvgLive);
+    svgPasteTextarea.addEventListener("paste", function () {
+      window.setTimeout(processPasteSvgLive, 0);
+    });
+  }
+
+  if (svgUploadInput) {
+    svgUploadInput.addEventListener("change", function () {
+      var file = svgUploadInput.files && svgUploadInput.files[0];
       if (!file) return;
       if (file.size > 250 * 1024) {
-        setPickerMsg(uploadMsg, "Ukuran file SVG terlalu besar (maksimal 250 KB).", true);
-        uploadInput.value = "";
+        if (svgUploadPreviewRow) svgUploadPreviewRow.hidden = false;
+        if (svgUploadMsg) {
+          svgUploadMsg.textContent = "Ukuran file SVG terlalu besar (maksimal 250 KB).";
+          svgUploadMsg.classList.add("is-error");
+        }
+        svgUploadInput.value = "";
         return;
       }
       var reader = new FileReader();
       reader.onload = function () {
-        var sanitized = S.sanitizeCustomSvg(String(reader.result || ""));
-        if (!sanitized) {
-          setPickerMsg(uploadMsg, "Berkas SVG tidak valid atau tidak berisi elemen vektor yang didukung.", true);
-          return;
-        }
-        hiddenInput.value = sanitized;
-        pasteArea.value = sanitized;
-        setPickerMsg(uploadMsg, 'Berkas "' + file.name + '" berhasil dibersihkan dan diterapkan.', false);
-        updatePreview();
+        svgModalState.lastUploadedRaw = String(reader.result || "");
+        svgModalState.lastUploadedName = file.name || "ikon.svg";
+        processUploadedSvg(svgModalState.lastUploadedRaw, svgModalState.lastUploadedName);
       };
       reader.onerror = function () {
-        setPickerMsg(uploadMsg, "Gagal membaca berkas SVG.", true);
+        if (svgUploadPreviewRow) svgUploadPreviewRow.hidden = false;
+        if (svgUploadMsg) {
+          svgUploadMsg.textContent = "Gagal membaca berkas SVG.";
+          svgUploadMsg.classList.add("is-error");
+        }
       };
       reader.readAsText(file);
-      uploadInput.value = "";
+      svgUploadInput.value = "";
+    });
+  }
+
+  if (svgPickerCloseBtn) svgPickerCloseBtn.addEventListener("click", closeSvgModal);
+  if (svgPickerCancelBtn) svgPickerCancelBtn.addEventListener("click", closeSvgModal);
+  if (svgPickerApplyBtn) svgPickerApplyBtn.addEventListener("click", commitSvgModalSelection);
+  if (svgPickerDialog) {
+    svgPickerDialog.addEventListener("cancel", function (ev) {
+      ev.preventDefault();
+      closeSvgModal();
+    });
+    svgPickerDialog.addEventListener("click", function (ev) {
+      if (ev.target === svgPickerDialog) closeSvgModal();
+    });
+  }
+
+  function createSvgIconPicker(mountEl, hiddenInput, defaultIcon) {
+    if (!mountEl || !hiddenInput) {
+      return { syncFromValue: function () {} };
+    }
+    var fallbackKey = defaultIcon || "tool";
+    mountEl.innerHTML = "";
+
+    var row = document.createElement("div");
+    row.className = "svg-trigger-row";
+
+    var left = document.createElement("div");
+    left.className = "svg-trigger-left";
+
+    var prevBox = document.createElement("span");
+    prevBox.className = "svg-trigger-preview";
+    prevBox.setAttribute("aria-hidden", "true");
+
+    var meta = document.createElement("div");
+    meta.className = "svg-trigger-meta";
+    var titleEl = document.createElement("strong");
+    var subEl = document.createElement("span");
+    meta.appendChild(titleEl);
+    meta.appendChild(subEl);
+
+    left.appendChild(prevBox);
+    left.appendChild(meta);
+
+    var openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "btn btn-secondary btn-small";
+    openBtn.textContent = "Ganti / Paste Ikon";
+    openBtn.setAttribute("aria-haspopup", "dialog");
+
+    row.appendChild(left);
+    row.appendChild(openBtn);
+    mountEl.appendChild(row);
+
+    function updateTriggerPreview() {
+      var val = hiddenInput.value || fallbackKey;
+      var info = describeSvgValue(val, fallbackKey);
+      prevBox.innerHTML = S.iconFor(val);
+      titleEl.textContent = info.title;
+      subEl.textContent = info.sub;
+    }
+
+    openBtn.addEventListener("click", function () {
+      openSvgModal({
+        value: hiddenInput.value || fallbackKey,
+        defaultIcon: fallbackKey,
+        returnFocusEl: openBtn,
+        onSelect: function (nextVal) {
+          hiddenInput.value = nextVal;
+          updateTriggerPreview();
+        }
+      });
     });
 
-    monoApplyBtn.addEventListener("click", function () {
-      var txt = monoTextInput.value.trim() || "AW";
-      var shape = monoShapeSel.value || "squircle";
-      var svgStr = S.generateMonogramSvg(txt, shape);
-      hiddenInput.value = svgStr;
-      pasteArea.value = svgStr;
-      setPickerMsg(customMsg, 'Monogram "' + txt.toUpperCase().slice(0, 3) + '" berhasil dibuat.', false);
-      updatePreview();
-    });
-
-    pasteBtn.addEventListener("click", function () {
-      var raw = pasteArea.value.trim();
-      var sanitized = S.sanitizeCustomSvg(raw);
-      if (!sanitized) {
-        setPickerMsg(customMsg, "Kode SVG tidak valid. Pastikan memakai tag <svg>...</svg> yang benar.", true);
-        return;
-      }
-      hiddenInput.value = sanitized;
-      pasteArea.value = sanitized;
-      setPickerMsg(customMsg, "Kode SVG berhasil dibersihkan dan diterapkan.", false);
-      updatePreview();
-    });
-
-    renderGallery();
-    updatePreview();
+    updateTriggerPreview();
 
     return {
       syncFromValue: function () {
         if (!hiddenInput.value) hiddenInput.value = fallbackKey;
-        if (S.isCustomSvgString(hiddenInput.value)) {
-          pasteArea.value = hiddenInput.value;
-        } else {
-          pasteArea.value = "";
-        }
-        updatePreview();
+        updateTriggerPreview();
       }
     };
   }
@@ -2157,7 +2414,7 @@
 
       var editBtn = document.createElement("button");
       editBtn.type = "button";
-      editBtn.className = "btn btn-secondary btn-small";
+      editBtn.className = "btn btn-ghost btn-small";
       editBtn.textContent = editingFolderId === f.id ? "Tutup Edit" : "Edit";
       editBtn.addEventListener("click", function () {
         editingFolderId = editingFolderId === f.id ? "" : f.id;
@@ -2168,7 +2425,7 @@
 
       if (f.kind === "projects") {
         var locked = document.createElement("span");
-        locked.className = "tag";
+        locked.className = "admin-status-badge";
         locked.textContent = "Utama";
         actions.appendChild(locked);
       } else {
@@ -2323,26 +2580,65 @@
     syncItemFormMode();
   }
 
-  function setItemDrawerOpen(open) {
+  function setItemDrawerOpen(open, triggerEl) {
     if (!addItemDrawer) return;
-    addItemDrawer.hidden = !open;
-    if (toggleAddItemBtn) toggleAddItemBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (!open) {
-      resetItemForm();
-    } else {
+    if (itemDrawerCloseTimer) {
+      window.clearTimeout(itemDrawerCloseTimer);
+      itemDrawerCloseTimer = null;
+    }
+
+    if (open) {
+      lastItemDrawerTrigger = triggerEl || document.activeElement;
+      itemDrawerOpen = true;
+      addItemDrawer.hidden = false;
+      if (itemDrawerBackdrop) {
+        itemDrawerBackdrop.hidden = false;
+        itemDrawerBackdrop.setAttribute("aria-hidden", "false");
+      }
+      if (toggleAddItemBtn) toggleAddItemBtn.setAttribute("aria-expanded", "true");
+      syncOverlayScrollLock();
       syncItemIconPreview();
       syncComingSoonHint();
       syncAllowNewTabHint();
       syncItemFormMode();
+      window.requestAnimationFrame(function () {
+        addItemDrawer.classList.add("is-open");
+        if (itemDrawerBackdrop) itemDrawerBackdrop.classList.add("is-open");
+      });
       if (itemNameInput) itemNameInput.focus();
+      return;
+    }
+
+    itemDrawerOpen = false;
+    addItemDrawer.classList.remove("is-open");
+    if (itemDrawerBackdrop) {
+      itemDrawerBackdrop.classList.remove("is-open");
+      itemDrawerBackdrop.setAttribute("aria-hidden", "true");
+    }
+    if (toggleAddItemBtn) toggleAddItemBtn.setAttribute("aria-expanded", "false");
+    syncOverlayScrollLock();
+
+    var finishClose = function () {
+      if (itemDrawerOpen) return;
+      addItemDrawer.hidden = true;
+      if (itemDrawerBackdrop) itemDrawerBackdrop.hidden = true;
+      resetItemForm();
+    };
+    if (prefersReducedMotion()) {
+      finishClose();
+    } else {
+      itemDrawerCloseTimer = window.setTimeout(finishClose, 240);
+    }
+
+    if (lastItemDrawerTrigger && typeof lastItemDrawerTrigger.focus === "function") {
+      lastItemDrawerTrigger.focus();
+      lastItemDrawerTrigger = null;
     }
   }
 
-  function openEditItemForm(kind, folderId, item) {
+  function openEditItemForm(kind, folderId, item, triggerEl) {
     editingItem = { kind: kind, folderId: folderId, id: item.id };
     pendingHtmlUpload = null;
-    if (addItemDrawer) addItemDrawer.hidden = false;
-    if (toggleAddItemBtn) toggleAddItemBtn.setAttribute("aria-expanded", "true");
     if (itemFormHeading) itemFormHeading.textContent = "Edit Aplikasi / Proyek";
     if (itemSubmitBtn) itemSubmitBtn.textContent = "Simpan Perubahan";
 
@@ -2378,26 +2674,36 @@
     }
     if (itemRepoInput) itemRepoInput.value = item.repo || "";
 
-    syncComingSoonHint();
-    syncAllowNewTabHint();
-    syncItemIconPreview();
-    syncItemFormMode();
-    if (addItemDrawer && addItemDrawer.scrollIntoView) {
-      addItemDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    if (itemNameInput) itemNameInput.focus();
+    setItemDrawerOpen(true, triggerEl);
   }
 
   if (toggleAddItemBtn) {
     toggleAddItemBtn.addEventListener("click", function () {
-      if (addItemDrawer && !addItemDrawer.hidden && !editingItem) {
+      if (itemDrawerOpen && !editingItem) {
         setItemDrawerOpen(false);
       } else {
         resetItemForm();
-        setItemDrawerOpen(true);
+        setItemDrawerOpen(true, toggleAddItemBtn);
       }
     });
   }
+  if (itemDrawerBackdrop) {
+    itemDrawerBackdrop.addEventListener("click", function () { setItemDrawerOpen(false); });
+  }
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    if (svgPickerDialog && svgPickerDialog.open) return;
+    if (cropDialog && cropDialog.open) return;
+    if (itemDrawerOpen) {
+      ev.preventDefault();
+      setItemDrawerOpen(false);
+      return;
+    }
+    if (mobileSidebarOpen) {
+      ev.preventDefault();
+      closeMobileSidebar(true);
+    }
+  });
   if (closeAddItemBtn) closeAddItemBtn.addEventListener("click", function () { setItemDrawerOpen(false); });
   if (cancelAddItemBtn) cancelAddItemBtn.addEventListener("click", function () { setItemDrawerOpen(false); });
   if (modeBtnExternal) modeBtnExternal.addEventListener("click", function () { setOpenMode("external"); });
@@ -2506,6 +2812,54 @@
     var filterId = (filterFolderSelect && filterFolderSelect.value) || "__all__";
     var rendered = 0;
 
+    function buildCompactAppRow(opts) {
+      var row = document.createElement("div");
+      row.className = "admin-app-row" + (opts.soon ? " is-soon-row" : "");
+
+      var statusCls = opts.soon ? "admin-row-status--soon" : "admin-row-status--active";
+      var statusText = opts.soon ? "Segera hadir" : "Aktif";
+      var descParts = [];
+      if (opts.desc) descParts.push(opts.desc);
+      if (opts.url) descParts.push(opts.url);
+
+      row.innerHTML =
+        '<span class="admin-row-icon" aria-hidden="true">' + S.iconFor(opts.iconKey) + "</span>" +
+        '<div class="admin-row-main">' +
+        '<div class="admin-row-top">' +
+        '<strong class="admin-row-title">' + S.esc(opts.name) + "</strong>" +
+        '<span class="admin-row-cat">· ' + S.esc(opts.folderName) + "</span>" +
+        '<span class="admin-row-status ' + statusCls + '">' + S.esc(statusText) + "</span>" +
+        "</div>" +
+        '<span class="admin-row-desc">' + S.esc(descParts.join(" · ") || "Tanpa deskripsi") + "</span>" +
+        "</div>";
+
+      var actions = document.createElement("div");
+      actions.className = "admin-row-actions";
+
+      actions.appendChild(createOrderGroup(opts.index, opts.total, opts.name, opts.onMove));
+
+      if (opts.hasLocalHtml) {
+        var dlHtmlBtn = document.createElement("button");
+        dlHtmlBtn.type = "button";
+        dlHtmlBtn.className = "btn btn-ghost btn-small";
+        dlHtmlBtn.textContent = "Unduh .HTML";
+        dlHtmlBtn.addEventListener("click", opts.onDownloadHtml);
+        actions.appendChild(dlHtmlBtn);
+      }
+
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-ghost btn-small";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", function () { opts.onEdit(editBtn); });
+      actions.appendChild(editBtn);
+
+      actions.appendChild(createDeleteControl(opts.deleteKey, opts.name, opts.onDelete));
+
+      row.appendChild(actions);
+      return row;
+    }
+
     folders.forEach(function (f) {
       if (filterId !== "__all__" && f.id !== filterId) return;
 
@@ -2514,72 +2868,39 @@
           rendered++;
           var soon = isItemComingSoon(p);
           var hasLocalHtml = !!(p.url && localHtmlMap[p.url]);
-          var row = document.createElement("div");
-          row.className = "admin-item" + (soon ? " is-soon-row" : "");
           var iconKey = p.icon || (p.id === "awan-method-studio" ? "method" : (p.id === "fog-mirror" ? "fogMirror" : (p.id === "flowink" ? "flowink" : (p.category || "tool"))));
-          var targetLabel = (p.type === "local" || p.type === "method") ? "File Lokal (.html)" : "Link Web Eksternal";
-          row.innerHTML =
-            '<span class="admin-item-icon" data-color="' + S.esc(f.color) + '" aria-hidden="true">' + S.iconFor(iconKey) + "</span>" +
-            '<div class="grow">' +
-            "<b>" + S.esc(p.name) + "</b>" +
-            "<span>" + S.esc(p.short || p.long || "") + (p.url ? " (" + S.esc(p.url) + ")" : "") + "</span>" +
-            '<div class="admin-item-tags">' +
-            '<span class="tag">' + S.esc(f.name) + "</span>" +
-            '<span class="tag">' + S.esc(targetLabel) + "</span>" +
-            (soon ? '<span class="tag tag--soon">Segera hadir</span>' : '<span class="badge ' + S.statusClass(p.status) + '">' + S.esc(p.status) + "</span>") +
-            (p.allowNewTab === false ? '<span class="tag tag--locked">Terkunci di Hub</span>' : "") +
-            (hasLocalHtml ? '<span class="tag tag--html">HTML Unggahan</span>' : "") +
-            "</div>" +
-            "</div>";
-
-          var actions = document.createElement("div");
-          actions.className = "admin-item-actions";
-
-          actions.appendChild(createInlineSoonSwitch(p, function (checked) {
-            p.comingSoon = checked;
-            markDirty();
-            renderAll();
-            showToast(checked ? ('"' + p.name + '" ditandai Segera hadir.') : ('"' + p.name + '" sekarang aktif di beranda!'));
-          }));
-
-          actions.appendChild(createOrderGroup(idx, projects.length, p.name, function (delta) {
-            projects = S.moveItem(projects, idx, delta);
-            markDirty();
-            renderItemsList();
-            showToast('Urutan "' + p.name + '" dipindahkan.');
-          }));
-
-          if (hasLocalHtml) {
-            var dlHtmlBtn = document.createElement("button");
-            dlHtmlBtn.type = "button";
-            dlHtmlBtn.className = "btn btn-secondary btn-small";
-            dlHtmlBtn.textContent = "Unduh .HTML";
-            dlHtmlBtn.addEventListener("click", function () {
+          itemsListEl.appendChild(buildCompactAppRow({
+            name: p.name,
+            folderName: f.name,
+            desc: p.short || p.long || "",
+            url: p.url || "",
+            iconKey: iconKey,
+            soon: soon,
+            index: idx,
+            total: projects.length,
+            hasLocalHtml: hasLocalHtml,
+            deleteKey: "project:" + p.id,
+            onMove: function (delta) {
+              projects = S.moveItem(projects, idx, delta);
+              markDirty();
+              renderItemsList();
+              showToast('Urutan "' + p.name + '" dipindahkan.');
+            },
+            onDownloadHtml: function () {
               downloadTextFile(p.url.split("/").pop() || (p.id + ".html"), localHtmlMap[p.url], "text/html;charset=utf-8");
-            });
-            actions.appendChild(dlHtmlBtn);
-          }
-
-          var editBtn = document.createElement("button");
-          editBtn.type = "button";
-          editBtn.className = "btn btn-secondary btn-small";
-          editBtn.textContent = "Edit";
-          editBtn.addEventListener("click", function () {
-            openEditItemForm("projects", f.id, p);
-          });
-          actions.appendChild(editBtn);
-
-          actions.appendChild(createDeleteControl("project:" + p.id, p.name, function () {
-            if (p.url && localHtmlMap[p.url]) delete localHtmlMap[p.url];
-            projects = projects.filter(function (item) { return item.id !== p.id; });
-            pruneFrequentOrder();
-            markDirty();
-            renderAll();
-            showToast('Proyek "' + p.name + '" dihapus.');
+            },
+            onEdit: function (btnEl) {
+              openEditItemForm("projects", f.id, p, btnEl);
+            },
+            onDelete: function () {
+              if (p.url && localHtmlMap[p.url]) delete localHtmlMap[p.url];
+              projects = projects.filter(function (item) { return item.id !== p.id; });
+              pruneFrequentOrder();
+              markDirty();
+              renderAll();
+              showToast('Proyek "' + p.name + '" dihapus.');
+            }
           }));
-
-          row.appendChild(actions);
-          itemsListEl.appendChild(row);
         });
         return;
       }
@@ -2589,83 +2910,59 @@
         rendered++;
         var soon = isItemComingSoon(t);
         var hasLocalHtml = !!(t.url && localHtmlMap[t.url]);
-        var row = document.createElement("div");
-        row.className = "admin-item" + (soon ? " is-soon-row" : "");
         var iconKey = t.icon === "spark" ? "method" : (t.id === "flowink" ? "flowink" : (t.icon || "tool"));
-        var modeLabel = (t.type === "local" || (t.url && t.url.indexOf("tools/") === 0)) ? "File Lokal (.html)" : (t.url ? "Link Web Eksternal" : "Belum Ditautkan");
-        row.innerHTML =
-          '<span class="admin-item-icon" data-color="' + S.esc(f.color) + '" aria-hidden="true">' + S.iconFor(iconKey) + "</span>" +
-          '<div class="grow">' +
-          "<b>" + S.esc(t.name) + "</b>" +
-          "<span>" + S.esc(t.desc || "") + (t.url ? " (" + S.esc(t.url) + ")" : "") + "</span>" +
-          '<div class="admin-item-tags">' +
-          '<span class="tag">' + S.esc(f.name) + "</span>" +
-          '<span class="tag">' + S.esc(modeLabel) + "</span>" +
-          (soon ? '<span class="tag tag--soon">Segera hadir</span>' : '<span class="badge badge-aktif">Aktif</span>') +
-          (t.allowNewTab === false ? '<span class="tag tag--locked">Terkunci di Hub</span>' : "") +
-          (hasLocalHtml ? '<span class="tag tag--html">HTML Unggahan</span>' : "") +
-          "</div>" +
-          "</div>";
-
-        var actions = document.createElement("div");
-        actions.className = "admin-item-actions";
-
-        actions.appendChild(createInlineSoonSwitch(t, function (checked) {
-          t.comingSoon = checked;
-          if (checked) {
-            if (!t.note) t.note = "Segera hadir.";
-          } else {
-            if (t.type === "soon") t.type = inferActiveType(t);
-            t.note = "";
-          }
-          markDirty();
-          renderAll();
-          showToast(checked ? ('"' + t.name + '" ditandai Segera hadir.') : ('"' + t.name + '" sekarang aktif di beranda!'));
-        }));
-
-        actions.appendChild(createOrderGroup(idx, list.length, t.name, function (delta) {
-          f.tools = S.moveItem(f.tools || [], idx, delta);
-          markDirty();
-          renderItemsList();
-          showToast('Urutan "' + t.name + '" dipindahkan.');
-        }));
-
-        if (hasLocalHtml) {
-          var dlHtmlBtn = document.createElement("button");
-          dlHtmlBtn.type = "button";
-          dlHtmlBtn.className = "btn btn-secondary btn-small";
-          dlHtmlBtn.textContent = "Unduh .HTML";
-          dlHtmlBtn.addEventListener("click", function () {
+        itemsListEl.appendChild(buildCompactAppRow({
+          name: t.name,
+          folderName: f.name,
+          desc: t.desc || "",
+          url: t.url || "",
+          iconKey: iconKey,
+          soon: soon,
+          index: idx,
+          total: list.length,
+          hasLocalHtml: hasLocalHtml,
+          deleteKey: "tool:" + f.id + ":" + t.id,
+          onMove: function (delta) {
+            f.tools = S.moveItem(f.tools || [], idx, delta);
+            markDirty();
+            renderItemsList();
+            showToast('Urutan "' + t.name + '" dipindahkan.');
+          },
+          onDownloadHtml: function () {
             downloadTextFile(t.url.split("/").pop() || (t.id + ".html"), localHtmlMap[t.url], "text/html;charset=utf-8");
-          });
-          actions.appendChild(dlHtmlBtn);
-        }
-
-        var editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "btn btn-secondary btn-small";
-        editBtn.textContent = "Edit";
-        editBtn.addEventListener("click", function () {
-          openEditItemForm("tools", f.id, t);
-        });
-        actions.appendChild(editBtn);
-
-        actions.appendChild(createDeleteControl("tool:" + f.id + ":" + t.id, t.name, function () {
-          if (t.url && localHtmlMap[t.url]) delete localHtmlMap[t.url];
-          f.tools = (f.tools || []).filter(function (item) { return item.id !== t.id; });
-          pruneFrequentOrder();
-          markDirty();
-          renderAll();
-          showToast('Aplikasi "' + t.name + '" dihapus.');
+          },
+          onEdit: function (btnEl) {
+            openEditItemForm("tools", f.id, t, btnEl);
+          },
+          onDelete: function () {
+            if (t.url && localHtmlMap[t.url]) delete localHtmlMap[t.url];
+            f.tools = (f.tools || []).filter(function (item) { return item.id !== t.id; });
+            pruneFrequentOrder();
+            markDirty();
+            renderAll();
+            showToast('Aplikasi "' + t.name + '" dihapus.');
+          }
         }));
-
-        row.appendChild(actions);
-        itemsListEl.appendChild(row);
       });
     });
 
     if (!rendered) {
-      itemsListEl.innerHTML = '<div class="empty-state"><h3>Belum ada item</h3><p>Klik "+ Tambah Aplikasi / Proyek" di atas untuk mengisi folder ini.</p></div>';
+      var emptyWrap = document.createElement("div");
+      emptyWrap.className = "empty-state";
+      emptyWrap.innerHTML = "<h3>Belum ada aplikasi di filter ini</h3><p>Tambahkan aplikasi web atau alat lokal baru untuk mulai mengisi daftar.</p>";
+      var emptyAddBtn = document.createElement("button");
+      emptyAddBtn.type = "button";
+      emptyAddBtn.className = "btn btn-primary-brutal btn-small";
+      emptyAddBtn.textContent = "+ Tambah Aplikasi";
+      emptyAddBtn.addEventListener("click", function () {
+        resetItemForm();
+        if (filterId !== "__all__" && itemFolderSelect && folderById(filterId)) {
+          itemFolderSelect.value = filterId;
+        }
+        setItemDrawerOpen(true, emptyAddBtn);
+      });
+      emptyWrap.appendChild(emptyAddBtn);
+      itemsListEl.appendChild(emptyWrap);
     }
   }
 
@@ -2902,7 +3199,7 @@
 
       var rmBtn = document.createElement("button");
       rmBtn.type = "button";
-      rmBtn.className = "btn btn-danger btn-small";
+      rmBtn.className = "btn btn-ghost-danger btn-small";
       rmBtn.textContent = "Hapus";
       rmBtn.addEventListener("click", function () {
         siteConfig.frequentOrder = siteConfig.frequentOrder.filter(function (k) { return k !== key; });
@@ -3083,10 +3380,12 @@
   if (saveLocalBtn) {
     saveLocalBtn.addEventListener("click", async function () {
       saveLocalBtn.disabled = true;
+      saveLocalBtn.textContent = "Menyimpan...";
       try {
         await saveAllChanges(false);
       } finally {
         saveLocalBtn.disabled = false;
+        saveLocalBtn.textContent = "Simpan ke Supabase";
       }
     });
   }
@@ -3223,15 +3522,55 @@
     var email = session && session.user && session.user.email ? session.user.email : "-";
     if (authEmailInput) authEmailInput.value = email;
     if (authStatusBadge) authStatusBadge.textContent = session ? "Sesi Supabase Aktif" : "Belum Login";
+    if (sidebarAuthEmail) sidebarAuthEmail.textContent = email;
+    if (sidebarAuthStatus) sidebarAuthStatus.textContent = session ? "Sesi Aktif" : "Belum Login";
+  }
+
+  function setDataLoadState(state, message) {
+    if (itemsListEl) itemsListEl.setAttribute("aria-busy", state === "loading" ? "true" : "false");
+    if (foldersListEl) foldersListEl.setAttribute("aria-busy", state === "loading" ? "true" : "false");
+
+    if (dataBanner) {
+      if (state === "idle") {
+        dataBanner.hidden = true;
+        dataBanner.classList.remove("is-error");
+      } else {
+        dataBanner.hidden = false;
+        dataBanner.classList.toggle("is-error", state === "error");
+      }
+    }
+    if (dataBannerText && message) dataBannerText.textContent = message;
+    if (retryLoadBtn) retryLoadBtn.hidden = state !== "error";
+
+    if (state === "loading") {
+      var skel = '<div class="admin-skeleton-row" aria-hidden="true"></div><div class="admin-skeleton-row" aria-hidden="true"></div><div class="admin-skeleton-row" aria-hidden="true"></div>';
+      if (itemsListEl) itemsListEl.innerHTML = skel;
+      if (foldersListEl) foldersListEl.innerHTML = skel;
+    } else if (state === "error") {
+      if (itemsListEl) {
+        itemsListEl.innerHTML = '<div class="empty-state"><h3>Gagal memuat daftar aplikasi</h3><p>Coba muat ulang data konfigurasi lewat tombol di banner atas.</p></div>';
+      }
+    }
   }
 
   function loadInitialData() {
     localHtmlMap = S.loadLocalHtmlMap();
+    setDataLoadState("loading", "Memuat konfigurasi AWAN Hub...");
     return Promise.all([S.loadProjects(), S.loadFolders(), S.loadSite()]).then(function (res) {
       projects = res[0];
       folders = res[1];
       siteConfig = res[2];
+      setDataLoadState("idle");
       renderAll();
+    }).catch(function () {
+      setDataLoadState("error", "Gagal memuat konfigurasi AWAN Hub. Periksa jaringan lalu coba lagi.");
+      showToast("Gagal memuat data konfigurasi.", true);
+    });
+  }
+
+  if (retryLoadBtn) {
+    retryLoadBtn.addEventListener("click", function () {
+      loadInitialData();
     });
   }
 
@@ -3240,11 +3579,14 @@
     if (gateEl) gateEl.hidden = true;
     if (appEl) appEl.hidden = false;
     var savedTab = "general";
+    var savedSubtab = "profile";
     try {
       var hashTab = (window.location.hash || "").replace(/^#/, "");
       var sessTab = sessionStorage.getItem(ADMIN_TAB_STORAGE_KEY) || "";
       savedTab = adminTabPanels[hashTab] ? hashTab : (adminTabPanels[sessTab] ? sessTab : "general");
+      savedSubtab = sessionStorage.getItem(ADMIN_SUBTAB_STORAGE_KEY) || "profile";
     } catch (e) {}
+    switchGeneralSubtab(savedSubtab, false);
     switchAdminTab(savedTab, false);
     if (!adminBooted) {
       adminBooted = true;

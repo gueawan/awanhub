@@ -2333,29 +2333,65 @@
   var ALLOWED_SVG_TAGS = {
     svg: true, g: true, path: true, circle: true, ellipse: true, rect: true,
     line: true, polyline: true, polygon: true, text: true, tspan: true,
-    defs: true, clippath: true, mask: true, title: true
+    defs: true, clippath: true, mask: true, title: true,
+    lineargradient: true, radialgradient: true, stop: true
+  };
+
+  var SVG_SHAPE_TAGS = {
+    path: true, circle: true, ellipse: true, rect: true,
+    line: true, polyline: true, polygon: true
   };
 
   var ALLOWED_SVG_ATTRS = {
-    viewbox: true, width: true, height: true, d: true, cx: true, cy: true,
+    id: true, viewbox: true, d: true, cx: true, cy: true,
     r: true, rx: true, ry: true, x: true, y: true, x1: true, y1: true,
-    x2: true, y2: true, points: true, transform: true, fill: true,
-    stroke: true, "stroke-width": true, "stroke-linecap": true,
-    "stroke-linejoin": true, "stroke-dasharray": true, "fill-rule": true,
-    "clip-rule": true, opacity: true, "fill-opacity": true,
-    "stroke-opacity": true, "text-anchor": true, "dominant-baseline": true,
+    x2: true, y2: true, fx: true, fy: true, width: true, height: true,
+    points: true, transform: true, fill: true, stroke: true,
+    "stroke-width": true, "stroke-linecap": true, "stroke-linejoin": true,
+    "stroke-miterlimit": true, "stroke-dasharray": true, "stroke-dashoffset": true,
+    "fill-rule": true, "clip-rule": true, "clip-path": true,
+    opacity: true, "fill-opacity": true, "stroke-opacity": true,
+    offset: true, "stop-color": true, "stop-opacity": true,
+    gradientunits: true, gradienttransform: true, spreadmethod: true,
+    "text-anchor": true, "dominant-baseline": true,
     "font-size": true, "font-weight": true, "font-family": true,
     "letter-spacing": true
   };
 
-  function normalizeSvgColorAttr(attrName, val) {
+  var SAFE_STYLE_PROPS = {
+    fill: true, stroke: true, "stroke-width": true, "stroke-linecap": true,
+    "stroke-linejoin": true, "stroke-dasharray": true, "fill-rule": true,
+    "clip-rule": true, opacity: true, "fill-opacity": true,
+    "stroke-opacity": true, "stop-color": true, "stop-opacity": true
+  };
+
+  function isSafeCssColor(val) {
+    var clean = String(val == null ? "" : val).trim();
+    if (!clean) return false;
+    if (/javascript:|vbscript:|data:|expression\s*\(/i.test(clean)) return false;
+    if (/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(clean)) return true;
+    if (/^(rgb|rgba|hsl|hsla)\(\s*[0-9.%\s,/+-]+\)$/i.test(clean)) return true;
+    if (/^url\(\s*#[A-Za-z_][A-Za-z0-9_-]*\s*\)$/.test(clean)) return true;
+    if (/^[a-z]{3,24}$/i.test(clean)) return true;
+    return false;
+  }
+
+  function normalizeSvgColorAttr(attrName, val, colorMode) {
     var clean = String(val == null ? "" : val).trim();
     if (!clean) return "";
     if (/javascript:|vbscript:|data:|expression\s*\(/i.test(clean)) return "";
-    if (attrName === "fill" || attrName === "stroke") {
+    if (attrName === "clip-path") {
+      return /^url\(\s*#[A-Za-z_][A-Za-z0-9_-]*\s*\)$/.test(clean) ? clean : "";
+    }
+    if (attrName === "id") {
+      return /^[A-Za-z_][A-Za-z0-9_-]{0,48}$/.test(clean) ? clean : "";
+    }
+    if (attrName === "fill" || attrName === "stroke" || attrName === "stop-color") {
       var low = clean.toLowerCase();
-      if (low === "none" || low === "transparent" || low === "currentcolor") {
-        return low === "currentcolor" ? "currentColor" : low;
+      if (low === "none" || low === "transparent") return low;
+      if (low === "currentcolor") return "currentColor";
+      if (colorMode === "original") {
+        return isSafeCssColor(clean) ? clean : "";
       }
       if (/^url\s*\(/i.test(clean)) return "currentColor";
       return "currentColor";
@@ -2363,9 +2399,36 @@
     return clean;
   }
 
-  function sanitizeSvgWithRegexFallback(raw) {
+  function parseSafeInlineStyle(styleStr) {
+    var map = {};
+    var raw = String(styleStr || "");
+    if (!raw) return map;
+    var parts = raw.split(";");
+    for (var i = 0; i < parts.length; i++) {
+      var seg = parts[i].trim();
+      if (!seg) continue;
+      var colon = seg.indexOf(":");
+      if (colon <= 0) continue;
+      var prop = seg.slice(0, colon).trim().toLowerCase();
+      var val = seg.slice(colon + 1).trim();
+      if (SAFE_STYLE_PROPS[prop] && val) {
+        map[prop] = val;
+      }
+    }
+    return map;
+  }
+
+  function parseNumericDim(raw) {
+    var s = String(raw == null ? "" : raw).trim();
+    if (!s || /%$/.test(s)) return NaN;
+    var n = parseFloat(s);
+    return (isFinite(n) && n > 0) ? n : NaN;
+  }
+
+  function sanitizeSvgWithRegexFallback(raw, colorMode) {
     var src = String(raw == null ? "" : raw).trim();
     if (!src || src.toLowerCase().indexOf("<svg") === -1) return "";
+    var mode = colorMode === "original" ? "original" : "mono";
     src = src
       .replace(/<\?xml[\s\S]*?\?>/gi, "")
       .replace(/<!DOCTYPE[\s\S]*?>/gi, "")
@@ -2381,7 +2444,14 @@
     var vbMatch = rootAttrsRaw.match(/\bviewBox\s*=\s*["']([^"']+)["']/i);
     var viewBox = (vbMatch && /^-?\d+(\.\d+)?(\s+|,)-?\d+(\.\d+)?(\s+|,)\d+(\.\d+)?(\s+|,)\d+(\.\d+)?$/.test(vbMatch[1].trim()))
       ? vbMatch[1].trim()
-      : "0 0 24 24";
+      : "";
+    if (!viewBox) {
+      var wm = rootAttrsRaw.match(/\bwidth\s*=\s*["']([^"']+)["']/i);
+      var hm = rootAttrsRaw.match(/\bheight\s*=\s*["']([^"']+)["']/i);
+      var rw = wm ? parseNumericDim(wm[1]) : NaN;
+      var rh = hm ? parseNumericDim(hm[1]) : NaN;
+      viewBox = (isFinite(rw) && isFinite(rh)) ? ("0 0 " + rw + " " + rh) : "0 0 24 24";
+    }
 
     var cleanInner = innerRaw.replace(/<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)([^>]*)>/g, function (_, slash, tag, attrs) {
       var lowTag = String(tag || "").toLowerCase();
@@ -2396,7 +2466,7 @@
         var av = am[2] != null ? am[2] : (am[3] != null ? am[3] : "");
         if (an.indexOf("on") === 0 || an === "href" || an === "xlink:href" || an === "src" || an === "style") continue;
         if (!ALLOWED_SVG_ATTRS[an]) continue;
-        var normVal = normalizeSvgColorAttr(an, av);
+        var normVal = normalizeSvgColorAttr(an, av, mode);
         if (!normVal) continue;
         outAttrs.push(an + '="' + esc(normVal) + '"');
       }
@@ -2404,36 +2474,102 @@
     }).trim();
 
     if (!cleanInner) return "";
-    var fillAttr = /fill\s*=\s*["']none["']/i.test(rootAttrsRaw) ? ' fill="none"' : ' fill="currentColor"';
-    var strokeAttr = /stroke\s*=/i.test(rootAttrsRaw) ? ' stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"' : "";
-    return '<svg viewBox="' + esc(viewBox) + '" width="24" height="24"' + fillAttr + strokeAttr + ' aria-hidden="true">' + cleanInner + "</svg>";
+    var hasRootNoneFill = /\bfill\s*=\s*["']none["']/i.test(rootAttrsRaw);
+    var hasAnyStroke = /\bstroke\s*=\s*["'](?!none["'])[^"']+["']/i.test(rootAttrsRaw) || /\bstroke\s*=\s*["'](?!none["'])[^"']+["']/i.test(cleanInner);
+    var hasChildSolidFill = /\bfill\s*=\s*["'](?!none["']|transparent["'])[^"']+["']/i.test(cleanInner);
+    var isOutline = hasRootNoneFill || (hasAnyStroke && !hasChildSolidFill);
+    var fillAttr = isOutline ? ' fill="none"' : (mode === "original" ? "" : ' fill="currentColor"');
+    var strokeAttr = /\bstroke\s*=/i.test(rootAttrsRaw) ? ' stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"' : "";
+    var modeAttr = mode === "original" ? ' data-color-mode="original"' : "";
+    return '<svg viewBox="' + esc(viewBox) + '"' + fillAttr + strokeAttr + modeAttr + ' aria-hidden="true">' + cleanInner + "</svg>";
   }
 
-  function sanitizeCustomSvg(rawSvg) {
+  function fixCustomSvg(rawSvg, options) {
     var src = String(rawSvg == null ? "" : rawSvg).trim();
-    if (!src || src.toLowerCase().indexOf("<svg") === -1) return "";
+    if (!src || src.toLowerCase().indexOf("<svg") === -1) {
+      return { svg: "", viewBox: "", isOutline: false, colorMode: "mono", fixes: [] };
+    }
+    var opts = options && typeof options === "object" ? options : {};
+    var detectedOriginal = /data-color-mode\s*=\s*["']original["']/i.test(src);
+    var colorMode = opts.colorMode === "original"
+      ? "original"
+      : (opts.colorMode === "mono" ? "mono" : (detectedOriginal ? "original" : "mono"));
+    var fixes = [];
+
     if (typeof DOMParser === "undefined") {
-      return sanitizeSvgWithRegexFallback(src);
+      var fb = sanitizeSvgWithRegexFallback(src, colorMode);
+      return { svg: fb, viewBox: "0 0 24 24", isOutline: /fill="none"/.test(fb), colorMode: colorMode, fixes: fixes };
     }
     try {
+      var cleanedInput = src
+        .replace(/<\?xml[\s\S]*?\?>/gi, "")
+        .replace(/<!DOCTYPE[\s\S]*?>/gi, "");
       var parser = new DOMParser();
-      var doc = parser.parseFromString(src, "image/svg+xml");
+      var doc = parser.parseFromString(cleanedInput, "image/svg+xml");
       if (doc.querySelector("parsererror")) {
-        return sanitizeSvgWithRegexFallback(src);
+        var fb2 = sanitizeSvgWithRegexFallback(cleanedInput, colorMode);
+        return { svg: fb2, viewBox: "0 0 24 24", isOutline: /fill="none"/.test(fb2), colorMode: colorMode, fixes: fixes };
       }
       var svgEl = doc.documentElement;
       if (!svgEl || String(svgEl.tagName || "").toLowerCase() !== "svg") {
-        return "";
+        return { svg: "", viewBox: "", isOutline: false, colorMode: colorMode, fixes: [] };
       }
 
-      var vb = svgEl.getAttribute("viewBox");
-      if (!vb || !/^-?\d+(\.\d+)?(\s+|,)-?\d+(\.\d+)?(\s+|,)\d+(\.\d+)?(\s+|,)\d+(\.\d+)?$/.test(vb.trim())) {
-        var rw = parseFloat(svgEl.getAttribute("width") || "24");
-        var rh = parseFloat(svgEl.getAttribute("height") || "24");
-        vb = (isFinite(rw) && rw > 0 && isFinite(rh) && rh > 0) ? ("0 0 " + rw + " " + rh) : "0 0 24 24";
+      var rawVb = svgEl.getAttribute("viewBox");
+      var vb = "";
+      if (rawVb && /^-?\d+(\.\d+)?(\s+|,)-?\d+(\.\d+)?(\s+|,)\d+(\.\d+)?(\s+|,)\d+(\.\d+)?$/.test(rawVb.trim())) {
+        vb = rawVb.trim().replace(/,/g, " ").replace(/\s+/g, " ");
       } else {
-        vb = vb.trim();
+        var rw = parseNumericDim(svgEl.getAttribute("width"));
+        var rh = parseNumericDim(svgEl.getAttribute("height"));
+        vb = (isFinite(rw) && isFinite(rh)) ? ("0 0 " + rw + " " + rh) : "0 0 24 24";
+        fixes.push("viewBox " + vb + " ditambahkan");
       }
+      if (svgEl.hasAttribute("width") || svgEl.hasAttribute("height")) {
+        fixes.push("ukuran statis dihapus");
+      }
+
+      var rootStyle = parseSafeInlineStyle(svgEl.getAttribute("style"));
+      var rawRootFill = String(svgEl.getAttribute("fill") || rootStyle.fill || "").trim();
+      var rawRootStroke = String(svgEl.getAttribute("stroke") || rootStyle.stroke || "").trim();
+      var rootStrokeW = String(svgEl.getAttribute("stroke-width") || rootStyle["stroke-width"] || "").trim();
+      var rootLineCap = String(svgEl.getAttribute("stroke-linecap") || rootStyle["stroke-linecap"] || "").trim();
+      var rootLineJoin = String(svgEl.getAttribute("stroke-linejoin") || rootStyle["stroke-linejoin"] || "").trim();
+
+      var hasAnyStroke = Boolean(rawRootStroke && rawRootStroke.toLowerCase() !== "none" && rawRootStroke.toLowerCase() !== "transparent");
+      var hasExplicitSolidFill = Boolean(rawRootFill && rawRootFill.toLowerCase() !== "none" && rawRootFill.toLowerCase() !== "transparent");
+      var rootIsNoneFill = rawRootFill.toLowerCase() === "none" || rawRootFill.toLowerCase() === "transparent";
+      var hasDescendantSolidFill = false;
+      var hasDescendantStroke = false;
+      var hasUnstyledShape = false;
+
+      function inspectTree(node) {
+        if (!node || node.nodeType !== 1) return;
+        var tag = String(node.tagName || "").toLowerCase();
+        if (!ALLOWED_SVG_TAGS[tag]) return;
+        if (tag !== "svg") {
+          var st = parseSafeInlineStyle(node.getAttribute("style"));
+          var nf = String(node.getAttribute("fill") || st.fill || "").trim().toLowerCase();
+          var ns = String(node.getAttribute("stroke") || st.stroke || "").trim().toLowerCase();
+          var nsw = String(node.getAttribute("stroke-width") || st["stroke-width"] || "").trim();
+          if (ns && ns !== "none" && ns !== "transparent") hasDescendantStroke = true;
+          if (nsw && !ns && !nf) hasDescendantStroke = true;
+          if (nf && nf !== "none" && nf !== "transparent") hasDescendantSolidFill = true;
+          if (SVG_SHAPE_TAGS[tag] && !nf && !ns) hasUnstyledShape = true;
+        }
+        for (var i = 0; i < node.childNodes.length; i++) {
+          inspectTree(node.childNodes[i]);
+        }
+      }
+      inspectTree(svgEl);
+
+      var totalHasStroke = hasAnyStroke || hasDescendantStroke;
+      var isOutline = rootIsNoneFill || (totalHasStroke && !hasDescendantSolidFill && !hasExplicitSolidFill);
+      if (isOutline) {
+        fixes.push('mode outline (fill="none")');
+      }
+
+      var replacedColorCount = 0;
 
       function serializeNode(node) {
         if (node.nodeType === 3) {
@@ -2443,23 +2579,47 @@
         if (node.nodeType !== 1) return "";
         var tag = String(node.tagName || "").toLowerCase();
         if (!ALLOWED_SVG_TAGS[tag] || tag === "svg") return "";
-        var attrs = [];
+        if (colorMode !== "original" && (tag === "lineargradient" || tag === "radialgradient" || tag === "stop")) {
+          return "";
+        }
+
+        var merged = {};
+        var attrOrder = [];
+        var inlineStyle = parseSafeInlineStyle(node.getAttribute("style"));
+        Object.keys(inlineStyle).forEach(function (k) {
+          merged[k] = inlineStyle[k];
+          attrOrder.push(k);
+        });
         for (var i = 0; i < node.attributes.length; i++) {
           var a = node.attributes[i];
           var an = String(a.name || "").toLowerCase();
           if (an.indexOf("on") === 0 || an === "href" || an === "xlink:href" || an === "src" || an === "style") continue;
           if (!ALLOWED_SVG_ATTRS[an]) continue;
-          var norm = normalizeSvgColorAttr(an, a.value);
-          if (!norm) continue;
-          attrs.push(an + '="' + esc(norm) + '"');
+          if (!(an in merged)) attrOrder.push(an);
+          merged[an] = a.value;
         }
+
+        var attrs = [];
+        for (var mIdx = 0; mIdx < attrOrder.length; mIdx++) {
+          var key = attrOrder[mIdx];
+          if (!ALLOWED_SVG_ATTRS[key]) continue;
+          var origVal = merged[key];
+          var norm = normalizeSvgColorAttr(key, origVal, colorMode);
+          if (!norm) continue;
+          if ((key === "fill" || key === "stroke") && colorMode === "mono" && norm === "currentColor" && String(origVal).trim().toLowerCase() !== "currentcolor") {
+            replacedColorCount++;
+          }
+          attrs.push(key + '="' + esc(norm) + '"');
+        }
+
         var kids = "";
         for (var k = 0; k < node.childNodes.length; k++) {
           kids += serializeNode(node.childNodes[k]);
         }
-        if (!kids && (tag === "path" || tag === "circle" || tag === "ellipse" || tag === "rect" || tag === "line" || tag === "polyline" || tag === "polygon")) {
+        if (!kids && (SVG_SHAPE_TAGS[tag] || tag === "stop")) {
           return "<" + tag + (attrs.length ? " " + attrs.join(" ") : "") + "/>";
         }
+        if (!kids && tag === "defs") return "";
         return "<" + tag + (attrs.length ? " " + attrs.join(" ") : "") + ">" + kids + "</" + tag + ">";
       }
 
@@ -2467,25 +2627,82 @@
       for (var c = 0; c < svgEl.childNodes.length; c++) {
         body += serializeNode(svgEl.childNodes[c]);
       }
-      if (!body.trim()) return "";
-
-      var rootFill = normalizeSvgColorAttr("fill", svgEl.getAttribute("fill") || "");
-      var rootStroke = normalizeSvgColorAttr("stroke", svgEl.getAttribute("stroke") || "");
-      var rootStrokeW = svgEl.getAttribute("stroke-width");
-      var rootAttrs = ['viewBox="' + esc(vb) + '"', 'width="24"', 'height="24"', 'aria-hidden="true"'];
-      rootAttrs.push('fill="' + (rootFill || (rootStroke ? "none" : "currentColor")) + '"');
-      if (rootStroke) {
-        rootAttrs.push('stroke="' + rootStroke + '"');
-        if (rootStrokeW && /^\d+(\.\d+)?$/.test(rootStrokeW.trim())) {
-          rootAttrs.push('stroke-width="' + rootStrokeW.trim() + '"');
-        }
-        rootAttrs.push('stroke-linecap="round"');
-        rootAttrs.push('stroke-linejoin="round"');
+      if (!body.trim()) {
+        return { svg: "", viewBox: vb, isOutline: isOutline, colorMode: colorMode, fixes: fixes };
       }
-      return "<svg " + rootAttrs.join(" ") + ">" + body + "</svg>";
+
+      var rootFill = normalizeSvgColorAttr("fill", rawRootFill, colorMode);
+      var rootStroke = normalizeSvgColorAttr("stroke", rawRootStroke, colorMode);
+      var rootAttrs = ['viewBox="' + esc(vb) + '"', 'aria-hidden="true"'];
+
+      if (isOutline) {
+        rootAttrs.push('fill="none"');
+        if (rootStroke) {
+          rootAttrs.push('stroke="' + esc(rootStroke) + '"');
+        } else if (!hasDescendantStroke) {
+          rootAttrs.push('stroke="currentColor"');
+        }
+        if (rootStrokeW && /^\d+(\.\d+)?(px)?$/i.test(rootStrokeW)) {
+          rootAttrs.push('stroke-width="' + esc(rootStrokeW.replace(/px$/i, "")) + '"');
+        } else if (rootStroke || !hasDescendantStroke) {
+          rootAttrs.push('stroke-width="1.8"');
+        }
+        if (rootLineCap && /^(butt|round|square)$/i.test(rootLineCap)) {
+          rootAttrs.push('stroke-linecap="' + esc(rootLineCap.toLowerCase()) + '"');
+        } else if (rootStroke || !hasDescendantStroke) {
+          rootAttrs.push('stroke-linecap="round"');
+        }
+        if (rootLineJoin && /^(miter|round|bevel)$/i.test(rootLineJoin)) {
+          rootAttrs.push('stroke-linejoin="' + esc(rootLineJoin.toLowerCase()) + '"');
+        } else if (rootStroke || !hasDescendantStroke) {
+          rootAttrs.push('stroke-linejoin="round"');
+        }
+      } else {
+        if (colorMode === "original") {
+          if (rootFill) {
+            rootAttrs.push('fill="' + esc(rootFill) + '"');
+          } else if (hasUnstyledShape) {
+            rootAttrs.push('fill="currentColor"');
+          }
+          if (rootStroke) {
+            rootAttrs.push('stroke="' + esc(rootStroke) + '"');
+            if (rootStrokeW && /^\d+(\.\d+)?(px)?$/i.test(rootStrokeW)) {
+              rootAttrs.push('stroke-width="' + esc(rootStrokeW.replace(/px$/i, "")) + '"');
+            }
+          }
+        } else {
+          rootAttrs.push('fill="' + (rootFill || "currentColor") + '"');
+          if (rootStroke && rootStroke !== "none") {
+            rootAttrs.push('stroke="' + esc(rootStroke) + '"');
+            if (rootStrokeW && /^\d+(\.\d+)?(px)?$/i.test(rootStrokeW)) {
+              rootAttrs.push('stroke-width="' + esc(rootStrokeW.replace(/px$/i, "")) + '"');
+            }
+          }
+        }
+      }
+
+      if (colorMode === "original") {
+        rootAttrs.push('data-color-mode="original"');
+        fixes.push("warna asli dipertahankan");
+      } else if (replacedColorCount > 0 || hasUnstyledShape) {
+        fixes.push("warna diselaraskan ke currentColor");
+      }
+
+      return {
+        svg: "<svg " + rootAttrs.join(" ") + ">" + body + "</svg>",
+        viewBox: vb,
+        isOutline: isOutline,
+        colorMode: colorMode,
+        fixes: fixes
+      };
     } catch (e) {
-      return sanitizeSvgWithRegexFallback(src);
+      var fbErr = sanitizeSvgWithRegexFallback(src, colorMode);
+      return { svg: fbErr, viewBox: "0 0 24 24", isOutline: /fill="none"/.test(fbErr), colorMode: colorMode, fixes: fixes };
     }
+  }
+
+  function sanitizeCustomSvg(rawSvg, options) {
+    return fixCustomSvg(rawSvg, options).svg;
   }
 
   function generateMonogramSvg(text, shape) {
@@ -2543,7 +2760,7 @@
     BUILTIN_LOCAL_TOOLS: BUILTIN_LOCAL_TOOLS,
     statusClass: statusClass, fmtBytes: fmtBytes, fmtDuration: fmtDuration,
     iconFor: iconFor, ICONS: ICONS,
-    sanitizeCustomSvg: sanitizeCustomSvg, generateMonogramSvg: generateMonogramSvg,
+    sanitizeCustomSvg: sanitizeCustomSvg, fixCustomSvg: fixCustomSvg, generateMonogramSvg: generateMonogramSvg,
     isCustomSvgString: isCustomSvgString,
     LANGS: LANGS, TRANSLATION_LANG_CODES: TRANSLATION_LANG_CODES, HELLO_GREETINGS: HELLO_GREETINGS, I18N: I18N,
     loadLang: loadLang, saveLang: saveLang, resolveLang: resolveLang,
