@@ -1039,8 +1039,9 @@
       background: rgba(10, 9, 14, 0.92);
       display: grid;
       grid-template-rows: auto 1fr;
-      padding: clamp(12px, 3vw, 20px);
+      padding: 16px;
       gap: 12px;
+      overflow: hidden;
     }
     .preview-modal-head {
       display: flex;
@@ -1346,7 +1347,7 @@
           <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Perkecil zoom" disabled>-</button>
           <span class="zoom-readout" id="zoom-readout">1.0x</span>
           <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Perbesar zoom">+</button>
-          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-zoom-reset" disabled>Reset</button>
+          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-zoom-reset" disabled>Atur Ulang</button>
         </div>
       </div>
 
@@ -1429,14 +1430,14 @@
     </div>
   </main>
 
-  <!-- Preview layar penuh -->
-  <div class="preview-modal" id="preview-modal" hidden role="dialog" aria-modal="true" aria-label="Preview layar penuh hasil upscale">
+  <!-- Pratinjau layar penuh -->
+  <div class="preview-modal" id="preview-modal" hidden role="dialog" aria-modal="true" aria-label="Pratinjau layar penuh hasil upscale">
     <div class="preview-modal-head">
-      <strong id="modal-title">Preview Hasil Enhanced</strong>
+      <strong id="modal-title">Pratinjau Hasil Upscale</strong>
       <button type="button" class="btn btn-secondary" id="btn-close-modal">Tutup</button>
     </div>
     <div class="preview-modal-body">
-      <img id="modal-img" alt="Preview hasil upscale layar penuh" hidden>
+      <img id="modal-img" alt="Pratinjau hasil upscale layar penuh" hidden>
       <video id="modal-video" controls playsinline hidden></video>
     </div>
   </div>
@@ -2937,9 +2938,21 @@
         }
         previewModal.hidden = false;
       });
-      btnCloseModal.addEventListener("click", function () {
+      function closePreviewModal() {
         previewModal.hidden = true;
         modalVideo.pause();
+      }
+      btnCloseModal.addEventListener("click", closePreviewModal);
+      previewModal.addEventListener("click", function (ev) {
+        if (ev.target === previewModal || (ev.target && ev.target.classList && ev.target.classList.contains("preview-modal-body"))) {
+          closePreviewModal();
+        }
+      });
+      window.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && !previewModal.hidden) {
+          ev.preventDefault();
+          closePreviewModal();
+        }
       });
 
       btnDownloadResult.addEventListener("click", function () {

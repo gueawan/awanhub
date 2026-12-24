@@ -156,7 +156,7 @@
   <section class="admin-gate" id="admin-gate" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title">
     <div class="admin-gate-card">
       <div class="admin-gate-icon" id="admin-gate-icon" aria-hidden="true"></div>
-      <h1 id="admin-gate-title">Login Admin</h1>
+      <h1 id="admin-gate-title">Masuk Admin</h1>
       <p class="admin-gate-desc">Masuk dengan akun Supabase Auth untuk mengelola konten, galeri, dan konfigurasi AWAN Hub.</p>
       <form id="admin-gate-form" novalidate>
         <div class="field">
@@ -211,7 +211,7 @@
         <div class="admin-sidebar-head">
           <div>
             <h1 class="admin-sidebar-title">Kelola Hub</h1>
-            <p class="admin-sidebar-sub">Workspace konfigurasi AWAN Hub</p>
+            <p class="admin-sidebar-sub">Ruang kerja konfigurasi AWAN Hub</p>
           </div>
           <button type="button" class="dialog-close admin-sidebar-close" id="admin-sidebar-close" aria-label="Tutup menu">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -247,7 +247,7 @@
             <span class="admin-nav-icon" data-nav-icon="archive" aria-hidden="true"></span>
             <span class="admin-nav-copy">
               <strong>Ekspor / Impor</strong>
-              <small>Cadangan JSON &amp; reset</small>
+              <small>Cadangan JSON &amp; atur ulang</small>
             </span>
           </button>
         </nav>
@@ -272,7 +272,7 @@
             <span class="admin-account-label" id="sidebar-auth-status">Sesi Aktif</span>
             <strong class="admin-account-email" id="sidebar-auth-email">-</strong>
           </div>
-          <button type="button" class="btn btn-ghost-danger btn-small admin-logout-btn" id="admin-lock-btn">Logout</button>
+          <button type="button" class="btn btn-ghost-danger btn-small admin-logout-btn" id="admin-lock-btn">Keluar</button>
         </div>
       </aside>
 
@@ -324,16 +324,16 @@
                           <span class="file-drop-head">
                             <span class="file-drop-cta-row">
                               <span class="file-drop-cta">Pilih foto profil</span>
-                              <span class="file-drop-limit" data-i18n="photoMaxHint">Maks. 3MB</span>
+                              <span class="file-drop-limit">Maks. 3MB</span>
                             </span>
-                            <span class="file-drop-hint">Seret gambar ke sini atau klik untuk memilih</span>
+                            <span class="file-drop-hint">Seret &amp; lepas gambar ke sini atau klik untuk memilih</span>
                           </span>
                           <span class="file-drop-status" id="admin-avatar-status" data-empty-text="Belum ada berkas dipilih">Belum ada berkas dipilih</span>
                         </span>
                       </label>
                     </div>
                     <div class="avatar-setting-actions">
-                      <button type="button" class="btn btn-secondary btn-small" id="admin-avatar-crop-btn" data-i18n="cropEditExisting" hidden>Potong Ulang</button>
+                      <button type="button" class="btn btn-secondary btn-small" id="admin-avatar-crop-btn" hidden>Potong Ulang</button>
                       <button type="button" class="btn btn-ghost-danger btn-small" id="admin-avatar-reset" hidden>Hapus Foto</button>
                     </div>
                   </div>
@@ -357,9 +357,9 @@
                       <span class="file-drop-head">
                         <span class="file-drop-cta-row">
                           <span class="file-drop-cta">Pilih foto galeri</span>
-                          <span class="file-drop-limit" data-i18n="photoMaxHint">Maks. 3MB</span>
+                          <span class="file-drop-limit">Maks. 3MB</span>
                         </span>
-                        <span class="file-drop-hint">Seret beberapa gambar sekaligus atau klik untuk memilih</span>
+                        <span class="file-drop-hint">Seret &amp; lepas beberapa gambar sekaligus atau klik untuk memilih</span>
                       </span>
                       <span class="file-drop-status" id="admin-gallery-status" data-empty-text="Belum ada berkas dipilih">Belum ada berkas dipilih</span>
                     </span>
@@ -459,7 +459,7 @@
                     </div>
                     <div class="btn-row">
                       <button type="button" class="btn btn-secondary btn-small" id="test-api-resolve">Tes Koneksi</button>
-                      <button type="button" class="btn btn-ghost btn-small" id="reset-api-resolve">Reset Default</button>
+                      <button type="button" class="btn btn-ghost btn-small" id="reset-api-resolve">Atur Ulang Bawaan</button>
                     </div>
                     <p class="admin-panel-sub admin-status-line" id="status-api-resolve" role="status" aria-live="polite"></p>
                   </div>
@@ -477,7 +477,7 @@
                     </div>
                     <div class="btn-row">
                       <button type="button" class="btn btn-secondary btn-small" id="test-api-fps">Tes Koneksi</button>
-                      <button type="button" class="btn btn-ghost btn-small" id="reset-api-fps">Reset Default</button>
+                      <button type="button" class="btn btn-ghost btn-small" id="reset-api-fps">Atur Ulang Bawaan</button>
                     </div>
                     <p class="admin-panel-sub admin-status-line" id="status-api-fps" role="status" aria-live="polite"></p>
                   </div>
@@ -489,7 +489,7 @@
               <div class="admin-panel-head">
                 <div>
                   <h3 id="section-security-title">Sesi Supabase Auth</h3>
-                  <p class="admin-panel-sub">Konfigurasi tersinkron ke tabel <code>site_config</code> dan unggahan foto disimpan ke bucket Storage <code>media</code>. Gunakan tombol Logout di bagian bawah sidebar untuk keluar.</p>
+                  <p class="admin-panel-sub">Konfigurasi tersinkron ke tabel <code>site_config</code> dan unggahan foto disimpan ke bucket Storage <code>media</code>. Gunakan tombol Keluar di bagian bawah sidebar untuk mengakhiri sesi.</p>
                 </div>
                 <span class="admin-status-badge admin-status-badge--ok" id="admin-auth-status-badge">Sesi Aktif</span>
               </div>
@@ -515,7 +515,7 @@
             <div class="admin-panel-head">
               <div>
                 <h3 id="section-apps-title">Daftar Aplikasi &amp; Proyek</h3>
-                <p class="admin-panel-sub">Tambah atau edit lewat drawer sisi kanan. Atur urutan, status aktif, atau hapus item di baris daftar.</p>
+                <p class="admin-panel-sub">Tambah atau edit lewat panel sisi kanan. Atur urutan, status aktif, atau hapus item di baris daftar.</p>
               </div>
               <div class="admin-panel-controls">
                 <span class="admin-status-badge" id="app-total-badge">0 item</span>
@@ -641,7 +641,7 @@
             <div class="admin-translate-options">
               <label class="admin-checkbox-label">
                 <input type="checkbox" id="force-overwrite-manual">
-                <span>Timpa juga bahasa yang sudah di-override manual saat menerjemahkan otomatis</span>
+                <span>Timpa juga bahasa yang sudah diedit manual saat menerjemahkan otomatis</span>
               </label>
             </div>
 
@@ -657,8 +657,8 @@
           <section class="admin-panel" aria-labelledby="section-override-lang-title">
             <div class="admin-panel-head">
               <div>
-                <h3 id="section-override-lang-title">Override Manual per Bahasa</h3>
-                <p class="admin-panel-sub">Tinjau hasil terjemahan otomatis atau tulis ulang redaksi manual. Status Override Manual tidak ditimpa auto-translate biasa.</p>
+                <h3 id="section-override-lang-title">Edit Manual per Bahasa</h3>
+                <p class="admin-panel-sub">Tinjau hasil terjemahan otomatis atau tulis ulang redaksi manual. Status Edit Manual tidak ditimpa terjemahan otomatis biasa.</p>
               </div>
               <span class="admin-status-badge" id="override-lang-status-badge">Belum diterjemahkan</span>
             </div>
@@ -670,7 +670,7 @@
               </div>
               <div class="admin-lang-actions">
                 <button type="button" class="btn btn-secondary btn-small" id="retranslate-lang-btn">Terjemahkan Ulang</button>
-                <button type="button" class="btn btn-ghost btn-small" id="clear-override-btn">Reset ke Otomatis</button>
+                <button type="button" class="btn btn-ghost btn-small" id="clear-override-btn">Atur Ulang ke Otomatis</button>
               </div>
             </div>
 
@@ -689,7 +689,7 @@
 
             <div class="admin-card-footer">
               <span class="admin-panel-sub" id="override-updated-meta">Belum ada terjemahan tersimpan untuk bahasa ini.</span>
-              <button type="button" class="btn btn-secondary btn-small" id="save-override-btn">Simpan Override Bahasa Ini</button>
+              <button type="button" class="btn btn-secondary btn-small" id="save-override-btn">Simpan Terjemahan Bahasa Ini</button>
             </div>
           </section>
         </div>
@@ -698,7 +698,7 @@
         <div class="admin-tab-panel" id="panel-data" role="tabpanel" aria-labelledby="admin-nav-data" hidden>
           <div class="admin-section-intro">
             <h2>Ekspor / Impor Data</h2>
-            <p>Unduh berkas JSON untuk cadangan atau deploy, pulihkan konfigurasi dari berkas, atau reset cache browser lokal.</p>
+            <p>Unduh berkas JSON untuk cadangan atau deploy, pulihkan konfigurasi dari berkas, atau atur ulang cache browser lokal.</p>
           </div>
 
           <section class="admin-panel" aria-labelledby="section-export-title">
@@ -752,10 +752,10 @@
           <section class="admin-panel admin-panel--danger" aria-labelledby="section-reset-title">
             <div class="admin-panel-head">
               <div>
-                <h3 id="section-reset-title">Reset Data Lokal Browser</h3>
+                <h3 id="section-reset-title">Atur Ulang Data Lokal Browser</h3>
                 <p class="admin-panel-sub">Menghapus seluruh perubahan lokal di <code>localStorage</code> browser ini lalu memuat ulang data bawaan dari folder <code>data/</code>.</p>
               </div>
-              <button type="button" class="btn btn-ghost-danger btn-small" id="reset-btn">Reset Data Lokal</button>
+              <button type="button" class="btn btn-ghost-danger btn-small" id="reset-btn">Atur Ulang Data Lokal</button>
             </div>
           </section>
         </div>
@@ -772,7 +772,7 @@
         <h3 id="item-form-heading">Tambah Aplikasi / Proyek</h3>
         <p class="admin-drawer-sub">Tekan Escape atau klik area luar untuk menutup.</p>
       </div>
-      <button type="button" class="dialog-close" id="close-add-item-btn" aria-label="Tutup drawer">
+      <button type="button" class="dialog-close" id="close-add-item-btn" aria-label="Tutup panel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -895,8 +895,8 @@
   <dialog class="dialog svg-picker-dialog" id="svg-picker-dialog" aria-labelledby="svg-picker-title">
     <div class="dialog-head svg-picker-dialog-head">
       <div>
-        <h3 id="svg-picker-title">Pilih atau Paste Ikon SVG</h3>
-        <p class="admin-drawer-sub">Otomatis perbaiki viewBox, deteksi outline, dan sesuaikan warna tema.</p>
+        <h3 id="svg-picker-title">Pilih atau Tempel Ikon SVG</h3>
+        <p class="admin-drawer-sub">Otomatis memperbaiki viewBox, mendeteksi garis outline, dan menyelaraskan warna tema.</p>
       </div>
       <button type="button" class="dialog-close" id="svg-picker-close" aria-label="Tutup pemilih ikon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -906,8 +906,8 @@
     <div class="svg-picker-dialog-body">
       <div class="svg-mode-tabs" role="tablist" aria-label="Mode pemilihan ikon SVG">
         <button type="button" class="svg-mode-tab is-active" id="svg-tab-gallery" role="tab" data-svg-mode="gallery" aria-controls="svg-pane-gallery" aria-selected="true">Galeri</button>
-        <button type="button" class="svg-mode-tab" id="svg-tab-paste" role="tab" data-svg-mode="paste" aria-controls="svg-pane-paste" aria-selected="false">Paste SVG</button>
-        <button type="button" class="svg-mode-tab" id="svg-tab-upload" role="tab" data-svg-mode="upload" aria-controls="svg-pane-upload" aria-selected="false">Upload</button>
+        <button type="button" class="svg-mode-tab" id="svg-tab-paste" role="tab" data-svg-mode="paste" aria-controls="svg-pane-paste" aria-selected="false">Tempel SVG</button>
+        <button type="button" class="svg-mode-tab" id="svg-tab-upload" role="tab" data-svg-mode="upload" aria-controls="svg-pane-upload" aria-selected="false">Unggah</button>
       </div>
 
       <!-- Mode 1: Galeri -->
@@ -933,11 +933,11 @@
               <label for="svg-paste-textarea">Kode SVG (<code>&lt;svg&gt;...&lt;/svg&gt;</code>)</label>
               <textarea id="svg-paste-textarea" rows="7" spellcheck="false" placeholder='<svg viewBox="0 0 24 24" fill="none" stroke="#000"><path d="..."/></svg>'></textarea>
             </div>
-            <p class="svg-picker-msg" id="svg-paste-msg" role="status" aria-live="polite">Tempel kode &lt;svg&gt; dari Heroicons, Tabler, Figma, atau logo brand. Auto-fix berjalan otomatis.</p>
+            <p class="svg-picker-msg" id="svg-paste-msg" role="status" aria-live="polite">Tempel kode &lt;svg&gt; dari Heroicons, Tabler, Figma, atau logo brand. Perbaikan otomatis langsung berjalan.</p>
           </div>
 
           <div class="svg-live-preview" aria-label="Pratinjau langsung ikon SVG">
-            <span class="svg-live-heading">Live Preview</span>
+            <span class="svg-live-heading">Pratinjau Langsung</span>
             <div class="svg-live-stages">
               <div class="svg-live-stage svg-live-stage--light">
                 <div class="svg-live-box svg-live-box--surface" id="svg-preview-surface" aria-hidden="true"></div>
@@ -997,26 +997,26 @@
   <dialog class="dialog crop-dialog" id="photo-crop-dialog" aria-labelledby="crop-dialog-title">
     <div class="dialog-head crop-dialog-head">
       <div class="crop-head-copy">
-        <h3 id="crop-dialog-title" data-i18n="cropTitleAvatar">Edit &amp; Potong Foto Profil</h3>
+        <h3 id="crop-dialog-title">Potong Foto Profil</h3>
         <span class="crop-queue-meta" id="crop-queue-meta" hidden></span>
       </div>
-      <button type="button" class="dialog-close" id="crop-close-btn" data-i18n-aria="close" aria-label="Tutup">
+      <button type="button" class="dialog-close" id="crop-close-btn" aria-label="Tutup">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="dialog-body crop-dialog-body">
       <div class="crop-meta-row">
-        <span class="crop-ratio-label" id="crop-ratio-label">1:1</span>
-        <span class="crop-drag-hint" id="crop-drag-hint" data-i18n="cropDragHint">Geser foto dengan mouse atau jari untuk mengatur posisi</span>
+        <span class="crop-ratio-label" id="crop-ratio-label">Rasio 1:1 (Lingkaran)</span>
+        <span class="crop-drag-hint" id="crop-drag-hint">Geser untuk mengatur posisi foto</span>
       </div>
 
       <div class="crop-stage-wrap">
-        <canvas id="photo-crop-canvas" class="crop-canvas" data-testid="photo-crop-canvas" width="360" height="360"></canvas>
+        <canvas id="photo-crop-canvas" class="crop-canvas" data-testid="photo-crop-canvas" width="280" height="280"></canvas>
       </div>
 
       <div class="crop-controls">
         <div class="crop-zoom-row">
-          <label class="crop-zoom-label" for="crop-zoom-range" data-i18n="cropZoom">Zoom</label>
+          <label class="crop-zoom-label" for="crop-zoom-range">Zoom</label>
           <button type="button" class="btn btn-secondary crop-step-btn" id="crop-zoom-out" aria-label="Perkecil">-</button>
           <input id="crop-zoom-range" class="crop-zoom-range" type="range" min="1" max="3" step="0.05" value="1">
           <button type="button" class="btn btn-secondary crop-step-btn" id="crop-zoom-in" aria-label="Perbesar">+</button>
@@ -1026,19 +1026,18 @@
         <div class="crop-tools-row">
           <button type="button" class="btn btn-secondary btn-small" id="crop-rotate-btn">
             <svg class="crop-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
-            <span data-i18n="cropRotate">Putar 90°</span>
+            <span>Putar 90°</span>
           </button>
           <button type="button" class="btn btn-secondary btn-small" id="crop-reset-btn">
             <svg class="crop-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-            <span data-i18n="cropReset">Reset Posisi</span>
+            <span>Atur Ulang Posisi</span>
           </button>
         </div>
       </div>
-
-      <div class="crop-actions">
-        <button type="button" class="btn btn-secondary" id="crop-cancel-btn" data-i18n="cropCancel">Batal</button>
-        <button type="button" class="btn" id="crop-apply-btn" data-i18n="cropApply">Terapkan &amp; Simpan Potongan</button>
-      </div>
+    </div>
+    <div class="crop-dialog-foot">
+      <button type="button" class="btn btn-secondary" id="crop-cancel-btn">Batal</button>
+      <button type="button" class="btn btn-primary-brutal" id="crop-apply-btn">Terapkan &amp; Simpan</button>
     </div>
   </dialog>
 

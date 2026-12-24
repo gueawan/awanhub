@@ -1170,7 +1170,7 @@
           <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Perkecil zoom" title="Perkecil">-</button>
           <span class="zoom-readout" id="zoom-readout">1.0x</span>
           <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Perbesar zoom" title="Perbesar">+</button>
-          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-zoom-reset">Reset Zoom</button>
+          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-zoom-reset">Atur Ulang Zoom</button>
         </div>
       </div>
 
@@ -1187,7 +1187,7 @@
           </div>
           <div class="compare-placeholder" id="unprocessed-overlay">
             <strong>Belum diproses</strong>
-            <span>Tekan Preview untuk menjalankan segmentasi AI ONNX</span>
+            <span>Tekan Pratinjau untuk memulai pemisahan latar belakang</span>
           </div>
         </div>
         <div class="compare-divider" id="compare-divider" role="slider" tabindex="0" aria-label="Geser pembanding Asli dan No BG" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
@@ -1299,7 +1299,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
           </svg>
-          Preview
+          Pratinjau
         </button>
         <button type="button" class="btn btn-tonal" id="btn-reprocess">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1327,10 +1327,10 @@
 
       <div class="logs-card" aria-live="polite">
         <div class="logs-head">
-          <span>Logs Pemrosesan AI</span>
+          <span>Log Pemrosesan AI</span>
           <span class="logs-badge" id="logs-badge">Siap</span>
         </div>
-        <pre class="logs-body" id="logs-output">Pilih gambar atau video lalu tekan Preview untuk menjalankan segmentasi AI ONNX.</pre>
+        <pre class="logs-body" id="logs-output">Pilih gambar atau video lalu tekan Pratinjau untuk memulai pemisahan latar belakang.</pre>
       </div>
     </section>
     </div>
@@ -1344,23 +1344,23 @@
         <span class="manual-dims" id="manual-dims">0 x 0</span>
       </div>
       <div class="manual-topbar-tools">
-        <button type="button" class="manual-icon-btn" id="btn-brush-undo" disabled aria-label="Urungkan goresan" title="Undo (Ctrl+Z)">
+        <button type="button" class="manual-icon-btn" id="btn-brush-undo" disabled aria-label="Urungkan goresan" title="Urungkan (Ctrl+Z)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-          <span>Undo</span>
+          <span>Urungkan</span>
         </button>
-        <button type="button" class="manual-icon-btn" id="btn-brush-redo" disabled aria-label="Ulangi goresan" title="Redo (Ctrl+Y)">
+        <button type="button" class="manual-icon-btn" id="btn-brush-redo" disabled aria-label="Ulangi goresan" title="Ulangi (Ctrl+Y)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
-          <span>Redo</span>
+          <span>Ulangi</span>
         </button>
-        <button type="button" class="manual-icon-btn" id="btn-brush-reset" aria-label="Reset kanvas" title="Reset ke kondisi awal">
+        <button type="button" class="manual-icon-btn" id="btn-brush-reset" aria-label="Atur ulang kanvas" title="Atur ulang ke kondisi awal">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span>Reset</span>
+          <span>Atur Ulang</span>
         </button>
         <div class="zoom-controls" role="group" aria-label="Kontrol zoom editor kuas">
           <button type="button" class="zoom-btn" id="btn-brush-zoom-out" aria-label="Perkecil zoom">-</button>
           <span class="zoom-readout" id="brush-zoom-readout">100%</span>
           <button type="button" class="zoom-btn" id="btn-brush-zoom-in" aria-label="Perbesar zoom">+</button>
-          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-brush-zoom-reset">Reset Zoom</button>
+          <button type="button" class="zoom-btn zoom-btn-reset" id="btn-brush-zoom-reset">Atur Ulang Zoom</button>
         </div>
         <button type="button" class="manual-icon-btn" id="btn-brush-close" aria-label="Tutup editor kuas manual">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>

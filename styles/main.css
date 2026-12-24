@@ -2428,10 +2428,10 @@ body.is-locked .shelf {
   position: relative;
   z-index: 801;
   width: min(780px, 100%);
-  max-height: min(84dvh, 680px);
+  max-height: calc(100dvh - 32px);
   transform: translate3d(0, 0, 0) scale(.94);
   transform-origin: center center;
-  background: rgba(255, 255, 255, .98);
+  background: var(--surface-elevated);
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-2);
@@ -2447,8 +2447,8 @@ body.is-locked .shelf {
   transition: none !important;
 }
 [data-theme="material"][data-scheme="dark"] .sheet {
-  background: rgba(28, 25, 32, .98);
-  border-color: rgba(255, 255, 255, .12);
+  background: var(--surface-elevated);
+  border-color: var(--outline-variant);
 }
 [data-theme="brutalist"] .sheet {
   background: var(--bg);
@@ -2602,17 +2602,17 @@ body.is-locked .shelf {
 .dialog {
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: var(--r-lg);
-  background: rgba(255, 255, 255, .98);
+  background: var(--surface-elevated);
   color: var(--text);
   padding: 0; width: min(560px, calc(100vw - 32px));
-  max-height: calc(100dvh - 48px);
+  max-height: calc(100dvh - 32px);
   box-shadow: var(--shadow-2);
   overflow: hidden;
   transform-origin: 50% 50%;
 }
 [data-theme="material"][data-scheme="dark"] .dialog {
-  background: rgba(28, 25, 32, .98);
-  border-color: rgba(255, 255, 255, .12);
+  background: var(--surface-elevated);
+  border-color: var(--outline-variant);
 }
 [data-theme="brutalist"] .dialog {
   background: var(--surface);

@@ -11,12 +11,8 @@
     S.applyPalette(nextPalette, nextScheme);
   }
   syncHubAppearance();
-  if (typeof S.applyI18n === "function") S.applyI18n();
   window.addEventListener("storage", function (ev) {
     if (!ev) return;
-    if (ev.key === "awan-lang" && typeof S.applyI18n === "function") {
-      S.applyI18n();
-    }
     if (ev.key === S.THEME_KEY || ev.key === S.SCHEME_KEY || ev.key === S.PALETTE_KEY) {
       syncHubAppearance();
     }
@@ -505,12 +501,8 @@
     box: { x: 24, y: 24, width: 292, height: 292 }
   };
 
-  function tr(key, fallback) {
-    if (S && typeof S.t === "function") {
-      var val = S.t(key);
-      if (val && val !== key) return val;
-    }
-    return fallback || key;
+  function tr(_key, fallback) {
+    return fallback || _key;
   }
 
   function validateUploadFile(file) {
@@ -630,7 +622,7 @@
     var ctx = cropCanvas.getContext("2d");
     if (!ctx) return;
 
-    var cssSize = Math.max(240, Math.min(340, Math.round(cropCanvas.clientWidth || 340)));
+    var cssSize = Math.max(190, Math.min(320, Math.round(cropCanvas.clientWidth || 280)));
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     if (cropCanvas.width !== Math.round(cssSize * dpr) || cropCanvas.height !== Math.round(cssSize * dpr)) {
       cropCanvas.width = Math.round(cssSize * dpr);
@@ -825,16 +817,15 @@
       ? CropCore.getCropPreset(item.mode, slotIdx)
       : { mode: item.mode, slotIndex: slotIdx, aspectRatio: 1, maskShape: item.mode === "avatar" ? "circle" : "squircle", outputMaxSide: 512, quality: 0.84 };
 
-    if (typeof S.applyI18n === "function") S.applyI18n();
     if (cropDialogTitle) {
       cropDialogTitle.textContent = item.mode === "avatar"
-        ? tr("cropTitleAvatar", "Edit & Potong Foto Profil")
-        : tr("cropTitleFrame", "Edit & Potong Bingkai Foto");
+        ? "Potong Foto Profil"
+        : "Potong Bingkai Foto";
     }
     if (cropRatioLabel) {
       cropRatioLabel.textContent = item.mode === "avatar"
-        ? tr("cropRatioCircle", "Rasio 1:1 (Lingkaran Profil)")
-        : (tr("cropRatioFrame", "Rasio 1:1 (Bingkai Slot)") + " #" + (slotIdx + 1));
+        ? "Rasio 1:1 (Lingkaran)"
+        : ("Rasio 1:1 (Bingkai Slot #" + (slotIdx + 1) + ")");
     }
     if (cropQueueMeta) {
       if (cropSession.queue.length > 1) {
@@ -1022,7 +1013,7 @@
     } finally {
       if (cropApplyBtn) {
         cropApplyBtn.disabled = false;
-        cropApplyBtn.textContent = prevBtnText || tr("cropApply", "Terapkan & Simpan Potongan");
+        cropApplyBtn.textContent = prevBtnText || "Terapkan & Simpan";
       }
     }
   }
@@ -1125,6 +1116,9 @@
     cropDialog.addEventListener("cancel", function (ev) {
       ev.preventDefault();
       closeCropDialog();
+    });
+    cropDialog.addEventListener("click", function (ev) {
+      if (ev.target === cropDialog) closeCropDialog();
     });
   }
   window.addEventListener("resize", function () {
@@ -1403,16 +1397,16 @@
     var isManual = !!(entry && entry.manualAbout);
     var hasAuto = !!(entry && (entry.aboutTitle || entry.aboutBody));
     if (overrideLangStatusBadge) {
-      if (isManual) overrideLangStatusBadge.textContent = "Override Manual";
+      if (isManual) overrideLangStatusBadge.textContent = "Edit Manual";
       else if (hasAuto) overrideLangStatusBadge.textContent = "Terjemahan Otomatis";
       else overrideLangStatusBadge.textContent = "Belum diterjemahkan";
     }
     if (overrideUpdatedMeta) {
       if (entry && entry.updatedAt) {
         var dStr = entry.updatedAt.slice(0, 16).replace("T", " ");
-        overrideUpdatedMeta.textContent = (isManual ? "Override manual tersimpan" : "Terjemahan otomatis tersimpan") + " (" + dStr + " UTC).";
+        overrideUpdatedMeta.textContent = (isManual ? "Edit manual tersimpan" : "Terjemahan otomatis tersimpan") + " (" + dStr + " UTC).";
       } else {
-        overrideUpdatedMeta.textContent = "Belum ada terjemahan khusus tersimpan untuk " + label + " (menampilkan fallback).";
+        overrideUpdatedMeta.textContent = "Belum ada terjemahan khusus tersimpan untuk " + label + " (menampilkan teks bawaan).";
       }
     }
   }
@@ -1446,7 +1440,7 @@
           (l.code === selectedOverrideLang ? " is-selected" : "") +
           (isManual ? " is-manual" : (isAuto ? " is-auto" : ""));
         chip.setAttribute("data-lang-chip", l.code);
-        chip.textContent = l.code.toUpperCase() + " " + (isManual ? "(Manual)" : (isAuto ? "(Auto)" : ""));
+        chip.textContent = l.code.toUpperCase() + " " + (isManual ? "(Manual)" : (isAuto ? "(Otomatis)" : ""));
         chip.title = l.label;
         chip.addEventListener("click", function () {
           selectedOverrideLang = l.code;
@@ -1567,7 +1561,7 @@
         manualAbout: true,
         updatedAt: new Date().toISOString()
       };
-      await saveAllChanges(false, "Override manual " + langLabelByCode(code));
+      await saveAllChanges(false, "Terjemahan manual " + langLabelByCode(code));
       renderTranslationsSection();
     });
   }
@@ -1766,9 +1760,9 @@
       siteConfig.apiEndpoints = siteConfig.apiEndpoints || {};
       siteConfig.apiEndpoints.tiktokResolve = "/api/tiktok-resolve";
       if (apiResolveInput) apiResolveInput.value = "/api/tiktok-resolve";
-      if (statusApiResolve) statusApiResolve.textContent = "Dikembalikan ke default (/api/tiktok-resolve).";
+      if (statusApiResolve) statusApiResolve.textContent = "Dikembalikan ke bawaan (/api/tiktok-resolve).";
       markDirty();
-      showToast("Endpoint TikTok Downloader & SlowTime direset ke default.");
+      showToast("Endpoint TikTok Downloader & SlowTime diatur ulang ke bawaan.");
     });
   }
 
@@ -1777,9 +1771,9 @@
       siteConfig.apiEndpoints = siteConfig.apiEndpoints || {};
       siteConfig.apiEndpoints.tiktokFps = "/api/tiktok-fps";
       if (apiFpsInput) apiFpsInput.value = "/api/tiktok-fps";
-      if (statusApiFps) statusApiFps.textContent = "Dikembalikan ke default (/api/tiktok-fps).";
+      if (statusApiFps) statusApiFps.textContent = "Dikembalikan ke bawaan (/api/tiktok-fps).";
       markDirty();
-      showToast("Endpoint TikTok Analyzer direset ke default.");
+      showToast("Endpoint TikTok Analyzer diatur ulang ke bawaan.");
     });
   }
 
@@ -1964,7 +1958,7 @@
     if (!raw) {
       renderSvgPreviewBoxes(svgPreviewSurface, svgPreviewBadge, "");
       if (svgPasteMsg) {
-        svgPasteMsg.textContent = "Tempel kode <svg> dari Heroicons, Tabler, Figma, atau logo brand. Auto-fix berjalan otomatis.";
+        svgPasteMsg.textContent = "Tempel kode <svg> dari Heroicons, Tabler, Figma, atau logo brand. Perbaikan otomatis langsung berjalan.";
         svgPasteMsg.classList.remove("is-error");
       }
       if (svgFixMeta) svgFixMeta.textContent = "Belum ada kode SVG ditempel.";
@@ -1985,7 +1979,7 @@
     svgModalState.draftValue = res.svg;
     renderSvgPreviewBoxes(svgPreviewSurface, svgPreviewBadge, res.svg);
     if (svgPasteMsg) {
-      svgPasteMsg.textContent = "Auto-fix aktif. Ikon siap dipakai dan aman dari blok hitam solid.";
+      svgPasteMsg.textContent = "Perbaikan otomatis aktif. Ikon siap dipakai dan aman dari blok hitam solid.";
       svgPasteMsg.classList.remove("is-error");
     }
     if (svgFixMeta) {
@@ -2241,7 +2235,7 @@
     var openBtn = document.createElement("button");
     openBtn.type = "button";
     openBtn.className = "btn btn-secondary btn-small";
-    openBtn.textContent = "Ganti / Paste Ikon";
+    openBtn.textContent = "Ganti / Tempel Ikon";
     openBtn.setAttribute("aria-haspopup", "dialog");
 
     row.appendChild(left);
@@ -3492,16 +3486,16 @@
     resetBtn.addEventListener("click", function () {
       if (!resetArmed) {
         resetArmed = true;
-        resetBtn.textContent = "Klik sekali lagi untuk konfirmasi reset";
+        resetBtn.textContent = "Klik sekali lagi untuk konfirmasi";
         resetTimer = window.setTimeout(function () {
           resetArmed = false;
-          resetBtn.textContent = "Reset Data Lokal";
+          resetBtn.textContent = "Atur Ulang Data Lokal";
         }, 4000);
         return;
       }
       if (resetTimer) window.clearTimeout(resetTimer);
       resetArmed = false;
-      resetBtn.textContent = "Reset Data Lokal";
+      resetBtn.textContent = "Atur Ulang Data Lokal";
       S.clearSavedSite();
       S.clearSavedProjects();
       S.clearSavedFolders();
@@ -3509,7 +3503,7 @@
       localHtmlMap = {};
       loadInitialData().then(function () {
         markSaved();
-        showToast("Semua data lokal direset ke bawaan.");
+        showToast("Semua data lokal diatur ulang ke bawaan.");
       });
     });
   }
@@ -3521,9 +3515,9 @@
   function syncAuthSessionUI(session) {
     var email = session && session.user && session.user.email ? session.user.email : "-";
     if (authEmailInput) authEmailInput.value = email;
-    if (authStatusBadge) authStatusBadge.textContent = session ? "Sesi Supabase Aktif" : "Belum Login";
+    if (authStatusBadge) authStatusBadge.textContent = session ? "Sesi Supabase Aktif" : "Belum Masuk";
     if (sidebarAuthEmail) sidebarAuthEmail.textContent = email;
-    if (sidebarAuthStatus) sidebarAuthStatus.textContent = session ? "Sesi Aktif" : "Belum Login";
+    if (sidebarAuthStatus) sidebarAuthStatus.textContent = session ? "Sesi Aktif" : "Belum Masuk";
   }
 
   function setDataLoadState(state, message) {
@@ -3618,7 +3612,7 @@
     S.setAdminUnlocked(false);
     adminBooted = false;
     showAdminGate("");
-    showToast("Berhasil logout dari sesi admin.");
+    showToast("Berhasil keluar dari sesi admin.");
   }
 
   if (lockBtn) lockBtn.addEventListener("click", handleAdminLogout);
@@ -3649,9 +3643,9 @@
           S.setAdminUnlocked(true);
           if (gateError) gateError.hidden = true;
           showAdminApp(res.session);
-          showToast("Login admin berhasil.");
+          showToast("Berhasil masuk sebagai admin.");
         } else {
-          showAdminGate((res && res.error) ? ("Login gagal: " + res.error) : "Email atau kata sandi tidak cocok.");
+          showAdminGate((res && res.error) ? ("Gagal masuk: " + res.error) : "Email atau kata sandi tidak cocok.");
         }
       } finally {
         if (gateSubmitBtn) {

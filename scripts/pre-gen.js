@@ -364,7 +364,7 @@
       if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
       return data;
     } catch (err) {
-      if (err.name === 'AbortError') throw new Error(t('Timeout koneksi ke server.', 'Connection to server timed out.'));
+      if (err.name === 'AbortError') throw new Error(t('Waktu tunggu koneksi ke server habis.', 'Connection to server timed out.'));
       if (!err.message || err.message === 'Failed to fetch') {
         throw new Error(t('Koneksi gagal atau terblokir.', 'Connection failed or blocked.'));
       }
@@ -431,7 +431,7 @@
         clearState();
 
         showInfo(t(
-          'Aktivasi Berhasil! Lisensi Pro aktif. Silakan restart aplikasi Alight Motion.',
+          'Aktivasi berhasil! Lisensi Pro aktif. Silakan buka ulang aplikasi Alight Motion.',
           'Activation Successful! Pro license is active. Please restart Alight Motion.'
         ));
         fieldInput.classList.add('is-hidden');
@@ -460,7 +460,7 @@
   btnReset.addEventListener('click', () => {
     if (busy) return;
     const confirmed = window.confirm(t(
-      'Kembali ke langkah awal? Catatan: jika tautan sudah terkirim, kuota mingguan IP tidak akan direset.',
+      'Kembali ke langkah awal? Catatan: jika tautan sudah terkirim, kuota mingguan IP tidak akan diatur ulang.',
       'Go back to step 1? Note: if the link was already sent, the weekly IP quota will not reset.'
     ));
     if (confirmed) resetToEmail();
@@ -493,7 +493,7 @@
         copyResetTimer = null;
       }, 2000);
     }).catch(() => {
-      showError(t('Gagal menyalin receipt. Coba salin manual.', 'Failed to copy receipt. Try copying manually.'));
+      showError(t('Gagal menyalin bukti. Coba salin manual.', 'Failed to copy receipt. Try copying manually.'));
     });
   });
 

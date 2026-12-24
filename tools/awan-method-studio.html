@@ -81,7 +81,7 @@ body{background:
 @keyframes spin{to{transform:rotate(360deg)}}
 .btn-lang{width:44px;height:44px;flex:none;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font-family:'Archivo',sans-serif;font-size:12px;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
 .btn-lang:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-.proc-overlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:20px}
+.proc-overlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(20,20,28,.72);padding:16px}
 .proc-overlay.show{display:flex}
 .proc-card{background:#fff;border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:6px 6px 0 var(--ink);padding:28px 32px;text-align:center;min-width:280px}
 .proc-spinner{width:44px;height:44px;margin:0 auto 16px;border:5px solid rgba(58,58,68,.2);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
@@ -111,7 +111,7 @@ body{background:
 .btn-penting{background:var(--yellow);color:var(--ink);font-family:'Archivo',sans-serif;font-size:12px;font-weight:900;letter-spacing:1px;display:inline-flex;align-items:center;height:30px;padding:0 12px;border:2px solid var(--ink);border-radius:var(--r-pill);cursor:pointer;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
 .btn-penting:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 .topbar-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
-.modal-overlay{display:flex;position:fixed;inset:0;z-index:55;background:rgba(58,58,68,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+.modal-overlay{display:flex;position:fixed;inset:0;z-index:55;background:rgba(20,20,28,.72);align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
 .modal-overlay.show{opacity:1;visibility:visible;pointer-events:auto}
 .modal-panel{background:var(--panel);border:2px solid var(--ink);border-radius:var(--r-lg);box-shadow:8px 8px 0 var(--ink);max-width:520px;width:100%;padding:22px}
 @keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -119,7 +119,7 @@ body{background:
 .modal-panel--sm{max-width:440px;padding:18px}
 .modal-panel--sm .modal-body{font-size:13.5px;line-height:1.7}
 .modal-panel--sm .modal-head h3{font-size:16px}
-.modal-panel{max-height:calc(100vh - 40px);height:auto;align-self:center;display:flex;flex-direction:column}
+.modal-panel{max-height:calc(100dvh - 32px);height:auto;align-self:center;display:flex;flex-direction:column;overflow:hidden}
 .modal-body{overflow-y:auto;min-height:0}
 .modal-panel .modal-head,.modal-panel .btn{flex:none}
 .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;cursor:grab;user-select:none;touch-action:none}
@@ -228,7 +228,7 @@ body{background:
 <section class="step-panel">
     <div class="step-head">
       <div class="step-num">01</div>
-      <div><h2>FILE</h2><p data-i18n="step1desc">Taruh video MP4 di sini — maks 100 MB, maks 1080p</p></div>
+      <div><h2>FILE</h2><p data-i18n="step1desc">Taruh video MP4 di sini - maks 100 MB, maks 1080p</p></div>
     </div>
     <div class="dropzone" id="drop">
       <div class="drop-icon"><svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="12" fill="#B8E62E" stroke="#3A3A44" stroke-width="3"/><path d="M22 18 L40 28 L22 38 Z" fill="#3A3A44"/></svg></div>
@@ -244,7 +244,7 @@ body{background:
   <section class="step-panel">
     <div class="step-head">
       <div class="step-num">02</div>
-      <div><h2 data-i18n="step2">PROSES</h2><p data-i18n="step2desc">Pasang PCE di 4 sampel audio terakhir — video tidak disentuh</p></div>
+      <div><h2 data-i18n="step2">PROSES</h2><p data-i18n="step2desc">Pasang PCE di 4 sampel audio terakhir - video tidak disentuh</p></div>
     </div>
     <div class="method-pick" id="methodPick">
       <div class="method-label">Metode</div>
@@ -265,7 +265,7 @@ body{background:
   <section class="step-panel">
     <div class="step-head">
       <div class="step-num">03</div>
-      <div><h2 data-i18n="step3">HASIL</h2><p data-i18n="step3desc">Download, lalu upload manual via TikTok Studio</p></div>
+      <div><h2 data-i18n="step3">HASIL</h2><p data-i18n="step3desc">Unduh, lalu unggah manual via TikTok Studio</p></div>
     </div>
     <div class="result" id="resultBox">
       <div class="stat-strip">
@@ -279,14 +279,14 @@ body{background:
         <a class="btn btn-studio" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener"><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span data-i18n="openStudio">BUKA TIKTOK STUDIO</span></a>
         <button class="btn btn-reset" id="btnReset" type="button"><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg><span data-i18n="newVideo">VIDEO BARU</span></button>
       </div>
-      <p class="howto" data-i18n-html="howto"><b>Cara pakai:</b> download file hasil &rarr; buka <b>TikTok Studio</b> &rarr; upload file ini &rarr; cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — cuma 4 sampel audio terakhir yang diganti PCE.</p>
+      <p class="howto" data-i18n-html="howto"><b>Cara pakai:</b> unduh file hasil &rarr; buka <b>TikTok Studio</b> &rarr; unggah file ini &rarr; cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali - cuma 4 sampel audio terakhir yang diganti PCE.</p>
     </div>
     <div class="result" id="emptyResult" style="display:block">
       <p class="howto" data-i18n="emptyResult">Belum ada hasil. Pilih video di langkah 01, lalu tekan PROSES VIDEO.</p>
     </div>
   </section>
 
-  <div class="terminal" id="logBody"><span class="tag">[Sistem]</span><span style="color:#FFFFFF" data-i18n="logReady">Studio siap — taruh video buat mulai.</span></div>
+  <div class="terminal" id="logBody"><span class="tag">[Sistem]</span><span style="color:#FFFFFF" data-i18n="logReady">Studio siap - taruh video buat mulai.</span></div>
 
   <p class="footer">Awan method by CompressBase and <a href="https://www.tiktok.com/@gueawan_" target="_blank" rel="noopener"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>@Awan</a></p>
 </div>
@@ -300,11 +300,9 @@ body{background:
     
     <div class="modal-body">
     <ol class="modal-list">
-      <li data-i18n="rule1">semua proses dilakukan secara offline (lokal)</li>
-      <li data-i18n="rule2">Method ini free tanpa batasan penggunaan, saya juga tidak meminta bayaran apapun :)</li>
-      <li data-i18n="rule3">Semua method mempunyai resiko yang sama, hasil video dari method bisa diprivat kapan saja bergantung dari tiktok itu sendiri dan saya juga tidak bertanggung jawab untuk itu.
-        tapi dari analisis saya, untuk sekrang titkok tidak memprivat video jika method di tambal oleh titkok, hanya saja langsung di kompres maka dari itu resiko ditanggung sendiri
-      </li>
+      <li data-i18n="rule1">Semua proses dilakukan secara offline (lokal).</li>
+      <li data-i18n="rule2">Metode ini gratis tanpa batasan penggunaan dan tanpa biaya apa pun.</li>
+      <li data-i18n="rule3">Semua metode memiliki risiko yang sama: hasil video bisa dibatasi kapan saja tergantung kebijakan TikTok dan risiko ditanggung sendiri.</li>
       <li data-i18n="rule4">Jika bisa ukuran video tidak terlalu besar, agar saat pemutaran di tiktok tidak lag</li>
       <li data-i18n="rule5">Tag saya sekali saja kalau memakai method, kalau mau wkwkwk tapi itu terserah</li>
       <li data-i18n="rule6">kalau ada pertanyaan, tanyakan saja ke saya</li>
@@ -320,7 +318,7 @@ body{background:
       <h3 data-i18n="methodHelpTitle">METHOD: VERSI 1, 2, 3 &amp; 4</h3>
       <button class="modal-close" id="btnMethodClose" type="button">✕</button>
     </div>
-    <div class="modal-body" data-i18n-html="methodHelpBody"><b>VERSI 1 — OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through) — 1080p60 + suara.<br><br><b>VERSI 2 — AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1.<br>• Keduanya terbukti 1080p60 + suara terdeteksi, dan keduanya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE — begitu juga sebaliknya.</div>
+    <div class="modal-body" data-i18n-html="methodHelpBody"><b>VERSI 1 - OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through): 1080p60 + suara.<br><br><b>VERSI 2 - AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1.<br>• Keduanya terbukti 1080p60 + suara terdeteksi, dan keduanya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE - begitu juga sebaliknya.</div>
     <button class="btn btn-go" id="btnMethodOk" type="button" data-i18n="gotIt">MENGERTI</button>
   </div>
 </div>
@@ -1407,61 +1405,61 @@ function ffLoadWithTimeout(ff, opts){
 
 const I18N = {
   id: {
-    tagline: 'semua proses di lakukan secara lokal',
-    step1desc: 'Taruh video MP4 di sini — maks 100 MB, maks 1080p',
+    tagline: 'semua proses dilakukan secara lokal',
+    step1desc: 'Taruh video MP4 di sini - maks 100 MB, maks 1080p',
     dropTitle: 'Klik atau seret video ke sini',
     dropSub: 'MP4 biasa, tidak terenkripsi · maks 100 MB · maks 1080p · video diproses lokal, tidak diunggah ke mana-mana',
     step2: 'PROSES',
-    step2desc: 'Pasang PCE di 4 sampel audio terakhir — video tidak disentuh',
-    step2descObx: 'Pasang PCE di 4 sampel audio terakhir — video tidak disentuh',
-    step2descLfe: 'Tempel ekor audio LFE+LFE2 (PCE 2-LFE) di ujung — video tidak disentuh',
-      methodHint: 'Ketuk tombol untuk mengganti jenis method',
+    step2desc: 'Pasang PCE di 4 sampel audio terakhir - video tidak disentuh',
+    step2descObx: 'Pasang PCE di 4 sampel audio terakhir - video tidak disentuh',
+    step2descLfe: 'Tempel ekor audio LFE+LFE2 (PCE 2-LFE) di ujung - video tidak disentuh',
+    methodHint: 'Ketuk tombol untuk mengganti jenis metode',
     methodVer1: 'VERSI 1 · OBX',
     methodVer2: 'VERSI 2 · AWAN LFE',
     methodVer3: 'VERSI 3 · NOVA',
     methodVer4: 'VERSI 4 · AWAN LFE V2',
-    step2descLfe2: 'Siapkan audio 48 kHz, lalu tempel ekor LFE — butuh internet sekali untuk encoder',
-    howtoLfe2: 'Cara pakai: download file hasil → buka <b>TikTok Studio</b> → upload file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — audio asli disalin (kalau sumbernya 48 kHz, track pertama di-encode ulang ke 44,1 kHz dulu), lalu di-encode ulang jadi track 48 kHz dan ekor LFE ditempel di ujung. Butuh internet sekali untuk mengunduh encoder audio.',
+    step2descLfe2: 'Siapkan audio 48 kHz, lalu tempel ekor LFE - butuh internet sekali untuk encoder',
+    howtoLfe2: 'Cara pakai: unduh file hasil → buka <b>TikTok Studio</b> → unggah file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali - audio asli disalin (kalau sumbernya 48 kHz, track pertama di-encode ulang ke 44,1 kHz dulu), lalu di-encode ulang jadi track 48 kHz dan ekor LFE ditempel di ujung. Butuh internet sekali untuk mengunduh encoder audio.',
     lfe2NeedNet: 'AWAN LFE V2 butuh internet sekali untuk mengunduh encoder audio (~32 MB). OBX dan AWAN LFE tetap offline.',
     lfe2LoadEncoder: 'Mengunduh encoder audio AWAN LFE V2 ({src})…',
     lfe2PrepAudio: 'Menyiapkan audio 48 kHz…',
-    lfe2Src48k: 'Audio sumber 48 kHz — track pertama di-encode ulang ke 44,1 kHz…',
+    lfe2Src48k: 'Audio sumber 48 kHz - track pertama di-encode ulang ke 44,1 kHz…',
     lfe2Patch: 'Menempel ekor LFE di track 48 kHz…',
-    lfe2EncoderFail: 'Gagal mengunduh encoder AWAN LFE V2 — cek internet lalu coba lagi',
+    lfe2EncoderFail: 'Gagal mengunduh encoder AWAN LFE V2 - cek internet lalu coba lagi',
     workerStartTitle: 'Encoder audio tidak bisa jalan',
-    workerStartBody: 'File Studio ini dibuka langsung dari laptop (file://) dan browser memblokir worker audio — encoder tidak bisa jalan.<br><br><b>Solusi:</b> buka terminal di folder file Studio ini, jalankan <code>python -m http.server</code>, lalu buka Studio lewat <code>http://localhost:8000/</code>.<br><br>Atau pakai OBX / AWAN LFE di bawah ini — keduanya 100% offline, tanpa worker.',
+    workerStartBody: 'File Studio ini dibuka langsung dari laptop (file://) dan browser memblokir worker audio - encoder tidak bisa jalan.<br><br><b>Solusi:</b> buka terminal di folder file Studio ini, jalankan <code>python -m http.server</code>, lalu buka Studio lewat <code>http://localhost:8000/</code>.<br><br>Atau pakai OBX / AWAN LFE di bawah ini - keduanya 100% offline, tanpa worker.',
     workerStartUseObx: 'Pakai OBX (offline)',
     workerStartUseLfe: 'Pakai AWAN LFE (offline)',
     workerStartClose: 'Tutup',
-    noteNotAacLfe2: 'bukan AAC — AWAN LFE V2 akan encode ulang audio ke AAC 48 kHz',
-    noteSrc48kLfe2: 'audio sumber 48 kHz — track pertama akan di-encode ulang ke 44,1 kHz',
-    noteNoAudioLfe2: 'AWAN LFE V2 butuh track audio — tidak bisa diproses',
+    noteNotAacLfe2: 'bukan AAC - AWAN LFE V2 akan encode ulang audio ke AAC 48 kHz',
+    noteSrc48kLfe2: 'audio sumber 48 kHz - track pertama akan di-encode ulang ke 44,1 kHz',
+    noteNoAudioLfe2: 'AWAN LFE V2 butuh track audio - tidak bisa diproses',
     logStartLfe2: 'Mulai proses AWAN LFE V2…',
-    step2descNova: 'Siapkan audio 44,1 + 48 kHz, lalu patch container — butuh internet sekali untuk encoder',
-    howtoNova: 'Cara pakai: download file hasil → buka <b>TikTok Studio</b> → upload file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — audio di-encode ulang jadi 2 track (44,1 + 48 kHz), lalu container di-patch dan 17 frame senyap ditempel di ujung. Butuh internet sekali untuk mengunduh encoder audio.',
+    step2descNova: 'Siapkan audio 44,1 + 48 kHz, lalu patch container - butuh internet sekali untuk encoder',
+    howtoNova: 'Cara pakai: unduh file hasil → buka <b>TikTok Studio</b> → unggah file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali - audio di-encode ulang jadi 2 track (44,1 + 48 kHz), lalu container di-patch dan 17 frame senyap ditempel di ujung. Butuh internet sekali untuk mengunduh encoder audio.',
     novaNeedNet: 'Nova butuh internet sekali untuk mengunduh encoder audio (~32 MB). OBX dan AWAN LFE tetap offline.',
     novaLoadEncoder: 'Mengunduh encoder audio Nova ({src})…',
     novaPrepAudio: 'Menyiapkan audio 44,1 + 48 kHz…',
     novaPatch: 'Menerapkan patch Nova (3 track audio)…',
-    novaEncoderFail: 'Gagal mengunduh encoder Nova — cek internet lalu coba lagi',
-    noteNotAacNova: 'bukan AAC — Nova akan encode ulang audio ke AAC (44,1 + 48 kHz)',
-    noteNoAudioNova: 'Nova butuh track audio — tidak bisa diproses',
+    novaEncoderFail: 'Gagal mengunduh encoder Nova - cek internet lalu coba lagi',
+    noteNotAacNova: 'bukan AAC - Nova akan encode ulang audio ke AAC (44,1 + 48 kHz)',
+    noteNoAudioNova: 'Nova butuh track audio - tidak bisa diproses',
     logStartLfe: 'Mulai proses AWAN LFE…',
     logStartNova: 'Mulai proses NOVA…',
-    methodHelpTitle: 'METHOD: VERSI 1, 2, 3 & 4',
-    methodHelpBody: '<b>VERSI 1 — OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through) — 1080p60 + suara.<br><br><b>VERSI 2 — AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>VERSI 3 — NOVA</b><br>Menyalin video apa adanya, meng-encode ulang audio jadi 2 track (44,1 + 48 kHz), lalu patch container di track 48 kHz: config audio jadi chCfg=0 + PCE 1 side, track 48 kHz di-clone, dan 17 frame senyap ditempel di ujung. Pemicunya beda keluarga dengan OBX/AWAN LFE (chCfg=0, bukan 2-LFE) — tapi sama-sama terbukti 1080p + suara terdeteksi.<br><br><b>VERSI 4 — AWAN LFE V2</b><br>Menyalin video apa adanya; audio asli disalin kalau 44,1 kHz, atau di-encode ulang ke 44,1 kHz kalau sumbernya sudah 48 kHz (umum di rekaman HP). Lalu audio di-encode ulang jadi track 48 kHz dan ekor audio LFE+LFE2 (PCE persis 2 LFE, SFI 48 kHz) ditempel sebagai 1 sampel audio EKSTRA di ujung track 48 kHz. Pemicunya keluarga 2-LFE seperti OBX/AWAN LFE — tapi di track 48 kHz, seperti NOVA. Terbukti 1080p + suara terdeteksi.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar); NOVA menambah 2 track audio + ekor 17 frame (file jadi ~330 KB lebih besar); AWAN LFE V2 menambah 1 track 48 kHz + ekor 1 sampel (file jadi ~470 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1; NOVA: SAMPEL PALSU = 17; AWAN LFE V2: SAMPEL PALSU = 1.<br>• Keempatnya terbukti 1080p60 + suara terdeteksi, dan keempatnya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE, NOVA, atau AWAN LFE V2 — begitu juga sebaliknya.<br><br><b>Catatan NOVA:</b> tahap persiapan audio memakai encoder (ffmpeg.wasm, ~32 MB) yang diunduh dari internet sekali saat pertama dipakai; OBX dan AWAN LFE tetap 100% offline. Output NOVA dari Studio ini strukturnya sama persis dengan file NOVA yang terbukti, tapi byte audionya beda sedikit (encoder browser beda versi dengan yang dipakai saat tes) — jadi tetap butuh satu tes upload untuk konfirmasi.<br><br><b>Catatan AWAN LFE V2:</b> sama seperti NOVA, tahap persiapan audionya memakai encoder yang diunduh dari internet sekali saat pertama dipakai; OBX dan AWAN LFE tetap 100% offline. Output AWAN LFE V2 dari Studio ini strukturnya sama persis dengan file yang terbukti, tapi byte audionya beda sedikit (encoder browser beda versi dengan yang dipakai saat tes) — jadi tetap butuh satu tes upload untuk konfirmasi. Kalau audio sumber sudah 48 kHz, track pertamanya di-encode ulang ke 44,1 kHz (bukan salinan bit-exact) — ini varian baru, jadi outputnya juga butuh satu tes upload baru untuk konfirmasi.',
+    methodHelpTitle: 'METODE: VERSI 1, 2, 3 & 4',
+    methodHelpBody: '<b>VERSI 1 - OBX</b><br>Mengganti 4 sampel audio TERAKHIR dengan PCE yang menyatakan persis 2 LFE (tanpa channel lain). Video tidak disentuh sama sekali. TikTok membaca file ini sebagai sudah terkompresi profesional, jadi dilewatkan tanpa di-transcode (pass-through): 1080p60 + suara.<br><br><b>VERSI 2 - AWAN LFE</b><br>Menempelkan ekor audio LFE+LFE2 (PCE persis 2 LFE, pakai sample-rate asli file) sebagai 1 sampel audio EKSTRA di ujung file. Video juga tidak disentuh. Pemicunya sama dengan OBX, cuma cara nempelnya beda.<br><br><b>VERSI 3 - NOVA</b><br>Menyalin video apa adanya, meng-encode ulang audio jadi 2 track (44,1 + 48 kHz), lalu patch container di track 48 kHz: config audio jadi chCfg=0 + PCE 1 side, track 48 kHz di-clone, dan 17 frame senyap ditempel di ujung. Pemicunya beda keluarga dengan OBX/AWAN LFE (chCfg=0, bukan 2-LFE), tapi sama-sama terbukti 1080p + suara terdeteksi.<br><br><b>VERSI 4 - AWAN LFE V2</b><br>Menyalin video apa adanya; audio asli disalin kalau 44,1 kHz, atau di-encode ulang ke 44,1 kHz kalau sumbernya sudah 48 kHz (umum di rekaman HP). Lalu audio di-encode ulang jadi track 48 kHz dan ekor audio LFE+LFE2 (PCE persis 2 LFE, SFI 48 kHz) ditempel sebagai 1 sampel audio EKSTRA di ujung track 48 kHz. Pemicunya keluarga 2-LFE seperti OBX/AWAN LFE, tapi di track 48 kHz seperti NOVA. Terbukti 1080p + suara terdeteksi.<br><br><b>Bedanya apa?</b><br>• OBX mengganti 4 sampel terakhir (ukuran file hampir sama); AWAN LFE menambah 1 sampel di ujung (file jadi ~25 KB lebih besar); NOVA menambah 2 track audio + ekor 17 frame (file jadi ~330 KB lebih besar); AWAN LFE V2 menambah 1 track 48 kHz + ekor 1 sampel (file jadi ~470 KB lebih besar).<br>• OBX: SAMPEL PALSU = 4; AWAN LFE: SAMPEL PALSU = 1; NOVA: SAMPEL PALSU = 17; AWAN LFE V2: SAMPEL PALSU = 1.<br>• Keempatnya terbukti 1080p60 + suara terdeteksi, dan keempatnya otomatis membuang track tambahan (mis. tmcd).<br>• Pakai OBX dulu. Kalau suatu hari OBX tidak lagi dapat 1080p, coba AWAN LFE, NOVA, atau AWAN LFE V2 - begitu juga sebaliknya.<br><br><b>Catatan NOVA:</b> tahap persiapan audio memakai encoder (ffmpeg.wasm, ~32 MB) yang diunduh dari internet sekali saat pertama dipakai; OBX dan AWAN LFE tetap 100% offline. Output NOVA dari Studio ini strukturnya sama persis dengan file NOVA yang terbukti, tapi byte audionya beda sedikit (encoder browser beda versi dengan yang dipakai saat tes), jadi tetap butuh satu tes unggah untuk konfirmasi.<br><br><b>Catatan AWAN LFE V2:</b> sama seperti NOVA, tahap persiapan audionya memakai encoder yang diunduh dari internet sekali saat pertama dipakai; OBX dan AWAN LFE tetap 100% offline. Output AWAN LFE V2 dari Studio ini strukturnya sama persis dengan file yang terbukti, tapi byte audionya beda sedikit (encoder browser beda versi dengan yang dipakai saat tes), jadi tetap butuh satu tes unggah untuk konfirmasi. Kalau audio sumber sudah 48 kHz, track pertamanya di-encode ulang ke 44,1 kHz (bukan salinan bit-exact); ini varian baru, jadi outputnya juga butuh satu tes unggah baru untuk konfirmasi.',
     process: 'PROSES VIDEO',
     processing: 'MEMPROSES…',
     waitMoment: 'Tunggu sebentar ya.',
     statusNoVideo: 'Belum ada video dipilih.',
     statusChecking: 'Mengecek resolusi video…',
-    statusReady: 'Video udah kepilih — siap diproses.',
+    statusReady: 'Video sudah dipilih - siap diproses.',
     statusProcessing: 'Memproses… Tunggu sebentar ya.',
-    statusDone: 'Selesai — file siap di-download.',
-    statusFail: 'Gagal — {msg}',
-    statusCantPatch: 'Tidak bisa dipatch — {list}',
+    statusDone: 'Selesai - file siap diunduh.',
+    statusFail: 'Gagal - {msg}',
+    statusCantPatch: 'Tidak bisa dipatch - {list}',
     step3: 'HASIL',
-    step3desc: 'Download, lalu upload manual via TikTok Studio',
+    step3desc: 'Unduh, lalu unggah manual via TikTok Studio',
     statOrig: 'UKURAN ASLI',
     statOut: 'UKURAN HASIL',
     statSamples: 'SAMPEL ASLI',
@@ -1469,18 +1467,18 @@ const I18N = {
     saveResult: 'SIMPAN HASILNYA',
     openStudio: 'BUKA TIKTOK STUDIO',
     newVideo: 'VIDEO BARU',
-    howto: 'Cara pakai: download file hasil → buka <b>TikTok Studio</b> → upload file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — cuma 4 sampel audio terakhir yang diganti PCE.',
-    howtoLfe: 'Cara pakai: download file hasil → buka <b>TikTok Studio</b> → upload file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali — cuma 1 sampel audio ekstra (ekor LFE) yang ditempel di ujung.',
+    howto: 'Cara pakai: unduh file hasil → buka <b>TikTok Studio</b> → unggah file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali - cuma 4 sampel audio terakhir yang diganti PCE.',
+    howtoLfe: 'Cara pakai: unduh file hasil → buka <b>TikTok Studio</b> → unggah file ini → cek menu Quality ada <b>1080P</b> dan suara keluar. Metode ini tidak mengubah gambar sama sekali - cuma 1 sampel audio ekstra (ekor LFE) yang ditempel di ujung.',
     emptyResult: 'Belum ada hasil. Pilih video di langkah 01, lalu tekan PROSES VIDEO.',
-    logReady: 'Studio siap — taruh video buat mulai.',
-    important: '⚠ PENTING',
+    logReady: 'Studio siap - taruh video buat mulai.',
+    important: 'PENTING',
     gotIt: 'MENGERTI',
-    rule1: 'semua proses dilakukan secara offline (lokal)',
-    rule2: 'Method ini free tanpa batasan penggunaan, saya juga tidak meminta bayaran apapun :)',
-    rule3: 'Semua method mempunyai resiko yang sama, hasil video dari method bisa diprivat kapan saja bergantung dari tiktok itu sendiri dan saya juga tidak bertanggung jawab untuk itu. tapi dari analisis saya, untuk sekrang titkok tidak memprivat video jika method di tambal oleh titkok, hanya saja langsung di kompres maka dari itu resiko ditanggung sendiri',
-    rule4: 'Jika bisa ukuran video tidak terlalu besar, agar saat pemutaran di tiktok tidak lag',
-    rule5: 'Tag saya sekali saja kalau memakai method, kalau mau wkwkwk tapi itu terserah',
-    rule6: 'kalau ada pertanyaan, tanyakan saja ke saya',
+    rule1: 'Semua proses dilakukan secara offline (lokal).',
+    rule2: 'Metode ini gratis tanpa batasan penggunaan dan tanpa biaya apa pun.',
+    rule3: 'Semua metode memiliki risiko yang sama: hasil video bisa dibatasi kapan saja tergantung kebijakan TikTok, dan risiko ditanggung sendiri. Berdasarkan analisis terbaru, TikTok biasanya hanya mengompres ulang video jika metode ditambal.',
+    rule4: 'Usahakan ukuran video tidak terlalu besar agar pemutaran di TikTok tetap lancar.',
+    rule5: 'Tag saya sekali saja jika memakai metode ini (opsional).',
+    rule6: 'Jika ada pertanyaan, silakan hubungi saya.',
     checkTitle: 'HASIL CEK VIDEO',
     checkSub: 'dicek otomatis pas file dipilih',
     checkRes: 'Resolusi',
@@ -1496,94 +1494,94 @@ const I18N = {
     badgeWarn: 'PERHATIAN',
     badgeBad: 'MASALAH',
     badgeInfo: 'INFO',
-    noteAbove1080: 'di atas 1080p — alat ini menolak',
-    noteLong: 'di atas 10 menit — TikTok Studio bisa nolak',
-    noteFps: 'hasil tetap di fps asli (bukan 60)',
-    noteNoVideo: 'tidak ada track video — tidak bisa dipatch',
-    noteCodec: 'bukan H.264/HEVC — pass-through kurang pasti',
-    noteThin: 'sumber sudah tipis — hasil bisa kelihatan lembut',
-    noteNoAudio: 'OBX butuh track audio — tidak bisa dipatch',
-    noteNotAac: 'bukan AAC — patch OBX butuh AAC',
+    noteAbove1080: 'di atas 1080p - alat ini menolak',
+    noteLong: 'di atas 10 menit - TikTok Studio bisa menolak',
+    noteFps: 'hasil tetap di FPS asli (bukan 60)',
+    noteNoVideo: 'tidak ada track video - tidak bisa dipatch',
+    noteCodec: 'bukan H.264/HEVC - pass-through kurang pasti',
+    noteThin: 'sumber sudah tipis - hasil bisa kelihatan lembut',
+    noteNoAudio: 'OBX butuh track audio - tidak bisa dipatch',
+    noteNotAac: 'bukan AAC - patch OBX butuh AAC',
     noteExtra: 'dibuang otomatis pas proses',
     valNone: 'tidak ada',
-    valUnreadable: 'tidak kebaca',
+    valUnreadable: 'tidak terbaca',
     valTracksOk: 'video + audio saja',
     verdictOk: 'Siap diproses.',
-    verdictWarn: 'Bisa diproses — cek peringatannya dulu.',
-    verdictBad: 'Tidak bisa dipatch — {list}',
+    verdictWarn: 'Bisa diproses - cek peringatannya dulu.',
+    verdictBad: 'Tidak bisa dipatch - {list}',
     blockNoAudio: 'tidak ada track audio',
     blockNotAac: 'audio bukan AAC',
     blockFewSamples: 'sampel audio terlalu sedikit',
     blockNoVideo: 'tidak ada track video',
     blockAbove1080: 'resolusi di atas 1080p',
-    warnTooBig: 'File terlalu besar ({size}). Maksimal 100 MB — file ditolak.',
-    warnIncomplete: 'File tidak lengkap — cuma {n} dari {want} byte terakhir yang kebaca (ukuran file {size}). Video kemungkinan belum ter-download penuh di HP. Pastikan filenya utuh, lalu pilih lagi.',
-    warnAbove1080: 'Video di atas 1080p ({w}x{h}). Maksimal 1080p — turunkan dulu resolusinya, file ditolak.',
-    logAccepted: 'File diterima: {name} ({size}) — mengecek…',
-    logResUnknown: 'Resolusi tidak bisa dicek otomatis — lanjut, nanti patchObx yang validasi.',
+    warnTooBig: 'File terlalu besar ({size}). Maksimal 100 MB - file ditolak.',
+    warnIncomplete: 'File tidak lengkap - cuma {n} dari {want} byte terakhir yang terbaca (ukuran file {size}). Video kemungkinan belum terunduh penuh di HP. Pastikan filenya utuh, lalu pilih lagi.',
+    warnAbove1080: 'Video di atas 1080p ({w}x{h}). Maksimal 1080p - turunkan dulu resolusinya, file ditolak.',
+    logAccepted: 'File diterima: {name} ({size}) - mengecek…',
+    logResUnknown: 'Resolusi tidak bisa dicek otomatis - lanjut, nanti patchObx yang validasi.',
     logSelected: 'Video dipilih: {name} ({size}).',
     logCheck: 'Cek video: {list}',
     logStart: 'Mulai proses OBX…',
-    logDone: 'Selesai. Hasil: {name} ({size}). Upload manual via TikTok Studio ya.',
+    logDone: 'Selesai. Hasil: {name} ({size}). Unggah manual via TikTok Studio ya.',
     logFail: 'Gagal: {msg}{extra}',
-    logFailExtra: ' Struktur file MP4-nya tidak lengkap/rusak — kemungkinan video belum ter-download penuh di HP, atau format box-nya tidak biasa. Pastikan filenya utuh lalu coba lagi; kalau tetap gagal, kirim file videonya ke Holo biar dicek.',
-    logReset: 'Siap video baru — taruh video buat mulai.',
+    logFailExtra: ' Struktur file MP4 tidak lengkap/rusak - kemungkinan video belum terunduh penuh di HP, atau format box tidak biasa. Pastikan filenya utuh lalu coba lagi.',
+    logReset: 'Siap video baru - taruh video buat mulai.',
     onStatusRemoved: 'Track tambahan dibuang: {list}'
   },
   en: {
     tagline: 'everything is processed locally',
-    step1desc: 'Drop an MP4 video here — max 100 MB, max 1080p',
+    step1desc: 'Drop an MP4 video here - max 100 MB, max 1080p',
     dropTitle: 'Click or drag a video here',
     dropSub: 'Regular MP4, not encrypted · max 100 MB · max 1080p · processed locally, never uploaded anywhere',
     step2: 'PROCESS',
-    step2desc: 'Installs a PCE on the last 4 audio samples — the video is untouched',
-    step2descObx: 'Installs a PCE on the last 4 audio samples — the video is untouched',
-    step2descLfe: 'Appends an LFE+LFE2 audio tail (2-LFE PCE) at the end — the video is untouched',
-      methodHint: 'Tap the button to change the method type',
+    step2desc: 'Installs a PCE on the last 4 audio samples - the video is untouched',
+    step2descObx: 'Installs a PCE on the last 4 audio samples - the video is untouched',
+    step2descLfe: 'Appends an LFE+LFE2 audio tail (2-LFE PCE) at the end - the video is untouched',
+    methodHint: 'Tap the button to change the method type',
     methodVer1: 'VERSION 1 · OBX',
     methodVer2: 'VERSION 2 · AWAN LFE',
     methodVer3: 'VERSION 3 · NOVA',
     methodVer4: 'VERSION 4 · AWAN LFE V2',
-    step2descLfe2: 'Prepare 48 kHz audio, then append the LFE tail — needs internet once for the encoder',
-    howtoLfe2: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all — the original audio is copied (if the source is 48 kHz, the first track is re-encoded to 44.1 kHz first), then re-encoded as a 48 kHz track and the LFE tail is appended at the end. Needs internet once to download the audio encoder.',
+    step2descLfe2: 'Prepare 48 kHz audio, then append the LFE tail - needs internet once for the encoder',
+    howtoLfe2: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all - the original audio is copied (if the source is 48 kHz, the first track is re-encoded to 44.1 kHz first), then re-encoded as a 48 kHz track and the LFE tail is appended at the end. Needs internet once to download the audio encoder.',
     lfe2NeedNet: 'AWAN LFE V2 needs internet once to download the audio encoder (~32 MB). OBX and AWAN LFE stay offline.',
     lfe2LoadEncoder: 'Downloading AWAN LFE V2 audio encoder ({src})…',
     lfe2PrepAudio: 'Preparing 48 kHz audio…',
-    lfe2Src48k: 'Source audio is 48 kHz — re-encoding the first track to 44.1 kHz…',
+    lfe2Src48k: 'Source audio is 48 kHz - re-encoding the first track to 44.1 kHz…',
     lfe2Patch: 'Appending the LFE tail to the 48 kHz track…',
-    lfe2EncoderFail: 'Failed to download the AWAN LFE V2 encoder — check your internet and try again',
+    lfe2EncoderFail: 'Failed to download the AWAN LFE V2 encoder - check your internet and try again',
     workerStartTitle: 'Audio encoder could not start',
-    workerStartBody: 'This Studio file was opened directly from your computer (file://) and the browser blocks the audio worker — the encoder cannot start.<br><br><b>Fix:</b> open a terminal in this file\'s folder, run <code>python -m http.server</code>, then open the Studio via <code>http://localhost:8000/</code>.<br><br>Or use OBX / AWAN LFE below — both are 100% offline, no worker needed.',
+    workerStartBody: 'This Studio file was opened directly from your computer (file://) and the browser blocks the audio worker - the encoder cannot start.<br><br><b>Fix:</b> open a terminal in this file\'s folder, run <code>python -m http.server</code>, then open the Studio via <code>http://localhost:8000/</code>.<br><br>Or use OBX / AWAN LFE below - both are 100% offline, no worker needed.',
     workerStartUseObx: 'Use OBX (offline)',
     workerStartUseLfe: 'Use AWAN LFE (offline)',
     workerStartClose: 'Close',
-    noteNotAacLfe2: 'not AAC — AWAN LFE V2 will re-encode the audio to AAC 48 kHz',
-    noteSrc48kLfe2: 'source audio is 48 kHz — the first track will be re-encoded to 44.1 kHz',
-    noteNoAudioLfe2: 'AWAN LFE V2 needs an audio track — cannot process',
+    noteNotAacLfe2: 'not AAC - AWAN LFE V2 will re-encode the audio to AAC 48 kHz',
+    noteSrc48kLfe2: 'source audio is 48 kHz - the first track will be re-encoded to 44.1 kHz',
+    noteNoAudioLfe2: 'AWAN LFE V2 needs an audio track - cannot process',
     logStartLfe2: 'Starting AWAN LFE V2 process…',
-    step2descNova: 'Prepare 44.1 + 48 kHz audio, then patch the container — needs internet once for the encoder',
-    howtoNova: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all — audio is re-encoded into 2 tracks (44.1 + 48 kHz), then the container is patched and 17 silent frames are appended at the end. Needs internet once to download the audio encoder.',
+    step2descNova: 'Prepare 44.1 + 48 kHz audio, then patch the container - needs internet once for the encoder',
+    howtoNova: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all - audio is re-encoded into 2 tracks (44.1 + 48 kHz), then the container is patched and 17 silent frames are appended at the end. Needs internet once to download the audio encoder.',
     novaNeedNet: 'Nova needs internet once to download the audio encoder (~32 MB). OBX and AWAN LFE stay offline.',
     novaLoadEncoder: 'Downloading Nova audio encoder ({src})…',
     novaPrepAudio: 'Preparing 44.1 + 48 kHz audio…',
     novaPatch: 'Applying Nova patch (3 audio tracks)…',
-    novaEncoderFail: 'Failed to download the Nova encoder — check your internet and try again',
-    noteNotAacNova: 'not AAC — Nova will re-encode the audio to AAC (44.1 + 48 kHz)',
-    noteNoAudioNova: 'Nova needs an audio track — cannot process',
+    novaEncoderFail: 'Failed to download the Nova encoder - check your internet and try again',
+    noteNotAacNova: 'not AAC - Nova will re-encode the audio to AAC (44.1 + 48 kHz)',
+    noteNoAudioNova: 'Nova needs an audio track - cannot process',
     logStartLfe: 'Starting AWAN LFE process…',
     logStartNova: 'Starting NOVA process…',
     methodHelpTitle: 'METHODS: VERSION 1, 2, 3 & 4',
-    methodHelpBody: '<b>VERSION 1 — OBX</b><br>Replaces the LAST 4 audio samples with a PCE declaring exactly 2 LFE (no other channels). The video is not touched at all. TikTok reads this file as already professionally compressed, so it passes through without transcoding — 1080p60 + sound.<br><br><b>VERSION 2 — AWAN LFE</b><br>Appends an LFE+LFE2 audio tail (a PCE declaring exactly 2 LFE, using the file\'s own sample rate) as 1 EXTRA audio sample at the end of the file. The video is also untouched. Same trigger as OBX, different way of applying it.<br><br><b>VERSION 3 — NOVA</b><br>Copies the video untouched, re-encodes the audio into 2 tracks (44.1 + 48 kHz), then patches the container on the 48 kHz track: audio config becomes chCfg=0 + PCE 1 side, the 48 kHz track is cloned, and 17 silent frames are appended at the end. The trigger is a different family from OBX/AWAN LFE (chCfg=0, not 2-LFE) — but equally proven 1080p + detected sound.<br><br><b>VERSION 4 — AWAN LFE V2</b><br>Copies the video untouched; the original audio is copied if it is 44.1 kHz, or re-encoded to 44.1 kHz if the source is already 48 kHz (common in phone recordings). Then the audio is re-encoded as a 48 kHz track and an LFE+LFE2 audio tail (a PCE declaring exactly 2 LFE, 48 kHz SFI) is appended as 1 EXTRA audio sample at the end of the 48 kHz track. The trigger is the 2-LFE family like OBX/AWAN LFE — but on the 48 kHz track, like NOVA. Proven 1080p + detected sound.<br><br><b>What\'s the difference?</b><br>• OBX replaces the last 4 samples (file size almost unchanged); AWAN LFE adds 1 sample at the end (file becomes ~25 KB bigger); NOVA adds 2 audio tracks + a 17-frame tail (file becomes ~330 KB bigger); AWAN LFE V2 adds one 48 kHz track + a 1-sample tail (file becomes ~470 KB bigger).<br>• OBX: FAKE SAMPLES = 4; AWAN LFE: FAKE SAMPLES = 1; NOVA: FAKE SAMPLES = 17; AWAN LFE V2: FAKE SAMPLES = 1.<br>• All four are proven to give 1080p60 + detected sound, and all four automatically drop extra tracks (e.g. tmcd).<br>• Use OBX first. If one day OBX stops giving 1080p, try AWAN LFE, NOVA, or AWAN LFE V2 — and vice versa.<br><br><b>NOVA note:</b> the audio preparation step uses an encoder (ffmpeg.wasm, ~32 MB) downloaded from the internet once on first use; OBX and AWAN LFE stay 100% offline. The NOVA output from this Studio is structurally identical to the proven NOVA file, but the audio bytes differ slightly (the browser encoder is a different version from the one used in the test) — so it still needs one upload test to confirm.<br><br><b>AWAN LFE V2 note:</b> like NOVA, the audio preparation step uses an encoder downloaded from the internet once on first use; OBX and AWAN LFE stay 100% offline. The AWAN LFE V2 output from this Studio is structurally identical to the proven file, but the audio bytes differ slightly (the browser encoder is a different version from the one used in the test) — so it still needs one upload test to confirm. If the source audio is already 48 kHz, the first track is re-encoded to 44.1 kHz (not a bit-exact copy) — this is a new variant, so its output also needs one new upload test to confirm.',
+    methodHelpBody: '<b>VERSION 1 - OBX</b><br>Replaces the LAST 4 audio samples with a PCE declaring exactly 2 LFE (no other channels). The video is not touched at all. TikTok reads this file as already professionally compressed, so it passes through without transcoding: 1080p60 + sound.<br><br><b>VERSION 2 - AWAN LFE</b><br>Appends an LFE+LFE2 audio tail (a PCE declaring exactly 2 LFE, using the file\'s own sample rate) as 1 EXTRA audio sample at the end of the file. The video is also untouched. Same trigger as OBX, different way of applying it.<br><br><b>VERSION 3 - NOVA</b><br>Copies the video untouched, re-encodes the audio into 2 tracks (44.1 + 48 kHz), then patches the container on the 48 kHz track: audio config becomes chCfg=0 + PCE 1 side, the 48 kHz track is cloned, and 17 silent frames are appended at the end. The trigger is a different family from OBX/AWAN LFE (chCfg=0, not 2-LFE), but equally proven 1080p + detected sound.<br><br><b>VERSION 4 - AWAN LFE V2</b><br>Copies the video untouched; the original audio is copied if it is 44.1 kHz, or re-encoded to 44.1 kHz if the source is already 48 kHz (common in phone recordings). Then the audio is re-encoded as a 48 kHz track and an LFE+LFE2 audio tail (a PCE declaring exactly 2 LFE, 48 kHz SFI) is appended as 1 EXTRA audio sample at the end of the 48 kHz track. The trigger is the 2-LFE family like OBX/AWAN LFE, on the 48 kHz track like NOVA. Proven 1080p + detected sound.<br><br><b>What\'s the difference?</b><br>• OBX replaces the last 4 samples (file size almost unchanged); AWAN LFE adds 1 sample at the end (file becomes ~25 KB bigger); NOVA adds 2 audio tracks + a 17-frame tail (file becomes ~330 KB bigger); AWAN LFE V2 adds one 48 kHz track + a 1-sample tail (file becomes ~470 KB bigger).<br>• OBX: FAKE SAMPLES = 4; AWAN LFE: FAKE SAMPLES = 1; NOVA: FAKE SAMPLES = 17; AWAN LFE V2: FAKE SAMPLES = 1.<br>• All four are proven to give 1080p60 + detected sound, and all four automatically drop extra tracks (e.g. tmcd).<br>• Use OBX first. If one day OBX stops giving 1080p, try AWAN LFE, NOVA, or AWAN LFE V2 - and vice versa.<br><br><b>NOVA note:</b> the audio preparation step uses an encoder (ffmpeg.wasm, ~32 MB) downloaded from the internet once on first use; OBX and AWAN LFE stay 100% offline. The NOVA output from this Studio is structurally identical to the proven NOVA file, but the audio bytes differ slightly (the browser encoder is a different version from the one used in the test), so it still needs one upload test to confirm.<br><br><b>AWAN LFE V2 note:</b> like NOVA, the audio preparation step uses an encoder downloaded from the internet once on first use; OBX and AWAN LFE stay 100% offline. The AWAN LFE V2 output from this Studio is structurally identical to the proven file, but the audio bytes differ slightly (the browser encoder is a different version from the one used in the test), so it still needs one upload test to confirm. If the source audio is already 48 kHz, the first track is re-encoded to 44.1 kHz (not a bit-exact copy); this is a new variant, so its output also needs one new upload test to confirm.',
     process: 'PROCESS VIDEO',
     processing: 'PROCESSING…',
     waitMoment: 'Please wait a moment.',
     statusNoVideo: 'No video selected yet.',
     statusChecking: 'Checking video resolution…',
-    statusReady: 'Video selected — ready to process.',
+    statusReady: 'Video selected - ready to process.',
     statusProcessing: 'Processing… Please wait a moment.',
-    statusDone: 'Done — file is ready to download.',
-    statusFail: 'Failed — {msg}',
-    statusCantPatch: 'Cannot patch — {list}',
+    statusDone: 'Done - file is ready to download.',
+    statusFail: 'Failed - {msg}',
+    statusCantPatch: 'Cannot patch - {list}',
     step3: 'RESULT',
     step3desc: 'Download, then upload manually via TikTok Studio',
     statOrig: 'ORIGINAL SIZE',
@@ -1593,18 +1591,18 @@ const I18N = {
     saveResult: 'SAVE THE RESULT',
     openStudio: 'OPEN TIKTOK STUDIO',
     newVideo: 'NEW VIDEO',
-    howto: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all — only the last 4 audio samples are replaced with a PCE.',
-    howtoLfe: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all — only 1 extra audio sample (LFE tail) is appended at the end.',
+    howto: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all - only the last 4 audio samples are replaced with a PCE.',
+    howtoLfe: 'How to use: download the result file → open <b>TikTok Studio</b> → upload this file → check the Quality menu for <b>1080P</b> and that the sound plays. This method does not change the picture at all - only 1 extra audio sample (LFE tail) is appended at the end.',
     emptyResult: 'No result yet. Pick a video in step 01, then press PROCESS VIDEO.',
-    logReady: 'Studio ready — drop a video to start.',
-    important: '⚠ IMPORTANT',
+    logReady: 'Studio ready - drop a video to start.',
+    important: 'IMPORTANT',
     gotIt: 'GOT IT',
-    rule1: 'everything is processed offline (locally)',
-    rule2: 'This method is free with no usage limits, and I do not ask for any payment :)',
-    rule3: 'Every method carries the same risk — a video made with a method can be made private at any time depending on TikTok itself, and I am not responsible for that. But from my analysis, for now TikTok does not privatize videos when a method gets patched by TikTok, it just gets compressed, so the risk is yours to bear',
-    rule4: 'If possible, keep the video size not too large, so playback on TikTok does not lag',
-    rule5: 'Tag me just once if you use the method, if you want haha, but that is up to you',
-    rule6: 'if you have any questions, just ask me',
+    rule1: 'Everything is processed offline (locally).',
+    rule2: 'This method is free with no usage limits and no fees.',
+    rule3: 'Every method carries the same risk: videos can be restricted anytime depending on TikTok policy, and the risk is yours to bear.',
+    rule4: 'Keep video file size reasonable so playback on TikTok stays smooth.',
+    rule5: 'Tag me once if you use this method (optional).',
+    rule6: 'If you have any questions, feel free to ask.',
     checkTitle: 'VIDEO CHECK RESULT',
     checkSub: 'checked automatically when a file is picked',
     checkRes: 'Resolution',
@@ -1620,38 +1618,38 @@ const I18N = {
     badgeWarn: 'CHECK',
     badgeBad: 'ISSUE',
     badgeInfo: 'INFO',
-    noteAbove1080: 'above 1080p — this tool rejects it',
-    noteLong: 'over 10 minutes — TikTok Studio may reject it',
-    noteFps: 'result keeps the original fps (not 60)',
-    noteNoVideo: 'no video track — cannot patch',
-    noteCodec: 'not H.264/HEVC — pass-through is less certain',
-    noteThin: 'source is already thin — result may look soft',
-    noteNoAudio: 'OBX needs an audio track — cannot patch',
-    noteNotAac: 'not AAC — the OBX patch needs AAC',
+    noteAbove1080: 'above 1080p - this tool rejects it',
+    noteLong: 'over 10 minutes - TikTok Studio may reject it',
+    noteFps: 'result keeps the original FPS (not 60)',
+    noteNoVideo: 'no video track - cannot patch',
+    noteCodec: 'not H.264/HEVC - pass-through is less certain',
+    noteThin: 'source is already thin - result may look soft',
+    noteNoAudio: 'OBX needs an audio track - cannot patch',
+    noteNotAac: 'not AAC - the OBX patch needs AAC',
     noteExtra: 'removed automatically during processing',
     valNone: 'none',
     valUnreadable: 'unreadable',
     valTracksOk: 'video + audio only',
     verdictOk: 'Ready to process.',
-    verdictWarn: 'Can be processed — check the warnings first.',
-    verdictBad: 'Cannot patch — {list}',
+    verdictWarn: 'Can be processed - check the warnings first.',
+    verdictBad: 'Cannot patch - {list}',
     blockNoAudio: 'no audio track',
     blockNotAac: 'audio is not AAC',
     blockFewSamples: 'too few audio samples',
     blockNoVideo: 'no video track',
     blockAbove1080: 'resolution above 1080p',
-    warnTooBig: 'File too large ({size}). Maximum 100 MB — file rejected.',
-    warnIncomplete: 'File is incomplete — only {n} of the last {want} bytes could be read (file size {size}). The video may not have fully downloaded on your phone yet. Make sure the file is complete, then pick it again.',
-    warnAbove1080: 'Video is above 1080p ({w}x{h}). Maximum 1080p — lower the resolution first, file rejected.',
-    logAccepted: 'File accepted: {name} ({size}) — checking…',
-    logResUnknown: 'Resolution could not be checked automatically — continuing, patchObx will validate.',
+    warnTooBig: 'File too large ({size}). Maximum 100 MB - file rejected.',
+    warnIncomplete: 'File is incomplete - only {n} of the last {want} bytes could be read (file size {size}). The video may not have fully downloaded on your phone yet. Make sure the file is complete, then pick it again.',
+    warnAbove1080: 'Video is above 1080p ({w}x{h}). Maximum 1080p - lower the resolution first, file rejected.',
+    logAccepted: 'File accepted: {name} ({size}) - checking…',
+    logResUnknown: 'Resolution could not be checked automatically - continuing, patchObx will validate.',
     logSelected: 'Video selected: {name} ({size}).',
     logCheck: 'Video check: {list}',
     logStart: 'Starting OBX process…',
     logDone: 'Done. Result: {name} ({size}). Upload manually via TikTok Studio.',
     logFail: 'Failed: {msg}{extra}',
-    logFailExtra: ' The MP4 structure is incomplete or corrupt — the video may not have fully downloaded on your phone, or its box format is unusual. Make sure the file is complete and try again; if it still fails, send the video file to Holo to check.',
-    logReset: 'Ready for a new video — drop a video to start.',
+    logFailExtra: ' The MP4 structure is incomplete or corrupt - the video may not have fully downloaded on your phone, or its box format is unusual. Make sure the file is complete and try again.',
+    logReset: 'Ready for a new video - drop a video to start.',
     onStatusRemoved: 'Extra tracks removed: {list}'
   }
 };

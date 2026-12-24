@@ -1120,11 +1120,13 @@
       background: rgba(10, 9, 14, 0.74);
       display: grid;
       place-items: center;
-      padding: clamp(12px, 2.5vw, 24px);
+      padding: 16px;
     }
 
     .upload-dialog {
       width: min(480px, 100%);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--r-lg);
@@ -1177,7 +1179,7 @@
     /* Overlay Efek & Pengaturan */
     .settings-drawer {
       width: min(760px, 100%);
-      max-height: min(86vh, 720px);
+      max-height: calc(100dvh - 32px);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--r-lg);
@@ -1912,7 +1914,7 @@
       </div>
 
       <footer class="drawer-footer">
-        <button type="button" class="btn btn-ghost" id="reset-default-btn">Reset Default</button>
+        <button type="button" class="btn btn-ghost" id="reset-default-btn">Atur Ulang Bawaan</button>
         <button type="button" class="btn" id="apply-settings-btn">Selesai &amp; Terapkan</button>
       </footer>
     </div>
