@@ -466,7 +466,22 @@ awan-hub/
 - **TikTok Analyzer (`tools/tiktok-analyzer.html`)**: Inspeksi statistik video, engagement rate, resolusi, durasi, bitrate, FPS asli atom MP4 (`/api/tiktok-fps`), dan deteksi metode patch.
 
 #### Alight Motion & Patching
-- **Awan Method Studio (`tools/awan-method-studio.html`)**:  patcher video TikTok 1080p60 yang berjalan di dalam jendela desktop AWAN Hub. Pilih video, pilih method, proses, lalu unduh hasilnya dan upload manual lewat TikTok Studio. Method yang tersedia: OBX, Awan LFE, Nova, dan Awan LFE V2. OBX dan Awan LFE bekerja sepenuhnya offline di browser. Nova dan Awan LFE V2 membutuhkan encoder audio (sekitar 32 MB) yang diunduh sekali dari internet saat pertama dipakai, lalu disimpan browser. Semua proses berjalan lokal di browser, video tidak dikirim ke server mana pun. Batas: ukuran file maksimal 100 MB, resolusi maksimal 1080p. Catatan: Jika file HTML-nya dibuka langsung dari komputer atau handphone, browser bisa memblokir encoder audio Nova dan Awan LFE V2. Buka lewat situs yang sudah di-deploy atau server lokal.
+- **Awan Method Studio (`tools/awan-method-studio.html`)**: buat proses video sebelum upload ke TikTok, biar tampilnya tetap 1080p60 dan suaranya kedetek. Jalan di dalam jendela desktop AWAN Hub, gratis, dan video lu nggak dikirim ke mana-mana. Semua prosesnya di browser lu sendiri.
+  Sekarang pilihannya tinggal V2 sama V3. Coba V3 dulu aja. Kalau hasilnya nggak HD, baru pakai V2.
+  Cara pakainya gampang. Pilih video MP4, pilih V3 atau V2, tekan proses, download hasilnya, terus upload manual lewat TikTok Studio. Videonya sendiri nggak gw ubah dan nggak dikompres ulang, yang kuutak-atik cuma suaranya. Dari situ TikTok mau nampilin HD, suaranya juga tetap kedetek.
+  Batasnya file maksimal 100 MB dan resolusi maksimal 1080p. Kalau audionya sudah cocok, prosesnya langsung jalan tanpa internet. Kalau audionya beda, kadang perlu internet sekali buat download alat bantu sekitar 32 MB. Habis itu bisa offline lagi.
+  Oh iya, kalau file HTML-nya lu buka langsung dari komputer atau HP, browser kadang ngeblokir alat bantu tadi. Lebih aman buka lewat situs yang sudah online, atau lewat server lokal.
+  Satu hal lagi, ini aslinya bug TikTok. Jadi bisa ditutup kapan aja. Hari ini HD, besok belum tentu. gw nggak bisa jamin awet, makanya Studio ini kubikin gratis.
+  Riwayat method-nya kira-kira begini:
+  | Method | Status | Ceritanya |
+  |---|---|---|
+  | OBX | Mulai kefiks, sudah kuhapus | Dulu aman, 1080p60 dan suara kedetek. Habis TikTok patch besar-besaran tanggal 22-23 Desember 2026, method yang tersebar publik mulai tumbang satu-satu. Pas kutes lagi malam 24 Desember di akun tumbal sih masih HD. Tapi siang 25 Desember, video temanku yang pakai method lama turun jadi 540p, padahal semalaman masih HD. Jadi nggak langsung mati, cuma belakangan kekompres sendiri. |
+  | Awan LFE | Mulai kefiks, sudah kuhapus | Ini buatan gw sendiri, dulu terbukti jalan. Masih satu keluarga sama OBX, jadi ikut kena imbas patch kemarin. |
+  | Nova | Mulai kefiks, sudah kuhapus | Dulu aman juga. Malam 24 Desember kutes masih HD, tapi ya itu, keluarga method lama ini mulai turun belakangan. |
+  | Awan LFE V2 | Mulai kefiks, sudah kuhapus | Sama, dulu aman dan malam 24 Desember masih HD pas kutes ulang. Tetap kuganti, soalnya tanda-tanda kekompresnya sudah kelihatan. |
+  | V1 | HD sih, tapi lag. Sudah kuhapus | Ini hasil bedahku siang 25 Desember. HD dan suara kedetek, cuma putarannya berat, lag. Makanya kubuang. |
+  | V2 | Masih jalan, kupakai | Strukturnya buatan gw sendiri, ringan, HD, suara kedetek. Malam 25 Desember temanku upload ulang pakai V2 di akun aktifnya dan tampil HD. Kalau V3 nggak HD di akunmu, pakai ini. |
+  | V3 | Masih jalan, ini default-nya | Resep paling baru, kubikin malam 25 Desember. Suaranya dua lapis, hasilnya ringan kayak V2, HD, suara kedetek. Coba ini dulu. |
   
 - **AM 5MB (`tools/am-5mb.html`)**: Ganti aset media proyek XML Alight Motion dengan placeholder ringan agar siap impor 5 MB.
 - **Beat Mark (`tools/beat-mark.html`)**: Konversi marker beat dari After Effects (`.xml` / `.aepx`) ke format proyek XML Alight Motion.
