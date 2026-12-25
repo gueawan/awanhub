@@ -119,7 +119,22 @@ All-in-one browser-based creative web utility platform for photo, video, documen
 - **TikTok Analyzer (`tools/tiktok-analyzer.html`)**: Inspect engagement rate, resolution, duration, bitrate, true MP4 atom FPS (`/api/tiktok-fps`), and patch method detection.
 
 #### Alight Motion & Patching
-- **Awan Method Studio (`tools/awan-method-studio.html`)**: is a TikTok 1080p60 video patcher that runs inside the AWAN Hub desktop window. Pick a video, pick a method, process it, then download the result and upload it manually through TikTok Studio. Available methods: OBX, Awan LFE, Nova, and Awan LFE V2. OBX and Awan LFE work fully offline in the browser. Nova and Awan LFE V2 need an audio encoder (about 32 MB) downloaded once from the internet on first use, then cached by the browser. Everything runs locally in the browser; the video is never sent to any server. Limits: max file size 100 MB, max resolution 1080p. Note: opening the HTML file directly from your computer may block the Nova and Awan LFE V2 audio encoder in some browsers. Open it through the deployed site or a local server instead.
+- **Awan Method Studio (`tools/awan-method-studio.html`)**: Awan Method Studio (tools/awan-method-studio.html): run your video through this before uploading to TikTok, so it stays 1080p60 and the sound still gets detected. It runs inside the AWAN Hub desktop window, it is free, and your video never gets sent anywhere. Everything happens in your own browser.
+  There are only two options left now, V2 and V3. Just try V3 first. If it does not come out HD, switch to V2.
+  Using it is simple. Pick an MP4, pick V3 or V2, hit process, download the result, then upload it manually through TikTok Studio. I do not touch your video or re-compress it, I only mess with the sound. That is enough to make TikTok show it in HD, and the sound still gets picked up.
+  Keep the file under 100 MB and the resolution at 1080p or lower. If the audio already fits, it processes right away, no internet needed. If the audio is different, it may need internet once to download a helper of about 32 MB. After that it works offline again.
+  One thing, if you open the HTML file straight from your computer or phone, the browser sometimes blocks that helper. Safer to open it from the deployed site, or run a local server.
+  Also, keep in mind this is really a TikTok bug. They can close it whenever they want. HD today does not mean HD tomorrow. I cannot promise it will last, which is why the Studio is free.
+  Here is how the methods went, roughly:
+  | Method | Status | What happened |
+  |---|---|---|
+  | OBX | Getting patched, removed | Used to work fine, 1080p60 with the sound detected. After TikTok's big patch wave on 22-23 December 2026, the public methods started going down one by one. When I tested it again on the night of 24 December on a throwaway account, it was still HD. But on the afternoon of 25 December, my friend's video made with the old method dropped to 540p, even though it had been HD all night. So it did not die right away, it just got compressed later. |
+  | Awan LFE | Getting patched, removed | This one was mine, and it used to work. It is in the same family as OBX, so the patch caught it too. |
+  | Nova | Getting patched, removed | Used to work as well. Still HD when I tested it on the night of 24 December, but the old methods have started dropping after the fact. |
+  | Awan LFE V2 | Getting patched, removed | Same story. It worked, and it was still HD when I retested it on the night of 24 December. I replaced it anyway because the signs were already there. |
+  | V1 | HD, but laggy. Removed | Came out of my dissection on the afternoon of 25 December. HD, sound detected, but playback felt heavy and laggy. That is why I dropped it. |
+  | V2 | Still works, I use this one | My own structure, lightweight, HD, sound detected. On the night of 25 December my friend re-uploaded with V2 on his active account and it showed HD. If V3 does not give you HD, use this. |
+  | V3 | Still works, this is the default | The newest recipe, made on the night of 25 December. Two layers of sound, lightweight like V2, HD, sound detected. Try this one first. |
 - **AM 5MB (`tools/am-5mb.html`)**: Swap media layers in Alight Motion XML projects with lightweight placeholders for 5 MB import readiness.
 - **Beat Mark (`tools/beat-mark.html`)**: Convert After Effects beat markers (`.xml` / `.aepx`) into Alight Motion XML projects.
 - **Pre-Gen (`tools/pre-gen.html`)**: **AM (Alight Motion) Premium Generator** *(Coming Soon)*.
