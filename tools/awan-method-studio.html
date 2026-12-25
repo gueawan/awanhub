@@ -257,7 +257,7 @@ body{background:
       <p class="hint" id="methodHint"></p>
     </div>
     <button class="btn btn-go" id="btnGo" disabled data-i18n="process">PROSES VIDEO</button>
-    <div class="proc-bar" id="procBar"><div class="proc-fill"></div></div>
+    <div class="proc-bar" id="procBar"><div class="proc-fill" id="procBarFill"></div></div>
     <div class="status-line" id="statusLine">Belum ada video dipilih.</div>
   </section>
 
@@ -319,6 +319,16 @@ body{background:
     </div>
     <div class="modal-body" data-i18n-html="methodHelpBody"><b>Cara kerjanya</b><br><br>&bull; Video kamu <b>tidak diubah dan tidak dikompres ulang</b>.<br>&bull; Yang diatur cuma suaranya, dibuat jadi <b>tiga lapis</b>.<br>&bull; Itu yang bikin TikTok menampilkannya <b>HD</b>, dan suaranya tetap kedetek.<br>&bull; Semua prosesnya di HP atau browser kamu sendiri. File tidak diunggah ke mana-mana.<br>&bull; Hasilnya kamu download, lalu upload sendiri lewat <b>TikTok Studio</b>.<br><br><b>V1 dan V2</b><br>&bull; Coba <b>V2</b> dulu. Kalau tidak HD, coba <b>V1</b>.<br>&bull; Kadang butuh internet sekali. Sesudah itu bisa tanpa internet.<br><br>Ini bug TikTok, jadi bisa ditutup sewaktu-waktu.</div>
     <button class="btn btn-go" id="btnMethodOk" type="button" data-i18n="gotIt">MENGERTI</button>
+  </div>
+</div>
+
+<div class="proc-overlay" id="procOverlay" role="status" aria-live="polite" aria-hidden="true">
+  <div class="proc-card">
+    <div class="proc-spinner"></div>
+    <div class="proc-title" data-i18n="processing">MEMPROSES…</div>
+    <div class="proc-sub" data-i18n="waitMoment">Tunggu sebentar ya.</div>
+    <div class="proc-stage" id="procStage"></div>
+    <div class="proc-bar"><div class="proc-fill" id="procFill"></div></div>
   </div>
 </div>
 
@@ -669,6 +679,7 @@ const I18N={
   methodHelpBody:'<b>Cara kerjanya</b><br><br>• Video kamu <b>tidak diubah dan tidak dikompres ulang</b>.<br>• Yang diatur cuma suaranya, dibuat jadi <b>tiga lapis</b>.<br>• Itu yang bikin TikTok menampilkannya <b>HD</b>, dan suaranya tetap kedetek.<br>• Semua prosesnya di HP atau browser kamu sendiri. File tidak diunggah ke mana-mana.<br>• Hasilnya kamu download, lalu upload sendiri lewat <b>TikTok Studio</b>.<br><br><b>V1 dan V2</b><br>• Coba <b>V2</b> dulu. Kalau tidak HD, coba <b>V1</b>.<br>• Kadang butuh internet sekali. Sesudah itu bisa tanpa internet.<br><br>Ini bug TikTok, jadi bisa ditutup sewaktu-waktu.',
   process:'PROSES VIDEO',
   processing:'MEMPROSES…',
+  waitMoment:'Tunggu sebentar ya.',
   statusNoVideo:'Belum ada video dipilih.',
   statusTooBig:'File terlalu besar.',
   statusReady:'Video siap. Pilih V1 atau V2, lalu tekan PROSES VIDEO.',
@@ -722,7 +733,8 @@ const I18N={
   valOffline:'Bisa tanpa internet',
   valNeedEncoder:'Butuh internet sekali',
   dlEncoder:'Mengunduh alat bantu sekali…',
-  dlEncoderProgress:'Mengunduh alat bantu… {loaded} / {total}',
+  dlEncoderProgress:'Mengunduh alat bantu… {pct}% ({loaded} / {total})',
+  dlEncoderProgressNoTotal:'Mengunduh alat bantu… {loaded}',
   prepAudio:'Menyiapkan suara…',
   prepAudioProgress:'Menyiapkan suara… {pct}%',
   errEncoderDownload:'Alat bantu gagal diunduh. Cek internet, lalu coba lagi.',
@@ -748,6 +760,7 @@ const I18N={
   methodHelpBody:'<b>How it works</b><br><br>• Your video is <b>not changed or compressed again</b>.<br>• Only the sound is arranged, into <b>three layers</b>.<br>• That is what makes TikTok show it in <b>HD</b>, while the sound is still detected.<br>• Everything runs on your own phone or browser. Your file is never uploaded anywhere.<br>• Download the result, then upload it yourself via <b>TikTok Studio</b>.<br><br><b>V1 and V2</b><br>• Try <b>V2</b> first. If it is not HD, try <b>V1</b>.<br>• Sometimes it needs internet once. After that, it can work without internet.<br><br>This is a TikTok bug, so it can be closed at any time.',
   process:'PROCESS VIDEO',
   processing:'PROCESSING…',
+  waitMoment:'Please wait a moment.',
   statusNoVideo:'No video selected yet.',
   statusTooBig:'File is too large.',
   statusReady:'Video ready. Pick V1 or V2, then press PROCESS VIDEO.',
@@ -801,7 +814,8 @@ const I18N={
   valOffline:'Works without internet',
   valNeedEncoder:'Needs internet once',
   dlEncoder:'Downloading a helper once…',
-  dlEncoderProgress:'Downloading helper… {loaded} / {total}',
+  dlEncoderProgress:'Downloading helper… {pct}% ({loaded} / {total})',
+  dlEncoderProgressNoTotal:'Downloading helper… {loaded}',
   prepAudio:'Preparing the sound…',
   prepAudioProgress:'Preparing the sound… {pct}%',
   errEncoderDownload:'The helper could not be downloaded. Check your internet, then try again.',
@@ -826,6 +840,7 @@ function dec(n,digits){ const v=Number(n).toFixed(digits); return lang==='id'?v.
 let method='v2', currentFile=null, currentInfo=null, resultUrl=null;
 let currentStatus={key:'statusNoVideo',params:null,err:false};
 let currentWarn=null, lastCheck=null, lastResult=null, isProcessing=false;
+let currentProc=null;
 const logEntries=[{key:'logReady',params:null}];
 const $=id=>document.getElementById(id);
 function fmtMB(n){ if(n<1048576)return dec(n/1024,0)+' KB'; return dec(n/1048576,n>100*1048576?2:1)+' MB'; }
@@ -848,6 +863,40 @@ function renderStatus(){
   el.style.color=currentStatus.err?'#C0392B':'';
 }
 function statusT(key,params,err){ currentStatus={key:key,params:params||null,err:!!err}; renderStatus(); }
+// Overlay loading gaya Studio lama: spinner + bar geser, atau bar persen
+// nyata saat unduhan/siap suara punya angka progress.
+function renderProcStage(){
+  const st=$('procStage'); if(!st)return;
+  if(!currentProc){ st.textContent=''; }
+  else{
+    const params=Object.assign({},currentProc.params||{});
+    if(typeof params.loadedBytes==='number')params.loaded=fmtMB(params.loadedBytes);
+    if(typeof params.totalBytes==='number')params.total=fmtMB(params.totalBytes);
+    st.textContent=t(currentProc.key,params);
+  }
+  const pct=currentProc?currentProc.pct:null;
+  [$('procFill'),$('procBarFill')].forEach(fill=>{
+    if(!fill)return;
+    if(pct!=null){ fill.classList.add('det'); fill.style.width=Math.max(0,Math.min(100,pct))+'%'; }
+    else{ fill.classList.remove('det'); fill.style.width=''; }
+  });
+}
+function procStageT(key,params,pct){
+  currentProc=key?{key:key,params:params||null,pct:(pct==null?null:Math.max(0,Math.min(100,Math.round(pct))))}:null;
+  renderProcStage();
+}
+function showProcOverlay(){
+  const ov=$('procOverlay'); if(ov){ ov.classList.add('show'); ov.setAttribute('aria-hidden','false'); }
+  $('procBar').classList.add('show');
+}
+function hideProcOverlay(){
+  const ov=$('procOverlay'); if(ov){ ov.classList.remove('show'); ov.setAttribute('aria-hidden','true'); }
+  $('procBar').classList.remove('show');
+  procStageT(null);
+}
+function setProcessingButton(){
+  $('btnGo').innerHTML='<span class="spin"></span>'+t('processing');
+}
 function renderWarn(){
   const w=$('warnBox'); if(!w)return;
   if(currentWarn){ w.textContent=t(currentWarn.key,currentWarn.params); w.style.display='block'; w.classList.add('show'); }
@@ -897,8 +946,8 @@ function applyLang(l){
   const help=$('btnMethodHelp'); if(help)help.title=t('helpTitle');
   const pill=$('methodPill'); if(pill)pill.setAttribute('aria-label',t('methodLabel'));
   renderMethod();
-  renderStatus(); renderWarn(); renderLogs(); renderCheckPanel(); renderFileChip(); renderResultStats();
-  if(isProcessing)$('btnGo').textContent=t('processing');
+  renderStatus(); renderWarn(); renderLogs(); renderCheckPanel(); renderFileChip(); renderResultStats(); renderProcStage();
+  if(isProcessing)setProcessingButton();
   restartGreeting();
 }
 function clearResult(){
@@ -952,7 +1001,7 @@ $('btnReset').addEventListener('click',()=>{
   if(isProcessing)return;
   currentFile=null; currentInfo=null; lastCheck=null; $('fi').value='';
   clearFileView(); clearResult(); warnT(null);
-  $('procBar').classList.remove('show');
+  hideProcOverlay();
   $('btnGo').disabled=true; statusT('statusNoVideo');
   logEntries.length=0; logT('logReady');
 });
@@ -1023,15 +1072,25 @@ async function loadEncoder(){
   let lastErr=null;
   for(const base of FFMPEG_BASES){
     try{
-      statusT('dlEncoder',{src:base.label});
+      statusT('dlEncoder',{src:base.label}); procStageT('dlEncoder',null,null);
       const [workerSrc,constSrc,errorsSrc]=await Promise.all([fetchText(base.worker),fetchText(base.constJs),fetchText(base.errorsJs)]);
       const strip=s=>s.replace(/^export\s+/gm,'');
       const bundled=strip(constSrc)+'\n'+strip(errorsSrc)+'\n'+
         workerSrc.replace(/^import\s+\{[^}]*\}\s+from\s+["']\.\/(const|errors)\.js["'];?\s*$/gm,'');
       const workerUrl=URL.createObjectURL(new Blob([bundled],{type:'text/javascript'}));
+      const showDl=(loaded,total)=>{
+        if(total>0){
+          const pct=Math.round(loaded/total*100);
+          statusT('dlEncoderProgress',{pct:pct,loaded:fmtMB(loaded),total:fmtMB(total)});
+          procStageT('dlEncoderProgress',{pct:pct,loadedBytes:loaded,totalBytes:total},pct);
+        }else{
+          statusT('dlEncoderProgressNoTotal',{loaded:fmtMB(loaded)});
+          procStageT('dlEncoderProgressNoTotal',{loadedBytes:loaded},null);
+        }
+      };
       const coreUrl=await fetchBlobUrl(base.core,'text/javascript');
-      const wasmUrl=await fetchBlobUrl(base.wasm,'application/wasm',(loaded,total)=>{
-        statusT('dlEncoderProgress',{src:base.label,loaded:fmtMB(loaded),total:total?fmtMB(total):'?'});});
+      const wasmUrl=await fetchBlobUrl(base.wasm,'application/wasm',showDl);
+      procStageT('prepAudio',null,null);
       const {FFmpeg}=await withTimeout(import(base.esm),60000,()=>new Error('timeout'));
       encoderCache={FFmpeg,workerUrl,coreUrl,wasmUrl};
       return encoderCache;
@@ -1042,10 +1101,11 @@ async function loadEncoder(){
 async function prepareAudio441(file){
   const enc=await loadEncoder();
   const ff=new enc.FFmpeg();
-  ff.on('progress',({progress})=>{ if(progress!=null&&!isNaN(progress))
-    statusT('prepAudioProgress',{pct:Math.round(Math.max(0,Math.min(1,progress))*100)}); });
+  ff.on('progress',({progress})=>{ if(progress!=null&&!isNaN(progress)){
+    const pct=Math.round(Math.max(0,Math.min(1,progress))*100);
+    statusT('prepAudioProgress',{pct:pct}); procStageT('prepAudioProgress',{pct:pct},pct); } });
   try{
-    statusT('prepAudio');
+    statusT('prepAudio'); procStageT('prepAudio',null,null);
     await Promise.race([ff.load({classWorkerURL:enc.workerUrl,coreURL:enc.coreUrl,wasmURL:enc.wasmUrl}),
       new Promise((_,rej)=>setTimeout(()=>{ const err=new Error(t('errEncoderStart')); err.i18nKey='errEncoderStart'; rej(err); },20000))]);
     await withTimeout(ff.writeFile('source.mp4',new Uint8Array(await file.arrayBuffer())),60000,()=>{ const err=new Error(t('errEncode')); err.i18nKey='errEncode'; return err; });
@@ -1060,16 +1120,20 @@ async function prepareAudio441(file){
 $('btnGo').addEventListener('click',async()=>{
   if(!currentFile||!currentInfo||isProcessing)return;
   const file=currentFile, info=currentInfo, chosen=method;
-  isProcessing=true; $('btnGo').disabled=true; $('btnGo').textContent=t('processing');
+  isProcessing=true; $('btnGo').disabled=true; setProcessingButton();
   $('resultBox').classList.remove('show'); $('emptyResult').style.display='block';
-  $('procBar').classList.add('show'); statusT('statusProcessing');
+  statusT('statusProcessing'); procStageT('statusProcessing',null,null); showProcOverlay();
+  const procStarted=Date.now();
+  const waitProcVisible=async()=>{ const left=1200-(Date.now()-procStarted); if(left>0)await new Promise(r=>setTimeout(r,left)); };
   try{
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     let bytes=new Uint8Array(await file.arrayBuffer());
     if(!(info.audioInfo&&info.audioInfo.ok)){
       bytes=await prepareAudio441(file);
     }
     statusT('statusBuilding',{method:chosen.toUpperCase()});
-    await new Promise(r=>setTimeout(r,30));
+    procStageT('statusBuilding',{method:chosen.toUpperCase()},null);
+    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
     const out=patchStudio(bytes,chosen);
     const chk=inspectMp4(out);
     if(chk.frames!==info.frames){ const err=new Error(t('errFramesChanged')); err.i18nKey='errFramesChanged'; throw err; }
@@ -1080,14 +1144,16 @@ $('btnGo').addEventListener('click',async()=>{
     lastResult={origSize:file.size,outSize:out.length,frames:chk.frames,method:chosen};
     renderResultStats();
     $('emptyResult').style.display='none'; $('resultBox').classList.add('show');
+    await waitProcVisible();
     statusT('statusDone',{size:out.length});
     logT('logDone',{method:chosen.toUpperCase(),size:out.length});
   }catch(e){
+    await waitProcVisible();
     const msg=e.i18nKey?t(e.i18nKey,e.i18nParams):t('errEncode');
     statusT('statusFail',{msg:msg},true);
   }finally{
     isProcessing=false;
-    $('procBar').classList.remove('show');
+    hideProcOverlay();
     $('btnGo').textContent=t('process');
     $('btnGo').disabled=!(currentFile&&currentInfo);
   }
